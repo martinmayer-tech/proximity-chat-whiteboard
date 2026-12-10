@@ -1,0 +1,50 @@
+---
+title: "North Star"
+status: "active"
+speed: "standard"
+---
+# North Star
+
+> The human writes this file. A few loose lines are enough. The agent plans, builds, and merges features towards it without a human gate. The agent stops only for a real risk or a north-star conflict.
+
+## Goal
+
+Develop an infinite whiteboard with proximity chat. Other users can talk to me. I hear each voice from the direction and at the volume that match where their cursor is in relation to mine.
+
+- If we work in the same area, we can easily identify each other and talk.
+- If others work further away, our separate groups don't disturb each other.
+- We can all move together to talk as one big group. Because the audio is positional, we can pick out several voices at once.
+
+## Limits
+
+The whole project uses TypeScript in a pnpm workspace. This file fixes the stack, taken from a similar infinite whiteboard.
+
+| Layer | Choice |
+|-------|--------|
+| Frontend | React 19 with Vite (`canvas-web`) |
+| Canvas rendering | PixiJS 8 on WebGL (ADR-0002) |
+| Shared document | Yjs 13 as the CRDT. `board-model` defines the canvas schema. |
+| Sync server | Hocuspocus 4.10 on Node.js 22 (`sync-server`) |
+| Offline copy | y-indexeddb in the browser |
+| Storage | PostgreSQL 16 through `pg`, with the Hocuspocus database extension |
+| Human sign-in | OpenID Connect through oidc-client-ts. Keycloak 26.4 runs in Docker Compose for tests. |
+| Agent access | Scoped tokens that can be revoked, a REST and WebSocket API under `/api/v1`, and an MCP server (`agent-mcp`, MCP SDK with zod) |
+| Server tokens | jose |
+| Tests | Vitest for unit and integration tests. Playwright for end-to-end, axe-core, and performance suites. |
+| Run and CI | Docker Compose locally. GitHub Actions runs CI. |
+
+## Quality bar
+
+Pack defaults.
+
+## Notes
+
+- **Presence:** the server keeps a presence list in memory (ADR-0023). It sends it over the Hocuspocus connection as stateless presence messages. Cursor or avatar positions for proximity would fit the Yjs awareness protocol, which already travels on that connection.
+- **Chat:** this project has no chat yet. Proximity voice or video would also need something outside Yjs, such as WebRTC with a signalling path.
+- **Data ownership:** each canvas is one Yjs document that `sync-server` owns. A new feature would add its own Yjs root or its own table, and record that in an ADR.
+
+## Status
+
+`status` in the front matter takes `active` or `achieved`. The agent sets `achieved` when the roadmap holds no planned feature. Set it back to `active`, and extend the goal, to restart the loop.
+
+`speed` takes `standard` or `fast`. A missing or unknown value counts as `standard`.
