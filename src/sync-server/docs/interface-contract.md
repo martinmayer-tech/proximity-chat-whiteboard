@@ -9,6 +9,8 @@ summary: "Lists the WebSocket protocol, the HTTP health endpoint, the configurat
 - URL: `ws://{host}:{PORT}`. The server speaks the Hocuspocus protocol through `@hocuspocus/server`.
 - Document name: `board:{id}`. The full name must match `^board:[a-z0-9-]{1,64}$`.
 - The `onAuthenticate` hook refuses a name that fails the pattern, with reason `invalid-board-name`.
+- The hook also refuses a browser `Origin` outside the allowlist, with reason `origin-not-allowed`. A client with no `Origin` header may connect.
+- The server drops a WebSocket message larger than 1 MiB.
 - A refused client lists no notes.
 
 ## HTTP
@@ -19,6 +21,8 @@ summary: "Lists the WebSocket protocol, the HTTP health endpoint, the configurat
 
 - `PORT` sets the listening port. The default is 1234.
 - A value outside 0 to 65535 stops startup.
+- `HOST` sets the listening interface. The default is `127.0.0.1`. Compose sets `0.0.0.0` inside the container.
+- `ALLOWED_ORIGINS` is a comma-separated list of browser origins. The default is `http://127.0.0.1:5173` and `http://localhost:5173`.
 
 ## Logs
 

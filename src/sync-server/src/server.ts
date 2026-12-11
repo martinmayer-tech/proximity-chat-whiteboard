@@ -8,8 +8,15 @@ const HEALTH_PATH = "/healthz";
 
 export interface SyncServerOptions {
   port: number;
+  /** Interface to listen on. Defaults to 127.0.0.1, so a host run stays local. */
+  host?: string;
+  /** Browser origins that may connect. A client with no Origin header, such as a server tool, may connect. */
+  allowedOrigins?: readonly string[];
   logger?: Logger;
 }
+
+const DEFAULT_ALLOWED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"];
+const MAX_PAYLOAD_BYTES = 1024 * 1024;
 
 export interface SyncServer {
   readonly port: number;
@@ -19,9 +26,11 @@ export interface SyncServer {
 
 export function createSyncServer(options: SyncServerOptions): SyncServer {
   const logger = options.logger ?? pino();
+  const allowedOrigins = new Set(options.allowedOrigins ?? DEFAULT_ALLOWED_ORIGINS);
   const hocuspocus = new Server({
     port: options.port,
-    address: "0.0.0.0",
+    address: options.host ?? "127.0.0.1",
+    websocketOptions: { maxPayload: MAX_PAYLOAD_BYTES },
     quiet: true,
     stopOnSignals: false,
     async onRequest({ request, response }) {
@@ -32,7 +41,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         throw undefined;
       }
     },
-    async onAuthenticate({ documentName }) {
+    async onAuthenticate({ documentName, requestHeaders }) {
+      const origin = requestHeaders.get("origin");
+      if (origin !== null && !allowedOrigins.has(origin)) {
+        logger.warn({ origin: origin.slice(0, LOG_NAME_LIMIT) }, "refused");
+        throw { reason: "origin-not-allowed" };
+      }
       if (!BOARD_NAME_PATTERN.test(documentName)) {
         logger.warn({ documentName: documentName.slice(0, LOG_NAME_LIMIT) }, "refused");
         throw { reason: "invalid-board-name" };

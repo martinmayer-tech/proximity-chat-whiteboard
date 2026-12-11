@@ -9,7 +9,7 @@ summary: "Lists the runtime packages, the workspace package, the test-only packa
 - `@hocuspocus/server` 4.10.0 runs the WebSocket server.
 - `yjs` 13.6.33 holds the board document.
 - `pino` 10.4.0 writes the JSON logs.
-- `zod` 4.6.7 validates `PORT`.
+- `zod` 4.6.7 validates `PORT`, `HOST`, and `ALLOWED_ORIGINS`.
 - `board-model` is a workspace package. The Dockerfile copies its source into the image.
 - Node.js 22 runs the server, as set in the Dockerfile.
 

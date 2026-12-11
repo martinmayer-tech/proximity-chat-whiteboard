@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`.
 
-Result: 2 test files and 8 tests. All 8 pass.
+Result: 3 test files and 11 tests. All 11 pass.
 
 | Test | Covers |
 |------|--------|
@@ -18,6 +18,7 @@ Result: 2 test files and 8 tests. All 8 pass.
 | Logs | `connect` and `disconnect` each log one line |
 | NFR-002 | Ten clients on one board converge on the same notes |
 | Error log | A taken port logs one JSON error line and exits non-zero |
+| Origin | A browser origin outside the allowlist is refused. An allowed origin and a missing origin sync |
 
 Not covered:
 

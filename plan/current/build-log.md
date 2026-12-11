@@ -175,3 +175,8 @@ Scope Lock complete. All four scenario paths captured.
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Rework: REQ-002 (U3 sync-server): security review, no Origin check, all-interface bind on the host, no payload cap (2026-12-11T00:28:56Z)
+- RED: P3 cycle 1 origin check (code, 2026-12-11T00:28:56Z)
+- GREEN: P3 cycle 1 origin check (code, 2026-12-11T00:29:49Z)
+- Tests run: REQ-002: src/sync-server/test/*.test.ts (11 passed), src/canvas-web/e2e (4 passed, p95 203 ms) (2026-12-11T00:29:50Z)
+- Done: P3 cycle 1 origin check (code, inline, none, 2026-12-11T00:29:50Z)

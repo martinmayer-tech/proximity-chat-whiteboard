@@ -8,9 +8,9 @@ summary: "Records the known behaviours of sync-server that differ from what a re
 
 `onRequest` writes the health reply and then throws `undefined`. Hocuspocus treats a falsy rejection as a sent response. A Hocuspocus upgrade that changes this rule can overwrite the reply or fail the request.
 
-## Listens on all interfaces
+## Listening interface
 
-The server listens on `0.0.0.0`. Compose publishes the host port on `127.0.0.1` only, so the host reaches the server through loopback alone. Running the image without Compose exposes the port to the network.
+The server listens on `127.0.0.1` by default. Compose sets `HOST` to `0.0.0.0` inside the container and publishes the port on `127.0.0.1` only.
 
 ## Boards live in memory
 

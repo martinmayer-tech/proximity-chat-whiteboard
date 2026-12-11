@@ -77,12 +77,12 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 8
+    integration: 11
     e2e: 0
   techDebt: []
   quirks:
     - "onRequest throws undefined after the health reply. Hocuspocus must treat a falsy rejection as sent."
-    - "The server listens on 0.0.0.0. Compose binds the host port to 127.0.0.1 only."
+    - "Listens on 127.0.0.1 by default. Compose sets HOST 0.0.0.0 in the container."
     - "Boards live in memory until 0000002-board-persistence."
 
 pipeline:

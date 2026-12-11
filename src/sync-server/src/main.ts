@@ -2,9 +2,21 @@ import pino from "pino";
 import { z } from "zod";
 import { createSyncServer } from "./server.ts";
 
-const env = z.object({ PORT: z.coerce.number().int().min(0).max(65535).default(1234) }).parse(process.env);
+const env = z
+  .object({
+    PORT: z.coerce.number().int().min(0).max(65535).default(1234),
+    HOST: z.string().default("127.0.0.1"),
+    ALLOWED_ORIGINS: z.string().optional(),
+  })
+  .parse(process.env);
 const logger = pino();
-const server = createSyncServer({ port: env.PORT, logger });
+const allowedOrigins = env.ALLOWED_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean);
+const server = createSyncServer({
+  port: env.PORT,
+  host: env.HOST,
+  logger,
+  ...(allowedOrigins ? { allowedOrigins } : {}),
+});
 
 async function stop(signal: string): Promise<void> {
   logger.info({ signal }, "stopping");
