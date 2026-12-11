@@ -6,6 +6,7 @@ import {
   createNote,
   listNotes,
   moveNote,
+  type Note,
   setNoteText,
 } from "../src/index.ts";
 
@@ -18,9 +19,9 @@ describe("req-001-board-schema: board schema and typed note functions", () => {
 
     const notes = listNotes(doc);
     expect(notes).toHaveLength(1);
-    expect(notes[0].x).toBe(10);
-    expect(notes[0].y).toBe(20);
-    expect(notes[0].text).toBe("hi");
+    expect(notes[0]!.x).toBe(10);
+    expect(notes[0]!.y).toBe(20);
+    expect(notes[0]!.text).toBe("hi");
   });
 
   // AC-2: Empty board
@@ -37,7 +38,7 @@ describe("req-001-board-schema: board schema and typed note functions", () => {
 
     expect(() => moveNote(doc, id, Number.NaN, 5)).toThrow(BoardModelError);
 
-    const [note] = listNotes(doc);
+    const [note] = listNotes(doc) as [Note];
     expect(note.x).toBe(10);
     expect(note.y).toBe(20);
   });
@@ -71,7 +72,7 @@ describe("req-001-board-schema: board schema and typed note functions", () => {
     const doc = new Y.Doc();
     createNote(doc, { x: 0, y: 0 });
 
-    const [note] = listNotes(doc);
+    const [note] = listNotes(doc) as [Note];
     expect(note.w).toBe(200);
     expect(note.h).toBe(120);
     expect(note.colour).toBe("#ffe58a");
@@ -144,7 +145,7 @@ describe("req-001-board-schema: board schema and typed note functions", () => {
 
     setNoteText(doc, id, "new");
 
-    expect(listNotes(doc)[0].text).toBe("new");
+    expect(listNotes(doc)[0]!.text).toBe("new");
   });
 
   it("createNote rejects non-finite x, y, w, or h with BoardModelError", () => {
@@ -165,7 +166,7 @@ describe("req-001-board-schema: board schema and typed note functions", () => {
     expect(() => setNoteText(doc, id, "a".repeat(2001))).toThrow(BoardModelError);
 
     expect(() => setNoteText(doc, id, "a".repeat(2000))).not.toThrow();
-    expect(listNotes(doc)[0].text).toHaveLength(2000);
+    expect(listNotes(doc)[0]!.text).toHaveLength(2000);
   });
 
   it("rejects a colour that does not match ^#[0-9a-f]{6}$", () => {
