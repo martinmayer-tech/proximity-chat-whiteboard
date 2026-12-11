@@ -190,12 +190,31 @@ Scope Lock complete. All four scenario paths captured.
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T00:31:55Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T00:32:23Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `28` |
 | Model tier | primary |
 | Skills loaded | ravintio-ship |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Self-corrections: 1 (P3 cycle 1, security fixes in sync-server) (2026-12-11T00:32:23Z)
+- Complete: P4 (2026-12-11T00:32:23Z)
+
+---
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Total phases completed | `5` |
+| Total wall clock | `26` |
+| Total wall clock (s) | `1618` |
+| Total agents spawned | `13` |
+| Total MCP calls | `0` |
+| Phases using parallelism | `1` |
+| Primary tier agent calls | `13` |
+| Cheaper tier agent calls | `0` |
+| Self-corrections | `1` |
+| Phases skipped | `none` |
