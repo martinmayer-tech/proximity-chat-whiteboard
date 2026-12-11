@@ -141,3 +141,7 @@ Scope Lock complete. All four scenario paths captured.
 - GREEN: REQ-005 (config, 2026-12-11T00:22:49Z)
 - Tests run: REQ-005: docker compose config, sync-server image steps rehearsed in scratch (healthz ok), canvas-web image build rehearsed in scratch (2026-12-11T00:22:49Z)
 - Done: REQ-005 (config, inline, none, 2026-12-11T00:22:49Z)
+- In progress: U6 docs board-model (2026-12-11T00:23:01Z)
+- In progress: U6 docs sync-server (2026-12-11T00:23:01Z)
+- In progress: U6 docs canvas-web (2026-12-11T00:23:01Z)
+- In progress: U6 living docs (2026-12-11T00:23:01Z)
