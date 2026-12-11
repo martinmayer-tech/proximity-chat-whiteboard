@@ -52,3 +52,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Scope Lock (cross-session continuity): a peer that leaves or disconnects closes its peer connections. A reconnect rejoins voice only after a new click. [source: agent] (2026-12-11T03:30:46Z)
 - Scope Lock complete. All four scenario paths captured. (2026-12-11T03:30:46Z)
 - P0 exchange (acceptance criteria): Q: observable outcomes? / A: two peers in voice receive each other's audio. Mute stops sending and shows as muted. Leave closes the connections. sync-server routes only valid signals between voice peers. (2026-12-11T03:30:46Z)
+- P0 exchange (security): Q: who may signal whom? / A: two connections on one board, both in voice. sync-server caps a signal at 16 KB and checks its shape, not the SDP. (2026-12-11T03:30:49Z)
