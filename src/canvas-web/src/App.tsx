@@ -1,5 +1,5 @@
 import { WebSocketStatus } from "@hocuspocus/provider";
-import { listNotes } from "board-model";
+import { listNotes, setNoteText } from "board-model";
 import type { Note } from "board-model";
 import { useEffect, useRef, useState } from "react";
 import { boardNameFromHash } from "./board-name.ts";
@@ -11,7 +11,7 @@ import type { Sync } from "./sync.ts";
 declare global {
   interface Window {
     /** Test hook. Reads board state without pixel checks. */
-    __board?: { listNotes: () => Note[]; camera: () => Camera };
+    __board?: { listNotes: () => Note[]; camera: () => Camera; setNoteText: (id: string, text: string) => void };
   }
 }
 
@@ -33,7 +33,11 @@ function Board({ sync }: { sync: Sync }) {
         return;
       }
       view = created;
-      window.__board = { listNotes: () => listNotes(sync.doc), camera: () => created.currentCamera };
+      window.__board = {
+        listNotes: () => listNotes(sync.doc),
+        camera: () => created.currentCamera,
+        setNoteText: (id: string, text: string) => setNoteText(sync.doc, id, text),
+      };
     });
     return () => {
       cancelled = true;

@@ -24,13 +24,12 @@ function tryWrite(write: () => void): void {
 }
 
 type Drag =
-  | { kind: "pan"; last: Point }
-  | { kind: "note"; id: string; offset: Point };
+  | { kind: "pan"; pointerId: number; last: Point }
+  | { kind: "note"; pointerId: number; id: string; offset: Point };
 
 interface Editor {
   id: string;
   element: HTMLTextAreaElement;
-  closed: boolean;
 }
 
 /** PixiJS board view. Reads Notes from the Y.Doc and writes them only through board-model. */
@@ -78,14 +77,10 @@ export class BoardView {
     return this.camera;
   }
 
-  get currentNotes(): Note[] {
-    return this.notes;
-  }
-
   destroy(): void {
     this.closeEditor(false);
     this.doc.off("update", this.onDocUpdate);
-    window.removeEventListener("resize", this.onResize);
+    this.app.renderer.off("resize", this.onResize);
     this.app.destroy(true, { children: true });
   }
 
@@ -101,7 +96,8 @@ export class BoardView {
     canvas.addEventListener("pointercancel", (e) => this.onPointerUp(e));
     canvas.addEventListener("dblclick", (e) => this.onDoubleClick(e));
     canvas.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
-    window.addEventListener("resize", this.onResize);
+    // The renderer fires resize after it applies the new size, so the grid reads the new screen.
+    this.app.renderer.on("resize", this.onResize);
     this.doc.on("update", this.onDocUpdate);
 
     this.applyCamera();
@@ -124,18 +120,18 @@ export class BoardView {
   }
 
   private onPointerDown(e: PointerEvent): void {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || this.drag) return;
     const screen = this.screenPoint(e);
     const world = screenToWorld(this.camera, screen);
     const note = this.noteAt(world);
     this.drag = note
-      ? { kind: "note", id: note.id, offset: { x: world.x - note.x, y: world.y - note.y } }
-      : { kind: "pan", last: screen };
+      ? { kind: "note", pointerId: e.pointerId, id: note.id, offset: { x: world.x - note.x, y: world.y - note.y } }
+      : { kind: "pan", pointerId: e.pointerId, last: screen };
     this.app.canvas.setPointerCapture(e.pointerId);
   }
 
   private onPointerMove(e: PointerEvent): void {
-    if (!this.drag) return;
+    if (!this.drag || this.drag.pointerId !== e.pointerId) return;
     const screen = this.screenPoint(e);
     if (this.drag.kind === "pan") {
       this.camera = panBy(this.camera, screen.x - this.drag.last.x, screen.y - this.drag.last.y);
@@ -149,6 +145,7 @@ export class BoardView {
   }
 
   private onPointerUp(e: PointerEvent): void {
+    if (this.drag?.pointerId !== e.pointerId) return;
     this.drag = null;
     if (this.app.canvas.hasPointerCapture(e.pointerId)) this.app.canvas.releasePointerCapture(e.pointerId);
   }
@@ -237,7 +234,7 @@ export class BoardView {
     element.maxLength = MAX_NOTE_TEXT;
     element.value = note.text;
     element.style.background = note.colour;
-    const editor: Editor = { id, element, closed: false };
+    const editor: Editor = { id, element };
     element.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -256,8 +253,7 @@ export class BoardView {
 
   private closeEditor(commit: boolean): void {
     const editor = this.editor;
-    if (!editor || editor.closed) return;
-    editor.closed = true;
+    if (!editor) return;
     this.editor = null;
     const text = editor.element.value;
     editor.element.remove();

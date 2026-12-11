@@ -25,7 +25,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     quiet: true,
     stopOnSignals: false,
     async onRequest({ request, response }) {
-      if (request.method === "GET" && request.url === HEALTH_PATH) {
+      if (request.method === "GET" && request.url?.split("?")[0] === HEALTH_PATH) {
         response.writeHead(200, { "Content-Type": "text/plain" });
         response.end("ok");
         // Hocuspocus treats a falsy rejection as "response sent".
