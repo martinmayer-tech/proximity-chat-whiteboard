@@ -113,11 +113,28 @@ P0 exchange (security, revised): Q: does a dev password in `docker-compose.yml` 
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T01:11:01Z` |
+| End | `2026-12-11T01:13:28Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `147` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Docs edit pass: 8 docs, 1 cycle, 2 changes (ADR-0006 risk sentence split, docs/quirks.md names the actor), prose-check exit 0 (2026-12-11T01:13:07Z)
+- Complete: P3 (2026-12-11T01:13:28Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T01:13:28Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-validate-and-accept |
+| Skills loaded | ravintio-ship |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
