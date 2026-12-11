@@ -1,3 +1,19 @@
+# Build report - 0000007-proximity-range
+
+**Run speed:** standard
+
+## Phases
+
+| Phase | Agents | Model tier | Wall clock (min) | Wall clock (s) | Parallel batches |
+|-------|--------|------------|------------------|----------------|------------------|
+| P0 Discovery | 0 | primary | 2 | 155 | 0 |
+| P1 Plan | 0 | primary | 1 | 105 | 0 |
+| P2 Implement | 1 | primary | 9 | 598 | 0 |
+| P3 Validate and Accept | 1 | primary | 4 | 243 | 0 |
+| P4 Ship | 0 | primary | 0 | 14 | 0 |
+
+- The P4 time is provisional. `post-squash.mjs` closes it at the PR's close time.
+
 ---
 title: "Build Report - 0000007-proximity-range"
 summary: "The agent's assessment of the run, sourced from the build log."
@@ -35,3 +51,22 @@ Inherited failures: none.
 - P2: log the RED marker for a docs unit before its subagent starts.
 - P3: build verification scripts around fixed world positions, never screen points, so a page move can't shift a person.
 - P4: none.
+
+## Workflow governance
+
+| Metric | Value | Threshold | Result |
+|--------|-------|-----------|--------|
+| Rework loops per requirement (highest) | 0 | 2 | ok |
+| `Blocked:` stops | 0 | 1 | ok |
+| Mid-pipeline design changes | 0 | 1 | ok |
+| Human corrections at gates | 0 | 2 | ok |
+| Longest CI run (seconds) | not measured | 420 | ok |
+
+Breaches: 0. The gate reports and does not block. Counts come from marker lines only.
+
+## Dispatch by class and tier
+
+| Class | Tier | Units | Rework |
+|-------|------|-------|--------|
+| code | inline | 3 | 0 |
+| unclassified | unclassified | 1 | 0 |
