@@ -145,3 +145,7 @@ Scope Lock complete. All four scenario paths captured.
 - In progress: U6 docs sync-server (2026-12-11T00:23:01Z)
 - In progress: U6 docs canvas-web (2026-12-11T00:23:01Z)
 - In progress: U6 living docs (2026-12-11T00:23:01Z)
+- Note: U6 living docs: docs-check failed with 9 manifest breaches, then passed after the fix (12 files) (2026-12-11T00:24:32Z)
+- RED: U6 living docs (docs, 2026-12-11T00:24:32Z)
+- GREEN: U6 living docs (docs, 2026-12-11T00:24:33Z)
+- Done: U6 living docs (docs, inline, none, 2026-12-11T00:24:33Z)
