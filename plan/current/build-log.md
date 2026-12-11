@@ -55,3 +55,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (security): Q: new attack surface? / A: none on the server. Cursor positions already pass the 1e9 bound in board-model, so a panner never gets a non-finite value. (2026-12-11T04:03:11Z)
 - Baseline: 99 passed, 1 failed (src/canvas-web/e2e/test-req-004-live-notes.spec.ts), 3 sign-in tests not run after the failure, output /var/tmp/baseline-0000006.log. Three local e2e runs failed the same way. Each Chromium instance gives at most 16 WebGL contexts, and the e2e tests never close their browser contexts. From page 17 on, a worker gets no board canvas (2026-12-11T04:08:48Z)
 - Backlog pickup addendum: the e2e context leak joins this run, because 0000006 adds more e2e pages and every later full suite fails without it (2026-12-11T04:08:53Z)
+- Design confirmed: agent (2026-12-11T04:09:57Z)
