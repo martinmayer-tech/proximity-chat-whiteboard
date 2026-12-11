@@ -1,7 +1,7 @@
 ---
 title: "ADR 0011: Hearing radius with shared voice positions"
 summary: "Voices fade out at 2000 world units, and links open and close by the distance between published voice positions."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.7.0"
 ---
