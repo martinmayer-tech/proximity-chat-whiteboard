@@ -127,9 +127,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T01:51:54Z` |
-| End | `2026-12-11T01:52:06Z` |
-| Wall clock | `0` |
-| Wall clock (s) | `12` |
+| End | `2026-12-11T03:00:27Z` |
+| Wall clock | `68` |
+| Wall clock (s) | `4113` |
 | Model tier | primary |
 | Skills loaded | ravintio-ship |
 | Agents spawned | `0` |
@@ -139,6 +139,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Self-corrections: 0 (2026-12-11T01:52:06Z)
 - Complete: P4 (2026-12-11T01:52:06Z)
 
+- P4 closed: 2026-12-11T03:00:27Z
 ---
 
 ## Summary
@@ -146,8 +147,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Metric | Value |
 |--------|-------|
 | Total phases completed | `5` |
-| Total wall clock | `35` |
-| Total wall clock (s) | `2117` |
+| Total wall clock | `103` |
+| Total wall clock (s) | `6218` |
 | Total agents spawned | `0` |
 | Total MCP calls | `0` |
 | Phases using parallelism | `0` |
@@ -157,3 +158,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Phases skipped | `none` |
 - Rework: P4 compose CI job failed because `OIDC_ISSUER` outranked `AUTH_DISABLED=true`. Commit 818ff50 makes the flag win (2026-12-11T02:58:00Z)
 - Departure: the agent wrote the fix after the archive, outside the `gate-write` hook. The human approved the commit. Backlog 0000017 holds the doc update (2026-12-11T02:58:00Z)
+- CI duration: 29s (run 48702215238, 2026-12-11T03:02:37Z)
+- Merged: PR #3 (2026-12-11T03:00:27Z)
