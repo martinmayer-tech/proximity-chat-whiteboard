@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T00:59:54Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T01:02:49Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `175` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -54,3 +54,19 @@ Scope Lock (cross-session continuity): edits since the last store live in server
 Scope Lock complete. All four scenario paths captured.
 P0 exchange (security, revised): Q: does a dev password in `docker-compose.yml` count as a credential? / A: yes, it would trigger the credential stop. Compose runs PostgreSQL with `trust` auth on the internal Compose network and publishes no host port. CI uses the same setting. Recorded in an ADR.
 - Design confirmed: agent (2026-12-11T01:02:42Z)
+- Complete: P0 (2026-12-11T01:02:49Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T01:02:49Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
