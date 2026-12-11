@@ -90,3 +90,6 @@ P0 exchange (security, revised): Q: does a dev password in `docker-compose.yml` 
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: REQ-001 (2026-12-11T01:05:19Z)
+- GREEN: REQ-001 (2026-12-11T01:06:01Z)
+- Tests run: REQ-001: src/sync-server/test/test-req-001-durable-boards.test.ts, src/sync-server/test/test-req-002-sync-server.test.ts, src/sync-server/test/test-req-002-origin.test.ts, src/sync-server/test/test-req-002-error-log.test.ts (2026-12-11T01:06:01Z)
