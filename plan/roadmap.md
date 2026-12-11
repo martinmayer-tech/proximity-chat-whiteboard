@@ -1,0 +1,27 @@
+---
+title: "Roadmap"
+north-star: "plan/north-star.md"
+---
+# Roadmap
+
+> The agent writes this file from `plan/north-star.md` and keeps it current. The human may read it, reorder rows, or drop rows at any time. The agent reads it again before each feature pick.
+
+## Features
+
+Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the first `planned` row in order.
+
+| Order | Feature id | Title | Outcome towards the north star | Status | PR |
+|-------|-----------|-------|-------------------------------|--------|----|
+| 1 | 0000001-shared-canvas-skeleton | Shared infinite canvas | Two browsers pan, zoom, and add notes on one live board through `sync-server`. Docker Compose and CI run it. | planned | - |
+| 2 | 0000002-board-persistence | Board persistence | A board survives a server restart in PostgreSQL and loads offline from y-indexeddb. | planned | - |
+| 3 | 0000003-oidc-sign-in | Sign-in | People sign in through OpenID Connect, and `sync-server` knows who each connection belongs to. | planned | - |
+| 4 | 0000004-live-named-cursors | Live named cursors | Each person sees the others' cursors with a name and colour, so people in one area can identify each other. | planned | - |
+| 5 | 0000005-voice-chat-mesh | Voice chat | People on one board can talk to each other over WebRTC, with signalling on the Hocuspocus connection. | planned | - |
+| 6 | 0000006-positional-audio | Positional audio | Each voice comes from the direction of its cursor, with volume that falls with distance. Several voices stay distinct. | planned | - |
+| 7 | 0000007-proximity-range | Proximity range | Voices beyond a hearing radius go silent and their connections close, so distant groups don't disturb each other. | planned | - |
+
+## Change log
+
+One line per change to the table after the first commit: `{ISO-8601 time}: {change} ({reason})`.
+
+- 2026-12-11T00:05:13Z: roadmap written from the north star.
