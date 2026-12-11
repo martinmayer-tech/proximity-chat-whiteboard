@@ -1,5 +1,6 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { parseCursor, parseInboundSignal, readPresence, type SignalCandidate, type SignalData } from "board-model";
+import { distanceBetween, keepLink, rangeGain, voicePosition } from "./range.ts";
 import { audioPosition, listenerPosition, REF_DISTANCE, type AudioPoint, type BoardPoint } from "./spatial.ts";
 
 export interface VoicePeer {
@@ -51,6 +52,8 @@ interface PeerLink {
   pendingCandidates: RTCIceCandidateInit[];
   source?: MediaStreamAudioSourceNode;
   panner?: PannerNode;
+  /** Fades the voice to silence at the hearing radius (ADR-0011). */
+  range?: GainNode;
 }
 
 /** One audio graph per page in voice: each panner feeds the master gain, and a probe reads each ear. */
@@ -71,7 +74,7 @@ export interface EarLevels {
 
 export interface SpatialState {
   listener: AudioPoint;
-  peers: Array<{ clientId: number } & AudioPoint>;
+  peers: Array<{ clientId: number; distance: number | null; gain: number } & AudioPoint>;
 }
 
 function makeGraph(): AudioGraph | null {
@@ -106,8 +109,7 @@ function makeGraph(): AudioGraph | null {
 /** The last target each param set moved to, so an unchanged target schedules nothing. */
 const lastTargets = new WeakMap<AudioParam, number>();
 
-function moveTo(params: [AudioParam, AudioParam, AudioParam], point: AudioPoint, time: number): void {
-  const values = [point.x, point.y, point.z];
+function moveTo(params: AudioParam[], values: number[], time: number): void {
   params.forEach((param, i) => {
     const value = values[i]!;
     if (lastTargets.get(param) === value) return;
@@ -163,6 +165,10 @@ export class VoiceMesh {
   private lastOwnCursor: BoardPoint | null = null;
   private listenerTarget: AudioPoint = { x: 0, y: 0, z: 0 };
   private readonly peerTargets = new Map<number, AudioPoint>();
+  private readonly peerDistances = new Map<number, number | null>();
+  private ownPosition: BoardPoint | null = null;
+  /** The position this page last published in its voice state, while its cursor is null. */
+  private publishedPosition: BoardPoint | null = null;
 
   /** The world point under the view centre. The page sets it, and the listener stands there before any own cursor. */
   viewCentre: () => BoardPoint = () => ({ x: 0, y: 0 });
@@ -197,7 +203,8 @@ export class VoiceMesh {
     this.graph = makeGraph();
     this.provider.on("stateless", this.onStateless);
     this.provider.awareness?.on("change", this.onAwarenessChange);
-    this.provider.awareness?.setLocalStateField("voice", { muted: false });
+    this.publishedPosition = null;
+    this.publishVoice();
     this.setStatus("on");
     this.syncPeers();
   }
@@ -206,7 +213,7 @@ export class VoiceMesh {
     if (this.status !== "on") return;
     this.muted = muted;
     for (const track of this.stream?.getAudioTracks() ?? []) track.enabled = !muted;
-    this.provider.awareness?.setLocalStateField("voice", { muted });
+    this.publishVoice();
     this.notify();
   }
 
@@ -223,6 +230,8 @@ export class VoiceMesh {
     void this.graph?.context.close().catch(() => undefined);
     this.graph = null;
     this.muted = false;
+    this.publishedPosition = null;
+    this.peerDistances.clear();
     this.provider.awareness?.setLocalStateField("voice", null);
     this.setStatus("off");
   }
@@ -236,7 +245,10 @@ export class VoiceMesh {
   spatial(): SpatialState {
     return {
       listener: this.listenerTarget,
-      peers: [...this.links.keys()].map((clientId) => ({ clientId, ...(this.peerTargets.get(clientId) ?? this.listenerTarget) })),
+      peers: [...this.links.keys()].map((clientId) => {
+        const distance = this.peerDistances.get(clientId) ?? null;
+        return { clientId, distance, gain: distance === null ? 0 : rangeGain(distance), ...(this.peerTargets.get(clientId) ?? this.listenerTarget) };
+      }),
     };
   }
 
@@ -288,6 +300,18 @@ export class VoiceMesh {
     for (const listener of this.listeners) listener();
   }
 
+  /** Writes the voice state. It carries a position only while the own cursor is null (ADR-0011). */
+  private publishVoice(): void {
+    const voice = this.publishedPosition ? { muted: this.muted, position: this.publishedPosition } : { muted: this.muted };
+    this.provider.awareness?.setLocalStateField("voice", voice);
+  }
+
+  /** Distance from the own voice position to a peer's, or `null` when either is unknown. */
+  private distanceTo(state: unknown): number | null {
+    const presence = readPresence(state);
+    return distanceBetween(this.ownPosition, presence ? voicePosition(presence.cursor, presence.voice) : null);
+  }
+
   private send(to: number, data: SignalData): void {
     this.provider.sendStateless(JSON.stringify({ t: "signal", to, data }));
   }
@@ -296,7 +320,13 @@ export class VoiceMesh {
     const own = this.ownClientId;
     const awareness = this.provider.awareness;
     if (this.status !== "on" || own === undefined || !awareness) return;
-    const peers = new Set(voicePeers(awareness.getStates(), own).map((peer) => peer.clientId));
+    this.updateOwnPosition();
+    const states = awareness.getStates();
+    const peers = new Set(
+      voicePeers(states, own)
+        .map((peer) => peer.clientId)
+        .filter((clientId) => keepLink(this.distanceTo(states.get(clientId)), this.links.has(clientId))),
+    );
     for (const clientId of peers) {
       if (this.links.has(clientId)) continue;
       const link = this.openLink(clientId);
@@ -307,25 +337,52 @@ export class VoiceMesh {
     this.notify();
   }
 
-  /** Moves the listener to the own cursor and each panner to its peer's cursor (ADR-0010). */
-  private placeVoices(): void {
+  /**
+   * Sets the own voice position: the cursor, else the last cursor, else the view centre (ADR-0010).
+   * While the cursor is null, publishes that position so peers measure from it too (ADR-0011).
+   */
+  private updateOwnPosition(): void {
     const awareness = this.provider.awareness;
     if (!awareness) return;
     const own = parseCursor((awareness.getLocalState() as { cursor?: unknown } | null)?.cursor ?? null) ?? null;
     if (own) this.lastOwnCursor = own;
-    this.listenerTarget = audioPosition(listenerPosition(own, this.lastOwnCursor, this.viewCentre()));
+    this.ownPosition = listenerPosition(own, this.lastOwnCursor, this.viewCentre());
+    const wanted = own ? null : this.ownPosition;
+    const published = this.publishedPosition;
+    if (wanted?.x === published?.x && wanted?.y === published?.y) return;
+    this.publishedPosition = wanted;
+    this.publishVoice();
+  }
+
+  /** Moves the listener, each panner to its peer's voice position, and each range gain (ADR-0010, ADR-0011). */
+  private placeVoices(): void {
+    const awareness = this.provider.awareness;
+    if (!awareness || !this.ownPosition) return;
+    this.listenerTarget = audioPosition(this.ownPosition);
     const states = awareness.getStates();
+    this.peerDistances.clear();
     for (const clientId of this.links.keys()) {
-      const cursor = readPresence(states.get(clientId))?.cursor;
-      this.peerTargets.set(clientId, cursor ? audioPosition(cursor) : this.listenerTarget);
+      const presence = readPresence(states.get(clientId));
+      const position = presence ? voicePosition(presence.cursor, presence.voice) : null;
+      this.peerTargets.set(clientId, position ? audioPosition(position) : this.listenerTarget);
+      this.peerDistances.set(clientId, distanceBetween(this.ownPosition, position));
+    }
+    for (const [clientId, link] of this.links) {
+      const distance = this.peerDistances.get(clientId) ?? null;
+      const gain = distance === null ? 0 : rangeGain(distance);
+      if (!this.graph) link.audio.volume = gain;
     }
     if (!this.graph) return;
     const { context } = this.graph;
     const { listener } = context;
-    moveTo([listener.positionX, listener.positionY, listener.positionZ], this.listenerTarget, context.currentTime);
+    const time = context.currentTime;
+    const at = (point: AudioPoint) => [point.x, point.y, point.z];
+    moveTo([listener.positionX, listener.positionY, listener.positionZ], at(this.listenerTarget), time);
     for (const [clientId, link] of this.links) {
       const target = this.peerTargets.get(clientId);
-      if (link.panner && target) moveTo([link.panner.positionX, link.panner.positionY, link.panner.positionZ], target, context.currentTime);
+      if (link.panner && target) moveTo([link.panner.positionX, link.panner.positionY, link.panner.positionZ], at(target), time);
+      const distance = this.peerDistances.get(clientId) ?? null;
+      if (link.range) moveTo([link.range.gain], [distance === null ? 0 : rangeGain(distance)], time);
     }
   }
 
@@ -354,9 +411,13 @@ export class VoiceMesh {
         panner.positionX.value = target.x;
         panner.positionY.value = target.y;
         panner.positionZ.value = target.z;
+        const range = context.createGain();
+        const distance = this.peerDistances.get(clientId) ?? null;
+        range.gain.value = distance === null ? 0 : rangeGain(distance);
         link.source = context.createMediaStreamSource(stream);
-        link.source.connect(panner).connect(master);
+        link.source.connect(panner).connect(range).connect(master);
         link.panner = panner;
+        link.range = range;
       }
       void audio.play().catch(() => undefined);
     };
@@ -371,8 +432,10 @@ export class VoiceMesh {
     if (!link) return;
     this.links.delete(clientId);
     this.peerTargets.delete(clientId);
+    this.peerDistances.delete(clientId);
     link.source?.disconnect();
     link.panner?.disconnect();
+    link.range?.disconnect();
     link.connection.close();
     link.audio.srcObject = null;
     link.audio.remove();
@@ -388,7 +451,9 @@ export class VoiceMesh {
     const signal = parseInboundSignal(payload);
     const own = this.ownClientId;
     if (!signal || this.status !== "on" || own === undefined) return;
-    const link = this.links.get(signal.from) ?? (isOfferer(own, signal.from) ? undefined : this.openLink(signal.from));
+    // An answerer takes an offer only from a peer within the close radius (ADR-0011).
+    const inRange = () => keepLink(this.distanceTo(this.provider.awareness?.getStates().get(signal.from)), true);
+    const link = this.links.get(signal.from) ?? (isOfferer(own, signal.from) || !inRange() ? undefined : this.openLink(signal.from));
     if (!link) return;
     const { connection } = link;
     try {

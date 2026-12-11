@@ -96,3 +96,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-11T04:54:31Z)
 - Tests run: REQ-002: src/canvas-web/src/test-req-002-range-rules.test.ts (2026-12-11T04:54:31Z)
 - Done: REQ-002 (code, inline, none, 2026-12-11T04:54:31Z)
+- RED: REQ-003 (2026-12-11T04:56:46Z)
+- GREEN: REQ-003 (2026-12-11T04:58:29Z)
+- Tests run: REQ-003: e2e/test-req-003-range-mesh.spec.ts, e2e/test-req-002-positional-voices.spec.ts, e2e/test-req-003-voice-mesh.spec.ts (11 passed), canvas-web unit (27 passed) (2026-12-11T04:58:29Z)
+- Done: REQ-003 (code, inline, none, 2026-12-11T04:58:29Z)
