@@ -99,3 +99,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-11T01:48:10Z)
 - Tests run: REQ-003: src/sync-server/test/test-req-003-stack-keycloak.test.ts and test-req-003-stack-storage.test.ts. The storage test now passes a placeholder admin password to compose config (2026-12-11T01:48:10Z)
 - Done: REQ-003 (config, inline, none, 2026-12-11T01:48:10Z)
+- RED: U4 living docs (2026-12-11T01:49:27Z)
+- GREEN: U4 living docs (2026-12-11T01:49:28Z)
+- Done: U4 living docs (content, inline, none, 2026-12-11T01:49:28Z)
