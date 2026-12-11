@@ -216,4 +216,42 @@ describe("req-001-board-schema: board schema and typed note functions", () => {
     expect(listNotes(docA)).toEqual(listNotes(docB));
     expect(listNotes(docA)).toHaveLength(2);
   });
+
+  it("concurrent setNoteText edits on two docs merge both changes", () => {
+    const docA = new Y.Doc();
+    const docB = new Y.Doc();
+    const id = createNote(docA, { x: 0, y: 0, text: "hello" });
+    Y.applyUpdate(docB, Y.encodeStateAsUpdate(docA));
+
+    setNoteText(docA, id, "hello world");
+    setNoteText(docB, id, "Hello");
+
+    Y.applyUpdate(docB, Y.encodeStateAsUpdate(docA));
+    Y.applyUpdate(docA, Y.encodeStateAsUpdate(docB));
+
+    expect(listNotes(docA)[0]!.text).toBe("Hello world");
+    expect(listNotes(docB)[0]!.text).toBe("Hello world");
+  });
+
+  it("listNotes cuts merged text over 2000 characters and keeps the note", () => {
+    const docA = new Y.Doc();
+    const docB = new Y.Doc();
+    const id = createNote(docA, { x: 0, y: 0, text: "" });
+    Y.applyUpdate(docB, Y.encodeStateAsUpdate(docA));
+
+    setNoteText(docA, id, "a".repeat(1500));
+    setNoteText(docB, id, "b".repeat(1500));
+    Y.applyUpdate(docB, Y.encodeStateAsUpdate(docA));
+
+    const notes = listNotes(docB);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]!.text).toHaveLength(2000);
+  });
+
+  it("createNote rejects an id that already exists and keeps the first note", () => {
+    const doc = new Y.Doc();
+    createNote(doc, { id: "same", x: 1, y: 2, text: "first" });
+    expect(() => createNote(doc, { id: "same", x: 9, y: 9 })).toThrow(BoardModelError);
+    expect(listNotes(doc)[0]!.text).toBe("first");
+  });
 });

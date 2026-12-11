@@ -39,6 +39,8 @@ The data lives in one Yjs document per board, not in tables. Storage stays in me
 
 - Only `board-model` functions write the `notes` root.
 - A reader skips a note that breaks a constraint.
+- A reader cuts merged text to 2,000 characters.
+- A note id is unique. `createNote` refuses an id that exists.
 
 ## Migration History
 

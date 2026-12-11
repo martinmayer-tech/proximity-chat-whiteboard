@@ -100,6 +100,9 @@ export function createNote(doc: Y.Doc, input: NewNote): string {
   if (!ID_PATTERN.test(id)) {
     throw new BoardModelError("id must be 1 to 64 characters of A-Z a-z 0-9 _ -");
   }
+  if (notesRoot(doc).has(id)) {
+    throw new BoardModelError(`note already exists: ${id}`);
+  }
 
   doc.transact(() => {
     const note = new Y.Map<unknown>();
@@ -130,9 +133,20 @@ export function setNoteText(doc: Y.Doc, id: string, text: string): void {
   if (!(current instanceof Y.Text)) {
     throw new BoardModelError(`note has no text field: ${id}`);
   }
+  // Apply only the changed middle part, so concurrent edits on other parts merge.
+  const old = current.toString();
+  let start = 0;
+  while (start < old.length && start < text.length && old[start] === text[start]) start++;
+  let oldEnd = old.length;
+  let newEnd = text.length;
+  while (oldEnd > start && newEnd > start && old[oldEnd - 1] === text[newEnd - 1]) {
+    oldEnd--;
+    newEnd--;
+  }
+  if (oldEnd === start && newEnd === start) return;
   doc.transact(() => {
-    current.delete(0, current.length);
-    current.insert(0, text);
+    if (oldEnd > start) current.delete(start, oldEnd - start);
+    if (newEnd > start) current.insert(start, text.slice(start, newEnd));
   });
 }
 
@@ -147,8 +161,9 @@ function readNote(id: string, note: Y.Map<unknown>): Note | undefined {
   if (!isFiniteNumber(x) || !isFiniteNumber(y)) return undefined;
   if (!isSize(w) || !isSize(h)) return undefined;
   if (typeof colour !== "string" || !COLOUR_PATTERN.test(colour)) return undefined;
-  if (!(text instanceof Y.Text) || text.length > MAX_TEXT_LENGTH) return undefined;
-  return { id, x, y, w, h, text: text.toString(), colour };
+  if (!(text instanceof Y.Text)) return undefined;
+  // Concurrent edits can merge past the limit, so the reader cuts the text.
+  return { id, x, y, w, h, text: text.toString().slice(0, MAX_TEXT_LENGTH), colour };
 }
 
 export function listNotes(doc: Y.Doc): Note[] {

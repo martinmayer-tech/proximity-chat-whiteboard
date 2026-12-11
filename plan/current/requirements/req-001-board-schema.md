@@ -21,6 +21,9 @@ As a developer, I edit notes through one typed `board-model` API, so that all co
 - `moveNote(doc, id, x, y)` and `setNoteText(doc, id, text)` change one note in one transaction.
 - `listNotes(doc)` returns plain note objects sorted by id.
 - Each function rejects non-finite numbers, text over 2,000 characters, and unknown ids with a `BoardModelError`.
+- `createNote` rejects an id that already exists.
+- `setNoteText` writes only the changed part of the text, so concurrent edits merge.
+- `listNotes` cuts merged text to 2,000 characters.
 
 ## Acceptance Criteria
 - [ ] AC-1: Create and list
