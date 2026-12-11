@@ -12,6 +12,7 @@
 | [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host toolchain checks where no Docker daemon runs | accepted |
 | [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL owned by sync-server | accepted |
 | [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | Offline copy of each board in IndexedDB | accepted |
+| [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak and token checks in sync-server | proposed |
 
 ## Status key
 
