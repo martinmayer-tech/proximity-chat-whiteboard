@@ -107,3 +107,7 @@ Scope Lock complete. All four scenario paths captured.
 - RED: REQ-001 (test, 2026-12-11T00:14:06Z)
 - Done: REQ-001 test-writer (test, cheaper, high, 2026-12-11T00:14:06Z) (2026-12-11T00:14:06Z)
 - In progress: REQ-001 implementer (2026-12-11T00:14:06Z)
+- GREEN: REQ-001 (code, 2026-12-11T00:14:58Z)
+- Done: REQ-001 implementer (code, primary, medium, 2026-12-11T00:14:58Z)
+- Tests run: REQ-001: src/board-model/test/test-req-001-board-schema.test.ts (2026-12-11T00:14:58Z)
+- In progress: REQ-001 refactor (2026-12-11T00:14:58Z)
