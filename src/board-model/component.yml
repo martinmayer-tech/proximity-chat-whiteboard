@@ -1,17 +1,18 @@
 # RAVINTIO Component Manifest
 id: "board-model"
 name: "Board Model"
-feature: "0000001-shared-canvas-skeleton"
-version: "0.1.0"
+feature: "0000004-live-named-cursors"
+version: "0.4.0"
 status: "active"
 type: "component-pack"
 domain: "board"
-summary: "Defines the board's Yjs schema and the typed functions that read and write it."
+summary: "Defines the board's Yjs schema, the presence schema, and the typed functions that read and write them."
 systemContext: "A library that canvas-web and sync-server import, so every component agrees on the canvas schema."
 
 responsibilities:
   - "Define the notes root and the note shape"
   - "Validate note input and reject invalid values"
+  - "Define the presence schema, its checks, and the user colour rule"
 
 exceptions:
     - "Store or transmit documents"
@@ -47,9 +48,12 @@ contract:
     - name: "listNotes"
       type: "function"
       description: "Plain note objects sorted by id"
+    - name: "parseCursor, stampPresence, readPresence, colourForUser"
+      type: "function"
+      description: "Check, stamp, and read cursor presence for Yjs awareness (ADR-0008)"
   consumedBy:
     - "canvas-web"
-    - "sync-server (tests only)"
+    - "sync-server"
   consumes: []
   breakingChangePolicy: "requires-adr"
 
@@ -64,10 +68,11 @@ scope:
   inScope:
   - "Define the notes root and the note shape"
   - "Validate note input and reject invalid values"
+  - "Define the presence schema, its checks, and the user colour rule"
   outOfScope:
-    - "Sign-in, cursors, voice, and note deletion"
-  deferred:
-    - "Durable storage in 0000002-board-persistence"
+    - "Sign-in, voice, and note deletion"
+    - "Sending or storing presence"
+  deferred: []
 
 risk:
   level: "medium"
@@ -75,22 +80,23 @@ risk:
 
 quality:
   testCoverage:
-    unit: 21
+    unit: 29
     integration: 0
     e2e: 0
   techDebt: []
   quirks:
     - "setNoteText writes only the changed middle part, so concurrent edits merge"
     - "listNotes cuts merged text to 2,000 characters"
+    - "stampPresence drops every field but user and cursor, so each new presence field needs a schema change"
 
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "greenfield"
-  domainKnowledgePath: "plan/_archive/0000001-shared-canvas-skeleton-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000004-live-named-cursors-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T00:24:27Z"
+  updatedAt: "2026-12-11T03:13:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

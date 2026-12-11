@@ -1,6 +1,6 @@
 ---
 title: "Board model quirks"
-summary: "Two behaviours of board-model that callers and tests depend on."
+summary: "Behaviours of board-model that callers and tests depend on."
 ---
 # Quirks
 
@@ -11,3 +11,11 @@ summary: "Two behaviours of board-model that callers and tests depend on."
 ## listNotes cuts merged text to 2,000 characters
 
 Concurrent inserts can push a stored text past 2,000 characters. `listNotes` returns the first 2,000 characters and keeps the note. The stored text keeps its full length.
+
+## stampPresence keeps two fields only
+
+`stampPresence` returns `user` and `cursor` and drops every other field. sync-server relays only that result, so each new presence field needs a schema change here.
+
+## Colours can repeat
+
+`colourForUser` maps every id onto 12 colours. Two people on one board can share a colour. Their name labels still differ.

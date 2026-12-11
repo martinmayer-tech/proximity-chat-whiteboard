@@ -11,5 +11,6 @@ The component risk level is medium.
 | ID | Description | Likelihood | Impact | Mitigation | Status |
 |----|-------------|------------|--------|-----------|--------|
 | R-005 | A client writes malformed notes into the shared map | medium | low | `listNotes` validates each note and skips malformed ones | open |
+| P4-R-001 | A client claims another person's name on its cursor | medium | high | `stampPresence` sets the user from the connection, not the client | open |
 
 The write functions do not guard against direct writes to the Yjs map. The reader handles that case.

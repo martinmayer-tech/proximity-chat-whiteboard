@@ -7,7 +7,7 @@
 | Method | Path | Component | Description | Auth |
 |--------|------|-----------|-------------|------|
 | GET | `/healthz` | `sync-server` | Returns `ok` while the server runs | none |
-| WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for document names `board:{id}`. Refuses a browser `Origin` outside the allowed list | Keycloak access token with audience `sync-server` |
+| WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for document names `board:{id}`. Refuses a browser `Origin` outside the allowed list. Carries cursor presence as Yjs awareness, stamped with the connection user | Keycloak access token with audience `sync-server` |
 | SQL | `board_documents` table | `sync-server` | Stored board state. Only `sync-server` reads or writes it | private network only |
 
 ## Versioning strategy

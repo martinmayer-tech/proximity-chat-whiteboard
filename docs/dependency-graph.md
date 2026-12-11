@@ -11,6 +11,6 @@ flowchart TD
 ```
 
 - `board-model` depends on no other component.
-- `sync-server` imports `board-model` and connects to PostgreSQL 16 at run time.
-- `canvas-web` imports `board-model` and connects to `sync-server` at run time. It signs people in at Keycloak.
+- `sync-server` imports `board-model` presence functions to stamp each awareness state. It connects to PostgreSQL 16 at run time.
+- `canvas-web` imports `board-model` for notes and to read presence. It connects to `sync-server` at run time. It signs people in at Keycloak.
 - `sync-server` fetches the realm keys from Keycloak at run time.

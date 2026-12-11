@@ -1,6 +1,6 @@
 ---
 title: "Interface contract - canvas-web"
-summary: "Inputs, outputs, test identifiers, and the test hook that canvas-web exposes."
+summary: "Inputs, outputs, cursors, test identifiers, and the test hook that canvas-web exposes."
 ---
 # Interface contract
 
@@ -30,6 +30,15 @@ A `hashchange` event remounts the board with the new name.
 
 canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a Yjs document with sync-server and sends the access token.
 
+## Cursors
+
+- canvas-web sends its pointer in world units as the awareness field `cursor`, at most once per 50 ms (20 per second).
+- It sends `null` on `pointerleave`. The last move before a pause always goes out.
+- It draws each remote cursor as a DOM element `.remote-cursor` in the overlay. It never draws its own.
+- The label shows the stamped name as text content only. The arrow and label take the stamped colour.
+- Cursors ignore pointer events, so they never block a click on a note.
+- A camera change or an awareness change redraws the cursors.
+
 ## Test identifiers
 
 | `data-testid` | Element | Shown when |
@@ -41,6 +50,7 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 | `sign-in` | **Sign in** button | Sign-in is on and the person has no session |
 | `user-name` | The signed-in person's name | The person has a session |
 | `sign-out` | **Sign out** button | The person has a session |
+| `remote-cursor` | Arrow and name label of another person | A peer has a cursor on the board |
 
 ## Test hook: `window.__board`
 
@@ -49,3 +59,4 @@ canvas-web sets `window.__board` after it creates the PixiJS view. It removes th
 - `listNotes()` returns the notes from board-model.
 - `camera()` returns the camera as `{ x, y, zoom }`.
 - `setNoteText(id, text)` writes the note text through board-model.
+- `remoteCursors()` returns each drawn remote cursor as `{ name, colour, x, y }` in world units.

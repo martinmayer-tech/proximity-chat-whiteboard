@@ -1,12 +1,12 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000003-oidc-sign-in"
-version: "0.3.0"
+feature: "0000004-live-named-cursors"
+version: "0.4.0"
 status: "active"
 type: "microservice"
 domain: "board"
-summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket and stores it in PostgreSQL."
+summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket, stamps cursor presence, and stores boards in PostgreSQL."
 systemContext: "The single server that every browser connects to. It owns each board document."
 
 responsibilities:
@@ -15,6 +15,7 @@ responsibilities:
   - "Serve a health endpoint and JSON logs"
   - "Store each board in PostgreSQL and apply its migrations"
   - "Check the access token of each connection"
+  - "Stamp each awareness state with the connection user and drop bad states"
 
 exceptions:
     - "Render the board"
@@ -46,6 +47,9 @@ contract:
     - name: "ws://host:1234"
       type: "websocket"
       description: "Hocuspocus protocol for document names board:{id}"
+    - name: "awareness"
+      type: "websocket"
+      description: "Yjs awareness states with user and cursor, stamped and relayed to peers (ADR-0008)"
     - name: "DATABASE_URL"
       type: "env"
       description: "PostgreSQL connection string. Unset means memory mode"
@@ -77,8 +81,10 @@ scope:
   - "Serve a health endpoint and JSON logs"
   - "Store each board in PostgreSQL and apply its migrations"
   - "Check the access token of each connection"
+  - "Stamp each awareness state with the connection user and drop bad states"
   outOfScope:
-    - "Cursors, voice, and note deletion"
+    - "Voice and note deletion"
+    - "Storing presence or a rate cap per connection"
     - "Roles, board permissions, and agent tokens"
     - "Backups and document history"
   deferred:
@@ -91,7 +97,7 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 24
+    integration: 30
     e2e: 0
   techDebt: []
   quirks:
@@ -101,15 +107,17 @@ quality:
     - "PostgreSQL integration tests skip unless TEST_DATABASE_URL is set. CI sets it."
     - "No OIDC_ISSUER and no AUTH_DISABLED=true stops startup."
     - "Hocuspocus checks the token once per connection. An open socket outlives token expiry."
+    - "AUTH_DISABLED=true wins over OIDC_ISSUER."
+    - "Each connection binds the first awareness client id it sends. States for other ids get dropped."
 
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "existing"
-  domainKnowledgePath: "plan/_archive/0000003-oidc-sign-in-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000004-live-named-cursors-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T01:49:00Z"
+  updatedAt: "2026-12-11T03:13:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

@@ -6,11 +6,12 @@ summary: "States what sync-server does and what it does not do."
 
 `sync-server` hosts one Yjs document for each board. It runs a Hocuspocus WebSocket server, so every browser that opens a board shares the same document.
 
-The server checks each board name and each access token before it accepts a client. It stores each board in PostgreSQL. It also serves a health endpoint and writes JSON logs.
+The server checks each board name and each access token before it accepts a client. It stamps each cursor presence state with the connection user, so nobody can pose as another person. It stores each board in PostgreSQL. It also serves a health endpoint and writes JSON logs.
 
 ## Not responsible for
 
 - Rendering the board. `canvas-web` renders it.
 - Writing notes on its own. Clients write notes through `board-model` functions.
 - Signing people in. Keycloak and `canvas-web` do that, and the server only checks the token.
-- Cursors, voice, and note deletion.
+- Drawing cursors. `canvas-web` draws them.
+- Voice and note deletion.

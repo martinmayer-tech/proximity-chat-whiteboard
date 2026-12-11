@@ -1,12 +1,12 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000003-oidc-sign-in"
-version: "0.3.0"
+feature: "0000004-live-named-cursors"
+version: "0.4.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
-summary: "Signs people in, renders the board with PixiJS, and edits notes through board-model."
+summary: "Signs people in, renders the board with PixiJS, edits notes through board-model, and draws remote cursors."
 systemContext: "The browser app that people use. It replicates each board from sync-server."
 
 responsibilities:
@@ -14,6 +14,7 @@ responsibilities:
   - "Add, edit, and move notes"
   - "Show the connection state"
   - "Sign people in and out through Keycloak"
+  - "Send the local cursor and draw named remote cursors"
 
 exceptions:
     - "Own board data"
@@ -49,6 +50,9 @@ contract:
     - name: "Hocuspocus provider"
       type: "websocket"
       description: "Syncs the board replica"
+    - name: "awareness field cursor"
+      type: "websocket"
+      description: "The local cursor in world units or null, at most 20 updates per second"
   consumedBy: []
   consumes: ["board-model", "sync-server"]
   breakingChangePolicy: "requires-adr"
@@ -68,8 +72,10 @@ scope:
   - "Show the connection state"
   - "Keep an offline copy of each board in IndexedDB"
   - "Sign people in and out through Keycloak"
+  - "Send the local cursor and draw named remote cursors"
   outOfScope:
-    - "Cursors, voice, and note deletion"
+    - "Voice and note deletion"
+    - "Avatars, selection highlights, and follow mode"
     - "Password reset, roles, and board permissions"
     - "Offline page load while the web server is down"
   deferred: []
@@ -80,9 +86,9 @@ risk:
 
 quality:
   testCoverage:
-    unit: 13
+    unit: 16
     integration: 0
-    e2e: 8
+    e2e: 12
   techDebt:
     - "Bundle is about 620 kB because PixiJS is not code-split"
     - "Board view has no unit tests and relies on the Playwright suite"
@@ -93,15 +99,16 @@ quality:
     - "No React StrictMode, to avoid a double Pixi init"
     - "The offline copy keeps each opened board in IndexedDB with no expiry"
     - "OIDC settings come from the build. An image built with no authority skips sign-in"
+    - "Remote cursors are DOM elements in the overlay, not PixiJS sprites"
 
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "greenfield"
-  domainKnowledgePath: "plan/_archive/0000003-oidc-sign-in-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000004-live-named-cursors-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T01:49:00Z"
+  updatedAt: "2026-12-11T03:13:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"
