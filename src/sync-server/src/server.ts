@@ -4,6 +4,7 @@ import pino from "pino";
 
 const BOARD_NAME_PATTERN = /^board:[a-z0-9-]{1,64}$/;
 const LOG_NAME_LIMIT = 70;
+const HEALTH_PATH = "/healthz";
 
 export interface SyncServerOptions {
   port: number;
@@ -24,7 +25,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     quiet: true,
     stopOnSignals: false,
     async onRequest({ request, response }) {
-      if (request.method === "GET" && request.url === "/healthz") {
+      if (request.method === "GET" && request.url === HEALTH_PATH) {
         response.writeHead(200, { "Content-Type": "text/plain" });
         response.end("ok");
         // Hocuspocus treats a falsy rejection as "response sent".
