@@ -60,7 +60,7 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 Each remote voice plays from its peer's cursor, relative to the person's own cursor (ADR-0010). `src/spatial.ts` holds the mapping.
 
 - `audioPosition` maps world x to audio x and world y to audio z. Audio y stays 0. A cursor higher on the board sounds ahead.
-- `REF_DISTANCE` is 300 world units. `distanceGain(d)` returns `300 / max(d, 300)`, the Web Audio `inverse` model with rolloff 1.
+- `REF_DISTANCE` is 300 world units. `distanceGain(d)` returns `300 / max(d, 300)`. This matches the Web Audio `inverse` model with rolloff 1.
 - `listenerPosition` picks the own cursor, else the last own cursor, else the world point under the view centre. The page sets the view centre from the camera.
 - **Join voice** makes one `AudioContext` with a master gain. A channel splitter feeds one analyser per ear.
 - Each remote stream feeds a `MediaStreamAudioSourceNode` into an HRTF `PannerNode`, then the master gain. The panner uses the `inverse` model, `refDistance` 300, and rolloff 1.
@@ -109,4 +109,4 @@ canvas-web sets `window.__voice` when the board mounts. It removes the hook on u
 - `muted()` returns the mute flag.
 - `peers()` returns a promise of one entry per peer connection. Each entry holds the client id, connection state, audio bytes sent and received, and received audio energy.
 - `spatial()` returns the listener and each peer's panner target in audio units, as `{ listener: { x, y, z }, peers: [{ clientId, x, y, z }] }`.
-- `levels()` returns `{ left, right, total }` in dB. `left` and `right` hold each ear's output level from 2 to 8 kHz, where the head shadows sound. `total` holds both ears across all frequencies. Out of voice, each reads -150.
+- `levels()` returns `{ left, right, total }` in dB. `left` and `right` hold each ear's output level from 2 to 8 kHz, where the head shadows sound. `total` holds both ears across all frequencies. Without an audio graph, as out of voice, each reads -150.

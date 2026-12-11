@@ -18,11 +18,11 @@ The north star asks that each voice come from the direction of its cursor, at a 
 ## Decision
 
 - `canvas-web` makes one `AudioContext` per page on the join click.
-- Each remote stream feeds its own `PannerNode` with HRTF panning and the `inverse` distance model, with `refDistance` 300 world units and `rolloffFactor` 1.
+- Each remote stream feeds its own `PannerNode` with HRTF panning. The panner uses the `inverse` distance model, `refDistance` 300 world units, and `rolloffFactor` 1.
 - The listener stands at the person's own cursor. After a pointer leave it keeps the last position. Before any cursor it stands at the view centre.
 - World x maps to audio x and world y to audio z. Zoom and pan change nothing, because positions stay in world units.
 - Each position change ramps with `setTargetAtTime` over a 50 ms time constant.
-- The audio element stays muted beside the graph, because Chromium plays no remote stream through Web Audio without one.
+- Each remote audio element stays attached and muted. Chromium plays a remote stream through Web Audio only while a media element holds it.
 - The join click makes one HRTF panner at once, so the browser loads its HRTF data before the first voice arrives.
 - A panner moves only when its target changes. Each move holds the current value, then glides to the target.
 
