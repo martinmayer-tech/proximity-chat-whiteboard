@@ -124,3 +124,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Docs edit pass: one subagent cycle made 8 edits in 4 files, and prose-check exits 0. (2026-12-11T04:42:58Z)
