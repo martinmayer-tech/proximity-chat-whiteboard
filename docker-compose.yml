@@ -1,4 +1,20 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      # Trust auth on the private Compose network keeps passwords out of the repo (ADR-0005).
+      # The service publishes no host port.
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: boards
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "boards"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   sync-server:
     build:
       context: .
@@ -6,6 +22,7 @@ services:
     environment:
       PORT: "1234"
       HOST: "0.0.0.0"
+      DATABASE_URL: postgres://postgres@postgres:5432/boards
     ports:
       - "127.0.0.1:1234:1234"
     healthcheck:
@@ -13,6 +30,9 @@ services:
       interval: 5s
       timeout: 3s
       retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
   canvas-web:
@@ -25,3 +45,6 @@ services:
       sync-server:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  pgdata:
