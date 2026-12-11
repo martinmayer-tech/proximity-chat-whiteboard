@@ -3,6 +3,7 @@ import { Server } from "@hocuspocus/server";
 import type { Logger } from "pino";
 import pino from "pino";
 import { createTokenCheck, type AuthSettings, type ConnectionUser } from "./auth.ts";
+import { createPresenceStamp } from "./presence.ts";
 import type { BoardStore } from "./storage.ts";
 
 const BOARD_NAME_PATTERN = /^board:[a-z0-9-]{1,64}$/;
@@ -39,6 +40,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const store = options.store;
   const checkToken = createTokenCheck(options.auth);
   const allowedOrigins = new Set(options.allowedOrigins ?? DEFAULT_ALLOWED_ORIGINS);
+  const stampPresence = createPresenceStamp(logger);
   const hocuspocus = new Server({
     port: options.port,
     address: options.host ?? "127.0.0.1",
@@ -80,6 +82,9 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         logger.warn({ reason: "unauthorised" }, "refused");
         throw { reason: "unauthorised" };
       }
+    },
+    async beforeHandleAwareness({ connection, context, documentName, states, removedClients }) {
+      stampPresence({ connection, context, documentName, states, removedClients });
     },
     async connected({ documentName, socketId, context }) {
       const user = (context as { user?: ConnectionUser }).user;

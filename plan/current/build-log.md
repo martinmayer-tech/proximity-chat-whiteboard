@@ -89,3 +89,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-11T03:07:29Z)
 - Tests run: REQ-001: src/board-model/test/test-req-001-presence-schema.test.ts and the board schema test, 28 passed (2026-12-11T03:07:29Z)
 - Done: REQ-001 (code, inline, none, 2026-12-11T03:07:29Z)
+- RED: REQ-002 (2026-12-11T03:08:14Z)
+- GREEN: REQ-002 (2026-12-11T03:08:36Z)
+- Tests run: REQ-002: src/sync-server/test/test-req-002-stamped-presence.test.ts and the 7 other sync-server test files, 30 passed (2026-12-11T03:08:39Z)
+- Done: REQ-002 (code, inline, none, 2026-12-11T03:08:39Z)
