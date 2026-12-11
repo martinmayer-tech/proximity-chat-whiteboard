@@ -13,7 +13,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | Order | Feature id | Title | Outcome towards the north star | Status | PR |
 |-------|-----------|-------|-------------------------------|--------|----|
 | 1 | 0000001-shared-canvas-skeleton | Shared infinite canvas | Two browsers pan, zoom, and add notes on one live board through `sync-server`. Docker Compose and CI run it. | shipped | [#1](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/1) |
-| 2 | 0000002-board-persistence | Board persistence | A board survives a server restart in PostgreSQL and loads offline from y-indexeddb. | planned | - |
+| 2 | 0000002-board-persistence | Board persistence | A board survives a server restart in PostgreSQL and loads offline from y-indexeddb. | active | - |
 | 3 | 0000003-oidc-sign-in | Sign-in | People sign in through OpenID Connect, and `sync-server` knows who each connection belongs to. | planned | - |
 | 4 | 0000004-live-named-cursors | Live named cursors | Each person sees the others' cursors with a name and colour, so people in one area can identify each other. | planned | - |
 | 5 | 0000005-voice-chat-mesh | Voice chat | People on one board can talk to each other over WebRTC, with signalling on the Hocuspocus connection. | planned | - |
@@ -27,3 +27,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-11T00:05:13Z: roadmap written from the north star.
 - 2026-12-11T00:05:25Z: 0000001-shared-canvas-skeleton set to active (first planned row).
 - 2026-12-11T00:59:38Z: 0000001-shared-canvas-skeleton set to shipped (PR 1 squashed into main).
+- 2026-12-11T00:59:54Z: 0000002-board-persistence set to active (first planned row).
