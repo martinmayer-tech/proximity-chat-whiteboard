@@ -81,7 +81,7 @@ flowchart LR
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U1 durable boards | none | src/sync-server/src/, src/sync-server/test/, src/sync-server/migrations/, src/sync-server/package.json | 1 | none | pnpm-lock.yaml |
+| U1 durable boards | none | src/sync-server/src/, src/sync-server/test/, src/sync-server/migrations/, src/sync-server/package.json | 1 | The offline merge and the stack need its storage | pnpm-lock.yaml |
 | U2 offline copy | U1 durable boards | src/canvas-web/src/, src/canvas-web/e2e/, src/canvas-web/package.json | 2 | It shares the lock file and port 1234 with U1 | pnpm-lock.yaml, port:1234, port:5173 |
 | U3 stack storage | U1 durable boards | docker-compose.yml, .github/workflows/app-ci.yml | 2 | none | none |
 | U4 living docs | U2 offline copy, U3 stack storage | src/*/docs/, src/*/component.yml, docs/, product.yml | 3 | It describes what the units built | none |
