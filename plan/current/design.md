@@ -50,12 +50,12 @@
 - pnpm-lock.yaml
 
 ## Scope
-- In: the presence schema and colour rule, stamped presence in `sync-server`, live named cursors in `canvas-web`, and the `sync-server` doc fixes from backlog 0000017.
+- In: the presence schema and colour rule, stamped presence, and live named cursors. Also the `sync-server` doc fixes from backlog 0000017.
 - Out: voice, proximity ranges, positional audio, avatars, selection highlights, and follow mode.
 - Deferred: nothing.
 
 ## Assumptions
-- In: the presence schema and colour rule, stamped presence, and live named cursors. Also the `sync-server` doc fixes from backlog 0000017.
+- Hocuspocus 4.10 runs `beforeHandleAwareness` before peers see an update - impact if wrong: a client could spoof a name.
 - Playwright can open two browser contexts against one board in CI - impact if wrong: the two-person test runs in two pages of one context.
 
 ## Risks
