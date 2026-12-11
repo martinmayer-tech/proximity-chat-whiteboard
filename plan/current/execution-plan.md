@@ -69,23 +69,23 @@ The remote has no `main`. Every file below is new on the session branch.
 
 | File | Commit read | Unit |
 |------|-------------|------|
-| package.json, pnpm-workspace.yaml, tsconfig.base.json, .npmrc, pnpm-lock.yaml | new | U1 |
+| package.json, pnpm-workspace.yaml, tsconfig.base.json, pnpm-lock.yaml | new | U1 |
 | .gitignore | 325f456 local | U1 |
 | src/board-model/ | new | U2 |
 | src/sync-server/ | new | U3 |
 | src/canvas-web/ | new | U4 |
-| docker-compose.yml, .dockerignore, .github/workflows/app-ci.yml, src/canvas-web/e2e/ | new | U5 |
+| docker-compose.yml, src/*/Dockerfile, .github/workflows/app-ci.yml, src/canvas-web/e2e/ | new | U5 |
 | docs/about.md, docs/architecture-overview.md | new | U6 |
 
 ## Concurrency plan
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U1 workspace | none | package.json, pnpm-workspace.yaml, tsconfig.base.json, .npmrc, .gitignore, pnpm-lock.yaml, src/*/package.json | 1 | Every package depends on the workspace and the lock file | pnpm-lock.yaml |
+| U1 workspace | none | package.json, pnpm-workspace.yaml, tsconfig.base.json, .gitignore, pnpm-lock.yaml, src/*/package.json, src/*/tsconfig.json | 1 | Every package depends on the workspace and the lock file | pnpm-lock.yaml |
 | U2 board-model | U1 workspace | src/board-model/src/ | 2 | sync-server and canvas-web import it | none |
 | U3 sync-server | U2 board-model | src/sync-server/src/, src/sync-server/test/ | 3 | none | none |
 | U4 canvas-web | U2 board-model | src/canvas-web/src/, src/canvas-web/index.html | 3 | none | none |
-| U5 run-and-ci | U3 sync-server, U4 canvas-web | docker-compose.yml, .dockerignore, src/*/Dockerfile, .github/workflows/app-ci.yml, src/canvas-web/e2e/ | 4 | It runs the whole stack | port:1234, port:5173 |
+| U5 run-and-ci | U3 sync-server, U4 canvas-web | docker-compose.yml, src/*/Dockerfile, src/*/Dockerfile.dockerignore, .github/workflows/app-ci.yml, src/canvas-web/e2e/ | 4 | It runs the whole stack | port:1234, port:5173 |
 | U6 living docs | U5 run-and-ci | docs/about.md, docs/architecture-overview.md, docs/manifest/ | 5 | It describes what the units built | none |
 
 ## Assumptions

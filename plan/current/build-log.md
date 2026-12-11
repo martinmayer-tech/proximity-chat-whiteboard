@@ -137,3 +137,7 @@ Scope Lock complete. All four scenario paths captured.
 - Improve: REQ-003: cycle 1: redundant editor closed flag, stale grid on resize, multi-pointer drags: removed flag, renderer resize event, pointer id filter: suite pass (2026-12-11T00:22:05Z)
 - Tests run: REQ-004: src/canvas-web/e2e/test-req-004-live-notes.spec.ts (sync p95 191 ms) (2026-12-11T00:22:05Z)
 - Done: REQ-004 e2e (test, inline, none, 2026-12-11T00:22:05Z)
+- RED: REQ-005 (config, 2026-12-11T00:22:12Z)
+- GREEN: REQ-005 (config, 2026-12-11T00:22:49Z)
+- Tests run: REQ-005: docker compose config, sync-server image steps rehearsed in scratch (healthz ok), canvas-web image build rehearsed in scratch (2026-12-11T00:22:49Z)
+- Done: REQ-005 (config, inline, none, 2026-12-11T00:22:49Z)

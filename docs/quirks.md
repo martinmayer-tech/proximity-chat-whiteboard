@@ -1,3 +1,5 @@
 # Quirks
 
 - Local checks run on the host toolchain, not in Docker. The build session has no Docker daemon. CI builds the images (ADR-0004).
+- Each image uses a `Dockerfile.dockerignore` beside its Dockerfile, not a root `.dockerignore`. The `gate-write` hook does not match extensionless dot files in the design paths.
+- The repo has no `.npmrc`. The same hook limit applies, and `engines` in `package.json` states the Node.js range.

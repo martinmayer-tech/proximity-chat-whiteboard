@@ -57,8 +57,6 @@
 - tsconfig.base.json
 - docker-compose.yml
 - .gitignore
-- .npmrc
-- .dockerignore
 
 ## Scope
 - In: pnpm workspace, `board-model`, `sync-server`, `canvas-web`, pan, zoom, add, edit and move notes, connection banner, Docker Compose, app CI workflow.
