@@ -19,7 +19,7 @@ const logLines: string[] = [];
 
 async function startServer(): Promise<SyncServer> {
   const sink = { write: (line: string) => void logLines.push(line) };
-  const server = createSyncServer({ port: 0, logger: pino({ level: "info" }, sink) });
+  const server = createSyncServer({ port: 0, logger: pino({ level: "info" }, sink), auth: { disabled: true } });
   servers.push(server);
   await server.listen();
   return server;

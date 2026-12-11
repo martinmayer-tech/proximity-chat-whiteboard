@@ -23,6 +23,7 @@ async function outcome(origin: string | undefined): Promise<"synced" | "refused"
   const server = createSyncServer({
     port: 0,
     allowedOrigins: ["http://127.0.0.1:5173"],
+    auth: { disabled: true },
     logger: pino({ level: "silent" }),
   });
   await server.listen();

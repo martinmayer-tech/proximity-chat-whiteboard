@@ -2,6 +2,7 @@ import { Database } from "@hocuspocus/extension-database";
 import { Server } from "@hocuspocus/server";
 import type { Logger } from "pino";
 import pino from "pino";
+import { createTokenCheck, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import type { BoardStore } from "./storage.ts";
 
 const BOARD_NAME_PATTERN = /^board:[a-z0-9-]{1,64}$/;
@@ -15,6 +16,8 @@ export interface SyncServerOptions {
   /** Browser origins that may connect. A client with no Origin header, such as a server tool, may connect. */
   allowedOrigins?: readonly string[];
   logger?: Logger;
+  /** Token checks, or `{ disabled: true }`. Required, so no caller opens boards by accident. */
+  auth: AuthSettings;
   /** PostgreSQL board store. Without one, boards live only in memory. */
   store?: BoardStore;
 }
@@ -34,6 +37,7 @@ export interface SyncServer {
 export function createSyncServer(options: SyncServerOptions): SyncServer {
   const logger = options.logger ?? pino();
   const store = options.store;
+  const checkToken = createTokenCheck(options.auth);
   const allowedOrigins = new Set(options.allowedOrigins ?? DEFAULT_ALLOWED_ORIGINS);
   const hocuspocus = new Server({
     port: options.port,
@@ -59,7 +63,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         throw undefined;
       }
     },
-    async onAuthenticate({ documentName, requestHeaders }) {
+    async onAuthenticate({ documentName, requestHeaders, token }): Promise<{ user: ConnectionUser }> {
       const origin = requestHeaders.get("origin");
       if (origin !== null && !allowedOrigins.has(origin)) {
         logger.warn({ origin: origin.slice(0, LOG_NAME_LIMIT) }, "refused");
@@ -69,9 +73,17 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         logger.warn({ documentName: documentName.slice(0, LOG_NAME_LIMIT) }, "refused");
         throw { reason: "invalid-board-name" };
       }
+      try {
+        // Runs before the document loads, so a refused client never reaches it.
+        return { user: await checkToken(token) };
+      } catch {
+        logger.warn({ reason: "unauthorised" }, "refused");
+        throw { reason: "unauthorised" };
+      }
     },
-    async connected({ documentName, socketId }) {
-      logger.info({ documentName, socketId }, "connect");
+    async connected({ documentName, socketId, context }) {
+      const user = (context as { user?: ConnectionUser }).user;
+      logger.info({ documentName, socketId, userId: user?.userId }, "connect");
     },
     async onDisconnect({ documentName, socketId, clientsCount }) {
       logger.info({ documentName, socketId, clientsCount }, "disconnect");

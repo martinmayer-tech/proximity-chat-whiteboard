@@ -13,7 +13,7 @@ describe("req-002-sync-server: error log", () => {
     if (address === null || typeof address === "string") throw new Error("no port");
 
     const child = spawn(process.execPath, ["--experimental-strip-types", MAIN], {
-      env: { ...process.env, PORT: String(address.port) },
+      env: { ...process.env, PORT: String(address.port), AUTH_DISABLED: "true" },
     });
     let output = "";
     child.stdout.on("data", (chunk: Buffer) => (output += chunk.toString()));

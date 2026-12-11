@@ -43,7 +43,7 @@ async function freshDatabase(): Promise<string> {
 async function startServer(url: string): Promise<SyncServer> {
   const store = await openBoardStore(url, silent);
   stores.push(store);
-  const server = createSyncServer({ port: 0, logger: silent, store });
+  const server = createSyncServer({ port: 0, logger: silent, store, auth: { disabled: true } });
   servers.push(server);
   await server.listen();
   return server;
@@ -127,7 +127,7 @@ describe.skipIf(ADMIN_URL === undefined)("req-001-durable-boards: boards in Post
 
   it("AC-3: an unreachable database logs an error and exits 1", async () => {
     const child = spawn(process.execPath, ["--experimental-strip-types", MAIN], {
-      env: { ...process.env, PORT: "0", DATABASE_URL: "postgres://postgres@127.0.0.1:1/none" },
+      env: { ...process.env, PORT: "0", AUTH_DISABLED: "true", DATABASE_URL: "postgres://postgres@127.0.0.1:1/none" },
     });
     let output = "";
     child.stdout.on("data", (chunk: Buffer) => (output += chunk.toString()));
