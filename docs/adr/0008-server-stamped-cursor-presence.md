@@ -1,7 +1,7 @@
 ---
 title: "ADR 0008: Cursor presence on Yjs awareness, stamped by sync-server"
 summary: "Cursors travel as Yjs awareness. sync-server sets the user on each state and drops bad states."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.4.0"
 ---

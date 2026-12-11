@@ -13,7 +13,7 @@
 | [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL owned by sync-server | accepted |
 | [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | Offline copy of each board in IndexedDB | accepted |
 | [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak and token checks in sync-server | accepted |
-| [ADR-0008](adr/0008-server-stamped-cursor-presence.md) | Cursor presence on Yjs awareness, stamped by sync-server | proposed |
+| [ADR-0008](adr/0008-server-stamped-cursor-presence.md) | Cursor presence on Yjs awareness, stamped by sync-server | accepted |
 
 ## Status key
 
