@@ -61,11 +61,41 @@ Scope Lock complete. All four scenario paths captured.
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T00:07:47Z` |
+| End | `2026-12-11T00:10:26Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `159` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Version: yjs 13.6.33 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: @hocuspocus/server 4.10.0 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: @hocuspocus/provider 4.10.0 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: pixi.js 8.23.0 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: react 19.3.1 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: react-dom 19.3.1 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: vite 8.4.2 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: @vitejs/plugin-react 6.3.1 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: vitest 5.1.2 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: @playwright/test 1.66.0 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:25Z)
+- Version: zod 4.6.7 latest at registry.npmjs.org (2026-12-11T00:10:25Z) (2026-12-11T00:10:26Z)
+- Version: typescript 5.9.3, latest 5.x. The latest stable is 7.0.2. ADR-0002 records the hold (2026-12-11T00:10:25Z) (2026-12-11T00:10:26Z)
+- Version: @types/node 22.x to match the Node.js 22 runtime. The latest is 26.6.12 (2026-12-11T00:10:25Z) (2026-12-11T00:10:26Z)
+- Consistency check: clean (2026-12-11T00:10:25Z) (2026-12-11T00:10:26Z)
+- Complete: P1 (2026-12-11T00:10:26Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T00:10:26Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-plan |
+| Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
