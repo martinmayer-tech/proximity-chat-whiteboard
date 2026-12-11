@@ -100,6 +100,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-11T04:58:29Z)
 - Tests run: REQ-003: e2e/test-req-003-range-mesh.spec.ts, e2e/test-req-002-positional-voices.spec.ts, e2e/test-req-003-voice-mesh.spec.ts (11 passed), canvas-web unit (27 passed) (2026-12-11T04:58:29Z)
 - Done: REQ-003 (code, inline, none, 2026-12-11T04:58:29Z)
+- RED: U4 living docs (2026-12-11T04:58:29Z)
 - GREEN: U4 living docs (2026-12-11T05:02:02Z)
 - Done: U4 living docs (content, subagent, none, 2026-12-11T05:02:02Z)
 - Tests run: full suite: 123 passed, 0 failed (36 board-model, 27 canvas-web unit, 35 sync-server, 22 e2e, 3 sign-in) (2026-12-11T05:03:34Z)
@@ -127,12 +128,31 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T05:07:37Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T05:07:51Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `14` |
 | Model tier | primary |
 | Skills loaded | ravintio-ship |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Self-corrections: 0 (2026-12-11T05:07:51Z)
+- Complete: P4 (2026-12-11T05:07:51Z)
+
+---
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Total phases completed | `5` |
+| Total wall clock | `18` |
+| Total wall clock (s) | `1115` |
+| Total agents spawned | `2` |
+| Total MCP calls | `0` |
+| Phases using parallelism | `0` |
+| Primary tier agent calls | `2` |
+| Cheaper tier agent calls | `0` |
+| Self-corrections | `0` |
+| Phases skipped | `none` |
