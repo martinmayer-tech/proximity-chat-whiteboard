@@ -91,14 +91,14 @@ Scope Lock complete. All four scenario paths captured.
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T00:10:26Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T00:26:17Z` |
+| Wall clock | `15` |
+| Wall clock (s) | `951` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
-| Agents spawned | `0` |
+| Agents spawned | `12` |
 | MCP calls | `0` |
-| Parallel task batches | `0` |
+| Parallel task batches | `3` |
 | Notes | `none` |
 - RED: U1 workspace (config, 2026-12-11T00:12:39Z)
 - GREEN: U1 workspace (config, 2026-12-11T00:13:04Z)
@@ -154,3 +154,24 @@ Scope Lock complete. All four scenario paths captured.
 - GREEN: REQ-002 error log (code, 2026-12-11T00:25:13Z)
 - Tests run: REQ-002: src/sync-server/test/test-req-002-error-log.test.ts, src/sync-server/test/test-req-002-sync-server.test.ts (2026-12-11T00:25:13Z)
 - Done: REQ-002 error log (code, inline, none, 2026-12-11T00:25:13Z)
+- Done: U6 docs board-model (content, cheaper, low, 2026-12-11T00:25:28Z)
+- Done: U6 docs sync-server (content, cheaper, low, 2026-12-11T00:25:28Z)
+- Done: U6 docs canvas-web (content, cheaper, low, 2026-12-11T00:25:28Z)
+- Tests run: full suite: 46 passed, 0 failed (2026-12-11T00:26:17Z)
+- Baseline command set in product.yml: pnpm run typecheck, test, and e2e. Docs ship check ran against base 9622079, because origin/main does not exist. (2026-12-11T00:26:17Z)
+- Complete: P2 (2026-12-11T00:26:17Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T00:26:17Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
