@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "6 backlog entries across 4 themes."
+summary: "7 backlog entries across 4 themes."
 ---
 # Backlog index
 
@@ -22,6 +22,7 @@ summary: "6 backlog entries across 4 themes."
 
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
+| 0000017 | Sync-server docs for the auth flag order | high | open | 2026-12-11 |
 | 0000014 | Add ESLint to the workspace | medium | open | 2026-12-11 |
 | 0000013 | Unit tests for the board view | low | open | 2026-12-11 |
 

@@ -6,11 +6,13 @@ summary: "What canvas-web does for people and what it does not own."
 
 canvas-web is the browser app that people use to work on a board. It renders one board with PixiJS and edits its notes.
 
-canvas-web does three things:
+canvas-web does these things:
 
+- Signs people in and out through Keycloak, and shows the user's name.
 - Renders the board with pan and zoom on one full-window canvas.
 - Adds, edits, and moves notes.
 - Shows a banner while the sync connection is down.
+- Keeps an offline copy of each board in IndexedDB.
 
 canvas-web opens each board through a sync connection to sync-server. It keeps a local Yjs replica of the board. It writes note data only through board-model.
 

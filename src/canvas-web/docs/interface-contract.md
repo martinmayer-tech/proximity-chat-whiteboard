@@ -17,9 +17,18 @@ A `hashchange` event remounts the board with the new name.
 
 `VITE_SYNC_URL` sets the sync-server WebSocket URL. Vite reads it at build time. When it is unset, the URL defaults to `ws://{hostname}:1234`, where `hostname` is `location.hostname`.
 
+## Sign-in
+
+`VITE_OIDC_AUTHORITY` sets the realm URL, and `VITE_OIDC_CLIENT_ID` sets the client, default `canvas-web`. Vite reads both at build time. With no authority, the page skips sign-in.
+
+- oidc-client-ts runs the code flow with PKCE. Its redirect and sign-out return URL is the page origin.
+- The sign-in state keeps the board hash, so the person returns to the same board.
+- The session lives in session storage. oidc-client-ts renews the token in the background.
+- If sync-server refuses the token, the page drops the session and offers sign-in.
+
 ## Outputs
 
-canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a Yjs document with sync-server.
+canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a Yjs document with sync-server and sends the access token.
 
 ## Test identifiers
 
@@ -29,6 +38,9 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 | `note-editor` | Textarea over a note | A note is in edit mode |
 | `empty-hint` | Text "Double-click to add a note" | The board has no notes |
 | `connection-banner` | Text "Disconnected, retrying" | The provider is not connected |
+| `sign-in` | **Sign in** button | Sign-in is on and the person has no session |
+| `user-name` | The signed-in person's name | The person has a session |
+| `sign-out` | **Sign out** button | The person has a session |
 
 ## Test hook: `window.__board`
 

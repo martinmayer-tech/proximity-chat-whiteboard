@@ -15,7 +15,12 @@ interface ComposeService {
 
 function composeConfig(): { services: Record<string, ComposeService>; volumes?: Record<string, unknown> } | null {
   try {
-    const json = execFileSync("docker", ["compose", "config", "--format", "json"], { cwd: ROOT, encoding: "utf8" });
+    const json = execFileSync("docker", ["compose", "config", "--format", "json"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      // The Keycloak service needs an admin password. A placeholder renders the file.
+      env: { ...process.env, KEYCLOAK_ADMIN_PASSWORD: "placeholder" },
+    });
     return JSON.parse(json);
   } catch {
     return null;

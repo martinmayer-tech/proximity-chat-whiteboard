@@ -6,8 +6,11 @@ flowchart TD
     S[sync-server] --> M
     W -.->|WebSocket at run time| S
     S -.->|pg at run time| P[(PostgreSQL 16)]
+    W -.->|OIDC at run time| K[Keycloak 26.4]
+    S -.->|JWKS at run time| K
 ```
 
 - `board-model` depends on no other component.
 - `sync-server` imports `board-model` and connects to PostgreSQL 16 at run time.
-- `canvas-web` imports `board-model` and connects to `sync-server` at run time.
+- `canvas-web` imports `board-model` and connects to `sync-server` at run time. It signs people in at Keycloak.
+- `sync-server` fetches the realm keys from Keycloak at run time.

@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 5 test files and 17 tests. All 17 pass against PostgreSQL 16.15.
+Result: 7 test files and 24 tests. All 24 pass against PostgreSQL 16.15.
 
 | Test | Covers |
 |------|--------|
@@ -24,6 +24,11 @@ Result: 5 test files and 17 tests. All 17 pass against PostgreSQL 16.15.
 | REQ-001 AC-3 | An unreachable database logs an error, hides the URL, and exits 1 |
 | REQ-001 NFR-003 | A 500-note board loads to a new client within 1 s |
 | REQ-003 AC-1 | Compose runs `postgres` with volume `pgdata`, no host port, and a healthcheck |
+| 0000003 REQ-001 AC-1 | A valid token syncs, and the `connect` line holds `userId` but not the name |
+| 0000003 REQ-001 AC-2 | No token, an expired token, a forged token, and a wrong audience each get `unauthorised` |
+| 0000003 REQ-001 AC-3 | No issuer and no `AUTH_DISABLED` exits 1 |
+| 0000003 REQ-001 NFR-001 | A token check with cached keys adds under 50 ms |
+| 0000003 REQ-003 | The realm file holds a public PKCE client and no secrets. Compose runs Keycloak and refuses to start without an admin password |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 

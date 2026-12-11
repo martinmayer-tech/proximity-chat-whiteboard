@@ -10,7 +10,8 @@ canvas-web carries a medium risk level. The rows come from `plan/_archive/000000
 |---|---|---|---|---|---|
 | R-001 | PixiJS has no text field | high | medium | A DOM textarea sits over the note while it edits | open |
 | R-002 | End-to-end sync tests flake on timing | medium | medium | Playwright polling, with no fixed sleeps | open |
-| R-003 | Any client can open any valid board name | high | medium | Compose binds to 127.0.0.1. Sign-in arrives in 0000003-oidc-sign-in | accepted |
+| R-003 | Any client can open any valid board name | high | medium | 0000003 signs people in, and sync-server checks the token | mitigated |
 | R-005 | A client writes malformed notes into the shared map | medium | low | `listNotes` validates each note and skips malformed ones | open |
+| P3-R-006 | The sign-in redirect loses the board name | medium | medium | The OIDC state keeps the hash, and the callback restores it | mitigated |
 
 Assumption A-001 also applies. Headless Chromium renders WebGL through SwiftShader. If it does not, the end-to-end tests need the PixiJS canvas fallback.

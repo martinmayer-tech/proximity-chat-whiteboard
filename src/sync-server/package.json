@@ -12,6 +12,7 @@
     "@hocuspocus/extension-database": "4.10.0",
     "@hocuspocus/server": "4.10.0",
     "board-model": "workspace:*",
+    "jose": "6.3.1",
     "pg": "8.23.1",
     "pino": "10.4.0",
     "yjs": "13.6.33",

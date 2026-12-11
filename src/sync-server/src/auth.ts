@@ -1,0 +1,54 @@
+import { createRemoteJWKSet, jwtVerify } from "jose";
+
+/** The user that one connection belongs to. */
+export interface ConnectionUser {
+  userId: string;
+  name: string;
+}
+
+export interface OidcSettings {
+  issuer: string;
+  audience: string;
+  /** Where to fetch the realm keys. A container may reach Keycloak at another host than the issuer. */
+  jwksUrl: string;
+}
+
+/** `disabled` admits clients with no token. Only an explicit setting turns it on (ADR-0007). */
+export type AuthSettings = OidcSettings | { disabled: true };
+
+export type TokenCheck = (token: string | undefined) => Promise<ConnectionUser>;
+
+const MAX_TOKEN_LENGTH = 8192;
+const COMPACT_JWS = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+
+export class Unauthorised extends Error {}
+
+export const ANONYMOUS: ConnectionUser = { userId: "anonymous", name: "Anonymous" };
+
+export function oidcJwksUrl(issuer: string): string {
+  return `${issuer.replace(/\/$/, "")}/protocol/openid-connect/certs`;
+}
+
+/** Builds the token check. The remote key set caches keys and refetches on an unknown key id. */
+export function createTokenCheck(settings: AuthSettings): TokenCheck {
+  if ("disabled" in settings) return async () => ANONYMOUS;
+  const keys = createRemoteJWKSet(new URL(settings.jwksUrl));
+  return async (token) => {
+    if (!token || token.length > MAX_TOKEN_LENGTH || !COMPACT_JWS.test(token)) throw new Unauthorised();
+    try {
+      const { payload } = await jwtVerify(token, keys, {
+        issuer: settings.issuer,
+        audience: settings.audience,
+        algorithms: ["RS256"],
+      });
+      if (typeof payload.sub !== "string" || payload.sub === "") throw new Unauthorised();
+      const name =
+        (typeof payload.name === "string" && payload.name) ||
+        (typeof payload.preferred_username === "string" && payload.preferred_username) ||
+        payload.sub;
+      return { userId: payload.sub, name };
+    } catch {
+      throw new Unauthorised();
+    }
+  };
+}

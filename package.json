@@ -3,11 +3,14 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
-    "e2e": "pnpm --filter canvas-web run e2e"
+    "e2e": "pnpm --filter canvas-web run e2e",
+    "e2e:auth": "pnpm --filter canvas-web run e2e:auth"
   }
 }

@@ -19,7 +19,7 @@ export default defineConfig({
       command: "node --experimental-strip-types src/main.ts",
       cwd: "../sync-server",
       url: "http://127.0.0.1:1234/healthz",
-      env: { PORT: "1234" },
+      env: { PORT: "1234", AUTH_DISABLED: "true" },
       reuseExistingServer: !process.env.CI,
     },
     {
