@@ -4,7 +4,7 @@ summary: "Lists the risks in the feature risk register that touch sync-server, w
 ---
 # Risk
 
-Rows come from `plan/current/risk-register.md`.
+Rows come from `plan/_archive/0000001-shared-canvas-skeleton-2026-12-11/risk-register.md`.
 
 | ID | Category | Description | Likelihood | Impact | Mitigation | Status |
 |----|----------|-------------|------------|--------|------------|--------|

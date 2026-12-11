@@ -4,7 +4,7 @@ summary: "Risk register rows that affect canvas-web, with their mitigations."
 ---
 # Risk
 
-canvas-web carries a medium risk level. The rows come from `plan/current/risk-register.md`.
+canvas-web carries a medium risk level. The rows come from `plan/_archive/0000001-shared-canvas-skeleton-2026-12-11/risk-register.md`.
 
 | ID | Risk | Likelihood | Impact | Mitigation | Status |
 |---|---|---|---|---|---|

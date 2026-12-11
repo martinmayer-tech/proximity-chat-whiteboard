@@ -1,7 +1,7 @@
 ---
 title: "ADR 0004: Host toolchain checks where no Docker daemon runs"
 summary: "The design sets Build target docker. The build session has no Docker daemon, so local checks use Node.js 22 and CI builds the images."
-status: "proposed"
+status: "accepted"
 component: "-"
 version: "0.1.0"
 ---

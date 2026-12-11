@@ -1,7 +1,7 @@
 ---
 title: "ADR 0002: Workspace layout and board data ownership"
 summary: "Three components in one pnpm workspace. sync-server owns each board document, and board-model defines its schema."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.1.0"
 ---

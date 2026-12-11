@@ -7,9 +7,9 @@
 | ADR | Title | Status |
 |-----|-------|--------|
 | [ADR-0001](adr/0001-roadmap-feature-split.md) | Roadmap feature split | accepted |
-| [ADR-0002](adr/0002-workspace-and-board-ownership.md) | Workspace layout and board data ownership | proposed |
-| [ADR-0003](adr/0003-large-release-for-skeleton.md) | Large release budget for the walking skeleton | proposed |
-| [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host toolchain checks where no Docker daemon runs | proposed |
+| [ADR-0002](adr/0002-workspace-and-board-ownership.md) | Workspace layout and board data ownership | accepted |
+| [ADR-0003](adr/0003-large-release-for-skeleton.md) | Large release budget for the walking skeleton | accepted |
+| [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host toolchain checks where no Docker daemon runs | accepted |
 
 ## Status key
 

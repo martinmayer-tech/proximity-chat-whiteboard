@@ -1,7 +1,7 @@
 ---
 title: "ADR 0003: Large release budget for the walking skeleton"
 summary: "product.yml sets releaseSize large, because the skeleton crosses every layer at once."
-status: "proposed"
+status: "accepted"
 component: "-"
 version: "0.1.0"
 ---
