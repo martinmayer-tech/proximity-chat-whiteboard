@@ -88,3 +88,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: REQ-001 (2026-12-11T04:11:47Z)
+- GREEN: REQ-001 (2026-12-11T04:12:00Z)
+- Tests run: REQ-001: src/canvas-web/src/test-req-001-spatial-mapping.test.ts (2026-12-11T04:12:00Z)
+- Done: REQ-001 (code, inline, none, 2026-12-11T04:12:00Z)
