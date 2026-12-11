@@ -1,7 +1,7 @@
 ---
 title: "ADR 0005: Board storage in PostgreSQL owned by sync-server"
 summary: "sync-server owns board_documents and schema_migrations, migrates at start, and stores boards through the Hocuspocus database extension."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.2.0"
 ---

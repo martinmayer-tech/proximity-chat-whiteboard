@@ -93,7 +93,7 @@ quality:
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "greenfield"
-  domainKnowledgePath: "plan/_archive/0000001-shared-canvas-skeleton-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000002-board-persistence-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"

@@ -1,7 +1,7 @@
 ---
 title: "ADR 0006: Offline copy of each board in IndexedDB"
 summary: "canvas-web keeps a y-indexeddb copy of each board, keyed by board name."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.2.0"
 ---
