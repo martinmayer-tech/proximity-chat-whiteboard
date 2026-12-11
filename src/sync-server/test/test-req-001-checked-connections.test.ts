@@ -123,6 +123,22 @@ describe("req-001-checked-connections: token checks", () => {
     expect(performance.now() - started).toBeLessThan(50);
   });
 
+  it("AUTH_DISABLED=true wins over OIDC_ISSUER and logs a warning", async () => {
+    const env: NodeJS.ProcessEnv = { ...process.env, PORT: "0", AUTH_DISABLED: "true", OIDC_ISSUER: ISSUER };
+    delete env.DATABASE_URL;
+    const child = spawn(process.execPath, ["--experimental-strip-types", MAIN], { env });
+    let output = "";
+    child.stdout.on("data", (chunk: Buffer) => (output += chunk.toString()));
+    await new Promise<void>((resolve) => {
+      const check = () => (output.includes('"msg":"listening"') ? resolve() : setTimeout(check, 20));
+      check();
+    });
+    child.kill("SIGTERM");
+    await new Promise((resolve) => child.on("exit", resolve));
+    expect(output).toContain("AUTH_DISABLED is true");
+    expect(output).not.toContain("token checks on");
+  }, 15_000);
+
   it("AC-3: with no issuer and no AUTH_DISABLED, the server exits 1", async () => {
     const env: NodeJS.ProcessEnv = { ...process.env, PORT: "0" };
     delete env.OIDC_ISSUER;

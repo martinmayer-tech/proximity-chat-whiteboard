@@ -44,25 +44,28 @@ process.on("SIGTERM", () => void stop("SIGTERM"));
 process.on("uncaughtException", fail);
 process.on("unhandledRejection", fail);
 
-/** Fails closed: no issuer and no explicit AUTH_DISABLED=true stops startup (ADR-0007). */
+/**
+ * Fails closed: no issuer and no explicit AUTH_DISABLED=true stops startup (ADR-0007).
+ * An explicit AUTH_DISABLED=true wins over OIDC_ISSUER, so one variable can open a stack for a smoke check.
+ */
 function authSettings(): AuthSettings {
+  if (env.AUTH_DISABLED === "true") {
+    logger.warn("AUTH_DISABLED is true, so any client can open any board");
+    return { disabled: true };
+  }
   if (env.OIDC_ISSUER) {
+    logger.info({ issuer: env.OIDC_ISSUER }, "token checks on");
     return {
       issuer: env.OIDC_ISSUER,
       audience: env.OIDC_AUDIENCE,
       jwksUrl: env.OIDC_JWKS_URL ?? oidcJwksUrl(env.OIDC_ISSUER),
     };
   }
-  if (env.AUTH_DISABLED === "true") {
-    logger.warn("AUTH_DISABLED is true, so any client can open any board");
-    return { disabled: true };
-  }
   throw new Error("set OIDC_ISSUER, or AUTH_DISABLED=true for local development");
 }
 
 try {
   const auth = authSettings();
-  if (env.OIDC_ISSUER) logger.info({ issuer: env.OIDC_ISSUER }, "token checks on");
   if (env.DATABASE_URL) {
     const databaseHost = new URL(env.DATABASE_URL).host;
     store = await openBoardStore(env.DATABASE_URL, logger);
