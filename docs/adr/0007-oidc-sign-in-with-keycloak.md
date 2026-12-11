@@ -19,7 +19,7 @@ Any client that reaches `sync-server` can read and write any board. The north st
 
 - Keycloak realm `whiteboard` owns user accounts. People register there.
 - `canvas-web` is a public client with the authorisation code flow and PKCE S256. It holds no secret.
-- An audience mapper adds `sync-server` to each access token. `sync-server` checks signature, issuer, audience, and expiry with jose against the realm JWKS, RS256 only.
+- An audience mapper adds `sync-server` to each access token. `sync-server` checks signature, issuer, audience, and expiry with jose against the realm JWKS. It accepts RS256 only.
 - `sync-server` keeps the connection user in memory. It logs the user id only.
 - `sync-server` fails closed. It needs `OIDC_ISSUER`, or an explicit `AUTH_DISABLED=true` that logs a warning.
 - The realm file `deploy/keycloak/whiteboard-realm.json` holds no users and no secrets. Compose takes the admin password from the environment.
