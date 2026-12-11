@@ -126,3 +126,8 @@ Scope Lock complete. All four scenario paths captured.
 - GREEN: REQ-003 (code, 2026-12-11T00:19:36Z)
 - Tests run: REQ-003: src/canvas-web/src/test-req-003-infinite-canvas.test.ts, src/canvas-web/src/test-req-002-board-name.test.ts (2026-12-11T00:19:36Z)
 - Done: REQ-003 U4 canvas-web track (code, primary, high, 2026-12-11T00:19:36Z)
+- RED: REQ-002 (test, 2026-12-11T00:19:52Z)
+- GREEN: REQ-002 (code, 2026-12-11T00:19:53Z)
+- Rework: REQ-002 (U3 sync-server): test used the wrong provider option and skipped attach() (2026-12-11T00:19:53Z)
+- Tests run: REQ-002: src/sync-server/test/test-req-002-sync-server.test.ts (2026-12-11T00:19:53Z)
+- Done: REQ-002 U3 sync-server track (code, primary, high, 2026-12-11T00:19:53Z)
