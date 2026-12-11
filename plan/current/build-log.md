@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T03:29:47Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T03:31:42Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `115` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -55,3 +55,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (security): Q: who may signal whom? / A: two connections on one board, both in voice. sync-server caps a signal at 16 KB and checks its shape, not the SDP. (2026-12-11T03:30:49Z)
 - Baseline: 88 tests pass (29 board-model, 16 canvas-web, 31 sync-server, 9 e2e, 3 sign-in e2e), output /var/tmp/baseline-0000005.log (2026-12-11T03:30:53Z)
 - Design confirmed: agent (2026-12-11T03:31:40Z)
+- Complete: P0 (2026-12-11T03:31:42Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T03:31:42Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
