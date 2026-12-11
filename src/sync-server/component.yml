@@ -97,7 +97,7 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 30
+    integration: 31
     e2e: 0
   techDebt: []
   quirks:

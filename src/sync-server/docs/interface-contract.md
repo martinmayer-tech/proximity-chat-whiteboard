@@ -44,7 +44,7 @@ Clients send cursors as Yjs awareness states on the board connection. The `befor
 
 - Each connection binds the first awareness client id it sends. The hook drops states for any other id.
 - The hook replaces `user` with the connection user: `id`, `name`, and a colour from `colourForUser`.
-- It keeps only `user` and `cursor`. It drops a malformed cursor and any state above 1024 bytes of JSON.
+- It keeps only `user` and `cursor`. It drops any state with a malformed cursor, and any state over 1024 bytes of JSON.
 - With `AUTH_DISABLED=true`, the user id becomes `anonymous-{clientId}` and the name `Anonymous`.
 - Nothing stores presence. Hocuspocus removes a state when its connection closes.
 

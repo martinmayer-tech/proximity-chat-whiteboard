@@ -16,6 +16,8 @@ export interface AwarenessCheck {
  * Stamps each inbound awareness state with the connection user and drops bad states (ADR-0008).
  * Each connection binds the first awareness client id it sends.
  */
+const utf8 = new TextEncoder();
+
 export function createPresenceStamp(logger: Logger): (check: AwarenessCheck) => void {
   const boundClient = new WeakMap<object, number>();
   const logged = new WeakMap<object, Set<DropReason>>();
@@ -39,7 +41,7 @@ export function createPresenceStamp(logger: Logger): (check: AwarenessCheck) => 
       drop(connection, documentName, "other-client");
     }
     for (const [clientId, state] of states) {
-      if (JSON.stringify(state).length > PRESENCE_MAX_BYTES) {
+      if (utf8.encode(JSON.stringify(state)).length > PRESENCE_MAX_BYTES) {
         states.delete(clientId);
         drop(connection, documentName, "too-large");
         continue;

@@ -21,8 +21,8 @@ People need to see each other's cursors with names. Awareness already travels on
 - `board-model` owns the presence schema: `user` with id, name, and colour, and `cursor` in world units or `null`.
 - `sync-server` checks each inbound update in `beforeHandleAwareness`. It binds one awareness client id per connection and drops states for others.
 - It replaces `user` with the connection user and a colour from `colourForUser`. It keeps only `user` and `cursor`.
-- It drops a malformed cursor and any state above 1024 bytes of JSON.
-- In auth-disabled mode, each connection becomes `anonymous-{clientId}` with the name `Anonymous`.
+- It drops any state with a malformed cursor, and any state over 1024 bytes of JSON.
+- In auth-disabled mode, each connection gets the user id `anonymous-{clientId}` and the name `Anonymous`.
 - `canvas-web` sends at most 20 cursor updates per second.
 
 ## Alternatives Considered
@@ -50,7 +50,7 @@ People need to see each other's cursors with names. Awareness already travels on
 
 **Negative:**
 - Each new presence field needs a schema change in board-model, because sync-server drops unknown fields.
-- A client can still send many small valid updates. No per-connection rate cap exists yet.
+- A client can still send many small valid updates. No per-connection rate cap exists.
 
 **Risks:**
-- A Hocuspocus upgrade changes the hook. Integration tests cover the stamping.
+- A Hocuspocus upgrade can change the hook. Integration tests cover the stamping.
