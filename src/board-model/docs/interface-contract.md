@@ -46,13 +46,13 @@ Presence holds the short-lived state of one person on a board. It travels as Yjs
 
 - `Cursor`: `x` and `y` in world units.
 - `PresenceUser`: `id`, `name`, `colour`.
-- `Voice`: `muted`, a boolean.
+- `Voice`: `muted`, a boolean. An optional `position` holds a `Cursor` in world units. A page publishes `position` only while its cursor is `null` (ADR-0011).
 - `Presence`: `user`, `cursor`, and `voice`. `cursor` holds a `Cursor` or `null`. `voice` holds a `Voice`, or `null` for a person out of voice.
 - `PRESENCE_MAX_BYTES` is 1024. sync-server drops a state whose JSON text takes more than 1024 bytes in UTF-8.
 - `CURSOR_LIMIT` is 1e9, the largest absolute world coordinate.
 - `USER_COLOURS` holds 12 colours. White text on each has a contrast ratio of at least 4.5.
 - `parseCursor(value)` returns a `Cursor`, `null` for `null`, or `undefined` for a malformed value. It drops extra fields.
-- `parseVoice(value)` returns a `Voice`, `null` for `null` or a missing value, or `undefined` for a malformed value. It drops extra fields.
+- `parseVoice(value)` returns a `Voice`, `null` for `null` or a missing value, or `undefined` for a malformed value. It keeps a `position` that passes `parseCursor`. A malformed `position` makes the whole voice malformed, so `stampPresence` and `readPresence` drop the presence. It drops extra fields.
 - `colourForUser(id)` picks a stable colour from `USER_COLOURS` with a 32-bit FNV-1a hash.
 - `stampPresence(state, user)` returns the given user with its colour, plus the cursor and voice. A missing cursor or voice becomes `null`. It returns `undefined` for a malformed cursor or voice.
 - `readPresence(state)` returns a relayed `Presence`, or `undefined` when the user, cursor, or voice fails the checks.

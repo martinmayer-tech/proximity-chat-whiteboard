@@ -1,12 +1,12 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000006-positional-audio"
-version: "0.6.0"
+feature: "0000007-proximity-range"
+version: "0.7.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
-summary: "Signs people in, renders the board with PixiJS, edits notes through board-model, draws remote cursors, and runs the voice mesh with each voice placed at its cursor."
+summary: "Signs people in, renders the board with PixiJS, edits notes through board-model, draws remote cursors, and runs the voice mesh with each voice placed at its cursor and heard only within the hearing radius."
 systemContext: "The browser app that people use. It replicates each board from sync-server."
 
 responsibilities:
@@ -17,6 +17,7 @@ responsibilities:
   - "Send the local cursor and draw named remote cursors"
   - "Join, mute, and leave voice over a WebRTC mesh"
   - "Play each remote voice from its cursor, relative to the own cursor"
+  - "Link and play only voices within the hearing radius"
 
 exceptions:
     - "Own board data"
@@ -60,16 +61,16 @@ contract:
       description: "The local cursor in world units or null, at most 20 updates per second"
     - name: "awareness field voice"
       type: "websocket"
-      description: "{ muted } while in voice, null when out of voice (ADR-0009)"
+      description: "{ muted, position? } in voice, null out of voice. position holds the listener point while the cursor is null (ADR-0011)"
     - name: "stateless signal"
       type: "websocket"
       description: "WebRTC offers, answers, and ICE candidates for one voice peer, relayed by sync-server"
     - name: "WebRTC audio"
       type: "webrtc"
-      description: "One peer connection to each other voice peer on the board"
+      description: "One peer connection to each other voice peer within the hearing radius (ADR-0011)"
     - name: "positional audio"
       type: "browser"
-      description: "Each remote voice plays through an HRTF panner at its cursor (ADR-0010)"
+      description: "An HRTF panner and a range gain per voice (ADR-0010, ADR-0011)"
   consumedBy: []
   consumes: ["board-model", "sync-server"]
   breakingChangePolicy: "requires-adr"
@@ -92,9 +93,11 @@ scope:
   - "Send the local cursor and draw named remote cursors"
   - "Join, mute, and leave voice over a WebRTC mesh"
   - "Play each remote voice from its cursor, relative to the own cursor"
+  - "Link and play only voices within the hearing radius"
   outOfScope:
     - "Note deletion"
-    - "Speaking indicators, input device choice, volume per voice, room reverb, and hearing range"
+    - "Speaking indicators, input device choice, volume per voice, and room reverb"
+    - "A mesh cap for a crowd in one place (backlog 0000021)"
     - "A mesh size cap, video, and TURN servers"
     - "Avatars, selection highlights, and follow mode"
     - "Password reset, roles, and board permissions"
@@ -107,9 +110,9 @@ risk:
 
 quality:
   testCoverage:
-    unit: 23
+    unit: 27
     integration: 0
-    e2e: 22
+    e2e: 25
   techDebt:
     - "Bundle is about 620 kB because PixiJS is not code-split"
     - "Board view has no unit tests and relies on the Playwright suite"
@@ -125,16 +128,17 @@ quality:
     - "ICE servers come from the build. An image built with none uses host candidates only"
     - "Each remote audio element stays attached but muted, because Chromium plays a remote stream through Web Audio only then"
     - "The join click makes one HRTF panner at once, so the browser loads its HRTF data before the first voice"
+    - "A listener with no cursor republishes its view centre only on the next awareness change"
     - "Every e2e spec imports test from e2e/boards.ts, which closes each test's browser contexts under the 16 WebGL context limit"
 
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "greenfield"
-  domainKnowledgePath: "plan/_archive/0000006-positional-audio-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000007-proximity-range-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T04:40:00Z"
+  updatedAt: "2026-12-11T05:05:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

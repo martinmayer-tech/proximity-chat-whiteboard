@@ -17,8 +17,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 3 | 0000003-oidc-sign-in | Sign-in | People sign in through OpenID Connect, and `sync-server` knows who each connection belongs to. | shipped | [#3](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/3) |
 | 4 | 0000004-live-named-cursors | Live named cursors | Each person sees the others' cursors with a name and colour, so people in one area can identify each other. | shipped | [#4](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/4) |
 | 5 | 0000005-voice-chat-mesh | Voice chat | People on one board can talk to each other over WebRTC, with signalling on the Hocuspocus connection. | shipped | [#5](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/5) |
-| 6 | 0000006-positional-audio | Positional audio | Each voice comes from the direction of its cursor, with volume that falls with distance. Several voices stay distinct. | active | - |
-| 7 | 0000007-proximity-range | Proximity range | Voices beyond a hearing radius go silent and their connections close, so distant groups don't disturb each other. | planned | - |
+| 6 | 0000006-positional-audio | Positional audio | Each voice comes from the direction of its cursor, with volume that falls with distance. Several voices stay distinct. | shipped | [#6](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/6) |
+| 7 | 0000007-proximity-range | Proximity range | Voices beyond a hearing radius go silent and their connections close, so distant groups don't disturb each other. | active | - |
 
 ## Change log
 
@@ -36,3 +36,5 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-11T03:29:47Z: 0000005-voice-chat-mesh set to active (first planned row).
 - 2026-12-11T04:01:31Z: 0000005-voice-chat-mesh set to shipped (PR 5 squashed into main).
 - 2026-12-11T04:01:43Z: 0000006-positional-audio set to active (first planned row).
+- 2026-12-11T04:48:59Z: 0000006-positional-audio set to shipped (PR 6 squashed into main).
+- 2026-12-11T04:49:16Z: 0000007-proximity-range set to active (first planned row).

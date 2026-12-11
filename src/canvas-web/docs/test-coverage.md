@@ -8,8 +8,8 @@ Counts from the run on 2026-12-11.
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit | `cd src/canvas-web && pnpm exec vitest run` | 23 passed in 5 files |
-| End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome timeout 300 pnpm exec playwright test` in `src/canvas-web` | 19 passed |
+| Unit | `cd src/canvas-web && pnpm exec vitest run` | 27 passed in 6 files |
+| End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome timeout 300 pnpm exec playwright test` in `src/canvas-web` | 22 passed |
 | Sign-in | `KEYCLOAK_ADMIN_PASSWORD=... pnpm exec playwright test -c playwright.auth.config.ts` in `src/canvas-web`, with Keycloak on port 8080 | 3 passed |
 
 The unit tests cover the board name (REQ-002) and the camera (REQ-003). The end-to-end tests cover REQ-004 AC-1 to AC-3 and NFR-001 of 0000001. They also cover REQ-002 AC-1 and AC-2 of 0000002, the offline copy. The sign-in suite covers REQ-002 AC-1 and AC-2 of 0000003.
@@ -20,4 +20,6 @@ For 0000005, the unit tests cover the voice peer list, the offerer rule, and `pa
 
 For 0000006, `src/test-req-001-spatial-mapping.test.ts` holds 4 tests. They cover REQ-001 AC-1 to AC-3 and the speed of each function. `e2e/test-req-002-positional-voices.spec.ts` holds 4 tests. They cover REQ-002 AC-1 to AC-3. AC-1 checks a 6 dB ear difference by side. AC-2 checks a 9 dB drop with distance and checks that zoom leaves the level unchanged. AC-3 checks one panner per voice. The spec's NFR-001 test checks that a cursor move reaches its panner within 200 ms. `e2e/test-req-003-e2e-context-cleanup.spec.ts` holds 2 serial tests. They check that the next test finds no context the last one opened. The 0000005 mute test compares output levels from `levels()`, because the audio energy reads 0 with a muted element.
 
-The end-to-end run starts sync-server and Vite. Its logged sync p95 is 204 ms over 20 edits. The limit is 500 ms.
+For 0000007, `src/test-req-002-range-rules.test.ts` holds 4 tests. They cover REQ-002 AC-1 to AC-3 and NFR-004, the speed of each range function. `e2e/test-req-003-range-mesh.spec.ts` holds 3 tests. They cover REQ-003 AC-1 to AC-3. AC-1 checks that a peer 2500 units away gets no link and no sound. AC-2 checks that the page hears a peer inside 2000 units within 3 seconds. AC-3 checks that a link stays open and silent up to 2400 units. It also checks that the link closes beyond 2400 and survives a pointer leave.
+
+The end-to-end run starts sync-server and Vite. Its logged sync p95 is 74 ms over 20 edits. The limit is 500 ms.

@@ -20,6 +20,10 @@ Concurrent inserts can push a stored text past 2,000 characters. `listNotes` ret
 
 `parseVoice` turns both `null` and a missing `voice` into `null`. A state from a client without voice support reads as out of voice.
 
+## A bad voice position drops the whole presence
+
+`parseVoice` returns `undefined` for any `position` that fails `parseCursor`, `null` included. It does not drop the field alone. sync-server then drops that awareness state, and `readPresence` skips it.
+
 ## Signal size counts UTF-8 bytes
 
 `parseSignal` and `parseInboundSignal` encode the text before they parse it. They refuse a signal of 16384 characters that holds any multibyte character.

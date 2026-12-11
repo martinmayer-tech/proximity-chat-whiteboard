@@ -4,7 +4,7 @@
 
 ## System summary
 
-The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and edit notes together. PostgreSQL stores each board, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a voice mesh on a board. Audio flows peer to peer over WebRTC. `sync-server` relays only the signals that set up each call. Each voice plays from its speaker's cursor, louder when near and quieter when far.
+The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and edit notes together. PostgreSQL stores each board, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a voice mesh on a board. Audio flows peer to peer over WebRTC. `sync-server` relays only the signals that set up each call. Each voice plays from its speaker's cursor, louder when near and quieter when far. A voice beyond 2000 world units falls silent, and its link closes beyond 2400.
 
 ## Components
 
@@ -12,7 +12,7 @@ The system is an infinite whiteboard in the browser. People on one board name sh
 |-----------|------|---------|--------|
 | `board-model` | component-pack | Defines the `notes` Yjs root, the presence schema, the voice signal schema, and the user colour rule | active |
 | `sync-server` | microservice | Hosts each board document over a Hocuspocus WebSocket, checks access tokens, stamps presence, relays voice signals, and stores boards in PostgreSQL | active |
-| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws remote cursors, and keeps an offline copy. Runs the voice mesh with each voice at its cursor | active |
+| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws remote cursors, and keeps an offline copy. Runs the voice mesh with each voice at its cursor, linking only voices within the hearing radius | active |
 
 ## Communication patterns
 
@@ -37,7 +37,7 @@ flowchart LR
 | Board Yjs documents, in memory while open | `sync-server` | `canvas-web` holds a replica and writes through `board-model` |
 | PostgreSQL tables `board_documents` and `schema_migrations` | `sync-server` | none |
 | IndexedDB offline copy per board name | `canvas-web` | none, browser-local |
-| Awareness state of each board, in memory only (ADR-0008) | `sync-server` | `canvas-web` sends its own cursor and voice state, draws the others, and places each voice at its cursor |
+| Awareness state of each board, in memory only (ADR-0008) | `sync-server` | `canvas-web` sends its own cursor and voice state, draws the others, places each voice at its voice position, and links only voices in range |
 | User accounts in realm `whiteboard` | Keycloak, external | `canvas-web` signs in, `sync-server` reads token claims |
 
 ## External dependencies

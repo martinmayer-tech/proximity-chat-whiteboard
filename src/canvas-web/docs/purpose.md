@@ -16,6 +16,7 @@ canvas-web does these things:
 - Sends the local cursor and draws the others' cursors with their names and colours.
 - Lets people join, mute, and leave voice on a board. Audio flows peer to peer over WebRTC (ADR-0009).
 - Plays each remote voice from the direction of its cursor, quieter with distance (ADR-0010).
+- Links and plays only voices within a hearing radius of 2000 world units (ADR-0011).
 
 canvas-web opens each board through a sync connection to sync-server. It keeps a local Yjs replica of the board. It writes note data only through board-model.
 
