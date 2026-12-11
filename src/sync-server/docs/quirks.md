@@ -26,7 +26,7 @@ A store runs 2 s after the last edit and at most 10 s after the first unstored e
 
 ## Auth-disabled wins
 
-`AUTH_DISABLED=true` wins over `OIDC_ISSUER`. One variable can open a stack for a smoke check, so the server logs a warning at start.
+`AUTH_DISABLED=true` wins over `OIDC_ISSUER`. That one variable opens the stack to clients with no token, so the server logs a warning at start.
 
 ## One awareness client per connection
 

@@ -8,7 +8,7 @@ summary: "What board-model does, and what it does not own."
 
 The component validates note input. It rejects non-finite positions, sizes outside 40 to 2,000, text over 2,000 characters, invalid colours, and invalid ids.
 
-It also defines the presence schema for cursors. It checks cursors, stamps a state with the connection user, and picks a stable colour per user.
+It also defines the presence schema for cursors. It checks cursors, stamps a state with a given user, and picks a stable colour per user.
 
 It owns no stored data. This component has no `data-contract.md`.
 

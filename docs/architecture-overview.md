@@ -4,7 +4,7 @@
 
 ## System summary
 
-The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and edit notes together. PostgreSQL stores each board, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' cursors with their names, sent as Yjs awareness.
+The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and edit notes together. PostgreSQL stores each board, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness.
 
 ## Components
 

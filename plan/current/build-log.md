@@ -119,3 +119,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Rework: REQ-002 (U2 stamped presence): the docs pass found that the size check counted UTF-16 characters, not bytes. The server now counts UTF-8 bytes, and a new test sends 700 two-byte characters (2026-12-11T03:24:02Z)
+- Docs edit pass: 189 added lines, so a subagent ran it. 14 edits in 9 files, 1 cycle, prose-check exit 0. It also found the byte-count defect above (2026-12-11T03:24:02Z)
