@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "board-model"
 name: "Board Model"
-feature: "0000005-voice-chat-mesh"
-version: "0.5.0"
+feature: "0000007-proximity-range"
+version: "0.7.0"
 status: "active"
 type: "component-pack"
 domain: "board"
@@ -54,7 +54,7 @@ contract:
       description: "Check, stamp, and read cursor presence for Yjs awareness (ADR-0008)"
     - name: "parseVoice"
       type: "function"
-      description: "Check the voice presence field, where null means out of voice (ADR-0009)"
+      description: "Check the voice presence field and its optional position. Null means out of voice (ADR-0009, ADR-0011)"
     - name: "SIGNAL_MAX_BYTES, parseSignal, parseInboundSignal, parseSignalData"
       type: "function"
       description: "Check voice signals of at most 16384 bytes sent as stateless messages (ADR-0009)"
@@ -89,7 +89,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 33
+    unit: 36
     integration: 0
     e2e: 0
   techDebt: []
@@ -98,15 +98,16 @@ quality:
     - "listNotes cuts merged text to 2,000 characters"
     - "stampPresence drops every field but user, cursor, and voice, so each new presence field needs a schema change"
     - "parseVoice reads a missing voice as null, so an old client reads as out of voice"
+    - "A malformed voice position fails the whole voice, so sync-server drops the presence"
 
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "greenfield"
-  domainKnowledgePath: "plan/_archive/0000005-voice-chat-mesh-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000007-proximity-range-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T03:45:00Z"
+  updatedAt: "2026-12-11T05:05:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

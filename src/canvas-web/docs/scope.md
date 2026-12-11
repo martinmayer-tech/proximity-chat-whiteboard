@@ -4,7 +4,7 @@ summary: "The requirements canvas-web covers and the work it defers."
 ---
 # Scope
 
-Features: 0000001-shared-canvas-skeleton to 0000006-positional-audio.
+Features: 0000001-shared-canvas-skeleton to 0000007-proximity-range.
 
 ## In scope
 
@@ -17,12 +17,13 @@ Features: 0000001-shared-canvas-skeleton to 0000006-positional-audio.
 - Join, mute, and leave voice over a WebRTC mesh, and the blocked microphone message (0000005 REQ-003).
 - Positional voices: one HRTF panner per remote voice at its cursor, with the listener at the own cursor (0000006 REQ-001 and REQ-002).
 - The e2e helper that closes each test's browser contexts (0000006 REQ-003).
+- The range rules and the hearing radius on the voice mesh (0000007 REQ-002 and REQ-003).
 
 ## Out of scope
 
 - Note deletion.
 - Speaking indicators, input device choice, volume per voice, and room reverb.
-- The hearing radius and closing distant connections (roadmap row 7).
+- A mesh cap for a crowd in one place (backlog 0000021).
 - A page message when WebGL can't start (backlog 0000020).
 - A mesh size cap, video, and TURN servers.
 - Avatars, selection highlights, and follow mode.

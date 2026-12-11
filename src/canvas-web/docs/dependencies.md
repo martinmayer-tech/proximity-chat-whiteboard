@@ -22,7 +22,7 @@ canvas-web connects to sync-server over WebSocket. The default URL is `ws://{hos
 
 canvas-web sends voice signals to sync-server as stateless messages on the same connection. Audio flows to each voice peer over WebRTC, with no media server. `VITE_ICE_SERVERS` can add optional STUN and TURN servers.
 
-Positional audio uses the browser's Web Audio API. It adds no package (ADR-0010).
+Positional audio uses the browser's Web Audio API. It adds no package (ADR-0010). The hearing radius adds none either (ADR-0011).
 
 canvas-web signs people in at the Keycloak realm `whiteboard`. Compose runs Keycloak 26.4 on 127.0.0.1:8080.
 

@@ -1,6 +1,6 @@
 ---
 title: "Interface contract - canvas-web"
-summary: "Inputs, outputs, cursors, voice, positional audio, test identifiers, and the test hooks that canvas-web exposes."
+summary: "Inputs, outputs, cursors, voice, positional audio, the hearing radius, test identifiers, and the test hooks that canvas-web exposes."
 ---
 # Interface contract
 
@@ -45,7 +45,7 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 `VoiceMesh` in `src/voice.ts` runs voice for one board. The voice bar sits at the bottom left (ADR-0009).
 
 - **Join voice** asks for the microphone with echo cancellation and noise suppression. It then sets the awareness field `voice` to `{ muted: false }`.
-- canvas-web opens one `RTCPeerConnection` to each other peer whose presence holds a non-null `voice`.
+- canvas-web opens one `RTCPeerConnection` to each other peer whose presence holds a non-null `voice`, within the hearing radius.
 - The peer with the lower awareness client id sends the offer.
 - Signals go to sync-server as stateless messages `{ t: "signal", to, data }`. canvas-web reads relayed signals with `parseInboundSignal`.
 - ICE candidates that arrive before the remote description wait in a queue.
@@ -66,10 +66,24 @@ Each remote voice plays from its peer's cursor, relative to the person's own cur
 - Each remote stream feeds a `MediaStreamAudioSourceNode` into an HRTF `PannerNode`, then the master gain. The panner uses the `inverse` model, `refDistance` 300, and rolloff 1.
 - The audio element stays attached but muted. Chromium plays a remote stream through Web Audio only while a media element holds it.
 - A browser without `AudioContext` plays each element unmuted, with no positional audio.
-- On each awareness change, the listener moves to its target and each panner to its peer's cursor. A peer with no cursor sits at the listener.
+- On each awareness change, the listener moves to its target and each panner to its peer's voice position. A peer with no voice position sits at the listener.
 - Each move cancels and holds the current value, then glides with `setTargetAtTime` and a 50 ms time constant. An unchanged target schedules nothing.
 - Positions stay in world units, so pan and zoom never change what a person hears.
 - **Leave voice** closes the `AudioContext`.
+
+## Hearing radius
+
+canvas-web links and plays only voices within range (ADR-0011). `src/range.ts` holds the rules.
+
+- A voice position is the cursor. While the cursor is `null`, it is the `position` in the voice state. `voicePosition(cursor, voice)` returns it, or `null`.
+- While its own cursor is `null`, the page publishes its listener position as `voice.position`. It removes the field when the cursor returns.
+- `distanceBetween(a, b)` returns the distance in world units, or `null` when either position is unknown.
+- `FADE_START` is 1500 and `HEARING_RADIUS` is 2000. `rangeGain(d)` returns 1 up to 1500, then falls linearly to 0 at 2000.
+- `CLOSE_RADIUS` is 2400. `keepLink(d, linked)` opens a link within 2000 and keeps an open one within 2400. An unknown distance gives no link.
+- Both ends measure between the own voice position and the peer's voice position. So both reach the same decision.
+- The offerer opens a link only within 2000 units. An answerer ignores an offer from a peer beyond 2400 units.
+- Each voice runs from its source through the HRTF panner and a range `GainNode` to the master gain. The range gain glides like the panner.
+- A browser without `AudioContext` sets each audio element's volume to the range gain.
 
 At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIceServer` objects. ICE servers are the STUN and TURN servers that help peers find a network path. A missing or invalid value gives no ICE servers. Voice then tries only each browser's own addresses, called host candidates.
 
@@ -108,5 +122,5 @@ canvas-web sets `window.__voice` when the board mounts. It removes the hook on u
 - `status()` returns `off`, `joining`, `on`, or `blocked`.
 - `muted()` returns the mute flag.
 - `peers()` returns a promise of one entry per peer connection. Each entry holds the client id, connection state, audio bytes sent and received, and received audio energy.
-- `spatial()` returns the listener and each peer's panner target in audio units, as `{ listener: { x, y, z }, peers: [{ clientId, x, y, z }] }`.
+- `spatial()` returns the listener and each peer's panner target in audio units, as `{ listener: { x, y, z }, peers: [{ clientId, x, y, z, distance, gain }] }`. `distance` holds the world distance or `null`, and `gain` holds the range gain.
 - `levels()` returns `{ left, right, total }` in dB. `left` and `right` hold each ear's output level from 2 to 8 kHz, where the head shadows sound. `total` holds both ears across all frequencies. Without an audio graph, as out of voice, each reads -150.

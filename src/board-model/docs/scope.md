@@ -10,6 +10,7 @@ summary: "The work board-model covers, and the work it defers or excludes."
 - Validate note input and reject invalid values.
 - List notes and skip malformed entries.
 - Define the presence schema, the cursor and voice checks, and the user colour rule.
+- Define the optional voice position and its bound (0000007 REQ-001).
 - Define the voice signal schema and its size cap.
 
 ## Out of scope

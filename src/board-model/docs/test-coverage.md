@@ -4,10 +4,11 @@ summary: "The unit test count and what the suite covers for board-model."
 ---
 # Test coverage
 
-The suite has 33 unit tests in 3 files. Run it with `pnpm exec vitest run` from `src/board-model`. All 33 tests pass.
+The suite has 36 unit tests in 4 files. Run it with `pnpm exec vitest run` from `src/board-model`. All 36 tests pass.
 
 - `test/test-req-001-board-schema.test.ts` holds 21 tests. They cover REQ-001 AC-1 to AC-3 of 0000001, plus defaults, id rules, input limits, malformed remote notes, and merges.
 - `test/test-req-001-presence-schema.test.ts` holds 8 tests. They cover REQ-001 AC-1 to AC-3 of 0000004, the size constant, `readPresence`, and colour contrast.
 - `test/test-req-001-voice-presence.test.ts` holds 4 tests. They cover REQ-001 AC-1 to AC-3 of 0000005 and `readPresence` with a voice field.
+- `test/test-req-001-voice-position.test.ts` holds 3 tests. They cover REQ-001 AC-1 to AC-3 of 0000007. A valid voice position survives, a malformed one fails, and a voice without one has no `position` field.
 
 No integration or end-to-end tests exist for this component.
