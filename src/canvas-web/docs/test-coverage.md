@@ -8,8 +8,8 @@ Counts from the run on 2026-12-11.
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit | `cd src/canvas-web && pnpm exec vitest run` | 19 passed in 4 files |
-| End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome timeout 300 pnpm exec playwright test` in `src/canvas-web` | 13 passed |
+| Unit | `cd src/canvas-web && pnpm exec vitest run` | 23 passed in 5 files |
+| End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome timeout 300 pnpm exec playwright test` in `src/canvas-web` | 19 passed |
 | Sign-in | `KEYCLOAK_ADMIN_PASSWORD=... pnpm exec playwright test -c playwright.auth.config.ts` in `src/canvas-web`, with Keycloak on port 8080 | 3 passed |
 
 The unit tests cover the board name (REQ-002) and the camera (REQ-003). The end-to-end tests cover REQ-004 AC-1 to AC-3 and NFR-001 of 0000001. They also cover REQ-002 AC-1 and AC-2 of 0000002, the offline copy. The sign-in suite covers REQ-002 AC-1 and AC-2 of 0000003.
@@ -17,5 +17,7 @@ The unit tests cover the board name (REQ-002) and the camera (REQ-003). The end-
 For 0000004, the unit tests cover the cursor throttle and the remote cursor list (REQ-003 AC-3). `e2e/test-req-003-live-cursors.spec.ts` holds 3 tests in two browser contexts. They cover REQ-003 AC-1 and AC-2, and check that a person never sees their own cursor. `e2e-auth/test-req-003-signed-in-cursors.spec.ts` checks that two signed-in people see each other's names. The global setup creates three users with random passwords. The sign-in test uses Ada Tester. The cursor test uses Grace Tester and Alan Tester, so no account signs in from two workers at once.
 
 For 0000005, the unit tests cover the voice peer list, the offerer rule, and `parseIceServers`. `e2e/test-req-003-voice-mesh.spec.ts` holds 4 tests in two browser contexts. Three cover REQ-003 AC-1 to AC-3: audio both ways within 3 seconds, mute and leave, and a blocked microphone. The fourth checks that a closed page drops its peer connection on the other side.
+
+For 0000006, `src/test-req-001-spatial-mapping.test.ts` holds 4 tests. They cover REQ-001 AC-1 to AC-3 and the speed of each function. `e2e/test-req-002-positional-voices.spec.ts` holds 4 tests. They cover REQ-002 AC-1 to AC-3. AC-1 checks a 6 dB ear difference by side. AC-2 checks a 9 dB drop with distance and checks that zoom leaves the level unchanged. AC-3 checks one panner per voice. The spec's NFR-001 test checks that a cursor move reaches its panner within 200 ms. `e2e/test-req-003-e2e-context-cleanup.spec.ts` holds 2 serial tests. They check that the next test finds no context the last one opened. The 0000005 mute test compares output levels from `levels()`, because the audio energy reads 0 with a muted element.
 
 The end-to-end run starts sync-server and Vite. Its logged sync p95 is 204 ms over 20 edits. The limit is 500 ms.

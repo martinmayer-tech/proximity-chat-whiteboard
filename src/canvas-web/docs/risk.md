@@ -20,7 +20,15 @@ canvas-web carries a medium risk level. The rows come from `plan/_archive/000000
 | P5-R-004 | Two offers cross and stall the connection | low | medium | The lower client id always offers | open |
 | P5-R-005 | The browser blocks remote audio playback | medium | medium | Audio elements start after the join click | open |
 | P5-R-006 | A large mesh overloads browsers | medium | medium | Roadmap row 7 closes distant connections | open |
+| P6-R-001 | Chromium plays no remote stream through Web Audio without a media element | high | high | Each audio element stays attached and muted | open |
+| P6-R-002 | The AudioContext starts suspended and plays nothing | medium | medium | The join click makes and resumes it | open |
+| P6-R-003 | Fast cursor updates make clicks or zipper noise | medium | low | `setTargetAtTime` with a 50 ms time constant | open |
+| P6-R-004 | A full e2e run passes the WebGL context limit again | medium | medium | `e2e/boards.ts` closes each test's contexts | open |
+| P6-R-005 | A crafted cursor gives a panner a non-finite value | low | medium | `readPresence` in board-model bounds each coordinate | open |
+| P6-R-006 | Headless Chromium lacks HRTF data, so the direction test fails | low | medium | The test can fall back to equal-power panning | open |
 
 Assumption A-001 also applies. Headless Chromium renders WebGL through SwiftShader. If it does not, the end-to-end tests need the PixiJS canvas fallback.
 
 The 0000005 assumptions also apply. Headless Chromium with a fake microphone completes a local WebRTC call. Host ICE candidates connect two browsers on one machine and on a GitHub runner.
+
+The 0000006 assumption also applies. Headless Chromium runs HRTF panning on a fake microphone stream.

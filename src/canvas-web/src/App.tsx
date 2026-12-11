@@ -5,11 +5,11 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { authConfig, createUserManager, displayName, useAuth, type AuthConfig } from "./auth.ts";
 import { boardNameFromHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
-import type { Camera } from "./camera.ts";
+import { screenToWorld, type Camera } from "./camera.ts";
 import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
 import { createSync, useConnectionStatus } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
-import { VoiceMesh, type PeerStats, type VoiceStatus } from "./voice.ts";
+import { VoiceMesh, type EarLevels, type PeerStats, type SpatialState, type VoiceStatus } from "./voice.ts";
 
 declare global {
   interface Window {
@@ -21,7 +21,13 @@ declare global {
       remoteCursors: () => Array<{ name: string; colour: string; x: number; y: number; voice: string }>;
     };
     /** Test hook. Reads the voice mesh without audio checks by ear. */
-    __voice?: { status: () => VoiceStatus; muted: () => boolean; peers: () => Promise<PeerStats[]> };
+    __voice?: {
+      status: () => VoiceStatus;
+      muted: () => boolean;
+      peers: () => Promise<PeerStats[]>;
+      spatial: () => SpatialState;
+      levels: () => EarLevels;
+    };
   }
 }
 
@@ -64,7 +70,13 @@ function Board({ sync }: { sync: Sync }) {
   const mesh = useMemo(() => new VoiceMesh(sync.provider), [sync]);
 
   useEffect(() => {
-    window.__voice = { status: () => mesh.state.status, muted: () => mesh.state.muted, peers: () => mesh.stats() };
+    window.__voice = {
+      status: () => mesh.state.status,
+      muted: () => mesh.state.muted,
+      peers: () => mesh.stats(),
+      spatial: () => mesh.spatial(),
+      levels: () => mesh.levels(),
+    };
     return () => {
       mesh.destroy();
       delete window.__voice;
@@ -88,6 +100,7 @@ function Board({ sync }: { sync: Sync }) {
         awareness ? remoteCursors(awareness.getStates(), awareness.clientID, created.currentCamera) : [];
       const drawCursors = () => layer.render(cursors());
       created.onPointerWorld = (world) => throttle.push(world);
+      mesh.viewCentre = () => screenToWorld(created.currentCamera, { x: host.clientWidth / 2, y: host.clientHeight / 2 });
       created.onCameraChange = drawCursors;
       awareness?.on("change", drawCursors);
       stopCursors = () => awareness?.off("change", drawCursors);
@@ -109,7 +122,7 @@ function Board({ sync }: { sync: Sync }) {
       view?.destroy();
       delete window.__board;
     };
-  }, [sync]);
+  }, [sync, mesh]);
 
   return (
     <div className="board" ref={hostRef}>

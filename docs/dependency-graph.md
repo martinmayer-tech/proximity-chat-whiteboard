@@ -16,3 +16,4 @@ flowchart TD
 - `canvas-web` imports `board-model` for notes, to read presence, and to read relayed voice signals. It connects to `sync-server` at run time. It signs people in at Keycloak.
 - `sync-server` fetches the realm keys from Keycloak at run time.
 - In voice, each browser that runs `canvas-web` connects to every other voice peer over WebRTC. No media server sits between them.
+- `canvas-web` plays each remote voice through the browser's Web Audio API. It adds no package for it.

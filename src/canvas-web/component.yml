@@ -1,12 +1,12 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000005-voice-chat-mesh"
-version: "0.5.0"
+feature: "0000006-positional-audio"
+version: "0.6.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
-summary: "Signs people in, renders the board with PixiJS, edits notes through board-model, draws remote cursors, and runs the voice mesh."
+summary: "Signs people in, renders the board with PixiJS, edits notes through board-model, draws remote cursors, and runs the voice mesh with each voice placed at its cursor."
 systemContext: "The browser app that people use. It replicates each board from sync-server."
 
 responsibilities:
@@ -16,6 +16,7 @@ responsibilities:
   - "Sign people in and out through Keycloak"
   - "Send the local cursor and draw named remote cursors"
   - "Join, mute, and leave voice over a WebRTC mesh"
+  - "Play each remote voice from its cursor, relative to the own cursor"
 
 exceptions:
     - "Own board data"
@@ -66,6 +67,9 @@ contract:
     - name: "WebRTC audio"
       type: "webrtc"
       description: "One peer connection to each other voice peer on the board"
+    - name: "positional audio"
+      type: "browser"
+      description: "Each remote voice plays through an HRTF panner at its cursor (ADR-0010)"
   consumedBy: []
   consumes: ["board-model", "sync-server"]
   breakingChangePolicy: "requires-adr"
@@ -87,9 +91,10 @@ scope:
   - "Sign people in and out through Keycloak"
   - "Send the local cursor and draw named remote cursors"
   - "Join, mute, and leave voice over a WebRTC mesh"
+  - "Play each remote voice from its cursor, relative to the own cursor"
   outOfScope:
     - "Note deletion"
-    - "Speaking indicators, input device choice, positional audio, and hearing range"
+    - "Speaking indicators, input device choice, volume per voice, room reverb, and hearing range"
     - "A mesh size cap, video, and TURN servers"
     - "Avatars, selection highlights, and follow mode"
     - "Password reset, roles, and board permissions"
@@ -102,9 +107,9 @@ risk:
 
 quality:
   testCoverage:
-    unit: 19
+    unit: 23
     integration: 0
-    e2e: 16
+    e2e: 22
   techDebt:
     - "Bundle is about 620 kB because PixiJS is not code-split"
     - "Board view has no unit tests and relies on the Playwright suite"
@@ -118,15 +123,18 @@ quality:
     - "Remote cursors are DOM elements in the overlay, not PixiJS sprites"
     - "window.__voice exists in every build"
     - "ICE servers come from the build. An image built with none uses host candidates only"
+    - "Each remote audio element stays attached but muted, because Chromium plays a remote stream through Web Audio only then"
+    - "The join click makes one HRTF panner at once, so the browser loads its HRTF data before the first voice"
+    - "Every e2e spec imports test from e2e/boards.ts, which closes each test's browser contexts under the 16 WebGL context limit"
 
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "greenfield"
-  domainKnowledgePath: "plan/_archive/0000005-voice-chat-mesh-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000006-positional-audio-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T03:45:00Z"
+  updatedAt: "2026-12-11T04:40:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

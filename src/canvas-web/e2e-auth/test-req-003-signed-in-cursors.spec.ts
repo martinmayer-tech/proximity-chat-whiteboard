@@ -1,4 +1,5 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
+import { expect, test } from "../e2e/boards.ts";
 
 type RemoteCursor = { name: string; colour: string; x: number; y: number };
 type BoardHook = { remoteCursors: () => RemoteCursor[] };
