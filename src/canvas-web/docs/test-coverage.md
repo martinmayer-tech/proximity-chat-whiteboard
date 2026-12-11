@@ -16,6 +16,6 @@ The unit tests cover the board name (REQ-002) and the camera (REQ-003). The end-
 
 For 0000004, the unit tests cover the cursor throttle and the remote cursor list (REQ-003 AC-3). `e2e/test-req-003-live-cursors.spec.ts` holds 3 tests in two browser contexts. They cover REQ-003 AC-1 and AC-2, and check that a person never sees their own cursor. `e2e-auth/test-req-003-signed-in-cursors.spec.ts` checks that two signed-in people see each other's names. The global setup creates three users with random passwords. The sign-in test uses Ada Tester. The cursor test uses Grace Tester and Alan Tester, so no account signs in from two workers at once.
 
-For 0000005, the unit tests cover the voice peer list, the offerer rule, and `parseIceServers`. `e2e/test-req-003-voice-mesh.spec.ts` holds 4 tests in two browser contexts. They cover REQ-003 AC-1 to AC-3: audio both ways within 3 seconds, mute and leave, and a blocked microphone. A fourth test checks that a closed page drops its peer connection on the other side.
+For 0000005, the unit tests cover the voice peer list, the offerer rule, and `parseIceServers`. `e2e/test-req-003-voice-mesh.spec.ts` holds 4 tests in two browser contexts. Three cover REQ-003 AC-1 to AC-3: audio both ways within 3 seconds, mute and leave, and a blocked microphone. The fourth checks that a closed page drops its peer connection on the other side.
 
 The end-to-end run starts sync-server and Vite. Its logged sync p95 is 204 ms over 20 edits. The limit is 500 ms.

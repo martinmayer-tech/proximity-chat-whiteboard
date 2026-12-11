@@ -53,9 +53,9 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 - **Mute** turns off the local audio track and sets `voice` to `{ muted: true }`. **Unmute** reverses both.
 - **Leave voice** closes every peer connection, stops the microphone, and sets `voice` to `null`.
 - A refused microphone shows "Microphone blocked". The page stays out of voice and keeps **Join voice**.
-- A peer that leaves voice or the board loses its connection on the other side.
+- If a peer leaves voice or the board, canvas-web closes its connection to that peer.
 
-`VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIceServer` objects, at build time. A missing or invalid value gives no ICE servers, so voice uses host candidates only.
+At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIceServer` objects. ICE servers are the STUN and TURN servers that help peers find a network path. A missing or invalid value gives no ICE servers. Voice then tries only each browser's own addresses, called host candidates.
 
 ## Test identifiers
 
@@ -91,4 +91,4 @@ canvas-web sets `window.__voice` when the board mounts. It removes the hook on u
 
 - `status()` returns `off`, `joining`, `on`, or `blocked`.
 - `muted()` returns the mute flag.
-- `peers()` returns each peer connection with its state, audio bytes sent and received, and received audio energy.
+- `peers()` returns a promise of one entry per peer connection. Each entry holds the client id, connection state, audio bytes sent and received, and received audio energy.

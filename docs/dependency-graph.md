@@ -15,4 +15,4 @@ flowchart TD
 - `sync-server` imports `board-model` presence functions to stamp each awareness state. It imports `parseSignal` to check each voice signal. It connects to PostgreSQL 16 at run time.
 - `canvas-web` imports `board-model` for notes, to read presence, and to read relayed voice signals. It connects to `sync-server` at run time. It signs people in at Keycloak.
 - `sync-server` fetches the realm keys from Keycloak at run time.
-- Each `canvas-web` in voice links to each other voice peer over WebRTC. No media server sits between them.
+- In voice, each browser that runs `canvas-web` connects to every other voice peer over WebRTC. No media server sits between them.

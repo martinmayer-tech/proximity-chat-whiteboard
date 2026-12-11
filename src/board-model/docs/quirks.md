@@ -22,7 +22,7 @@ Concurrent inserts can push a stored text past 2,000 characters. `listNotes` ret
 
 ## Signal size counts UTF-8 bytes
 
-`parseSignal` and `parseInboundSignal` encode the text before they parse it. A signal of 16384 characters with any multibyte character gets refused.
+`parseSignal` and `parseInboundSignal` encode the text before they parse it. They refuse a signal of 16384 characters that holds any multibyte character.
 
 ## Colours can repeat
 

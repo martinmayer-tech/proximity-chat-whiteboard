@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 9 test files and 35 tests. Without `TEST_DATABASE_URL`, 31 pass and the 4 storage tests skip.
+Result: 9 test files and 35 tests. Without `TEST_DATABASE_URL`, 31 pass and the 4 storage tests in `test-req-001-durable-boards.test.ts` skip.
 
 | Test | Covers |
 |------|--------|
@@ -36,7 +36,7 @@ Result: 9 test files and 35 tests. Without `TEST_DATABASE_URL`, 31 pass and the 
 | Anonymous presence | With `AUTH_DISABLED=true`, each connection gets the name `Anonymous` and its own id |
 | Presence on leave | A peer's state disappears for the other clients when the peer disconnects |
 | 0000005 REQ-002 AC-1 | A signal reaches only its target, stamped with the sender id |
-| 0000005 REQ-002 AC-2 | Unsolicited, malformed, and unknown-target signals get dropped and logged |
+| 0000005 REQ-002 AC-2 | The relay drops and logs unsolicited, malformed, and unknown-target signals |
 | 0000005 REQ-002 AC-3 | Rate caps hold signals to 60 and awareness updates to 30 per second |
 | 0000005 REQ-002 NFR-002 | A signal reaches its target within 100 ms at the 95th percentile |
 

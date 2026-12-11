@@ -16,6 +16,6 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - Two people can share a cursor colour, because `colourForUser` maps every id onto 12 colours.
 - The "(muted)" label comes from CSS on `data-voice="muted"`. The label text content stays the name.
 - `window.__voice` exists in every build, like `window.__board`.
-- Vite bakes `VITE_ICE_SERVERS` into the build. Compose passes an empty value, so voice works only where host candidates connect.
+- Vite bakes `VITE_ICE_SERVERS` into the build. Compose passes an empty value, so voice works only where two browsers can reach each other directly.
 - A failed signalling step leaves that peer connection unconnected. Leaving and joining voice again retries it.
 - Both Playwright configs launch Chromium with a fake microphone and no permission prompt. The voice tests rely on these flags.

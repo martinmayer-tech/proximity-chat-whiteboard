@@ -61,14 +61,14 @@ The presence functions never throw.
 
 ## Signals
 
-A signal carries one WebRTC session description or ICE candidate to one voice peer. It travels as a Hocuspocus stateless message, and nothing stores it (ADR-0009).
+A signal carries one WebRTC session description or ICE candidate to one voice peer. Peers exchange signals to set up a call. A signal travels as a Hocuspocus stateless message, and nothing stores it (ADR-0009).
 
-- `SignalDescription`: `type`, either `offer` or `answer`, and `sdp`, a string.
+- `SignalDescription`: `type` and `sdp`. `type` is `offer` or `answer`, and `sdp` is a string.
 - `SignalCandidate`: `candidate`, a string, plus optional `sdpMid`, `sdpMLineIndex`, and `usernameFragment`.
 - `SignalData`: `{ description }` or `{ candidate }`. A `null` candidate marks the end of candidates.
 - `OutboundSignal`: `{ t: "signal", to, data }`, sent by a client. `to` is the target awareness client id.
 - `InboundSignal`: `{ t: "signal", from, data }`, sent by sync-server. `from` is the sender's awareness client id.
-- `SIGNAL_MAX_BYTES` is 16384, the largest signal in bytes of UTF-8 JSON.
+- `SIGNAL_MAX_BYTES` is 16384. It is the largest signal size in bytes of UTF-8 JSON.
 - `parseSignalData(value)` returns `SignalData`, or `undefined` for any other shape. It does not parse SDP.
 - `parseSignal(text)` reads an `OutboundSignal` from JSON text. It returns `undefined` above 16384 bytes, for a bad client id, or for any other shape.
 - `parseInboundSignal(text)` reads an `InboundSignal` in the same way.

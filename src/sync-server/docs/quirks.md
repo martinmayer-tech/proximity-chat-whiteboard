@@ -34,11 +34,11 @@ Each connection binds the first awareness client id it sends. A client that send
 
 ## Signals follow the bound client id
 
-The relay takes `from` from the client id bound to the sender's connection. A connection that has sent no awareness state has no bound id, so its signals get dropped as `no-target`.
+The relay takes `from` from the client id bound to the sender's connection. A connection that has sent no awareness state has no bound id, so the relay drops its signals as `no-target`.
 
 ## Voice check reads stamped presence
 
-The relay checks the stamped `voice` field of both peers. A peer that leaves voice sets `voice` to `null`, so signals to it get dropped as `not-in-voice`.
+The relay checks the stamped `voice` field of both peers. A peer that leaves voice sets `voice` to `null`, so the relay drops signals to it as `not-in-voice`.
 
 ## Rate caps use fixed windows
 

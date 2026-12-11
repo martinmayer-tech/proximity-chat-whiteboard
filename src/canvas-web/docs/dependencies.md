@@ -20,7 +20,7 @@ summary: "Runtime packages, the sync-server connection, and build and test tools
 
 canvas-web connects to sync-server over WebSocket. The default URL is `ws://{hostname}:1234`. See `interface-contract.md` for the override.
 
-canvas-web sends voice signals to sync-server as stateless messages on the same connection. Audio flows to each voice peer over WebRTC, with no media server. STUN and TURN servers are optional, set by `VITE_ICE_SERVERS`.
+canvas-web sends voice signals to sync-server as stateless messages on the same connection. Audio flows to each voice peer over WebRTC, with no media server. `VITE_ICE_SERVERS` can add optional STUN and TURN servers.
 
 canvas-web signs people in at the Keycloak realm `whiteboard`. Compose runs Keycloak 26.4 on 127.0.0.1:8080.
 
