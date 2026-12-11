@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000001-shared-canvas-skeleton"
-version: "0.1.0"
+feature: "0000002-board-persistence"
+version: "0.2.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -53,10 +53,11 @@ contract:
   breakingChangePolicy: "requires-adr"
 
 data:
-  ownsData: false
-  dataContract: "none"
-  tables: []
-  schemaVersion: "0.1.0"
+  ownsData: true
+  dataContract: "src/canvas-web/docs/data-contract.md"
+  tables:
+    - "IndexedDB store per board name"
+  schemaVersion: "0.2.0"
   migrationPath: "src/canvas-web/docs/migrations/"
 
 scope:
@@ -64,10 +65,11 @@ scope:
   - "Render the board with pan and zoom"
   - "Add, edit, and move notes"
   - "Show the connection state"
+  - "Keep an offline copy of each board in IndexedDB"
   outOfScope:
     - "Sign-in, cursors, voice, and note deletion"
-  deferred:
-    - "Durable storage in 0000002-board-persistence"
+    - "Offline page load while the web server is down"
+  deferred: []
 
 risk:
   level: "medium"
@@ -77,7 +79,7 @@ quality:
   testCoverage:
     unit: 13
     integration: 0
-    e2e: 4
+    e2e: 6
   techDebt:
     - "Bundle is about 620 kB because PixiJS is not code-split"
     - "Board view has no unit tests and relies on the Playwright suite"
@@ -86,6 +88,7 @@ quality:
     - "Note editor is a DOM textarea over the note because PixiJS has no text field"
     - "window.__board exists in every build"
     - "No React StrictMode, to avoid a double Pixi init"
+    - "The offline copy keeps each opened board in IndexedDB with no expiry"
 
 pipeline:
   templateVersion: "1.0.0"
@@ -94,7 +97,7 @@ pipeline:
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T00:25:05Z"
+  updatedAt: "2026-12-11T01:09:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

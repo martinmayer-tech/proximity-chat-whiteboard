@@ -4,9 +4,9 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 ---
 # Test coverage
 
-Run the tests with `cd src/sync-server && pnpm exec vitest run`.
+Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 3 test files and 11 tests. All 11 pass.
+Result: 5 test files and 17 tests. All 17 pass against PostgreSQL 16.15.
 
 | Test | Covers |
 |------|--------|
@@ -19,10 +19,19 @@ Result: 3 test files and 11 tests. All 11 pass.
 | NFR-002 | Ten clients on one board converge on the same notes |
 | Error log | A taken port logs one JSON error line and exits non-zero |
 | Origin | A browser origin outside the allowlist is refused. An allowed origin and a missing origin sync |
+| REQ-001 AC-1 | 3 notes survive a server stop with the client still connected |
+| REQ-001 AC-2 | Two starts apply migration `0001` once |
+| REQ-001 AC-3 | An unreachable database logs an error, hides the URL, and exits 1 |
+| REQ-001 NFR-003 | A 500-note board loads to a new client within 1 s |
+| REQ-003 AC-1 | Compose runs `postgres` with volume `pgdata`, no host port, and a healthcheck |
+
+`scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 
 Not covered:
 
 - Board names at the length limits of 64 and 65 characters.
 - Unknown HTTP paths and methods.
 - Invalid `PORT` values.
-- Shutdown on `SIGINT` or `SIGTERM`.
+- Shutdown on `SIGINT` or `SIGTERM` in a test. The CI compose restart covers it.
+- A crash between stores.
+- Two servers that start at once on one database.

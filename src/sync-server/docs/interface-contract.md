@@ -23,6 +23,15 @@ summary: "Lists the WebSocket protocol, the HTTP health endpoint, the configurat
 - A value outside 0 to 65535 stops startup.
 - `HOST` sets the listening interface. The default is `127.0.0.1`. Compose sets `0.0.0.0` inside the container.
 - `ALLOWED_ORIGINS` is a comma-separated list of browser origins. The default is `http://127.0.0.1:5173` and `http://localhost:5173`.
+- `DATABASE_URL` is a `postgres:` or `postgresql:` URL of at most 2,048 characters. Any other value stops startup.
+- With `DATABASE_URL` set, the server applies pending migrations, then listens. If PostgreSQL is unreachable, it logs `error` and exits 1.
+- With `DATABASE_URL` unset, boards live only in memory.
+
+## Storage
+
+- The server loads a board from `board_documents` when the first client opens it.
+- It stores a board 2 s after the last edit, and at most 10 s after the first unstored edit.
+- A clean stop on `SIGINT` or `SIGTERM` stores every open board before exit.
 
 ## Logs
 
@@ -33,3 +42,7 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 - `refused`: `documentName`, cut to 70 characters. Level `warn`.
 - `listening`: `port`.
 - `stopping`: `signal`.
+- `migrated`: `migration`, the id of each migration applied.
+- `database ready`: `databaseHost`. The log never holds the full URL.
+- `DATABASE_URL is unset, so boards live only in memory`: level `warn`.
+- `database pool error`: `err`. Level `error`.

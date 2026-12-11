@@ -1,18 +1,19 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000001-shared-canvas-skeleton"
-version: "0.1.0"
+feature: "0000002-board-persistence"
+version: "0.2.0"
 status: "active"
 type: "microservice"
 domain: "board"
-summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket."
+summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket and stores it in PostgreSQL."
 systemContext: "The single server that every browser connects to. It owns each board document."
 
 responsibilities:
   - "Own each board Yjs document"
   - "Refuse invalid document names"
   - "Serve a health endpoint and JSON logs"
+  - "Store each board in PostgreSQL and apply its migrations"
 
 exceptions:
     - "Render the board"
@@ -30,7 +31,7 @@ stack:
   frontend: "none"
   styling: "vanilla-css"
   componentLibrary: "none"
-  database: "none"
+  database: "postgresql"
   orm: "none"
   testing: "vitest"
   iac: "none"
@@ -44,7 +45,13 @@ contract:
     - name: "ws://host:1234"
       type: "websocket"
       description: "Hocuspocus protocol for document names board:{id}"
+    - name: "DATABASE_URL"
+      type: "env"
+      description: "PostgreSQL connection string. Unset means memory mode"
   outputs:
+    - name: "board_documents"
+      type: "database"
+      description: "One stored board state per board name"
     - name: "GET /healthz"
       type: "http"
       description: "Returns ok while the server runs"
@@ -56,8 +63,10 @@ contract:
 data:
   ownsData: true
   dataContract: "src/sync-server/docs/data-contract.md"
-  tables: []
-  schemaVersion: "0.1.0"
+  tables:
+    - "board_documents"
+    - "schema_migrations"
+  schemaVersion: "0.2.0"
   migrationPath: "src/sync-server/docs/migrations/"
 
 scope:
@@ -65,10 +74,12 @@ scope:
   - "Own each board Yjs document"
   - "Refuse invalid document names"
   - "Serve a health endpoint and JSON logs"
+  - "Store each board in PostgreSQL and apply its migrations"
   outOfScope:
     - "Sign-in, cursors, voice, and note deletion"
+    - "Backups and document history"
   deferred:
-    - "Durable storage in 0000002-board-persistence"
+    - "A document size cap (S-005 of 0000001)"
 
 risk:
   level: "medium"
@@ -77,22 +88,23 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 11
+    integration: 17
     e2e: 0
   techDebt: []
   quirks:
     - "onRequest throws undefined after the health reply. Hocuspocus must treat a falsy rejection as sent."
     - "Listens on 127.0.0.1 by default. Compose sets HOST 0.0.0.0 in the container."
-    - "Boards live in memory until 0000002-board-persistence."
+    - "With DATABASE_URL unset, boards live only in memory and a warning line says so."
+    - "PostgreSQL integration tests skip unless TEST_DATABASE_URL is set. CI sets it."
 
 pipeline:
   templateVersion: "1.0.0"
-  featureMode: "greenfield"
-  domainKnowledgePath: "plan/_archive/0000001-shared-canvas-skeleton-2026-12-11"
+  featureMode: "existing"
+  domainKnowledgePath: "plan/current"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T00:24:25Z"
+  updatedAt: "2026-12-11T01:09:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

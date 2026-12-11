@@ -11,6 +11,7 @@ summary: "Runtime packages, the sync-server connection, and build and test tools
 | `pixi.js` | 8.23.0 | Renders the board on one canvas |
 | `@hocuspocus/provider` | 4.10.0 | Syncs the board replica with sync-server |
 | `yjs` | 13.6.33 | Holds the board replica document |
+| `y-indexeddb` | 9.0.12 | Keeps the offline copy of each board |
 | `react`, `react-dom` | 19.3.1 | Renders the page shell and the connection banner |
 | `board-model` | workspace | Reads and writes notes |
 

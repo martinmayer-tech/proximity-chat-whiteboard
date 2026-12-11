@@ -7,11 +7,14 @@ summary: "Lists the runtime packages, the workspace package, the test-only packa
 ## Runtime
 
 - `@hocuspocus/server` 4.10.0 runs the WebSocket server.
+- `@hocuspocus/extension-database` 4.10.0 loads and stores each board.
+- `pg` 8.23.1 connects to PostgreSQL 16.
 - `yjs` 13.6.33 holds the board document.
 - `pino` 10.4.0 writes the JSON logs.
-- `zod` 4.6.7 validates `PORT`, `HOST`, and `ALLOWED_ORIGINS`.
+- `zod` 4.6.7 validates the `PORT`, `HOST`, `ALLOWED_ORIGINS`, and `DATABASE_URL` settings.
 - `board-model` is a workspace package. The Dockerfile copies its source into the image.
 - Node.js 22 runs the server, as set in the Dockerfile.
+- PostgreSQL 16 stores the boards. Compose runs it as service `postgres`.
 
 ## Test only
 
@@ -19,6 +22,7 @@ summary: "Lists the runtime packages, the workspace package, the test-only packa
 - `board-model` supplies `createNote` and `listNotes` to the tests. Server code does not import it.
 - `ws` 8.23.2 provides the WebSocket client in the tests.
 - `vitest` 5.1.2 runs the tests.
+- `@types/pg` 8.23.1 types the `pg` client.
 
 ## Consumers
 
