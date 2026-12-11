@@ -100,3 +100,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-11T04:58:29Z)
 - Tests run: REQ-003: e2e/test-req-003-range-mesh.spec.ts, e2e/test-req-002-positional-voices.spec.ts, e2e/test-req-003-voice-mesh.spec.ts (11 passed), canvas-web unit (27 passed) (2026-12-11T04:58:29Z)
 - Done: REQ-003 (code, inline, none, 2026-12-11T04:58:29Z)
+- GREEN: U4 living docs (2026-12-11T05:02:02Z)
+- Done: U4 living docs (content, subagent, none, 2026-12-11T05:02:02Z)
