@@ -2,20 +2,38 @@
 title: "Data Contract: sync-server"
 summary: "Defines the precise schema and relationships of data owned by this component."
 status: "active"
-version: "0.1.0"
+version: "0.2.0"
 ---
 # Data Contract - sync-server
 
 **Component:** sync-server
-**Feature:** 0000001-shared-canvas-skeleton
+**Feature:** 0000002-board-persistence
 **Owner:** sync-server
-**Schema Version:** 0.1.0
+**Schema Version:** 0.2.0
 
 > This is the authoritative schema definition for this component's data. `board-model` defines the shape in code.
 
 ## Tables
 
-The data lives in one Yjs document per board, not in tables. Storage stays in memory until 0000002-board-persistence.
+Each board is one Yjs document. PostgreSQL stores its encoded state in `board_documents` (ADR-0005).
+
+### Table `board_documents`
+
+| Column | Type | Nullable | Default | Constraints |
+|--------|------|----------|---------|------------|
+| name | text | no | none | primary key, a board name `board:{id}` |
+| state | bytea | no | none | a Yjs update that holds the whole board |
+| updated_at | timestamptz | no | `now()` | set on each store |
+
+**Indexes:**
+- Primary key on `name`.
+
+### Table `schema_migrations`
+
+| Column | Type | Nullable | Default | Constraints |
+|--------|------|----------|---------|------------|
+| id | text | no | none | primary key, a four-digit migration id |
+| applied_at | timestamptz | no | `now()` | none |
 
 ### Yjs root `notes` (`Y.Map<Y.Map>`)
 
@@ -41,9 +59,12 @@ The data lives in one Yjs document per board, not in tables. Storage stays in me
 - A reader skips a note that breaks a constraint.
 - A reader cuts merged text to 2,000 characters.
 - A note id is unique. `createNote` refuses an id that exists.
+- Only `sync-server` writes `board_documents`, through the Hocuspocus database extension.
+- A store replaces the whole state of one board. It waits at most 10 s after an edit.
 
 ## Migration History
 
 | ID | Version | Description | Status | Destructive |
 |----|---------|------------|--------|------------|
 | M-001 | 0.1.0 | Initial `notes` root | applied | no |
+| M-002 | 0.2.0 | Create `board_documents` and `schema_migrations` (migration `0001`) | applied | no |

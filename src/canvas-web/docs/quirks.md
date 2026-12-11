@@ -8,4 +8,5 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - `window.__board` exists in every build. No build flag gates it. Tests depend on it, so production builds expose it too.
 - `main.tsx` does not wrap the app in React StrictMode. This avoids a second PixiJS initialisation in development.
 - The bundle is about 620 kB, because PixiJS is not code-split. The main chunk measures 621,237 bytes.
-- canvas-web owns no data. It has no `data-contract.md`.
+- canvas-web owns one IndexedDB database per board name. `data-contract.md` describes it. Nothing clears an old copy.
+- With the sync socket down, the page still shows the offline copy and the connection banner.

@@ -12,6 +12,7 @@ ENV NODE_ENV=production
 COPY --from=deps /app /app
 COPY src/board-model/src src/board-model/src
 COPY src/sync-server/src src/sync-server/src
+COPY src/sync-server/migrations src/sync-server/migrations
 USER node
 WORKDIR /app/src/sync-server
 EXPOSE 1234

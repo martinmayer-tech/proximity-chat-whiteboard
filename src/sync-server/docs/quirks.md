@@ -12,9 +12,17 @@ summary: "Records the known behaviours of sync-server that differ from what a re
 
 The server listens on `127.0.0.1` by default. Compose sets `HOST` to `0.0.0.0` inside the container and publishes the port on `127.0.0.1` only.
 
-## Boards live in memory
+## Memory mode
 
-A restart loses every board until 0000002-board-persistence ships.
+With `DATABASE_URL` unset, boards live only in memory and a restart loses them. The server logs a warning at start. Unit and end-to-end tests use this mode.
+
+## Storage tests need TEST_DATABASE_URL
+
+The PostgreSQL tests skip unless `TEST_DATABASE_URL` names an admin connection. Each test creates and drops its own database. CI sets the variable.
+
+## Store timing
+
+A store runs 2 s after the last edit and at most 10 s after the first unstored edit. A crash loses edits since the last store.
 
 ## Error log
 

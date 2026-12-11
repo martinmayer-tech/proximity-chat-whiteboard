@@ -1,6 +1,8 @@
+import { Database } from "@hocuspocus/extension-database";
 import { Server } from "@hocuspocus/server";
 import type { Logger } from "pino";
 import pino from "pino";
+import type { BoardStore } from "./storage.ts";
 
 const BOARD_NAME_PATTERN = /^board:[a-z0-9-]{1,64}$/;
 const LOG_NAME_LIMIT = 70;
@@ -13,10 +15,15 @@ export interface SyncServerOptions {
   /** Browser origins that may connect. A client with no Origin header, such as a server tool, may connect. */
   allowedOrigins?: readonly string[];
   logger?: Logger;
+  /** PostgreSQL board store. Without one, boards live only in memory. */
+  store?: BoardStore;
 }
 
 const DEFAULT_ALLOWED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"];
 const MAX_PAYLOAD_BYTES = 1024 * 1024;
+// A crash loses at most MAX_DEBOUNCE_MS of edits (ADR-0005).
+const DEBOUNCE_MS = 2000;
+const MAX_DEBOUNCE_MS = 10_000;
 
 export interface SyncServer {
   readonly port: number;
@@ -26,12 +33,23 @@ export interface SyncServer {
 
 export function createSyncServer(options: SyncServerOptions): SyncServer {
   const logger = options.logger ?? pino();
+  const store = options.store;
   const allowedOrigins = new Set(options.allowedOrigins ?? DEFAULT_ALLOWED_ORIGINS);
   const hocuspocus = new Server({
     port: options.port,
     address: options.host ?? "127.0.0.1",
     websocketOptions: { maxPayload: MAX_PAYLOAD_BYTES },
     quiet: true,
+    debounce: DEBOUNCE_MS,
+    maxDebounce: MAX_DEBOUNCE_MS,
+    extensions: store
+      ? [
+          new Database({
+            fetch: ({ documentName }) => store.fetch(documentName),
+            store: ({ documentName, state }) => store.store(documentName, state),
+          }),
+        ]
+      : [],
     stopOnSignals: false,
     async onRequest({ request, response }) {
       if (request.method === "GET" && request.url?.split("?")[0] === HEALTH_PATH) {

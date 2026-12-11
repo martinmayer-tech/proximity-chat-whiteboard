@@ -190,9 +190,9 @@ Scope Lock complete. All four scenario paths captured.
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T00:31:55Z` |
-| End | `2026-12-11T00:32:23Z` |
-| Wall clock | `0` |
-| Wall clock (s) | `28` |
+| End | `2026-12-11T00:59:19Z` |
+| Wall clock | `27` |
+| Wall clock (s) | `1644` |
 | Model tier | primary |
 | Skills loaded | ravintio-ship |
 | Agents spawned | `0` |
@@ -203,6 +203,7 @@ Scope Lock complete. All four scenario paths captured.
 - Complete: P4 (2026-12-11T00:32:23Z)
 - Blocked: PR create failed, HTTP 422 Validation Failed, field base invalid: origin has no main branch (2026-12-11T00:33:19Z)
 
+- P4 closed: 2026-12-11T00:59:19Z
 ---
 
 ## Summary
@@ -210,8 +211,8 @@ Scope Lock complete. All four scenario paths captured.
 | Metric | Value |
 |--------|-------|
 | Total phases completed | `5` |
-| Total wall clock | `26` |
-| Total wall clock (s) | `1618` |
+| Total wall clock | `53` |
+| Total wall clock (s) | `3234` |
 | Total agents spawned | `13` |
 | Total MCP calls | `0` |
 | Phases using parallelism | `1` |
@@ -220,3 +221,5 @@ Scope Lock complete. All four scenario paths captured.
 | Self-corrections | `1` |
 | Phases skipped | `none` |
 - Resolved: PR create stop (2026-12-11T00:57:47Z, the human chose option b: the agent pushed main from 9622079)
+- CI duration: 22s (run 48686159291, 2026-12-11T00:59:38Z)
+- Merged: PR #1 (2026-12-11T00:59:19Z)
