@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T00:05:25Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T00:07:47Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `142` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -54,3 +54,19 @@ Scope Lock (cross-session continuity): the board lives in sync-server memory whi
 Scope Lock, deferred: durable board storage across server restarts (blocked until 0000002-board-persistence)
 Scope Lock complete. All four scenario paths captured.
 - Design confirmed: agent (2026-12-11T00:07:37Z)
+- Complete: P0 (2026-12-11T00:07:47Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T00:07:47Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
