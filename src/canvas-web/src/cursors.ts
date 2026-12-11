@@ -46,6 +46,8 @@ export interface RemoteCursor {
   x: number;
   y: number;
   screen: Point;
+  /** Voice state of the peer, so the label can mark a muted voice. */
+  voice: "off" | "on" | "muted";
 }
 
 /** Lists the drawable cursors of other clients, with their screen points. Skips bad states. */
@@ -56,7 +58,8 @@ export function remoteCursors(states: Map<number, unknown>, ownClientId: number,
     const presence = readPresence(state);
     if (!presence?.cursor) continue;
     const { x, y } = presence.cursor;
-    list.push({ clientId, name: presence.user.name, colour: presence.user.colour, x, y, screen: worldToScreen(camera, { x, y }) });
+    const voice = presence.voice ? (presence.voice.muted ? "muted" : "on") : "off";
+    list.push({ clientId, name: presence.user.name, colour: presence.user.colour, x, y, screen: worldToScreen(camera, { x, y }), voice });
   }
   return list;
 }
@@ -77,6 +80,7 @@ export class CursorLayer {
       const label = element.querySelector("span") as HTMLSpanElement;
       if (label.textContent !== cursor.name) label.textContent = cursor.name;
       element.style.setProperty("--cursor-colour", cursor.colour);
+      element.dataset["voice"] = cursor.voice;
       element.style.transform = `translate(${cursor.screen.x}px, ${cursor.screen.y}px)`;
     }
     for (const [clientId, element] of this.elements) {

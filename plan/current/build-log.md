@@ -95,3 +95,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-11T03:35:10Z)
 - Tests run: REQ-002: src/sync-server/test/test-req-002-signal-relay.test.ts and the 8 other sync-server test files, 35 passed (2026-12-11T03:35:10Z)
 - Done: REQ-002 (code, inline, none, 2026-12-11T03:35:10Z)
+- RED: REQ-003 (2026-12-11T03:35:29Z)
+- GREEN: REQ-003 (2026-12-11T03:42:15Z)
+- Tests run: REQ-003: src/canvas-web/src/test-req-003-voice-mesh.test.ts, src/canvas-web/e2e/test-req-003-voice-mesh.spec.ts, full canvas-web e2e, sign-in e2e (2026-12-11T03:42:15Z)
+- Done: REQ-003 (code, inline, none, 2026-12-11T03:42:15Z)
