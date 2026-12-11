@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T03:02:51Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T03:05:29Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `158` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -53,3 +53,35 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Scope Lock complete. All four scenario paths captured. (2026-12-11T03:04:33Z)
 - P0 exchange (acceptance criteria): Q: observable outcomes? / A: a peer sees a named, coloured cursor that follows the pointer in world space. sync-server overrides spoofed names and drops bad cursors. A cursor disappears when its peer leaves or its pointer leaves the canvas. (2026-12-11T03:04:33Z)
 - Design confirmed: agent (2026-12-11T03:05:24Z)
+- Complete: P0 (2026-12-11T03:05:29Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T03:05:29Z` |
+| End | `2026-12-11T03:06:54Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `85` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Complete: P1 (2026-12-11T03:06:54Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T03:06:54Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-implement |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
