@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "7 backlog entries across 5 themes."
+summary: "8 backlog entries across 5 themes."
 ---
 # Backlog index
 
@@ -37,3 +37,4 @@ summary: "7 backlog entries across 5 themes."
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
 | 0000019 | Banner for a refused connection | medium | open | 2026-12-11 |
+| 0000020 | Message when WebGL can't start | low | open | 2026-12-11 |
