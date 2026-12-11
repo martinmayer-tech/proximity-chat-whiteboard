@@ -110,14 +110,31 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T03:20:11Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T03:25:25Z` |
+| Wall clock | `5` |
+| Wall clock (s) | `314` |
 | Model tier | primary |
 | Skills loaded | ravintio-validate-and-accept |
-| Agents spawned | `0` |
+| Agents spawned | `1` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Rework: REQ-002 (U2 stamped presence): the docs pass found that the size check counted UTF-16 characters, not bytes. The server now counts UTF-8 bytes, and a new test sends 700 two-byte characters (2026-12-11T03:24:02Z)
 - Docs edit pass: 189 added lines, so a subagent ran it. 14 edits in 9 files, 1 cycle, prose-check exit 0. It also found the byte-count defect above (2026-12-11T03:24:02Z)
+- Tests run: full suite: 88 passed, 0 failed (2026-12-11T03:25:22Z)
+- Complete: P3 (2026-12-11T03:25:25Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T03:25:25Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
