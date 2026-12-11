@@ -100,3 +100,6 @@ Scope Lock complete. All four scenario paths captured.
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: U1 workspace (config, 2026-12-11T00:12:39Z)
+- GREEN: U1 workspace (config, 2026-12-11T00:13:04Z)
+- Done: U1 workspace (config, inline, none, 2026-12-11T00:13:04Z)
