@@ -1,6 +1,6 @@
 ---
 title: "Interface contract - canvas-web"
-summary: "Inputs, outputs, cursors, voice, test identifiers, and the test hooks that canvas-web exposes."
+summary: "Inputs, outputs, cursors, voice, positional audio, test identifiers, and the test hooks that canvas-web exposes."
 ---
 # Interface contract
 
@@ -55,6 +55,22 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 - A refused microphone shows "Microphone blocked". The page stays out of voice and keeps **Join voice**.
 - If a peer leaves voice or the board, canvas-web closes its connection to that peer.
 
+## Positional audio
+
+Each remote voice plays from its peer's cursor, relative to the person's own cursor (ADR-0010). `src/spatial.ts` holds the mapping.
+
+- `audioPosition` maps world x to audio x and world y to audio z. Audio y stays 0. A cursor higher on the board sounds ahead.
+- `REF_DISTANCE` is 300 world units. `distanceGain(d)` returns `300 / max(d, 300)`, the Web Audio `inverse` model with rolloff 1.
+- `listenerPosition` picks the own cursor, else the last own cursor, else the world point under the view centre. The page sets the view centre from the camera.
+- **Join voice** makes one `AudioContext` with a master gain. A channel splitter feeds one analyser per ear.
+- Each remote stream feeds a `MediaStreamAudioSourceNode` into an HRTF `PannerNode`, then the master gain. The panner uses the `inverse` model, `refDistance` 300, and rolloff 1.
+- The audio element stays attached but muted. Chromium plays a remote stream through Web Audio only while a media element holds it.
+- A browser without `AudioContext` plays each element unmuted, with no positional audio.
+- On each awareness change, the listener moves to its target and each panner to its peer's cursor. A peer with no cursor sits at the listener.
+- Each move cancels and holds the current value, then glides with `setTargetAtTime` and a 50 ms time constant. An unchanged target schedules nothing.
+- Positions stay in world units, so pan and zoom never change what a person hears.
+- **Leave voice** closes the `AudioContext`.
+
 At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIceServer` objects. ICE servers are the STUN and TURN servers that help peers find a network path. A missing or invalid value gives no ICE servers. Voice then tries only each browser's own addresses, called host candidates.
 
 ## Test identifiers
@@ -92,3 +108,5 @@ canvas-web sets `window.__voice` when the board mounts. It removes the hook on u
 - `status()` returns `off`, `joining`, `on`, or `blocked`.
 - `muted()` returns the mute flag.
 - `peers()` returns a promise of one entry per peer connection. Each entry holds the client id, connection state, audio bytes sent and received, and received audio energy.
+- `spatial()` returns the listener and each peer's panner target in audio units, as `{ listener: { x, y, z }, peers: [{ clientId, x, y, z }] }`.
+- `levels()` returns `{ left, right, total }` in dB. `left` and `right` hold each ear's output level from 2 to 8 kHz, where the head shadows sound. `total` holds both ears across all frequencies. Out of voice, each reads -150.

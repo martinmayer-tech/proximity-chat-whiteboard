@@ -10,6 +10,8 @@
 | WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for document names `board:{id}`. Refuses a browser `Origin` outside the allowed list. Carries cursor and voice presence as Yjs awareness, stamped with the connection user. Relays voice signals as stateless messages to one voice peer (ADR-0009) | Keycloak access token with audience `sync-server` |
 | SQL | `board_documents` table | `sync-server` | Stored board state. Only `sync-server` reads or writes it | private network only |
 
+`canvas-web` exposes no network endpoint. Each peer's awareness cursor also sets where its voice plays in `canvas-web` (ADR-0010).
+
 ## Versioning strategy
 
 No versioned HTTP API exists yet. The Hocuspocus protocol version follows the pinned `@hocuspocus/server` release.

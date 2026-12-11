@@ -19,3 +19,10 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - Vite bakes `VITE_ICE_SERVERS` into the build. Compose passes an empty value, so voice works only where two browsers can reach each other directly.
 - A failed signalling step leaves that peer connection unconnected. Leaving and joining voice again retries it.
 - Both Playwright configs launch Chromium with a fake microphone and no permission prompt. The voice tests rely on these flags.
+- Each remote `audio` element stays attached but muted. Chromium plays a remote WebRTC stream through Web Audio only while a media element holds it. Removing the element silences the voice.
+- With a muted element, the `peers()` audio energy reads 0. Tests read output levels from `levels()` instead.
+- The join click makes one unused HRTF panner. It starts the browser's HRTF data load before the first remote voice arrives.
+- The listener moves only on an awareness change. A pan with no cursor on the board leaves it where it was.
+- Chromium gives one browser at most 16 WebGL contexts. Without cleanup, pages after the sixteenth show no board canvas. Every spec in `e2e/` and `e2e-auth/` imports `test` and `expect` from `e2e/boards.ts`. Its auto fixture closes each browser context the test opened.
+- The positional spec uses `e2e/fake-voice.ts` as its fake microphone. It writes a 140 Hz sawtooth WAV with a 4 Hz swell. The default beep comes in short narrow bursts, which give noisy ear levels.
+- The positional spec turns off echo cancellation, gain control, and noise suppression on its pages. All pages share one input file, so echo cancellation would remove the peer's voice. The other two would drift the level between measurements.

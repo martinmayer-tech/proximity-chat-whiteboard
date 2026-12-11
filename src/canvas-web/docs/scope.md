@@ -4,7 +4,7 @@ summary: "The requirements canvas-web covers and the work it defers."
 ---
 # Scope
 
-Features: 0000001-shared-canvas-skeleton to 0000005-voice-chat-mesh.
+Features: 0000001-shared-canvas-skeleton to 0000006-positional-audio.
 
 ## In scope
 
@@ -15,10 +15,14 @@ Features: 0000001-shared-canvas-skeleton to 0000005-voice-chat-mesh.
 - Sign-in through Keycloak (0000003).
 - Live named cursors of other people (0000004 REQ-003).
 - Join, mute, and leave voice over a WebRTC mesh, and the blocked microphone message (0000005 REQ-003).
+- Positional voices: one HRTF panner per remote voice at its cursor, with the listener at the own cursor (0000006 REQ-001 and REQ-002).
+- The e2e helper that closes each test's browser contexts (0000006 REQ-003).
 
 ## Out of scope
 
 - Note deletion.
-- Speaking indicators, input device choice, positional audio, and hearing range.
+- Speaking indicators, input device choice, volume per voice, and room reverb.
+- The hearing radius and closing distant connections (roadmap row 7).
+- A page message when WebGL can't start (backlog 0000020).
 - A mesh size cap, video, and TURN servers.
 - Avatars, selection highlights, and follow mode.
