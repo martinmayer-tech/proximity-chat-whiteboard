@@ -122,3 +122,7 @@ Scope Lock complete. All four scenario paths captured.
 - Departure: batch 3 runs each unit as one TDD track agent (test, implement, refactor in order), as the fast batch does. Reason: each unit spans several files of one package, and one context keeps the RED and GREEN steps consistent. (2026-12-11T00:16:35Z)
 - In progress: REQ-002 U3 sync-server track (2026-12-11T00:16:35Z)
 - In progress: REQ-003 U4 canvas-web track (2026-12-11T00:16:35Z)
+- RED: REQ-003 (test, 2026-12-11T00:19:35Z)
+- GREEN: REQ-003 (code, 2026-12-11T00:19:36Z)
+- Tests run: REQ-003: src/canvas-web/src/test-req-003-infinite-canvas.test.ts, src/canvas-web/src/test-req-002-board-name.test.ts (2026-12-11T00:19:36Z)
+- Done: REQ-003 U4 canvas-web track (code, primary, high, 2026-12-11T00:19:36Z)
