@@ -1,7 +1,7 @@
 ---
 title: "ADR 0009: Voice over a WebRTC mesh with signals relayed by sync-server"
 summary: "Voice peers hold one peer connection per pair. sync-server routes each signal to one voice peer and caps message rates."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.5.0"
 ---
