@@ -2,7 +2,7 @@
 
 **Feature:** Shared infinite canvas
 **Version:** 0.1.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit.
+**PR:** [#1](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/1). The north-star skill sets the link in its post-merge commit.
 
 ## What changed
 
