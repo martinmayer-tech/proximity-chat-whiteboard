@@ -33,9 +33,13 @@ export interface PresenceUser {
   colour: string;
 }
 
-/** Voice state of a person in voice. `null` means out of voice (ADR-0009). */
+/**
+ * Voice state of a person in voice. `null` means out of voice (ADR-0009).
+ * `position` is where the person listens from while their cursor is null (ADR-0011).
+ */
 export interface Voice {
   muted: boolean;
+  position?: Cursor;
 }
 
 export interface Presence {
@@ -60,8 +64,11 @@ export function parseCursor(value: unknown): Cursor | null | undefined {
 export function parseVoice(value: unknown): Voice | null | undefined {
   if (value === null || value === undefined) return null;
   if (typeof value !== "object" || Array.isArray(value)) return undefined;
-  const { muted } = value as Record<string, unknown>;
-  return typeof muted === "boolean" ? { muted } : undefined;
+  const { muted, position } = value as Record<string, unknown>;
+  if (typeof muted !== "boolean") return undefined;
+  if (position === undefined) return { muted };
+  const parsed = parseCursor(position);
+  return parsed ? { muted, position: parsed } : undefined;
 }
 
 /** Picks a stable colour for a user id with a 32-bit FNV-1a hash. */
