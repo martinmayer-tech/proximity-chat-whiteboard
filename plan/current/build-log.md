@@ -35,3 +35,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Backlog pickup: 0000018 pulled in, because voice signalling adds message load on the same connections. 0000011 to 0000016 stay open and serve no voice need. Review found 0 stale entries. (2026-12-11T03:30:45Z)
+- P0 exchange (problem): Q: what does voice chat prove? / A: people on one board talk to each other over WebRTC, with signalling on the Hocuspocus connection. Source: roadmap row 5. (2026-12-11T03:30:45Z)
+- P0 exchange (topology): Q: mesh or server relay? / A: a full mesh of peer connections. The north star names no media server, and row 7 closes distant connections later. (2026-12-11T03:30:45Z)
+- P0 exchange (signalling): Q: how do offers travel? / A: as Hocuspocus stateless messages. sync-server routes each to one target connection by awareness client id and stamps the sender id. (2026-12-11T03:30:45Z)
+- P0 exchange (rate caps): Q: how to stop floods? / A: sync-server caps each connection at 30 awareness updates and 60 signals per second. This covers backlog 0000018. (2026-12-11T03:30:45Z)
+- P0 exchange (glare): Q: who sends the offer? / A: the peer with the lower awareness client id. The other side waits, so two offers never cross. (2026-12-11T03:30:45Z)
+- P0 exchange (presence): Q: how do peers know who is in voice? / A: a new presence field voice with a muted flag, or null. board-model owns it, per ADR-0008. (2026-12-11T03:30:45Z)
+- P0 exchange (ICE): Q: STUN or TURN servers? / A: none by default. VITE_ICE_SERVERS takes a JSON list at build time. Host candidates work on one machine and a LAN. (2026-12-11T03:30:45Z)
+- P0 exchange (scope): Q: what stays out? / A: positional audio, hearing range, a mesh size cap, video, speaking indicators, and TURN servers. (2026-12-11T03:30:45Z)
+- P0 exchange (NFR): Q: measurable targets? / A: two local peers connect and receive audio within 3 seconds of joining. sync-server relays a signal within 100 ms at the 95th percentile. (2026-12-11T03:30:45Z)
+- P0 exchange (release size): Q: budget? / A: 3 requirements, 11 points, within the large budget of 14. (2026-12-11T03:30:45Z)
+- Scope Lock (happy path): two signed-in people join voice on one board and hear each other within 3 seconds. [source: agent] (2026-12-11T03:30:45Z)
+- Scope Lock (first-run path): the browser asks for the microphone on the first join. A person alone in voice waits with no peers. [source: agent] (2026-12-11T03:30:45Z)
+- Scope Lock (error path): a blocked microphone shows a message and keeps the person out of voice. A bad or unsolicited signal gets dropped by sync-server. [source: agent] (2026-12-11T03:30:46Z)
+- Scope Lock (cross-session continuity): a peer that leaves or disconnects closes its peer connections. A reconnect rejoins voice only after a new click. [source: agent] (2026-12-11T03:30:46Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-11T03:30:46Z)
+- P0 exchange (acceptance criteria): Q: observable outcomes? / A: two peers in voice receive each other's audio. Mute stops sending and shows as muted. Leave closes the connections. sync-server routes only valid signals between voice peers. (2026-12-11T03:30:46Z)
