@@ -155,3 +155,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Cheaper tier agent calls | `0` |
 | Self-corrections | `0` |
 | Phases skipped | `none` |
+- Rework: P4 compose CI job failed because `OIDC_ISSUER` outranked `AUTH_DISABLED=true`. Commit 818ff50 makes the flag win (2026-12-11T02:58:00Z)
+- Departure: the agent wrote the fix after the archive, outside the `gate-write` hook. The human approved the commit. Backlog 0000017 holds the doc update (2026-12-11T02:58:00Z)
