@@ -77,7 +77,10 @@
 ## Dependencies
 - Upstream: none.
 - Downstream: every later roadmap row.
-- Approved dependencies: yjs 13, @hocuspocus/server 4.10, @hocuspocus/provider 4.10, react 19, react-dom 19, vite, @vitejs/plugin-react, pixi.js 8, typescript 5, vitest, @playwright/test, zod (input checks).
+- Approved dependencies: yjs 13, @hocuspocus/server and @hocuspocus/provider 4.10, react and react-dom 19, pixi.js 8, typescript 5.
+- Approved tool dependencies: vite, @vitejs/plugin-react, vitest, @playwright/test.
+- Approved runtime helpers: zod for input checks, pino for JSON logs (ADR-0004).
+- Build target note: local checks use the host toolchain and CI builds the images (ADR-0004).
 
 ## Active Skills
 None

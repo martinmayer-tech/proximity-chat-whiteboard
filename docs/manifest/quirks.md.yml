@@ -1,0 +1,12 @@
+doc: docs/quirks.md
+type: reference
+scope: Each entry states one place where the build departs from the plan, the design, or the pack rules, and why.
+out_of_scope:
+  - "Decisions and the options weighed belong in docs/adr/."
+  - "Component faults belong in src/{component-id}/docs/quirks.md."
+sections: []
+limits:
+  words: 400
+  list_items: 15
+owner: ravintio-implement
+update_when: []

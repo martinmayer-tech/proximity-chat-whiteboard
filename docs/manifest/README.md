@@ -7,3 +7,4 @@ A manifest with `mode: starter` reports breaches as warnings. Rewrite the doc, t
 ## Docs
 
 - `docs/adr/`: decision records, one decision per file.
+- `docs/quirks.md`: departures from the plan or the pack rules.
