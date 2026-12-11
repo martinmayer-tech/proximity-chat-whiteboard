@@ -1,0 +1,96 @@
+# RAVINTIO Component Manifest
+id: "canvas-web"
+name: "Canvas Web"
+feature: "0000001-shared-canvas-skeleton"
+version: "0.1.0"
+status: "planned"
+type: "microfrontend"
+domain: "board"
+summary: "Renders the board with PixiJS and edits notes through board-model."
+systemContext: "The browser app that people use. It replicates each board from sync-server."
+
+responsibilities:
+  - "Render the board with pan and zoom"
+  - "Add, edit, and move notes"
+  - "Show the connection state"
+
+exceptions:
+    - "Own board data"
+    - "Write the Yjs map outside board-model"
+
+purpose:
+  notResponsibleFor:
+    - "Own board data"
+    - "Write the Yjs map outside board-model"
+
+stack:
+  language: "typescript"
+  runtime: "node"
+  framework: "none"
+  frontend: "react19"
+  styling: "vanilla-css"
+  componentLibrary: "none"
+  database: "none"
+  orm: "none"
+  testing: "vitest"
+  iac: "none"
+  cloud: "none"
+  compute: "none"
+  ci: "github-actions"
+
+contract:
+  apiSpec: "none"
+  inputs:
+    - name: "URL hash #board-id"
+      type: "browser"
+      description: "Picks the board name"
+  outputs:
+    - name: "Hocuspocus provider"
+      type: "websocket"
+      description: "Syncs the board replica"
+  consumedBy: []
+  consumes: ["board-model", "sync-server"]
+  breakingChangePolicy: "requires-adr"
+
+data:
+  ownsData: false
+  dataContract: "none"
+  tables: []
+  schemaVersion: "0.1.0"
+  migrationPath: "src/canvas-web/docs/migrations/"
+
+scope:
+  inScope:
+  - "Render the board with pan and zoom"
+  - "Add, edit, and move notes"
+  - "Show the connection state"
+  outOfScope:
+    - "Sign-in, cursors, voice, and note deletion"
+  deferred:
+    - "Durable storage in 0000002-board-persistence"
+
+risk:
+  level: "medium"
+  items: []
+
+quality:
+  testCoverage:
+    unit: 0
+    integration: 0
+    e2e: 0
+  techDebt: []
+  quirks: []
+
+pipeline:
+  templateVersion: "1.0.0"
+  featureMode: "greenfield"
+  domainKnowledgePath: "plan/current"
+
+metadata:
+  createdAt: "2026-12-11T00:09:46Z"
+  updatedAt: "2026-12-11T00:09:46Z"
+  createdBy: "agent"
+  lastModifiedBy: "agent"
+  skill: "ravintio-plan"
+  tool: "claude-code"
+  model: "primary tier"
