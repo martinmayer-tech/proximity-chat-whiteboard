@@ -1,0 +1,11 @@
+doc: docs/about.md
+type: reference
+scope: The current product version and the feature that set it.
+out_of_scope:
+  - "Change history belongs in plan/changelog/."
+sections: []
+limits:
+  words: 120
+  list_items: 5
+owner: ravintio-ship
+update_when: []
