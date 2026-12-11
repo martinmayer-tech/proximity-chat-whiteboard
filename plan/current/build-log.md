@@ -85,3 +85,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: REQ-001 (2026-12-11T03:07:07Z)
+- GREEN: REQ-001 (2026-12-11T03:07:29Z)
+- Tests run: REQ-001: src/board-model/test/test-req-001-presence-schema.test.ts and the board schema test, 28 passed (2026-12-11T03:07:29Z)
+- Done: REQ-001 (code, inline, none, 2026-12-11T03:07:29Z)
