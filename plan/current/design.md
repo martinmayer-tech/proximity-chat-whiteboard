@@ -20,7 +20,7 @@
 - Latency target: a 500-note board loads from PostgreSQL to a new client within 1 s.
 - Durability target: a clean stop stores every edit. A crash loses at most 10 s of edits (`maxDebounce`).
 - Availability target: deferred. A local stack has no SLO.
-- Security: `DATABASE_URL` comes from the environment and never from the repo. Compose and CI run PostgreSQL with `trust` auth on a private network with no host port. The connection string carries no password. Data class: internal.
+- Security: no sign-in until 0000003-oidc-sign-in. `DATABASE_URL` comes from the environment and never from the repo. Compose and CI run PostgreSQL with `trust` auth on a private network with no host port. The connection string carries no password. Data class: internal.
 - Data privacy: no regulated data. The table stores Yjs updates of free text.
 - Observability: `sync-server` logs migration runs, a missing `DATABASE_URL` warning, and store errors as JSON lines.
 - Cost boundary: not constrained.
@@ -81,3 +81,5 @@ None
 | REQ-003 - stack-storage | ravintio-implement | Compose and workflow files with a CI run |
 
 ## Repo Instructions: None
+
+Agent confirmed against plan/north-star.md: yes // Date and Time confirmed: 11 Dec 2026 @ 01:02 AM UTC

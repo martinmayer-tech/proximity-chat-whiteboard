@@ -53,3 +53,4 @@ Scope Lock (error path): if PostgreSQL is down at start, sync-server logs an err
 Scope Lock (cross-session continuity): edits since the last store live in server memory for up to 10 s. The browser keeps its own copy in IndexedDB and merges it on reconnect. [source: agent]
 Scope Lock complete. All four scenario paths captured.
 P0 exchange (security, revised): Q: does a dev password in `docker-compose.yml` count as a credential? / A: yes, it would trigger the credential stop. Compose runs PostgreSQL with `trust` auth on the internal Compose network and publishes no host port. CI uses the same setting. Recorded in an ADR.
+- Design confirmed: agent (2026-12-11T01:02:42Z)
