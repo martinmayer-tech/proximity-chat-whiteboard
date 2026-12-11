@@ -78,9 +78,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T01:41:45Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T01:50:24Z` |
+| Wall clock | `8` |
+| Wall clock (s) | `519` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
@@ -102,3 +102,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U4 living docs (2026-12-11T01:49:27Z)
 - GREEN: U4 living docs (2026-12-11T01:49:28Z)
 - Done: U4 living docs (content, inline, none, 2026-12-11T01:49:28Z)
+- Tests run: full suite: 66 passed, 0 failed (2026-12-11T01:50:24Z)
+- Complete: P2 (2026-12-11T01:50:24Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T01:50:24Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
