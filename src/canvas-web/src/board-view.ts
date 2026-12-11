@@ -14,6 +14,15 @@ const MAX_NOTE_TEXT = 2000;
 const WHEEL_STEP_DELTA = 100;
 const MAX_WHEEL_STEPS = 3;
 
+/** Runs a board-model write and drops its validation error, since the model rejects bad input. */
+function tryWrite(write: () => void): void {
+  try {
+    write();
+  } catch (error) {
+    if (!(error instanceof BoardModelError)) throw error;
+  }
+}
+
 type Drag =
   | { kind: "pan"; last: Point }
   | { kind: "note"; id: string; offset: Point };
@@ -135,7 +144,8 @@ export class BoardView {
       return;
     }
     const world = screenToWorld(this.camera, screen);
-    this.moveNoteSafely(this.drag.id, world.x - this.drag.offset.x, world.y - this.drag.offset.y);
+    const { id, offset } = this.drag;
+    tryWrite(() => moveNote(this.doc, id, world.x - offset.x, world.y - offset.y));
   }
 
   private onPointerUp(e: PointerEvent): void {
@@ -150,11 +160,7 @@ export class BoardView {
       this.openEditor(existing.id);
       return;
     }
-    try {
-      this.openEditor(createNote(this.doc, { x: world.x, y: world.y }));
-    } catch (error) {
-      if (!(error instanceof BoardModelError)) throw error;
-    }
+    tryWrite(() => this.openEditor(createNote(this.doc, { x: world.x, y: world.y })));
   }
 
   private onWheel(e: WheelEvent): void {
@@ -163,14 +169,6 @@ export class BoardView {
     const steps = Math.max(-MAX_WHEEL_STEPS, Math.min(MAX_WHEEL_STEPS, (-e.deltaY * lineScale) / WHEEL_STEP_DELTA));
     this.camera = zoomAt(this.camera, this.screenPoint(e), steps);
     this.applyCamera();
-  }
-
-  private moveNoteSafely(id: string, x: number, y: number): void {
-    try {
-      moveNote(this.doc, id, x, y);
-    } catch (error) {
-      if (!(error instanceof BoardModelError)) throw error;
-    }
   }
 
   private applyCamera(): void {
@@ -264,11 +262,7 @@ export class BoardView {
     const text = editor.element.value;
     editor.element.remove();
     if (!commit) return;
-    try {
-      setNoteText(this.doc, editor.id, text);
-    } catch (error) {
-      if (!(error instanceof BoardModelError)) throw error;
-    }
+    tryWrite(() => setNoteText(this.doc, editor.id, text));
   }
 
   private positionEditor(): void {
