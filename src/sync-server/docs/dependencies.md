@@ -1,0 +1,26 @@
+---
+title: "Dependencies: sync-server"
+summary: "Lists the runtime packages, the workspace package, the test-only packages, and the consumer of this server."
+---
+# Dependencies
+
+## Runtime
+
+- `@hocuspocus/server` 4.10.0 runs the WebSocket server.
+- `yjs` 13.6.33 holds the board document.
+- `pino` 10.4.0 writes the JSON logs.
+- `zod` 4.6.7 validates `PORT`.
+- `board-model` is a workspace package. The Dockerfile copies its source into the image.
+- Node.js 22 runs the server, as set in the Dockerfile.
+
+## Test only
+
+- `@hocuspocus/provider` 4.10.0 acts as the client in the tests.
+- `board-model` supplies `createNote` and `listNotes` to the tests. Server code does not import it.
+- `ws` 8.23.2 provides the WebSocket client in the tests.
+- `vitest` 5.1.2 runs the tests.
+
+## Consumers
+
+- `canvas-web` connects through `@hocuspocus/provider` and sends `board:{id}` names.
+- `canvas-web` writes notes through `board-model`. It does not call this server directly.

@@ -3,7 +3,7 @@ id: "sync-server"
 name: "Sync Server"
 feature: "0000001-shared-canvas-skeleton"
 version: "0.1.0"
-status: "planned"
+status: "active"
 type: "microservice"
 domain: "board"
 summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket."
@@ -76,10 +76,14 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 0
+    integration: 7
     e2e: 0
   techDebt: []
-  quirks: []
+  quirks:
+    - "onRequest throws undefined after the health reply. Hocuspocus must treat a falsy rejection as sent."
+    - "The server listens on 0.0.0.0. Compose binds the host port to 127.0.0.1 only."
+    - "Boards live in memory until 0000002-board-persistence."
+    - "The server logs no error line. REQ-002 requires one for each error."
 
 pipeline:
   templateVersion: "1.0.0"
@@ -88,7 +92,7 @@ pipeline:
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T00:09:46Z"
+  updatedAt: "2026-12-11T00:24:25Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

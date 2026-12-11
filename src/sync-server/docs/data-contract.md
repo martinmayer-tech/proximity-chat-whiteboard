@@ -46,4 +46,4 @@ The data lives in one Yjs document per board, not in tables. Storage stays in me
 
 | ID | Version | Description | Status | Destructive |
 |----|---------|------------|--------|------------|
-| M-001 | 0.1.0 | Initial `notes` root | proposed | no |
+| M-001 | 0.1.0 | Initial `notes` root | applied | no |
