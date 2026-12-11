@@ -95,3 +95,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-11T01:47:00Z)
 - Tests run: REQ-002: src/canvas-web/e2e-auth/test-req-002-browser-sign-in.spec.ts against Keycloak 26.4.7 on the host, 2 passed. Main e2e suite 6 passed, canvas-web unit 13 passed (2026-12-11T01:47:00Z)
 - Done: REQ-002 (code, inline, none, 2026-12-11T01:47:00Z)
+- RED: REQ-003 (2026-12-11T01:47:29Z)
+- GREEN: REQ-003 (2026-12-11T01:48:10Z)
+- Tests run: REQ-003: src/sync-server/test/test-req-003-stack-keycloak.test.ts and test-req-003-stack-storage.test.ts. The storage test now passes a placeholder admin password to compose config (2026-12-11T01:48:10Z)
+- Done: REQ-003 (config, inline, none, 2026-12-11T01:48:10Z)

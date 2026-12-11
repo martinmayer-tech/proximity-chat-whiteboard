@@ -8,6 +8,10 @@ RUN pnpm install --frozen-lockfile --filter canvas-web...
 COPY tsconfig.base.json ./
 COPY src/board-model src/board-model
 COPY src/canvas-web src/canvas-web
+# Build-time OIDC settings. Empty values build a page with no sign-in.
+ARG VITE_OIDC_AUTHORITY=""
+ARG VITE_OIDC_CLIENT_ID="canvas-web"
+ENV VITE_OIDC_AUTHORITY=$VITE_OIDC_AUTHORITY VITE_OIDC_CLIENT_ID=$VITE_OIDC_CLIENT_ID
 RUN pnpm --filter canvas-web run build
 
 FROM nginx:1.29-alpine
