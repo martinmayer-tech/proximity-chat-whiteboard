@@ -93,3 +93,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-11T03:08:36Z)
 - Tests run: REQ-002: src/sync-server/test/test-req-002-stamped-presence.test.ts and the 7 other sync-server test files, 30 passed (2026-12-11T03:08:39Z)
 - Done: REQ-002 (code, inline, none, 2026-12-11T03:08:39Z)
+- RED: REQ-003 (2026-12-11T03:09:01Z)
+- Rework: REQ-001 (U1 presence schema): four user colours gave white labels a contrast below 4.5. The agent darkened them and added a contrast test (2026-12-11T03:09:52Z)
+- GREEN: REQ-003 (2026-12-11T03:11:23Z)
+- Tests run: REQ-003: src/canvas-web/src/test-req-003-live-cursors.test.ts, e2e/test-req-003-live-cursors.spec.ts, and e2e-auth/test-req-003-signed-in-cursors.spec.ts. canvas-web unit 16 passed, e2e 9 passed, sign-in e2e 3 passed (2026-12-11T03:11:23Z)
+- Done: REQ-003 (code, inline, none, 2026-12-11T03:11:23Z)

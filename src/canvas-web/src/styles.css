@@ -107,3 +107,32 @@ body,
   background: rgba(255, 255, 255, 0.9);
   font: 14px system-ui, sans-serif;
 }
+
+.overlay .remote-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.overlay .remote-cursor svg path {
+  fill: var(--cursor-colour);
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
+.overlay .remote-cursor span {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--cursor-colour);
+  color: #ffffff;
+  font: 12px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

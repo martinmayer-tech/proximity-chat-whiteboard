@@ -40,6 +40,10 @@ export class BoardView {
   private editor: Editor | null = null;
   private readonly grid = new Graphics();
   private readonly world = new Container();
+  /** Receives the pointer's world point on each move, and `null` when it leaves the canvas. */
+  onPointerWorld: ((world: Point | null) => void) | undefined;
+  /** Runs after each camera change. */
+  onCameraChange: (() => void) | undefined;
   private readonly onDocUpdate = () => this.refreshNotes();
   private readonly onResize = () => {
     this.drawGrid();
@@ -94,6 +98,7 @@ export class BoardView {
     canvas.addEventListener("pointermove", (e) => this.onPointerMove(e));
     canvas.addEventListener("pointerup", (e) => this.onPointerUp(e));
     canvas.addEventListener("pointercancel", (e) => this.onPointerUp(e));
+    canvas.addEventListener("pointerleave", () => this.onPointerWorld?.(null));
     canvas.addEventListener("dblclick", (e) => this.onDoubleClick(e));
     canvas.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
     // The renderer fires resize after it applies the new size, so the grid reads the new screen.
@@ -131,6 +136,7 @@ export class BoardView {
   }
 
   private onPointerMove(e: PointerEvent): void {
+    this.onPointerWorld?.(screenToWorld(this.camera, this.screenPoint(e)));
     if (!this.drag || this.drag.pointerId !== e.pointerId) return;
     const screen = this.screenPoint(e);
     if (this.drag.kind === "pan") {
@@ -173,6 +179,7 @@ export class BoardView {
     this.world.position.set(-this.camera.x * this.camera.zoom, -this.camera.y * this.camera.zoom);
     this.drawGrid();
     this.positionEditor();
+    this.onCameraChange?.();
   }
 
   /** Draws dots in screen space for the visible part only, so the grid has no edge. */

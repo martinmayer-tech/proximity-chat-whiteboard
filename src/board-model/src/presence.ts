@@ -6,12 +6,12 @@ export const PRESENCE_MAX_BYTES = 1024;
 /** Largest absolute world coordinate a cursor may hold. */
 export const CURSOR_LIMIT = 1e9;
 
-/** User colours. Each reads against the light board and white label text. */
+/** User colours. White label text on each has a contrast ratio of at least 4.5. */
 export const USER_COLOURS: readonly string[] = [
   "#d62828",
-  "#f77f00",
-  "#b08900",
-  "#2a9d8f",
+  "#a05a00",
+  "#8a6d00",
+  "#1f7a70",
   "#1d7a3a",
   "#0077b6",
   "#3a0ca3",
@@ -19,7 +19,7 @@ export const USER_COLOURS: readonly string[] = [
   "#c2185b",
   "#6d4c41",
   "#455a64",
-  "#00838f",
+  "#007c8a",
 ];
 
 export interface Cursor {

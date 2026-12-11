@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 
-// Creates one test user in realm `whiteboard` with a random password. The realm file holds no users,
+// Creates two test users in realm `whiteboard` with a random password. The realm file holds no users,
 // so no password lives in the repo (ADR-0007). Workers read the values from the environment.
 export default async function globalSetup(): Promise<void> {
   const keycloak = process.env.KEYCLOAK_URL ?? "http://localhost:8080";
@@ -15,22 +15,29 @@ export default async function globalSetup(): Promise<void> {
   if (!tokenResponse.ok) throw new Error(`admin sign-in failed with status ${tokenResponse.status}`);
   const { access_token: adminToken } = (await tokenResponse.json()) as { access_token: string };
 
-  const username = `e2e-${randomUUID().slice(0, 8)}`;
-  const password = randomBytes(18).toString("base64url");
-  const created = await fetch(`${keycloak}/admin/realms/whiteboard/users`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
-    body: JSON.stringify({
-      username,
-      email: `${username}@example.test`,
-      emailVerified: true,
-      firstName: "Ada",
-      lastName: "Tester",
-      enabled: true,
-      credentials: [{ type: "password", value: password, temporary: false }],
-    }),
-  });
-  if (created.status !== 201) throw new Error(`user creation failed with status ${created.status}`);
-  process.env.E2E_USERNAME = username;
-  process.env.E2E_PASSWORD = password;
+  const createUser = async (firstName: string): Promise<{ username: string; password: string }> => {
+    const username = `e2e-${randomUUID().slice(0, 8)}`;
+    const password = randomBytes(18).toString("base64url");
+    const created = await fetch(`${keycloak}/admin/realms/whiteboard/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        username,
+        email: `${username}@example.test`,
+        emailVerified: true,
+        firstName,
+        lastName: "Tester",
+        enabled: true,
+        credentials: [{ type: "password", value: password, temporary: false }],
+      }),
+    });
+    if (created.status !== 201) throw new Error(`user creation failed with status ${created.status}`);
+    return { username, password };
+  };
+  const first = await createUser("Ada");
+  const second = await createUser("Grace");
+  process.env.E2E_USERNAME = first.username;
+  process.env.E2E_PASSWORD = first.password;
+  process.env.E2E_USERNAME_2 = second.username;
+  process.env.E2E_PASSWORD_2 = second.password;
 }
