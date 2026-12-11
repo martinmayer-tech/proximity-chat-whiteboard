@@ -103,3 +103,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-11T04:34:55Z)
 - Tests run: REQ-002: src/canvas-web/e2e/test-req-002-positional-voices.spec.ts three times, full canvas-web e2e twice (19 passed each), canvas-web unit (23 passed), sign-in e2e (3 passed) (2026-12-11T04:34:55Z)
 - Done: REQ-002 (code, inline, none, 2026-12-11T04:34:55Z)
+- RED: U4 living docs (2026-12-11T04:35:00Z)
