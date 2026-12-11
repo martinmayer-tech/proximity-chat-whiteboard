@@ -102,3 +102,6 @@ P0 exchange (security, revised): Q: does a dev password in `docker-compose.yml` 
 - GREEN: REQ-003 (2026-12-11T01:08:34Z)
 - Tests run: REQ-003: src/sync-server/test/test-req-003-stack-storage.test.ts, src/sync-server/scripts/board-smoke.ts against a host sync-server restart (2026-12-11T01:08:34Z)
 - Done: REQ-003 (config, inline, none, 2026-12-11T01:08:34Z)
+- RED: U4 living docs (2026-12-11T01:10:10Z)
+- GREEN: U4 living docs (2026-12-11T01:10:11Z)
+- Done: U4 living docs (content, inline, none, 2026-12-11T01:10:11Z)
