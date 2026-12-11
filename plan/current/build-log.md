@@ -91,3 +91,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-11T03:33:57Z)
 - Tests run: REQ-001: src/board-model/test/test-req-001-voice-presence.test.ts and the presence schema test, 33 passed. sync-server 31 passed and canvas-web unit 16 passed after the impacted exact-match updates (2026-12-11T03:33:57Z)
 - Done: REQ-001 (code, inline, none, 2026-12-11T03:33:57Z)
+- RED: REQ-002 (2026-12-11T03:34:37Z)
+- GREEN: REQ-002 (2026-12-11T03:35:10Z)
+- Tests run: REQ-002: src/sync-server/test/test-req-002-signal-relay.test.ts and the 8 other sync-server test files, 35 passed (2026-12-11T03:35:10Z)
+- Done: REQ-002 (code, inline, none, 2026-12-11T03:35:10Z)

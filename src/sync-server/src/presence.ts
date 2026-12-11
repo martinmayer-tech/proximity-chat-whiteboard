@@ -1,6 +1,9 @@
 import { PRESENCE_MAX_BYTES, stampPresence } from "board-model";
-import type { Logger } from "pino";
 import { ANONYMOUS, type ConnectionUser } from "./auth.ts";
+import { createRateCap, type createWarnOnce } from "./limits.ts";
+
+/** Most awareness updates one connection may send per second (ADR-0009). */
+export const AWARENESS_RATE_LIMIT = 30;
 
 export type DropReason = "malformed" | "other-client" | "too-large";
 
@@ -18,21 +21,20 @@ export interface AwarenessCheck {
  */
 const utf8 = new TextEncoder();
 
-export function createPresenceStamp(logger: Logger): (check: AwarenessCheck) => void {
+export function createPresenceStamp(warnOnce: ReturnType<typeof createWarnOnce>): (check: AwarenessCheck) => void {
   const boundClient = new WeakMap<object, number>();
-  const logged = new WeakMap<object, Set<DropReason>>();
-
-  const drop = (connection: object, documentName: string, reason: DropReason) => {
-    const reasons = logged.get(connection) ?? new Set<DropReason>();
-    logged.set(connection, reasons);
-    if (reasons.has(reason)) return;
-    reasons.add(reason);
-    logger.warn({ documentName, reason }, "presence-dropped");
-  };
+  const allow = createRateCap(AWARENESS_RATE_LIMIT);
+  const drop = (connection: object, documentName: string, reason: DropReason) =>
+    warnOnce(connection, "presence-dropped", { documentName, reason });
 
   return ({ connection, context, documentName, states, removedClients }) => {
     // Server-internal writes have no connection and stay as they are.
     if (!connection) return;
+    // Over the cap, keep only removals, so a peer that leaves still disappears.
+    if (states.size > 0 && !allow(connection)) {
+      states.clear();
+      warnOnce(connection, "rate-limited", { documentName, kind: "awareness" });
+    }
     for (const clientId of [...states.keys(), ...removedClients]) {
       if (!boundClient.has(connection)) boundClient.set(connection, clientId);
       if (boundClient.get(connection) === clientId) continue;
