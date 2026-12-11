@@ -1,7 +1,7 @@
 ---
 title: "ADR 0010: Positional audio with one HRTF panner per voice"
 summary: "Each remote voice plays through a Web Audio HRTF panner at its cursor, relative to the listener's own cursor."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.6.0"
 ---
