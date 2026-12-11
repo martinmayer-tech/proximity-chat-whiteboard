@@ -1,7 +1,7 @@
 ---
 title: "ADR 0007: OIDC sign-in with Keycloak and token checks in sync-server"
 summary: "canvas-web signs in with the code flow and PKCE. sync-server checks each access token with jose and fails closed."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.3.0"
 ---

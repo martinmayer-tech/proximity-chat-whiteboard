@@ -97,7 +97,7 @@ quality:
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "greenfield"
-  domainKnowledgePath: "plan/current"
+  domainKnowledgePath: "plan/_archive/0000003-oidc-sign-in-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
