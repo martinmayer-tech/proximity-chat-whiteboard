@@ -60,11 +60,29 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T01:40:12Z` |
+| End | `2026-12-11T01:41:45Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `93` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Version: jose 6.3.1 latest at registry.npmjs.org (2026-12-11T01:41:45Z)
+- Version: oidc-client-ts 3.5.0 latest at registry.npmjs.org (2026-12-11T01:41:45Z)
+- Complete: P1 (2026-12-11T01:41:45Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T01:41:45Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-plan |
+| Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
