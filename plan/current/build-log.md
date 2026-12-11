@@ -110,13 +110,30 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T03:48:18Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T03:57:22Z` |
+| Wall clock | `9` |
+| Wall clock (s) | `544` |
 | Model tier | primary |
 | Skills loaded | ravintio-validate-and-accept |
-| Agents spawned | `0` |
+| Agents spawned | `1` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Docs edit pass: 234 added lines, so a subagent ran it. 21 edits in 13 files, 1 cycle, prose-check exit 0. It fixed 4 doc claims that differed from the code (2026-12-11T03:55:36Z)
+- Tests run: full suite: 103 passed, 0 failed (2026-12-11T03:57:22Z)
+- Complete: P3 (2026-12-11T03:57:22Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T03:57:22Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
