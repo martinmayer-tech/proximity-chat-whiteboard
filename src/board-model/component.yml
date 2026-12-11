@@ -1,18 +1,19 @@
 # RAVINTIO Component Manifest
 id: "board-model"
 name: "Board Model"
-feature: "0000004-live-named-cursors"
-version: "0.4.0"
+feature: "0000005-voice-chat-mesh"
+version: "0.5.0"
 status: "active"
 type: "component-pack"
 domain: "board"
-summary: "Defines the board's Yjs schema, the presence schema, and the typed functions that read and write them."
+summary: "Defines the board's Yjs schema, the presence and voice signal schemas, and the typed functions that read and write them."
 systemContext: "A library that canvas-web and sync-server import, so every component agrees on the canvas schema."
 
 responsibilities:
   - "Define the notes root and the note shape"
   - "Validate note input and reject invalid values"
   - "Define the presence schema, its checks, and the user colour rule"
+  - "Define the voice signal schema and its size cap"
 
 exceptions:
     - "Store or transmit documents"
@@ -51,6 +52,12 @@ contract:
     - name: "parseCursor, stampPresence, readPresence, colourForUser"
       type: "function"
       description: "Check, stamp, and read cursor presence for Yjs awareness (ADR-0008)"
+    - name: "parseVoice"
+      type: "function"
+      description: "Check the voice presence field, where null means out of voice (ADR-0009)"
+    - name: "SIGNAL_MAX_BYTES, parseSignal, parseInboundSignal, parseSignalData"
+      type: "function"
+      description: "Check voice signals of at most 16384 bytes sent as stateless messages (ADR-0009)"
   consumedBy:
     - "canvas-web"
     - "sync-server"
@@ -69,9 +76,11 @@ scope:
   - "Define the notes root and the note shape"
   - "Validate note input and reject invalid values"
   - "Define the presence schema, its checks, and the user colour rule"
+  - "Define the voice signal schema and its size cap"
   outOfScope:
-    - "Sign-in, voice, and note deletion"
-    - "Sending or storing presence"
+    - "Sign-in and note deletion"
+    - "Sending or storing presence and signals"
+    - "Audio capture and peer connections"
   deferred: []
 
 risk:
@@ -80,23 +89,24 @@ risk:
 
 quality:
   testCoverage:
-    unit: 29
+    unit: 33
     integration: 0
     e2e: 0
   techDebt: []
   quirks:
     - "setNoteText writes only the changed middle part, so concurrent edits merge"
     - "listNotes cuts merged text to 2,000 characters"
-    - "stampPresence drops every field but user and cursor, so each new presence field needs a schema change"
+    - "stampPresence drops every field but user, cursor, and voice, so each new presence field needs a schema change"
+    - "parseVoice reads a missing voice as null, so an old client reads as out of voice"
 
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "greenfield"
-  domainKnowledgePath: "plan/_archive/0000004-live-named-cursors-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000005-voice-chat-mesh-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T03:13:00Z"
+  updatedAt: "2026-12-11T03:45:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

@@ -1,12 +1,12 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000004-live-named-cursors"
-version: "0.4.0"
+feature: "0000005-voice-chat-mesh"
+version: "0.5.0"
 status: "active"
 type: "microservice"
 domain: "board"
-summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket, stamps cursor presence, and stores boards in PostgreSQL."
+summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket, stamps presence, relays voice signals, and stores boards in PostgreSQL."
 systemContext: "The single server that every browser connects to. It owns each board document."
 
 responsibilities:
@@ -16,6 +16,8 @@ responsibilities:
   - "Store each board in PostgreSQL and apply its migrations"
   - "Check the access token of each connection"
   - "Stamp each awareness state with the connection user and drop bad states"
+  - "Relay voice signals between voice peers on one board"
+  - "Cap the awareness and signal rate of each connection"
 
 exceptions:
     - "Render the board"
@@ -49,7 +51,10 @@ contract:
       description: "Hocuspocus protocol for document names board:{id}"
     - name: "awareness"
       type: "websocket"
-      description: "Yjs awareness states with user and cursor, stamped and relayed to peers (ADR-0008)"
+      description: "Yjs awareness states with user, cursor, and voice, stamped and relayed to peers, at most 30 updates per second (ADR-0008)"
+    - name: "stateless signal"
+      type: "websocket"
+      description: "Voice signals routed to one voice peer and stamped with from, at most 60 per second (ADR-0009)"
     - name: "DATABASE_URL"
       type: "env"
       description: "PostgreSQL connection string. Unset means memory mode"
@@ -82,9 +87,12 @@ scope:
   - "Store each board in PostgreSQL and apply its migrations"
   - "Check the access token of each connection"
   - "Stamp each awareness state with the connection user and drop bad states"
+  - "Relay voice signals between voice peers on one board"
+  - "Cap the awareness and signal rate of each connection"
   outOfScope:
-    - "Voice and note deletion"
-    - "Storing presence or a rate cap per connection"
+    - "Note deletion"
+    - "Audio relay, STUN, and TURN"
+    - "Storing presence or signals"
     - "Roles, board permissions, and agent tokens"
     - "Backups and document history"
   deferred:
@@ -97,7 +105,7 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 31
+    integration: 35
     e2e: 0
   techDebt: []
   quirks:
@@ -109,15 +117,17 @@ quality:
     - "Hocuspocus checks the token once per connection. An open socket outlives token expiry."
     - "AUTH_DISABLED=true wins over OIDC_ISSUER."
     - "Each connection binds the first awareness client id it sends. States for other ids get dropped."
+    - "A connection with no bound awareness client id cannot send signals."
+    - "Rate caps count fixed one-second windows, so a burst across a window edge passes up to twice the cap."
 
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "existing"
-  domainKnowledgePath: "plan/_archive/0000004-live-named-cursors-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000005-voice-chat-mesh-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T03:13:00Z"
+  updatedAt: "2026-12-11T03:45:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

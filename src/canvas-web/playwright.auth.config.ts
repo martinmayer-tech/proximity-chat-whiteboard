@@ -16,7 +16,11 @@ export default defineConfig({
     baseURL: "http://localhost:5174",
     trace: "off",
     ...devices["Desktop Chrome"],
-    launchOptions: executablePath ? { executablePath } : {},
+    // A fake microphone lets voice tests run headless with no permission prompt.
+    launchOptions: {
+      ...(executablePath ? { executablePath } : {}),
+      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+    },
   },
   webServer: [
     {

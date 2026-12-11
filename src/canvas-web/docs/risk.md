@@ -16,5 +16,11 @@ canvas-web carries a medium risk level. The rows come from `plan/_archive/000000
 | P4-R-003 | A name renders as HTML in a peer's page | low | high | Labels use text content only | open |
 | P4-R-004 | Cursor labels block clicks on notes | medium | low | Cursors ignore pointer events | open |
 | P4-R-005 | A stale cursor stays after a peer leaves | low | medium | Hocuspocus removes a state on disconnect, and the page removes its cursor | open |
+| P5-R-003 | Voice peers learn each other's network addresses | high | low | ADR-0009 accepts it for a local stack. A TURN relay stays out of scope | accepted |
+| P5-R-004 | Two offers cross and stall the connection | low | medium | The lower client id always offers | open |
+| P5-R-005 | The browser blocks remote audio playback | medium | medium | Audio elements start after the join click | open |
+| P5-R-006 | A large mesh overloads browsers | medium | medium | Roadmap row 7 closes distant connections | open |
 
 Assumption A-001 also applies. Headless Chromium renders WebGL through SwiftShader. If it does not, the end-to-end tests need the PixiJS canvas fallback.
+
+The 0000005 assumptions also apply. Headless Chromium with a fake microphone completes a local WebRTC call. Host ICE candidates connect two browsers on one machine and on a GitHub runner.

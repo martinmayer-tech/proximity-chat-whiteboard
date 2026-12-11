@@ -2,6 +2,6 @@
 
 | Component | Type | Status | Purpose doc |
 |-----------|------|--------|-------------|
-| `board-model` | component-pack | active, defines the board and presence schemas | [purpose](../src/board-model/docs/purpose.md) |
-| `sync-server` | microservice | active, owns the PostgreSQL board tables, checks access tokens, and stamps cursor presence | [purpose](../src/sync-server/docs/purpose.md) |
-| `canvas-web` | microfrontend | active, owns the IndexedDB offline copy, signs people in, and draws remote cursors | [purpose](../src/canvas-web/docs/purpose.md) |
+| `board-model` | component-pack | active, defines the board, presence, and voice signal schemas | [purpose](../src/board-model/docs/purpose.md) |
+| `sync-server` | microservice | active, owns the PostgreSQL board tables, checks access tokens, stamps presence, and relays voice signals | [purpose](../src/sync-server/docs/purpose.md) |
+| `canvas-web` | microfrontend | active, owns the IndexedDB offline copy, signs people in, draws remote cursors, and runs the voice mesh | [purpose](../src/canvas-web/docs/purpose.md) |

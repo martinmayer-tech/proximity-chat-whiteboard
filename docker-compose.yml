@@ -71,6 +71,7 @@ services:
       args:
         VITE_OIDC_AUTHORITY: http://localhost:8080/realms/whiteboard
         VITE_OIDC_CLIENT_ID: canvas-web
+        VITE_ICE_SERVERS: ""
     ports:
       - "127.0.0.1:5173:5173"
     depends_on:

@@ -38,6 +38,6 @@ describe("REQ-003 live cursors", () => {
       [4, { cursor: { x: 1, y: 1 } }],
     ]);
     const list = remoteCursors(states, 1, { x: 50, y: 0, zoom: 2 });
-    expect(list).toEqual([{ clientId: 2, name: "Ada", colour: ada.user.colour, x: 100, y: 50, screen: { x: 100, y: 100 } }]);
+    expect(list).toEqual([{ clientId: 2, name: "Ada", colour: ada.user.colour, x: 100, y: 50, screen: { x: 100, y: 100 }, voice: "off" }]);
   });
 });

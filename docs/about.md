@@ -1,12 +1,12 @@
 ---
-version: "0.4.0"
-feature: "0000004-live-named-cursors"
+version: "0.5.0"
+feature: "0000005-voice-chat-mesh"
 updated: "11 DEC 2026"
 ---
 # About
 
 | Field | Value |
 |-------|-------|
-| Version | `0.4.0` |
-| Last feature | `0000004-live-named-cursors` |
+| Version | `0.5.0` |
+| Last feature | `0000005-voice-chat-mesh` |
 | Updated | `11 DEC 2026` |

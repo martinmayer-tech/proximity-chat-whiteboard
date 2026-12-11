@@ -4,7 +4,7 @@ summary: "Lists the risks in the feature risk register that touch sync-server, w
 ---
 # Risk
 
-Rows come from the risk registers of 0000001-shared-canvas-skeleton and later features. The 0000002 rows carry the prefix P2-, and the 0000004 rows carry P4-.
+Rows come from the risk registers of 0000001-shared-canvas-skeleton and later features. The 0000002 rows carry the prefix P2-, the 0000004 rows carry P4-, and the 0000005 rows carry P5-.
 
 | ID | Category | Description | Likelihood | Impact | Mitigation | Status |
 |----|----------|-------------|------------|--------|------------|--------|
@@ -18,6 +18,9 @@ Rows come from the risk registers of 0000001-shared-canvas-skeleton and later fe
 | P3-R-004 | security | `AUTH_DISABLED` stays on in a shared stack | low | high | Only an explicit `true` turns it on, with a warning line | open |
 | P3-R-005 | security | A token stays valid on an open socket after sign-out | medium | low | Tokens expire after 5 minutes. A new socket needs a new token | accepted |
 | P4-R-001 | security | A client claims another person's name on its cursor | medium | high | `beforeHandleAwareness` replaces `user` from the connection context | open |
-| P4-R-002 | security | A client floods peers with large or many awareness updates | medium | medium | The 1024-byte cap and the client throttle. A rate cap stays out of scope | open |
+| P4-R-002 | security | A client floods peers with large or many awareness updates | medium | medium | The 1024-byte cap and a cap of 30 updates per second per connection | mitigated |
+| P5-R-001 | security | A client sends signals to a browser that never joined voice | medium | medium | The relay routes only between two voice peers on one board | open |
+| P5-R-002 | security | A client floods a peer or the server with messages | medium | medium | Caps of 30 awareness updates and 60 signals per second, and a 16384-byte signal cap | open |
+| P5-R-003 | compliance | Voice peers learn each other's network addresses | high | low | ADR-0009 accepts it for a local stack. A TURN relay stays out of scope | accepted |
 
 The server admits a client only with a valid access token, unless `AUTH_DISABLED=true`. The 0000003 rows carry the prefix P3-.

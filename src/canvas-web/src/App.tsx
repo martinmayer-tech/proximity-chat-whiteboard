@@ -1,7 +1,7 @@
 import { WebSocketStatus } from "@hocuspocus/provider";
 import { listNotes, setNoteText } from "board-model";
 import type { Note } from "board-model";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { authConfig, createUserManager, displayName, useAuth, type AuthConfig } from "./auth.ts";
 import { boardNameFromHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
@@ -9,6 +9,7 @@ import type { Camera } from "./camera.ts";
 import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
 import { createSync, useConnectionStatus } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
+import { VoiceMesh, type PeerStats, type VoiceStatus } from "./voice.ts";
 
 declare global {
   interface Window {
@@ -17,9 +18,42 @@ declare global {
       listNotes: () => Note[];
       camera: () => Camera;
       setNoteText: (id: string, text: string) => void;
-      remoteCursors: () => Array<{ name: string; colour: string; x: number; y: number }>;
+      remoteCursors: () => Array<{ name: string; colour: string; x: number; y: number; voice: string }>;
     };
+    /** Test hook. Reads the voice mesh without audio checks by ear. */
+    __voice?: { status: () => VoiceStatus; muted: () => boolean; peers: () => Promise<PeerStats[]> };
   }
+}
+
+/** Join, mute, and leave controls for the board's voice mesh (ADR-0009). */
+function VoiceBar({ mesh }: { mesh: VoiceMesh }) {
+  const { status, muted } = useSyncExternalStore(
+    (onChange) => mesh.subscribe(onChange),
+    () => mesh.state,
+  );
+  return (
+    <div className="voice-bar">
+      {status === "on" ? (
+        <>
+          <button type="button" data-testid="voice-mute" aria-pressed={muted} onClick={() => mesh.setMuted(!muted)}>
+            {muted ? "Unmute" : "Mute"}
+          </button>
+          <button type="button" data-testid="voice-leave" onClick={() => mesh.leave()}>
+            Leave voice
+          </button>
+        </>
+      ) : (
+        <button type="button" data-testid="voice-join" disabled={status === "joining"} onClick={() => void mesh.join()}>
+          Join voice
+        </button>
+      )}
+      {status === "blocked" && (
+        <span className="voice-error" data-testid="voice-error" role="alert">
+          Microphone blocked
+        </span>
+      )}
+    </div>
+  );
 }
 
 function Board({ sync }: { sync: Sync }) {
@@ -27,6 +61,15 @@ function Board({ sync }: { sync: Sync }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const [noteCount, setNoteCount] = useState(() => listNotes(sync.doc).length);
   const status = useConnectionStatus(sync.provider);
+  const mesh = useMemo(() => new VoiceMesh(sync.provider), [sync]);
+
+  useEffect(() => {
+    window.__voice = { status: () => mesh.state.status, muted: () => mesh.state.muted, peers: () => mesh.stats() };
+    return () => {
+      mesh.destroy();
+      delete window.__voice;
+    };
+  }, [mesh]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -52,7 +95,7 @@ function Board({ sync }: { sync: Sync }) {
         listNotes: () => listNotes(sync.doc),
         camera: () => created.currentCamera,
         setNoteText: (id: string, text: string) => setNoteText(sync.doc, id, text),
-        remoteCursors: () => cursors().map(({ name, colour, x, y }) => ({ name, colour, x, y })),
+        remoteCursors: () => cursors().map(({ name, colour, x, y, voice }) => ({ name, colour, x, y, voice })),
       };
     });
     const layer = new CursorLayer(overlay);
@@ -71,6 +114,7 @@ function Board({ sync }: { sync: Sync }) {
   return (
     <div className="board" ref={hostRef}>
       <div className="overlay" ref={overlayRef} />
+      <VoiceBar mesh={mesh} />
       {noteCount === 0 && (
         <div className="empty-hint" data-testid="empty-hint">
           Double-click to add a note

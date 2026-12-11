@@ -1,6 +1,6 @@
 ---
 title: "Interface contract - canvas-web"
-summary: "Inputs, outputs, cursors, test identifiers, and the test hook that canvas-web exposes."
+summary: "Inputs, outputs, cursors, voice, test identifiers, and the test hooks that canvas-web exposes."
 ---
 # Interface contract
 
@@ -38,6 +38,24 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 - The label shows the stamped name as text content only. The arrow and label take the stamped colour.
 - Cursors ignore pointer events, so they never block a click on a note.
 - A camera change or an awareness change redraws the cursors.
+- Each `.remote-cursor` carries `data-voice` with `off`, `on`, or `muted`. A muted peer's label shows "(muted)" after the name.
+
+## Voice
+
+`VoiceMesh` in `src/voice.ts` runs voice for one board. The voice bar sits at the bottom left (ADR-0009).
+
+- **Join voice** asks for the microphone with echo cancellation and noise suppression. It then sets the awareness field `voice` to `{ muted: false }`.
+- canvas-web opens one `RTCPeerConnection` to each other peer whose presence holds a non-null `voice`.
+- The peer with the lower awareness client id sends the offer.
+- Signals go to sync-server as stateless messages `{ t: "signal", to, data }`. canvas-web reads relayed signals with `parseInboundSignal`.
+- ICE candidates that arrive before the remote description wait in a queue.
+- Each remote stream plays through an `audio` element with `data-voice-peer` set to the peer's client id.
+- **Mute** turns off the local audio track and sets `voice` to `{ muted: true }`. **Unmute** reverses both.
+- **Leave voice** closes every peer connection, stops the microphone, and sets `voice` to `null`.
+- A refused microphone shows "Microphone blocked". The page stays out of voice and keeps **Join voice**.
+- If a peer leaves voice or the board, canvas-web closes its connection to that peer.
+
+At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIceServer` objects. ICE servers are the STUN and TURN servers that help peers find a network path. A missing or invalid value gives no ICE servers. Voice then tries only each browser's own addresses, called host candidates.
 
 ## Test identifiers
 
@@ -51,12 +69,26 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 | `user-name` | The signed-in person's name | The person has a session |
 | `sign-out` | **Sign out** button | The person has a session |
 | `remote-cursor` | Arrow and name label of another person | A peer has a cursor on the board |
+| `voice-join` | **Join voice** button, disabled while it joins | The person is out of voice |
+| `voice-mute` | **Mute** or **Unmute** button with `aria-pressed` | The person is in voice |
+| `voice-leave` | **Leave voice** button | The person is in voice |
+| `voice-error` | Text "Microphone blocked" | The browser refused the microphone |
 
-## Test hook: `window.__board`
+## Test hooks
+
+### `window.__board`
 
 canvas-web sets `window.__board` after it creates the PixiJS view. It removes the hook on unmount.
 
 - `listNotes()` returns the notes from board-model.
 - `camera()` returns the camera as `{ x, y, zoom }`.
 - `setNoteText(id, text)` writes the note text through board-model.
-- `remoteCursors()` returns each drawn remote cursor as `{ name, colour, x, y }` in world units.
+- `remoteCursors()` returns each drawn remote cursor as `{ name, colour, x, y, voice }`. `x` and `y` are in world units.
+
+### `window.__voice`
+
+canvas-web sets `window.__voice` when the board mounts. It removes the hook on unmount.
+
+- `status()` returns `off`, `joining`, `on`, or `blocked`.
+- `muted()` returns the mute flag.
+- `peers()` returns a promise of one entry per peer connection. Each entry holds the client id, connection state, audio bytes sent and received, and received audio energy.

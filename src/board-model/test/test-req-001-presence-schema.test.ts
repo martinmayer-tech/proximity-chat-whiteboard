@@ -32,12 +32,12 @@ describe("REQ-001 presence schema", () => {
   it("AC-3: stampPresence keeps the connection user and the cursor only", () => {
     const user = { id: "u-a", name: "Ada" };
     const stamped = stampPresence({ user: { id: "u-b", name: "Bob", colour: "#000000" }, cursor: { x: 5, y: 6 }, x: 1 }, user);
-    expect(stamped).toEqual({ user: { id: "u-a", name: "Ada", colour: colourForUser("u-a") }, cursor: { x: 5, y: 6 } });
+    expect(stamped).toEqual({ user: { id: "u-a", name: "Ada", colour: colourForUser("u-a") }, cursor: { x: 5, y: 6 }, voice: null });
   });
 
   it("stampPresence sets a missing cursor to null and refuses a malformed one", () => {
     const user = { id: "u-a", name: "Ada" };
-    expect(stampPresence({}, user)).toEqual({ user: { id: "u-a", name: "Ada", colour: colourForUser("u-a") }, cursor: null });
+    expect(stampPresence({}, user)).toEqual({ user: { id: "u-a", name: "Ada", colour: colourForUser("u-a") }, cursor: null, voice: null });
     expect(stampPresence({ cursor: { x: "a", y: 1 } }, user)).toBeUndefined();
   });
 

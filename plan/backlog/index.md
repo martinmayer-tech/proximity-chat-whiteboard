@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "7 backlog entries across 4 themes."
+summary: "7 backlog entries across 5 themes."
 ---
 # Backlog index
 
@@ -30,5 +30,10 @@ summary: "7 backlog entries across 4 themes."
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
 | 0000016 | Size cap for stored boards | medium | open | 2026-12-11 |
-| 0000018 | Rate cap for awareness updates | medium | open | 2026-12-11 |
 | 0000015 | Content-Security-Policy for canvas-web | low | open | 2026-12-11 |
+
+## usability
+
+| Id | Entry | Priority | Status | Filed |
+|----|-------|----------|--------|-------|
+| 0000019 | Banner for a refused connection | medium | open | 2026-12-11 |

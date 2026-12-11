@@ -4,22 +4,24 @@
 
 ## System summary
 
-The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and edit notes together. PostgreSQL stores each board, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness.
+The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and edit notes together. PostgreSQL stores each board, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a voice mesh on a board. Audio flows peer to peer over WebRTC. `sync-server` relays only the signals that set up each call.
 
 ## Components
 
 | Component | Type | Purpose | Status |
 |-----------|------|---------|--------|
-| `board-model` | component-pack | Defines the `notes` Yjs root, the presence schema, and the user colour rule | active |
-| `sync-server` | microservice | Hosts each board document over a Hocuspocus WebSocket, checks access tokens, stamps cursor presence, and stores boards in PostgreSQL | active |
-| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws remote cursors, and keeps an offline copy | active |
+| `board-model` | component-pack | Defines the `notes` Yjs root, the presence schema, the voice signal schema, and the user colour rule | active |
+| `sync-server` | microservice | Hosts each board document over a Hocuspocus WebSocket, checks access tokens, stamps presence, relays voice signals, and stores boards in PostgreSQL | active |
+| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws remote cursors, runs the voice mesh, and keeps an offline copy | active |
 
 ## Communication patterns
 
 ```mermaid
 flowchart LR
     W[canvas-web] -->|Hocuspocus WebSocket, port 1234, checked Origin| S[sync-server]
-    S -->|stamped awareness: user and cursor| W
+    S -->|stamped awareness: user, cursor, and voice| W
+    W <-->|voice signals as stateless messages| S
+    W <-.->|WebRTC audio, peer to peer| W2[canvas-web peer]
     W -->|imports| M[board-model]
     S -->|imports| M
     S -->|pg, private network| P[(PostgreSQL 16)]
@@ -35,11 +37,12 @@ flowchart LR
 | Board Yjs documents, in memory while open | `sync-server` | `canvas-web` holds a replica and writes through `board-model` |
 | PostgreSQL tables `board_documents` and `schema_migrations` | `sync-server` | none |
 | IndexedDB offline copy per board name | `canvas-web` | none, browser-local |
-| Awareness state of each board, in memory only (ADR-0008) | `sync-server` | `canvas-web` sends its own cursor and draws the others |
+| Awareness state of each board, in memory only (ADR-0008) | `sync-server` | `canvas-web` sends its own cursor and voice state and draws the others |
 | User accounts in realm `whiteboard` | Keycloak, external | `canvas-web` signs in, `sync-server` reads token claims |
 
 ## External dependencies
 
 - Keycloak 26.4. Compose runs it on 127.0.0.1:8080 with `deploy/keycloak/whiteboard-realm.json` (ADR-0007).
 - PostgreSQL 16. Compose runs it as service `postgres` with volume `pgdata`, `trust` auth, and no host port (ADR-0005).
+- STUN and TURN servers are optional. The `VITE_ICE_SERVERS` build arg adds them. Compose leaves it empty, so voice uses host candidates only (ADR-0009).
 - Docker Compose publishes `sync-server` on port 1234 and `canvas-web` on port 5173, both bound to 127.0.0.1.

@@ -1,6 +1,6 @@
 ---
 title: "Interface contract: sync-server"
-summary: "Lists the WebSocket protocol, presence, the HTTP health endpoint, the configuration, and the log messages."
+summary: "Lists the WebSocket protocol, presence, voice signals, the HTTP health endpoint, the configuration, and the log messages."
 ---
 # Interface contract
 
@@ -40,13 +40,26 @@ summary: "Lists the WebSocket protocol, presence, the HTTP health endpoint, the 
 
 ## Presence
 
-Clients send cursors as Yjs awareness states on the board connection. The `beforeHandleAwareness` hook checks each inbound update before peers see it (ADR-0008).
+Clients send cursors and voice states as Yjs awareness states on the board connection. The `beforeHandleAwareness` hook checks each inbound update before peers see it (ADR-0008).
 
 - Each connection binds the first awareness client id it sends. The hook drops states for any other id.
 - The hook replaces `user` with the connection user: `id`, `name`, and a colour from `colourForUser`.
-- It keeps only `user` and `cursor`. It drops any state with a malformed cursor, and any state over 1024 bytes of JSON.
+- It keeps only `user`, `cursor`, and `voice`. It drops any state with a malformed cursor or voice, and any state over 1024 bytes of JSON.
+- Each connection may send 30 awareness updates per second (`AWARENESS_RATE_LIMIT`). Over the cap, the hook drops the update but keeps removals, so a leaving peer still disappears.
 - With `AUTH_DISABLED=true`, the user id becomes `anonymous-{clientId}` and the name `Anonymous`.
 - Nothing stores presence. Hocuspocus removes a state when its connection closes.
+
+## Voice signals
+
+Voice peers send WebRTC signals as Hocuspocus stateless messages on the board connection. The `onStateless` hook routes each one (ADR-0009).
+
+- A client sends `{ t: "signal", to, data }`, where `to` is the target awareness client id. `board-model` `parseSignal` checks it.
+- The hook sends the target `{ t: "signal", from, data }`. `from` is the client id bound to the sender's connection.
+- Only the one other connection on the same board with client id `to` receives it.
+- The hook drops a signal above 16384 bytes, of the wrong shape, or with no target. It does not parse SDP.
+- It drops a signal unless both the sender and the target hold a non-null `voice` presence.
+- Each connection may send 60 signals per second (`SIGNAL_RATE_LIMIT`). The hook drops the rest.
+- Nothing stores signals.
 
 ## Storage
 
@@ -70,3 +83,5 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 - `token checks on`: `issuer`.
 - `AUTH_DISABLED is true, so any client can open any board`: level `warn`.
 - `presence-dropped`: `documentName` and `reason` `malformed`, `other-client`, or `too-large`. Level `warn`. It logs once per connection and reason, with no names or positions.
+- `signal-dropped`: `documentName` and `reason` `malformed`, `no-target`, or `not-in-voice`. Level `warn`. It logs once per connection and reason, with no signal content.
+- `rate-limited`: `documentName` and `kind` `awareness` or `signal`. Level `warn`. It logs once per connection and kind.

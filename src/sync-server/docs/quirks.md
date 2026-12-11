@@ -32,6 +32,18 @@ A store runs 2 s after the last edit and at most 10 s after the first unstored e
 
 Each connection binds the first awareness client id it sends. A client that sends states for a second id loses those states, and the log says `other-client`.
 
+## Signals follow the bound client id
+
+The relay takes `from` from the client id bound to the sender's connection. A connection that has sent no awareness state has no bound id, so the relay drops its signals as `no-target`.
+
+## Voice check reads stamped presence
+
+The relay checks the stamped `voice` field of both peers. A peer that leaves voice sets `voice` to `null`, so the relay drops signals to it as `not-in-voice`.
+
+## Rate caps use fixed windows
+
+Each cap counts messages in fixed one-second windows per connection. A burst across a window edge can pass up to twice the cap in one second.
+
 ## Error log
 
 `main.ts` logs one JSON line with `msg` `error` at level 50 for a failed listen, an uncaught exception, or an unhandled rejection. Then the process exits with code 1.

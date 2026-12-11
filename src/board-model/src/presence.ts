@@ -33,9 +33,15 @@ export interface PresenceUser {
   colour: string;
 }
 
+/** Voice state of a person in voice. `null` means out of voice (ADR-0009). */
+export interface Voice {
+  muted: boolean;
+}
+
 export interface Presence {
   user: PresenceUser;
   cursor: Cursor | null;
+  voice: Voice | null;
 }
 
 function isCoordinate(value: unknown): value is number {
@@ -50,6 +56,14 @@ export function parseCursor(value: unknown): Cursor | null | undefined {
   return isCoordinate(x) && isCoordinate(y) ? { x, y } : undefined;
 }
 
+/** Returns the voice state, `null` for out of voice, or `undefined` for a malformed value. */
+export function parseVoice(value: unknown): Voice | null | undefined {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "object" || Array.isArray(value)) return undefined;
+  const { muted } = value as Record<string, unknown>;
+  return typeof muted === "boolean" ? { muted } : undefined;
+}
+
 /** Picks a stable colour for a user id with a 32-bit FNV-1a hash. */
 export function colourForUser(id: string): string {
   let hash = 0x811c9dc5;
@@ -61,23 +75,25 @@ export function colourForUser(id: string): string {
 }
 
 /**
- * Builds the presence that peers see: the given user and colour, plus the cursor.
- * Drops every other field. Returns `undefined` for a malformed cursor.
+ * Builds the presence that peers see: the given user and colour, plus the cursor and voice.
+ * Drops every other field. Returns `undefined` for a malformed cursor or voice.
  */
 export function stampPresence(state: Record<string, unknown>, user: { id: string; name: string }): Presence | undefined {
   const cursor = "cursor" in state ? parseCursor(state.cursor) : null;
-  if (cursor === undefined) return undefined;
-  return { user: { id: user.id, name: user.name, colour: colourForUser(user.id) }, cursor };
+  const voice = parseVoice(state.voice);
+  if (cursor === undefined || voice === undefined) return undefined;
+  return { user: { id: user.id, name: user.name, colour: colourForUser(user.id) }, cursor, voice };
 }
 
 /** Reads a relayed presence state. Returns `undefined` when it lacks a user or a valid cursor. */
 export function readPresence(state: unknown): Presence | undefined {
   if (typeof state !== "object" || state === null) return undefined;
-  const { user, cursor } = state as Record<string, unknown>;
+  const { user, cursor, voice } = state as Record<string, unknown>;
   if (typeof user !== "object" || user === null) return undefined;
   const { id, name, colour } = user as Record<string, unknown>;
   if (typeof id !== "string" || typeof name !== "string" || typeof colour !== "string") return undefined;
   const parsed = parseCursor(cursor ?? null);
-  if (parsed === undefined) return undefined;
-  return { user: { id, name, colour }, cursor: parsed };
+  const parsedVoice = parseVoice(voice);
+  if (parsed === undefined || parsedVoice === undefined) return undefined;
+  return { user: { id, name, colour }, cursor: parsed, voice: parsedVoice };
 }
