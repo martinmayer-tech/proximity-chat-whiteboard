@@ -12,9 +12,17 @@ summary: "Behaviours of board-model that callers and tests depend on."
 
 Concurrent inserts can push a stored text past 2,000 characters. `listNotes` returns the first 2,000 characters and keeps the note. The stored text keeps its full length.
 
-## stampPresence keeps two fields only
+## stampPresence keeps three fields only
 
-`stampPresence` returns `user` and `cursor` and drops every other field. sync-server relays only that result, so each new presence field needs a schema change here.
+`stampPresence` returns `user`, `cursor`, and `voice` and drops every other field. sync-server relays only that result. Each new presence field needs a schema change here.
+
+## A missing voice reads as out of voice
+
+`parseVoice` turns both `null` and a missing `voice` into `null`. A state from a client without voice support reads as out of voice.
+
+## Signal size counts UTF-8 bytes
+
+`parseSignal` and `parseInboundSignal` encode the text before they parse it. A signal of 16384 characters with any multibyte character gets refused.
 
 ## Colours can repeat
 

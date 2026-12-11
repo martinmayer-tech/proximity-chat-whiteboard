@@ -8,9 +8,11 @@ flowchart TD
     S -.->|pg at run time| P[(PostgreSQL 16)]
     W -.->|OIDC at run time| K[Keycloak 26.4]
     S -.->|JWKS at run time| K
+    W -.->|WebRTC audio at run time| W
 ```
 
 - `board-model` depends on no other component.
-- `sync-server` imports `board-model` presence functions to stamp each awareness state. It connects to PostgreSQL 16 at run time.
-- `canvas-web` imports `board-model` for notes and to read presence. It connects to `sync-server` at run time. It signs people in at Keycloak.
+- `sync-server` imports `board-model` presence functions to stamp each awareness state. It imports `parseSignal` to check each voice signal. It connects to PostgreSQL 16 at run time.
+- `canvas-web` imports `board-model` for notes, to read presence, and to read relayed voice signals. It connects to `sync-server` at run time. It signs people in at Keycloak.
 - `sync-server` fetches the realm keys from Keycloak at run time.
+- Each `canvas-web` in voice links to each other voice peer over WebRTC. No media server sits between them.

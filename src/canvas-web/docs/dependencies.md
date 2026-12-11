@@ -13,12 +13,14 @@ summary: "Runtime packages, the sync-server connection, and build and test tools
 | `yjs` | 13.6.33 | Holds the board replica document |
 | `y-indexeddb` | 9.0.12 | Keeps the offline copy of each board |
 | `react`, `react-dom` | 19.3.1 | Renders the page shell and the connection banner |
-| `board-model` | workspace | Reads and writes notes, and reads cursor presence |
+| `board-model` | workspace | Reads and writes notes, reads presence, and reads relayed voice signals |
 | `oidc-client-ts` | 3.5.0 | Signs people in through Keycloak |
 
 ## Services
 
 canvas-web connects to sync-server over WebSocket. The default URL is `ws://{hostname}:1234`. See `interface-contract.md` for the override.
+
+canvas-web sends voice signals to sync-server as stateless messages on the same connection. Audio flows to each voice peer over WebRTC, with no media server. STUN and TURN servers are optional, set by `VITE_ICE_SERVERS`.
 
 canvas-web signs people in at the Keycloak realm `whiteboard`. Compose runs Keycloak 26.4 on 127.0.0.1:8080.
 

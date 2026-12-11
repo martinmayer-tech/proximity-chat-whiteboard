@@ -1,12 +1,12 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000004-live-named-cursors"
-version: "0.4.0"
+feature: "0000005-voice-chat-mesh"
+version: "0.5.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
-summary: "Signs people in, renders the board with PixiJS, edits notes through board-model, and draws remote cursors."
+summary: "Signs people in, renders the board with PixiJS, edits notes through board-model, draws remote cursors, and runs the voice mesh."
 systemContext: "The browser app that people use. It replicates each board from sync-server."
 
 responsibilities:
@@ -15,6 +15,7 @@ responsibilities:
   - "Show the connection state"
   - "Sign people in and out through Keycloak"
   - "Send the local cursor and draw named remote cursors"
+  - "Join, mute, and leave voice over a WebRTC mesh"
 
 exceptions:
     - "Own board data"
@@ -46,6 +47,9 @@ contract:
     - name: "URL hash #board-id"
       type: "browser"
       description: "Picks the board name"
+    - name: "VITE_ICE_SERVERS"
+      type: "env"
+      description: "JSON list of ICE servers for voice, read at build time. Unset means host candidates only"
   outputs:
     - name: "Hocuspocus provider"
       type: "websocket"
@@ -53,6 +57,15 @@ contract:
     - name: "awareness field cursor"
       type: "websocket"
       description: "The local cursor in world units or null, at most 20 updates per second"
+    - name: "awareness field voice"
+      type: "websocket"
+      description: "{ muted } while in voice, null when out of voice (ADR-0009)"
+    - name: "stateless signal"
+      type: "websocket"
+      description: "WebRTC offers, answers, and ICE candidates for one voice peer, relayed by sync-server"
+    - name: "WebRTC audio"
+      type: "webrtc"
+      description: "One peer connection to each other voice peer on the board"
   consumedBy: []
   consumes: ["board-model", "sync-server"]
   breakingChangePolicy: "requires-adr"
@@ -73,8 +86,11 @@ scope:
   - "Keep an offline copy of each board in IndexedDB"
   - "Sign people in and out through Keycloak"
   - "Send the local cursor and draw named remote cursors"
+  - "Join, mute, and leave voice over a WebRTC mesh"
   outOfScope:
-    - "Voice and note deletion"
+    - "Note deletion"
+    - "Speaking indicators, input device choice, positional audio, and hearing range"
+    - "A mesh size cap, video, and TURN servers"
     - "Avatars, selection highlights, and follow mode"
     - "Password reset, roles, and board permissions"
     - "Offline page load while the web server is down"
@@ -86,9 +102,9 @@ risk:
 
 quality:
   testCoverage:
-    unit: 16
+    unit: 19
     integration: 0
-    e2e: 12
+    e2e: 16
   techDebt:
     - "Bundle is about 620 kB because PixiJS is not code-split"
     - "Board view has no unit tests and relies on the Playwright suite"
@@ -100,15 +116,17 @@ quality:
     - "The offline copy keeps each opened board in IndexedDB with no expiry"
     - "OIDC settings come from the build. An image built with no authority skips sign-in"
     - "Remote cursors are DOM elements in the overlay, not PixiJS sprites"
+    - "window.__voice exists in every build"
+    - "ICE servers come from the build. An image built with none uses host candidates only"
 
 pipeline:
   templateVersion: "1.0.0"
   featureMode: "greenfield"
-  domainKnowledgePath: "plan/_archive/0000004-live-named-cursors-2026-12-11"
+  domainKnowledgePath: "plan/_archive/0000005-voice-chat-mesh-2026-12-11"
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T03:13:00Z"
+  updatedAt: "2026-12-11T03:45:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

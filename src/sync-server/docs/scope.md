@@ -13,12 +13,15 @@ summary: "Defines what sync-server includes, excludes, and defers."
 - A Docker image and the `sync-server` Compose service.
 - Storage of each board in PostgreSQL.
 - Access token checks on each connection.
-- Stamped cursor presence on Yjs awareness.
+- Stamped cursor and voice presence on Yjs awareness.
+- Voice signal routing between voice peers on one board.
+- Rate caps on awareness updates and signals per connection.
 
 ## Out of scope
 
-- Sign-in pages, voice, and the agent API.
-- Storing presence, and a rate cap per connection.
+- Sign-in pages and the agent API.
+- Audio relay, STUN, and TURN.
+- Storing presence or signals.
 - Note deletion.
 - Rendering the board.
 
