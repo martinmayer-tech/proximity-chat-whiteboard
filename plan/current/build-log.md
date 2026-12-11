@@ -104,3 +104,6 @@ Scope Lock complete. All four scenario paths captured.
 - GREEN: U1 workspace (config, 2026-12-11T00:13:04Z)
 - Done: U1 workspace (config, inline, none, 2026-12-11T00:13:04Z)
 - In progress: REQ-001 test-writer (2026-12-11T00:13:14Z)
+- RED: REQ-001 (test, 2026-12-11T00:14:06Z)
+- Done: REQ-001 test-writer (test, cheaper, high, 2026-12-11T00:14:06Z) (2026-12-11T00:14:06Z)
+- In progress: REQ-001 implementer (2026-12-11T00:14:06Z)
