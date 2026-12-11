@@ -9,11 +9,13 @@ summary: "Lists the runtime packages, the workspace package, the test-only packa
 - `@hocuspocus/server` 4.10.0 runs the WebSocket server.
 - `@hocuspocus/extension-database` 4.10.0 loads and stores each board.
 - `pg` 8.23.1 connects to PostgreSQL 16.
+- `jose` 6.3.1 checks access tokens against the realm keys.
 - `yjs` 13.6.33 holds the board document.
 - `pino` 10.4.0 writes the JSON logs.
-- `zod` 4.6.7 validates the `PORT`, `HOST`, `ALLOWED_ORIGINS`, and `DATABASE_URL` settings.
+- `zod` 4.6.7 validates the `PORT`, `HOST`, `ALLOWED_ORIGINS`, `DATABASE_URL`, and OIDC settings.
 - `board-model` is a workspace package. The Dockerfile copies its source into the image.
 - Node.js 22 runs the server, as set in the Dockerfile.
+- Keycloak 26.4 issues the access tokens. The server fetches its keys over HTTP.
 - PostgreSQL 16 stores the boards. Compose runs it as service `postgres`.
 
 ## Test only
