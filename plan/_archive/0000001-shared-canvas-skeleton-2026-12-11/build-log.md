@@ -201,6 +201,7 @@ Scope Lock complete. All four scenario paths captured.
 | Notes | `none` |
 - Self-corrections: 1 (P3 cycle 1, security fixes in sync-server) (2026-12-11T00:32:23Z)
 - Complete: P4 (2026-12-11T00:32:23Z)
+- Blocked: PR create failed, HTTP 422 Validation Failed, field base invalid: origin has no main branch (2026-12-11T00:33:19Z)
 
 ---
 
