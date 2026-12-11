@@ -98,3 +98,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-11T03:11:23Z)
 - Tests run: REQ-003: src/canvas-web/src/test-req-003-live-cursors.test.ts, e2e/test-req-003-live-cursors.spec.ts, and e2e-auth/test-req-003-signed-in-cursors.spec.ts. canvas-web unit 16 passed, e2e 9 passed, sign-in e2e 3 passed (2026-12-11T03:11:23Z)
 - Done: REQ-003 (code, inline, none, 2026-12-11T03:11:23Z)
+- RED: U4 living docs (2026-12-11T03:13:48Z)
