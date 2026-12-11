@@ -94,3 +94,7 @@ P0 exchange (security, revised): Q: does a dev password in `docker-compose.yml` 
 - GREEN: REQ-001 (2026-12-11T01:06:01Z)
 - Tests run: REQ-001: src/sync-server/test/test-req-001-durable-boards.test.ts, src/sync-server/test/test-req-002-sync-server.test.ts, src/sync-server/test/test-req-002-origin.test.ts, src/sync-server/test/test-req-002-error-log.test.ts (2026-12-11T01:06:01Z)
 - Done: REQ-001 (code, inline, none, 2026-12-11T01:06:09Z)
+- RED: REQ-002 (2026-12-11T01:06:34Z)
+- GREEN: REQ-002 (2026-12-11T01:07:33Z)
+- Tests run: REQ-002: src/canvas-web/e2e/test-req-002-offline-copy.spec.ts, src/canvas-web/e2e/test-req-004-live-notes.spec.ts (AC-2 passed before the change, because the provider keeps unsent edits in memory. It stays as a regression guard) (2026-12-11T01:07:33Z)
+- Done: REQ-002 (code, inline, none, 2026-12-11T01:07:33Z)

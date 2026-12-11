@@ -1,5 +1,6 @@
 import { HocuspocusProvider, WebSocketStatus } from "@hocuspocus/provider";
 import { useSyncExternalStore } from "react";
+import { IndexeddbPersistence } from "y-indexeddb";
 import * as Y from "yjs";
 
 export interface Sync {
@@ -12,15 +13,20 @@ function syncUrl(): string {
   return import.meta.env.VITE_SYNC_URL ?? `ws://${location.hostname}:1234`;
 }
 
-/** Creates the replica Y.Doc and connects it to the sync server under the Board name. */
+/**
+ * Creates the replica Y.Doc, keeps its offline copy in IndexedDB, and connects it
+ * to the sync server under the Board name (ADR-0006).
+ */
 export function createSync(boardName: string): Sync {
   const doc = new Y.Doc();
+  const offlineCopy = new IndexeddbPersistence(boardName, doc);
   const provider = new HocuspocusProvider({ url: syncUrl(), name: boardName, document: doc });
   return {
     doc,
     provider,
     destroy: () => {
       provider.destroy();
+      void offlineCopy.destroy();
       doc.destroy();
     },
   };
