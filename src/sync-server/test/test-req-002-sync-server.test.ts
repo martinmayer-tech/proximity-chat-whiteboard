@@ -31,7 +31,8 @@ function connect(server: SyncServer, name: string): Client {
     WebSocketPolyfill: WebSocket,
   });
   const doc = new Y.Doc();
-  const provider = new HocuspocusProvider({ name, document: doc, websocket });
+  const provider = new HocuspocusProvider({ name, document: doc, websocketProvider: websocket });
+  provider.attach();
   const client = { doc, provider };
   clients.push(client);
   return client;
@@ -62,10 +63,10 @@ describe("req-002-sync-server: board sync server", () => {
     const second = connect(server, "board:alpha");
     await waitFor(() => first.provider.synced && second.provider.synced);
     const started = Date.now();
-    const note = createNote(first.doc, { x: 10, y: 20, text: "hello" });
+    const noteId = createNote(first.doc, { x: 10, y: 20, text: "hello" });
     await waitFor(() => listNotes(second.doc).length === 1, 500);
     expect(Date.now() - started).toBeLessThan(500);
-    expect(listNotes(second.doc)[0]?.id).toBe(note.id);
+    expect(listNotes(second.doc)[0]?.id).toBe(noteId);
     expect(listNotes(second.doc)[0]?.text).toBe("hello");
   });
 
@@ -91,9 +92,10 @@ describe("req-002-sync-server: board sync server", () => {
     const provider = new HocuspocusProvider({
       name: "secrets",
       document: doc,
-      websocket,
+      websocketProvider: websocket,
       onAuthenticationFailed: ({ reason }) => void reasons.push(reason),
     });
+    provider.attach();
     clients.push({ doc, provider });
     await waitFor(() => reasons.length > 0);
     expect(provider.synced).toBe(false);
@@ -114,9 +116,10 @@ describe("req-002-sync-server: board sync server", () => {
     const provider = new HocuspocusProvider({
       name,
       document: doc,
-      websocket,
+      websocketProvider: websocket,
       onAuthenticationFailed: ({ reason }) => void reasons.push(reason),
     });
+    provider.attach();
     clients.push({ doc, provider });
     await waitFor(() => reasons.length > 0);
     const entry = logLines
