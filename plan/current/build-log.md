@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T04:49:16Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T04:51:51Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `155` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -56,3 +56,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (acceptance criteria): Q: observable outcomes? / A: a peer beyond 2000 units has no link and no sound. A peer that walks inside gets a link and is heard. A peer that walks out loses the link. (2026-12-11T04:50:56Z)
 - P0 exchange (security): Q: new attack surface? / A: voice.position passes the same 1e9 bound as the cursor. The range also caps the mesh for spread-out boards, which narrows S-501. (2026-12-11T04:50:56Z)
 - Design confirmed: agent (2026-12-11T04:51:51Z)
+- Complete: P0 (2026-12-11T04:51:51Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T04:51:51Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
