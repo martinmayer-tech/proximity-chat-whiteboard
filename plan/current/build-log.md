@@ -52,3 +52,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Scope Lock (cross-session continuity): a peer that leaves loses its cursor on the other screens. A reconnect shows the cursor again on the next move. [source: agent] (2026-12-11T03:04:33Z)
 - Scope Lock complete. All four scenario paths captured. (2026-12-11T03:04:33Z)
 - P0 exchange (acceptance criteria): Q: observable outcomes? / A: a peer sees a named, coloured cursor that follows the pointer in world space. sync-server overrides spoofed names and drops bad cursors. A cursor disappears when its peer leaves or its pointer leaves the canvas. (2026-12-11T03:04:33Z)
+- Design confirmed: agent (2026-12-11T03:05:24Z)
