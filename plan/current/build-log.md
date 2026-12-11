@@ -92,3 +92,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-11T04:12:00Z)
 - Tests run: REQ-001: src/canvas-web/src/test-req-001-spatial-mapping.test.ts (2026-12-11T04:12:00Z)
 - Done: REQ-001 (code, inline, none, 2026-12-11T04:12:00Z)
+- RED: REQ-003 (2026-12-11T04:12:17Z)
+- GREEN: REQ-003 (2026-12-11T04:14:27Z)
+- Tests run: REQ-003: full canvas-web e2e three times, 15 passed each in about 25 s. Sign-in e2e, 3 passed (2026-12-11T04:14:27Z)
+- Done: REQ-003 (code, inline, none, 2026-12-11T04:14:27Z)

@@ -1,5 +1,6 @@
 // REGRESSION-CANDIDATE: covers live note sync across two browsers, tagged for human review
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
+import { expect, test } from "./boards.ts";
 
 type BoardNote = { id: string; x: number; y: number; text: string };
 

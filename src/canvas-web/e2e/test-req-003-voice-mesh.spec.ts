@@ -1,4 +1,5 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
+import { expect, test } from "./boards.ts";
 
 type PeerStats = { clientId: number; connectionState: string; bytesReceived: number; bytesSent: number; audioEnergy: number };
 type VoiceHook = { status: () => string; muted: () => boolean; peers: () => Promise<PeerStats[]> };
