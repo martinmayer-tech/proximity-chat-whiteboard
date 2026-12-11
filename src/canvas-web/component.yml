@@ -3,7 +3,7 @@ id: "canvas-web"
 name: "Canvas Web"
 feature: "0000001-shared-canvas-skeleton"
 version: "0.1.0"
-status: "planned"
+status: "active"
 type: "microfrontend"
 domain: "board"
 summary: "Renders the board with PixiJS and edits notes through board-model."
@@ -75,11 +75,17 @@ risk:
 
 quality:
   testCoverage:
-    unit: 0
+    unit: 13
     integration: 0
-    e2e: 0
-  techDebt: []
-  quirks: []
+    e2e: 4
+  techDebt:
+    - "Bundle is about 620 kB because PixiJS is not code-split"
+    - "Board view has no unit tests and relies on the Playwright suite"
+    - "drawNote rebuilds every note on each doc update"
+  quirks:
+    - "Note editor is a DOM textarea over the note because PixiJS has no text field"
+    - "window.__board exists in every build"
+    - "No React StrictMode, to avoid a double Pixi init"
 
 pipeline:
   templateVersion: "1.0.0"
@@ -88,7 +94,7 @@ pipeline:
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T00:09:46Z"
+  updatedAt: "2026-12-11T00:25:05Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"
