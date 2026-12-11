@@ -119,3 +119,6 @@ Scope Lock complete. All four scenario paths captured.
 - Improve: REQ-001: cycle 1 review bugs: concurrent text edits and duplicate ids: minimal text diff, duplicate id refusal, reader text cut: suite pass (2026-12-11T00:16:25Z)
 - Tests run: REQ-001: src/board-model/test/test-req-001-board-schema.test.ts (2026-12-11T00:16:25Z)
 - Done: REQ-001 (code, inline, none, 2026-12-11T00:16:25Z)
+- Departure: batch 3 runs each unit as one TDD track agent (test, implement, refactor in order), as the fast batch does. Reason: each unit spans several files of one package, and one context keeps the RED and GREEN steps consistent. (2026-12-11T00:16:35Z)
+- In progress: REQ-002 U3 sync-server track (2026-12-11T00:16:35Z)
+- In progress: REQ-003 U4 canvas-web track (2026-12-11T00:16:35Z)
