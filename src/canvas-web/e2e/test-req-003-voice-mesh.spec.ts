@@ -61,18 +61,24 @@ test.describe("req-003-voice-mesh: voice between browsers", () => {
     // The click moved the pointer onto the voice bar. Back on the canvas, the cursor shows again.
     await a.mouse.move(300, 300);
     await expect.poll(async () => (await cursors(b)).map((c) => c.voice), { timeout: 1000 }).toEqual(["muted"]);
-    // A disabled track sends silence, so the received audio energy stays flat.
-    const energy = async () => (await peers(b))[0]?.audioEnergy ?? 0;
-    const mutedStart = await energy();
-    await b.waitForTimeout(1500);
-    const mutedGain = (await energy()) - mutedStart;
+    // A disabled track sends silence, so B's output level drops while A is muted.
+    const outputLevel = () =>
+      b.evaluate(async () => {
+        const hook = (window as unknown as { __voice: { levels: () => { total: number } } }).__voice;
+        let power = 0;
+        for (let i = 0; i < 30; i++) {
+          power += 10 ** (hook.levels().total / 10);
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        return 10 * Math.log10(power / 30);
+      });
+    // Audio already in B's jitter buffer still plays for a moment after the mute.
+    await b.waitForTimeout(500);
+    const mutedLevel = await outputLevel();
     await a.getByTestId("voice-mute").click();
     await expect(a.getByTestId("voice-mute")).toHaveText("Mute");
-    const unmutedStart = await energy();
-    await b.waitForTimeout(1500);
-    const unmutedGain = (await energy()) - unmutedStart;
-    expect(unmutedGain).toBeGreaterThan(0);
-    expect(mutedGain).toBeLessThan(unmutedGain / 10);
+    const unmutedLevel = await outputLevel();
+    expect(unmutedLevel - mutedLevel).toBeGreaterThanOrEqual(10);
 
     await a.getByTestId("voice-leave").click();
     await expect(a.getByTestId("voice-join")).toBeVisible();

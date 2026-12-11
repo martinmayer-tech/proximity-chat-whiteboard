@@ -81,7 +81,7 @@ People in voice now hear every voice at the same volume from the centre. The nor
 | NFR | Target | Measurement |
 |-----|--------|-------------|
 | Latency | A remote cursor move reaches its panner within 200 ms on localhost | Playwright test |
-| Direction | A voice 600 world units to one side plays at least 6 dB louder in that ear | Playwright stereo level probe |
+| Direction | A voice 600 world units to one side plays at least 6 dB louder in that ear, from 2 to 8 kHz | Playwright stereo level probe |
 | Distance | A voice at 1200 world units plays at least 9 dB quieter than at 300 | Playwright stereo level probe |
 
 ## Scenario Paths

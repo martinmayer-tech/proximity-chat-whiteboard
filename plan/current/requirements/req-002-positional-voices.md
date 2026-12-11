@@ -22,13 +22,13 @@ As a person, I want each voice to come from its cursor and fade with distance, s
 - The listener faces ahead, along negative z, with up along positive y.
 - Leave and a closed link disconnect the nodes. Leave closes the `AudioContext`.
 - Without `AudioContext`, each audio element plays unmuted, as in 0.5.0.
-- `window.__voice.spatial()` returns the listener and each peer's panner position. `window.__voice.levels()` returns the left and right output levels in dB.
+- `window.__voice.spatial()` returns the listener and each peer's panner position. `window.__voice.levels()` returns each ear's level from 2 to 8 kHz in dB, and the total level of both ears.
 
 ## Acceptance Criteria
 - [ ] AC-1: Direction
   - Given A and B in voice with A's cursor at (400, 300)
   - When B's cursor sits 600 world units to A's right, then 600 to A's left
-  - Then A hears B at least 6 dB louder in the right ear, then in the left ear
+  - Then A hears B at least 6 dB louder from 2 to 8 kHz in the right ear, then in the left ear
 - [ ] AC-2: Distance
   - Given A and B in voice
   - When B's cursor sits 300, then 1200 world units from A's cursor

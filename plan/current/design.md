@@ -18,7 +18,7 @@
 
 ## Architecture Layer
 - Latency target: a remote cursor move reaches its panner within 200 ms on localhost.
-- Direction target: a voice 600 world units to one side plays at least 6 dB louder in that ear.
+- Direction target: a voice 600 world units to one side plays at least 6 dB louder in that ear, from 2 to 8 kHz. HRTF changes the level of lower tones between ears very little.
 - Distance target: a voice at 1200 world units plays at least 9 dB quieter than at 300.
 - Availability target: deferred. A local stack has no SLO.
 - Audio graph: one `AudioContext` per page, made on the join click. Each remote stream feeds a `MediaStreamAudioSourceNode`, then an HRTF `PannerNode`, then a master gain, then the destination. The audio element stays, muted, so Chromium keeps the remote stream flowing.
@@ -27,7 +27,7 @@
 - Distance model: Web Audio `inverse` with `refDistance` 300 world units and `rolloffFactor` 1. A peer with no cursor plays at the listener position.
 - Smoothing: each position change uses `setTargetAtTime` with a 50 ms time constant.
 - Fallback: without `AudioContext`, each audio element plays unmuted, as in 0.5.0.
-- Test hook: `window.__voice.spatial()` returns each peer's panner position and the listener position. `window.__voice.levels()` returns the left and right output levels in dB from an analyser after a channel splitter.
+- Test hook: `window.__voice.spatial()` returns each peer's panner position and the listener position. `window.__voice.levels()` returns each ear's level from 2 to 8 kHz, and the level of both ears across all frequencies, in dB.
 - Security: no server change. `board-model` already bounds each cursor coordinate to 1e9, so a panner never gets a non-finite value. Data class: internal.
 - Observability: none new. The browser logs nothing about positions.
 - Cost boundary: not constrained.

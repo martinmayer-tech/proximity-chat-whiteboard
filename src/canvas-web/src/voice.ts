@@ -1,5 +1,6 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
-import { parseInboundSignal, readPresence, type SignalCandidate, type SignalData } from "board-model";
+import { parseCursor, parseInboundSignal, readPresence, type SignalCandidate, type SignalData } from "board-model";
+import { audioPosition, listenerPosition, REF_DISTANCE, type AudioPoint, type BoardPoint } from "./spatial.ts";
 
 export interface VoicePeer {
   clientId: number;
@@ -48,6 +49,93 @@ interface PeerLink {
   connection: RTCPeerConnection;
   audio: HTMLAudioElement;
   pendingCandidates: RTCIceCandidateInit[];
+  source?: MediaStreamAudioSourceNode;
+  panner?: PannerNode;
+}
+
+/** One audio graph per page in voice: each panner feeds the master gain, and a probe reads each ear. */
+interface AudioGraph {
+  context: AudioContext;
+  master: GainNode;
+  ears: [AnalyserNode, AnalyserNode];
+}
+
+/** The time constant, in seconds, of each panner and listener move. */
+const MOVE_TIME_CONSTANT = 0.05;
+
+export interface EarLevels {
+  left: number;
+  right: number;
+  total: number;
+}
+
+export interface SpatialState {
+  listener: AudioPoint;
+  peers: Array<{ clientId: number } & AudioPoint>;
+}
+
+function makeGraph(): AudioGraph | null {
+  if (typeof AudioContext === "undefined") return null;
+  const context = new AudioContext();
+  void context.resume().catch(() => undefined);
+  const master = context.createGain();
+  master.connect(context.destination);
+  const splitter = context.createChannelSplitter(2);
+  master.connect(splitter);
+  const ears: [AnalyserNode, AnalyserNode] = [context.createAnalyser(), context.createAnalyser()];
+  for (const ear of ears) {
+    ear.fftSize = 8192;
+    // Each read then shows the current sound only, with no blend of earlier reads.
+    ear.smoothingTimeConstant = 0;
+  }
+  splitter.connect(ears[0], 0);
+  splitter.connect(ears[1], 1);
+  // The first HRTF panner starts loading the browser's HRTF data. Making one now, on the
+  // join click, lets the data load before the first remote voice arrives.
+  new PannerNode(context, { panningModel: "HRTF" });
+  const { listener } = context;
+  listener.forwardX.value = 0;
+  listener.forwardY.value = 0;
+  listener.forwardZ.value = -1;
+  listener.upX.value = 0;
+  listener.upY.value = 1;
+  listener.upZ.value = 0;
+  return { context, master, ears };
+}
+
+/** The last target each param set moved to, so an unchanged target schedules nothing. */
+const lastTargets = new WeakMap<AudioParam, number>();
+
+function moveTo(params: [AudioParam, AudioParam, AudioParam], point: AudioPoint, time: number): void {
+  const values = [point.x, point.y, point.z];
+  params.forEach((param, i) => {
+    const value = values[i]!;
+    if (lastTargets.get(param) === value) return;
+    lastTargets.set(param, value);
+    // Hold the value where it is now, then glide from there to the new target.
+    if (typeof param.cancelAndHoldAtTime === "function") param.cancelAndHoldAtTime(time);
+    else param.cancelScheduledValues(time);
+    param.setTargetAtTime(value, time, MOVE_TIME_CONSTANT);
+  });
+}
+
+/** The band where the head shadows sound, so an ear's level there shows a voice's side. */
+const SHADOW_BAND_HZ: [number, number] = [2000, 8000];
+
+/** One ear's output level in dB: across the head-shadow band, and across all frequencies. */
+function earLevel(analyser: AnalyserNode, sampleRate: number): { band: number; total: number } {
+  const bins = new Float32Array(analyser.frequencyBinCount);
+  analyser.getFloatFrequencyData(bins);
+  const binHz = sampleRate / analyser.fftSize;
+  let band = 0;
+  let total = 0;
+  bins.forEach((db, i) => {
+    const power = 10 ** (db / 10);
+    total += power;
+    if (i * binHz >= SHADOW_BAND_HZ[0] && i * binHz < SHADOW_BAND_HZ[1]) band += power;
+  });
+  const toDb = (power: number) => (power > 0 ? Math.max(10 * Math.log10(power), -150) : -150);
+  return { band: toDb(band), total: toDb(total) };
 }
 
 export interface PeerStats {
@@ -71,6 +159,13 @@ export class VoiceMesh {
   private readonly listeners = new Set<() => void>();
   private readonly onAwarenessChange = () => this.syncPeers();
   private readonly onStateless = ({ payload }: { payload: string }) => void this.onSignal(payload);
+  private graph: AudioGraph | null = null;
+  private lastOwnCursor: BoardPoint | null = null;
+  private listenerTarget: AudioPoint = { x: 0, y: 0, z: 0 };
+  private readonly peerTargets = new Map<number, AudioPoint>();
+
+  /** The world point under the view centre. The page sets it, and the listener stands there before any own cursor. */
+  viewCentre: () => BoardPoint = () => ({ x: 0, y: 0 });
 
   constructor(
     private readonly provider: HocuspocusProvider,
@@ -99,6 +194,7 @@ export class VoiceMesh {
       return;
     }
     this.muted = false;
+    this.graph = makeGraph();
     this.provider.on("stateless", this.onStateless);
     this.provider.awareness?.on("change", this.onAwarenessChange);
     this.provider.awareness?.setLocalStateField("voice", { muted: false });
@@ -124,6 +220,8 @@ export class VoiceMesh {
     for (const clientId of [...this.links.keys()]) this.closeLink(clientId);
     for (const track of this.stream?.getTracks() ?? []) track.stop();
     this.stream = null;
+    void this.graph?.context.close().catch(() => undefined);
+    this.graph = null;
     this.muted = false;
     this.provider.awareness?.setLocalStateField("voice", null);
     this.setStatus("off");
@@ -132,6 +230,26 @@ export class VoiceMesh {
   destroy(): void {
     this.leave();
     this.listeners.clear();
+  }
+
+  /** Test hook: the listener and each peer's panner target in audio units. */
+  spatial(): SpatialState {
+    return {
+      listener: this.listenerTarget,
+      peers: [...this.links.keys()].map((clientId) => ({ clientId, ...(this.peerTargets.get(clientId) ?? this.listenerTarget) })),
+    };
+  }
+
+  /**
+   * Test hook: each ear's output level in dB from 2 to 8 kHz, where the head shadows sound,
+   * and the level of both ears across all frequencies. Without an audio graph, each reads -150.
+   */
+  levels(): EarLevels {
+    if (!this.graph) return { left: -150, right: -150, total: -150 };
+    const { context, ears } = this.graph;
+    const left = earLevel(ears[0], context.sampleRate);
+    const right = earLevel(ears[1], context.sampleRate);
+    return { left: left.band, right: right.band, total: 10 * Math.log10(10 ** (left.total / 10) + 10 ** (right.total / 10)) };
   }
 
   /** Test hook: each peer link with its connection state and audio byte counts. */
@@ -185,7 +303,30 @@ export class VoiceMesh {
       if (isOfferer(own, clientId)) void this.sendOffer(clientId, link);
     }
     for (const clientId of [...this.links.keys()]) if (!peers.has(clientId)) this.closeLink(clientId);
+    this.placeVoices();
     this.notify();
+  }
+
+  /** Moves the listener to the own cursor and each panner to its peer's cursor (ADR-0010). */
+  private placeVoices(): void {
+    const awareness = this.provider.awareness;
+    if (!awareness) return;
+    const own = parseCursor((awareness.getLocalState() as { cursor?: unknown } | null)?.cursor ?? null) ?? null;
+    if (own) this.lastOwnCursor = own;
+    this.listenerTarget = audioPosition(listenerPosition(own, this.lastOwnCursor, this.viewCentre()));
+    const states = awareness.getStates();
+    for (const clientId of this.links.keys()) {
+      const cursor = readPresence(states.get(clientId))?.cursor;
+      this.peerTargets.set(clientId, cursor ? audioPosition(cursor) : this.listenerTarget);
+    }
+    if (!this.graph) return;
+    const { context } = this.graph;
+    const { listener } = context;
+    moveTo([listener.positionX, listener.positionY, listener.positionZ], this.listenerTarget, context.currentTime);
+    for (const [clientId, link] of this.links) {
+      const target = this.peerTargets.get(clientId);
+      if (link.panner && target) moveTo([link.panner.positionX, link.panner.positionY, link.panner.positionZ], target, context.currentTime);
+    }
   }
 
   private openLink(clientId: number): PeerLink {
@@ -197,7 +338,26 @@ export class VoiceMesh {
     const link: PeerLink = { connection, audio, pendingCandidates: [] };
     for (const track of this.stream?.getAudioTracks() ?? []) connection.addTrack(track, this.stream as MediaStream);
     connection.ontrack = (event) => {
-      audio.srcObject = event.streams[0] ?? new MediaStream([event.track]);
+      const stream = event.streams[0] ?? new MediaStream([event.track]);
+      audio.srcObject = stream;
+      if (this.graph && !link.source) {
+        // Chromium plays a remote stream through Web Audio only while a media element holds it.
+        audio.muted = true;
+        const { context, master } = this.graph;
+        const panner = new PannerNode(context, {
+          panningModel: "HRTF",
+          distanceModel: "inverse",
+          refDistance: REF_DISTANCE,
+          rolloffFactor: 1,
+        });
+        const target = this.peerTargets.get(clientId) ?? this.listenerTarget;
+        panner.positionX.value = target.x;
+        panner.positionY.value = target.y;
+        panner.positionZ.value = target.z;
+        link.source = context.createMediaStreamSource(stream);
+        link.source.connect(panner).connect(master);
+        link.panner = panner;
+      }
       void audio.play().catch(() => undefined);
     };
     connection.onicecandidate = (event) => this.send(clientId, { candidate: event.candidate ? (event.candidate.toJSON() as SignalCandidate) : null });
@@ -210,6 +370,9 @@ export class VoiceMesh {
     const link = this.links.get(clientId);
     if (!link) return;
     this.links.delete(clientId);
+    this.peerTargets.delete(clientId);
+    link.source?.disconnect();
+    link.panner?.disconnect();
     link.connection.close();
     link.audio.srcObject = null;
     link.audio.remove();

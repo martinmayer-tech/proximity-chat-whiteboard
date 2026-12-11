@@ -25,7 +25,7 @@
 | ID | Category | Requirement | Target | Measurement |
 |----|----------|------------|--------|-------------|
 | NFR-001 | Performance | A remote cursor move reaches its panner target | Within 200 ms on localhost | Playwright test, REQ-002 |
-| NFR-002 | Usability | Level difference between ears for a voice 600 units to one side | At least 6 dB | Playwright level probe, REQ-002 AC-1 |
+| NFR-002 | Usability | Level difference between ears from 2 to 8 kHz for a voice 600 units to one side | At least 6 dB | Playwright level probe, REQ-002 AC-1 |
 | NFR-003 | Usability | Level drop from 300 to 1200 world units | At least 9 dB | Playwright level probe, REQ-002 AC-2 |
 | NFR-004 | Reliability | Live browser contexts per e2e worker | At most 6 | Helper check, REQ-003 |
 
@@ -61,7 +61,7 @@ flowchart LR
 
 | Cause | Test | Unit |
 |-------|------|------|
-| Output change | `src/canvas-web/e2e/test-req-003-voice-mesh.spec.ts` reads `audioEnergy` from `__voice.peers()`. Inbound stats stay the same with a muted element | U2 |
+| Output change | `src/canvas-web/e2e/test-req-003-voice-mesh.spec.ts` AC-2 read `audioEnergy` from `__voice.peers()`. With the audio element muted, that energy reads 0, so the test now compares output levels from `__voice.levels()` | U2 |
 | Public interface change | `__voice` gains `spatial()` and `levels()`. `src/canvas-web/src/test-req-003-voice-mesh.test.ts` covers pure helpers only, so none found there | U2 |
 | Shared fixture change | every spec in `src/canvas-web/e2e/` and `src/canvas-web/e2e-auth/test-req-003-signed-in-cursors.spec.ts` opens contexts with `browser.newContext()` | U3 |
 | New test file | none found. The vitest and Playwright globs pick up new tests | U1, U2 |

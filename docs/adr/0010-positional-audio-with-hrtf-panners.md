@@ -23,6 +23,8 @@ The north star asks that each voice come from the direction of its cursor, at a 
 - World x maps to audio x and world y to audio z. Zoom and pan change nothing, because positions stay in world units.
 - Each position change ramps with `setTargetAtTime` over a 50 ms time constant.
 - The audio element stays muted beside the graph, because Chromium plays no remote stream through Web Audio without one.
+- The join click makes one HRTF panner at once, so the browser loads its HRTF data before the first voice arrives.
+- A panner moves only when its target changes. Each move holds the current value, then glides to the target.
 
 ## Alternatives Considered
 

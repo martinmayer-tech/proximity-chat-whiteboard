@@ -19,4 +19,4 @@ version: "0.6.0"
 | Reference distance | The distance in world units below which a voice plays at full gain: 300 | `refDistance` | REQ-001, REQ-002 |
 | Distance gain | The gain the inverse model gives at a distance: 300 / max(distance, 300) | - | REQ-001 |
 | View centre | The world point under the centre of the person's view | - | REQ-001 |
-| Level probe | A test analyser that reads the left and right output levels in dB | `__voice.levels()` | REQ-002 |
+| Level probe | A test analyser that reads each ear's level from 2 to 8 kHz, and the total level, in dB | `__voice.levels()` | REQ-002 |
