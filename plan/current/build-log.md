@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T01:16:49Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T01:40:12Z` |
+| Wall clock | `23` |
+| Wall clock (s) | `1403` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -53,3 +53,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - P0 exchange (dev mode): Q: how do runs without Keycloak work? / A: sync-server fails closed. It needs OIDC_ISSUER, or AUTH_DISABLED=true with a warning line. canvas-web skips sign-in when it has no authority. (2026-12-11T01:39:36Z)
 - P0 exchange (NFR): Q: measurable targets? / A: with the realm keys in cache, a token check adds under 50 ms at connect. A refused token never reaches the document. (2026-12-11T01:39:36Z)
 - Design confirmed: agent (2026-12-11T01:40:12Z)
+- Complete: P0 (2026-12-11T01:40:12Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T01:40:12Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
