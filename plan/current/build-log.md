@@ -55,3 +55,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Scope Lock complete. All four scenario paths captured. (2026-12-11T04:50:56Z)
 - P0 exchange (acceptance criteria): Q: observable outcomes? / A: a peer beyond 2000 units has no link and no sound. A peer that walks inside gets a link and is heard. A peer that walks out loses the link. (2026-12-11T04:50:56Z)
 - P0 exchange (security): Q: new attack surface? / A: voice.position passes the same 1e9 bound as the cursor. The range also caps the mesh for spread-out boards, which narrows S-501. (2026-12-11T04:50:56Z)
+- Design confirmed: agent (2026-12-11T04:51:51Z)
