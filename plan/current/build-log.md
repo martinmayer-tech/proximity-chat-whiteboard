@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T04:01:43Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T04:09:58Z` |
+| Wall clock | `8` |
+| Wall clock (s) | `495` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -56,3 +56,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Baseline: 99 passed, 1 failed (src/canvas-web/e2e/test-req-004-live-notes.spec.ts), 3 sign-in tests not run after the failure, output /var/tmp/baseline-0000006.log. Three local e2e runs failed the same way. Each Chromium instance gives at most 16 WebGL contexts, and the e2e tests never close their browser contexts. From page 17 on, a worker gets no board canvas (2026-12-11T04:08:48Z)
 - Backlog pickup addendum: the e2e context leak joins this run, because 0000006 adds more e2e pages and every later full suite fails without it (2026-12-11T04:08:53Z)
 - Design confirmed: agent (2026-12-11T04:09:57Z)
+- Complete: P0 (2026-12-11T04:09:58Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T04:09:58Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
