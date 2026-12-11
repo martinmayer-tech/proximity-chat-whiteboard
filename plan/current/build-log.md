@@ -119,3 +119,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Docs edit pass: 234 added lines, so a subagent ran it. 21 edits in 13 files, 1 cycle, prose-check exit 0. It fixed 4 doc claims that differed from the code (2026-12-11T03:55:36Z)
