@@ -166,12 +166,12 @@ Scope Lock complete. All four scenario paths captured.
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T00:26:17Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T00:31:55Z` |
+| Wall clock | `5` |
+| Wall clock (s) | `338` |
 | Model tier | primary |
 | Skills loaded | ravintio-validate-and-accept |
-| Agents spawned | `0` |
+| Agents spawned | `1` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
@@ -181,3 +181,21 @@ Scope Lock complete. All four scenario paths captured.
 - Tests run: REQ-002: src/sync-server/test/*.test.ts (11 passed), src/canvas-web/e2e (4 passed, p95 203 ms) (2026-12-11T00:29:50Z)
 - Done: P3 cycle 1 origin check (code, inline, none, 2026-12-11T00:29:50Z)
 - In progress: P3 docs-edit cycle 1 (2026-12-11T00:30:20Z)
+- Done: P3 docs-edit cycle 1 (content, primary, high): 5 fixes, prose-check exit 0 (2026-12-11T00:31:55Z)
+- Tests run: full suite: 49 passed, 0 failed (clean clone) (2026-12-11T00:31:55Z)
+- Complete: P3 (2026-12-11T00:31:55Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T00:31:55Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |

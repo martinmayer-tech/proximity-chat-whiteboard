@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "3 backlog entries across 3 themes."
+summary: "5 backlog entries across 4 themes."
 ---
 # Backlog index
 
@@ -22,4 +22,11 @@ summary: "3 backlog entries across 3 themes."
 
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
+| 0000014 | Add ESLint to the workspace | medium | open | 2026-12-11 |
 | 0000013 | Unit tests for the board view | low | open | 2026-12-11 |
+
+## security
+
+| Id | Entry | Priority | Status | Filed |
+|----|-------|----------|--------|-------|
+| 0000015 | Content-Security-Policy for canvas-web | low | open | 2026-12-11 |
