@@ -101,3 +101,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U4 living docs (2026-12-11T03:13:48Z)
 - GREEN: U4 living docs (2026-12-11T03:15:02Z)
 - Done: U4 living docs (content, subagent, none, 2026-12-11T03:15:02Z)
+- Rework: REQ-003 (U3 live cursors): the full suite failed one sign-in test. The cursor test and the sign-in test signed in as one user from two workers, and Keycloak refused one sign-in. The cursor test now uses two users of its own (2026-12-11T03:19:05Z)
