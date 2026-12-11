@@ -43,4 +43,4 @@ A page shows nothing while `sync-server` is unreachable. The north star fixes y-
 - Each browser keeps a copy of every board it opened, with no expiry.
 
 **Risks:**
-- A stale copy can bring back old notes. The CRDT merge keeps it consistent, and deletion is out of scope.
+- A stale copy can bring back old notes. The CRDT merge keeps it consistent. Deletion is out of scope.
