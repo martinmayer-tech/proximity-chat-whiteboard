@@ -70,3 +70,7 @@ P0 exchange (security, revised): Q: does a dev password in `docker-compose.yml` 
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Version: pg 8.23.1 latest at registry.npmjs.org (2026-12-11T01:04:24Z)
+- Version: @types/pg 8.23.1 latest at registry.npmjs.org (2026-12-11T01:04:24Z)
+- Version: @hocuspocus/extension-database 4.10.0 latest at registry.npmjs.org (2026-12-11T01:04:24Z)
+- Version: y-indexeddb 9.0.12 latest at registry.npmjs.org (2026-12-11T01:04:24Z)
