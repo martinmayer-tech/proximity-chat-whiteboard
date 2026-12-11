@@ -87,3 +87,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: REQ-001 (2026-12-11T03:33:18Z)
+- GREEN: REQ-001 (2026-12-11T03:33:57Z)
+- Tests run: REQ-001: src/board-model/test/test-req-001-voice-presence.test.ts and the presence schema test, 33 passed. sync-server 31 passed and canvas-web unit 16 passed after the impacted exact-match updates (2026-12-11T03:33:57Z)
+- Done: REQ-001 (code, inline, none, 2026-12-11T03:33:57Z)

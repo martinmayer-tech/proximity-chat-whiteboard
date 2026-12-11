@@ -115,6 +115,7 @@ describe("req-002-stamped-presence: server-stamped awareness", () => {
     expect(state).toEqual({
       user: { id: "user-a", name: "Ada Lovelace", colour: colourForUser("user-a") },
       cursor: { x: 10, y: 20 },
+      voice: null,
     });
   });
 
@@ -179,7 +180,7 @@ describe("req-002-stamped-presence: server-stamped awareness", () => {
     a.awareness!.setLocalStateField("cursor", { x: 3, y: 4 });
     const state = await seen(b, a.awareness!.clientID, (s) => s?.cursor !== undefined);
     const id = `anonymous-${a.awareness!.clientID}`;
-    expect(state).toEqual({ user: { id, name: "Anonymous", colour: colourForUser(id) }, cursor: { x: 3, y: 4 } });
+    expect(state).toEqual({ user: { id, name: "Anonymous", colour: colourForUser(id) }, cursor: { x: 3, y: 4 }, voice: null });
   });
 
   it("a peer's cursor goes when the peer disconnects", async () => {
