@@ -53,3 +53,4 @@ Scope Lock (error path): if sync-server is down, the page shows a "Disconnected,
 Scope Lock (cross-session continuity): the board lives in sync-server memory while one client stays connected. A server restart loses it. [source: agent]
 Scope Lock, deferred: durable board storage across server restarts (blocked until 0000002-board-persistence)
 Scope Lock complete. All four scenario paths captured.
+- Design confirmed: agent (2026-12-11T00:07:37Z)

@@ -1,0 +1,7 @@
+id: "proximity-chat-whiteboard"
+name: "Proximity Chat Whiteboard"
+version: "0.0.0"
+feature: "none"
+versionPolicy: "max-component-version"
+releaseSize: "large"
+baselineCommand: "true"
