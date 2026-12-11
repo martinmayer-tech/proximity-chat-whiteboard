@@ -35,3 +35,23 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Baseline started in a clean clone. Output goes to the scratchpad file baseline7.txt. (2026-12-11T04:49:29Z)
+- Baseline: 110 passed, 0 failed (33 board-model, 23 canvas-web unit, 35 sync-server, 19 e2e). The sign-in suite is outside the baseline command. (2026-12-11T04:50:49Z)
+- Backlog pickup: none pulled in. 0000011 to 0000016, 0000019, and 0000020 serve no range need. Review found 0 stale entries. (2026-12-11T04:50:49Z)
+- P0 exchange (problem): Q: what does the range prove? / A: groups that work far apart hear nothing of each other, and their peer connections close. Source: north-star goal and roadmap row 7. (2026-12-11T04:50:49Z)
+- P0 exchange (radius): Q: how far? / A: a hearing radius of 2000 world units. Each voice fades linearly to silence between 1500 and 2000 units. (2026-12-11T04:50:49Z)
+- P0 exchange (connections): Q: when do links open and close? / A: a link opens within 2000 units and closes beyond 2400 units. The gap stops a link flapping at the edge. (2026-12-11T04:50:49Z)
+- P0 exchange (symmetry): Q: how do both ends agree? / A: both ends measure between the same published positions. Each position is the cursor, or the voice position a page publishes while its cursor is null. (2026-12-11T04:50:50Z)
+- P0 exchange (voice position): Q: what does a page publish? / A: voice.position holds the last own cursor or the view centre, written only while the cursor is null. Cursor moves send no extra update. (2026-12-11T04:50:50Z)
+- P0 exchange (unknown position): Q: a peer with no position? / A: it counts as out of range, so no link opens. (2026-12-11T04:50:50Z)
+- P0 exchange (answerer): Q: an offer from a peer out of range? / A: the answerer ignores it unless the peer is within 2400 units. (2026-12-11T04:50:50Z)
+- P0 exchange (scope): Q: what stays out? / A: a hard peer cap for a crowd in one place, volume controls, and a visible range ring. Backlog 0000021 takes the peer cap. (2026-12-11T04:50:50Z)
+- P0 exchange (NFR): Q: measurable targets? / A: a link opens within 3 s of a peer entering range. It closes within 1 s of the peer passing 2400 units. (2026-12-11T04:50:50Z)
+- P0 exchange (release size): Q: budget? / A: 3 requirements, 8 points, within the large budget of 14. (2026-12-11T04:50:50Z)
+- Scope Lock (happy path): two groups 3000 units apart hear only their own group. A person who walks over joins the other group's links. [source: agent] (2026-12-11T04:50:56Z)
+- Scope Lock (first-run path): a person who joins voice before moving the pointer publishes the view centre, so near peers still connect. [source: agent] (2026-12-11T04:50:56Z)
+- Scope Lock (error path): an offer from a peer out of range gets no answer. A peer with no position gets no link. [source: agent] (2026-12-11T04:50:56Z)
+- Scope Lock (cross-session continuity): a pointer leave keeps the last cursor as the voice position, so links stay open. [source: agent] (2026-12-11T04:50:56Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-11T04:50:56Z)
+- P0 exchange (acceptance criteria): Q: observable outcomes? / A: a peer beyond 2000 units has no link and no sound. A peer that walks inside gets a link and is heard. A peer that walks out loses the link. (2026-12-11T04:50:56Z)
+- P0 exchange (security): Q: new attack surface? / A: voice.position passes the same 1e9 bound as the cursor. The range also caps the mesh for spread-out boards, which narrows S-501. (2026-12-11T04:50:56Z)
