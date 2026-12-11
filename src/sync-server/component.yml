@@ -48,7 +48,8 @@ contract:
     - name: "GET /healthz"
       type: "http"
       description: "Returns ok while the server runs"
-  consumedBy: []
+  consumedBy:
+    - "canvas-web"
   consumes: ["board-model"]
   breakingChangePolicy: "requires-adr"
 
@@ -76,14 +77,13 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 7
+    integration: 8
     e2e: 0
   techDebt: []
   quirks:
     - "onRequest throws undefined after the health reply. Hocuspocus must treat a falsy rejection as sent."
     - "The server listens on 0.0.0.0. Compose binds the host port to 127.0.0.1 only."
     - "Boards live in memory until 0000002-board-persistence."
-    - "The server logs no error line. REQ-002 requires one for each error."
 
 pipeline:
   templateVersion: "1.0.0"

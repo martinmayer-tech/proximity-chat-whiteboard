@@ -12,8 +12,19 @@ async function stop(signal: string): Promise<void> {
   process.exit(0);
 }
 
+function fail(err: unknown): never {
+  logger.error({ err }, "error");
+  process.exit(1);
+}
+
 process.on("SIGINT", () => void stop("SIGINT"));
 process.on("SIGTERM", () => void stop("SIGTERM"));
+process.on("uncaughtException", fail);
+process.on("unhandledRejection", fail);
 
-await server.listen();
-logger.info({ port: server.port }, "listening");
+try {
+  await server.listen();
+  logger.info({ port: server.port }, "listening");
+} catch (err) {
+  fail(err);
+}

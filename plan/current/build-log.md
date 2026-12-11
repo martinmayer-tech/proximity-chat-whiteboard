@@ -149,3 +149,8 @@ Scope Lock complete. All four scenario paths captured.
 - RED: U6 living docs (docs, 2026-12-11T00:24:32Z)
 - GREEN: U6 living docs (docs, 2026-12-11T00:24:33Z)
 - Done: U6 living docs (docs, inline, none, 2026-12-11T00:24:33Z)
+- Rework: REQ-002 (U3 sync-server): no JSON error line existed, found by the sync-server docs unit (2026-12-11T00:24:57Z)
+- RED: REQ-002 error log (code, 2026-12-11T00:24:57Z)
+- GREEN: REQ-002 error log (code, 2026-12-11T00:25:13Z)
+- Tests run: REQ-002: src/sync-server/test/test-req-002-error-log.test.ts, src/sync-server/test/test-req-002-sync-server.test.ts (2026-12-11T00:25:13Z)
+- Done: REQ-002 error log (code, inline, none, 2026-12-11T00:25:13Z)

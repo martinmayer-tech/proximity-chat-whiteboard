@@ -47,7 +47,9 @@ contract:
     - name: "listNotes"
       type: "function"
       description: "Plain note objects sorted by id"
-  consumedBy: []
+  consumedBy:
+    - "canvas-web"
+    - "sync-server (tests only)"
   consumes: []
   breakingChangePolicy: "requires-adr"
 

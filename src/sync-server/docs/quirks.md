@@ -16,6 +16,6 @@ The server listens on `0.0.0.0`. Compose publishes the host port on `127.0.0.1` 
 
 A restart loses every board until 0000002-board-persistence ships.
 
-## No error log line
+## Error log
 
-REQ-002 requires one JSON line for each error. The server code logs no error event.
+`main.ts` logs one JSON line with `msg` `error` at level 50 for a failed listen, an uncaught exception, or an unhandled rejection. Then the process exits with code 1.

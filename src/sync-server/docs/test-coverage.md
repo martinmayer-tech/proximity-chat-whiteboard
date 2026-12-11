@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`.
 
-Result: 1 test file and 7 tests. All 7 pass in about 470 ms.
+Result: 2 test files and 8 tests. All 8 pass.
 
 | Test | Covers |
 |------|--------|
@@ -17,11 +17,11 @@ Result: 1 test file and 7 tests. All 7 pass in about 470 ms.
 | Health | `GET /healthz` returns 200 and `ok` |
 | Logs | `connect` and `disconnect` each log one line |
 | NFR-002 | Ten clients on one board converge on the same notes |
+| Error log | A taken port logs one JSON error line and exits non-zero |
 
 Not covered:
 
 - Board names at the length limits of 64 and 65 characters.
 - Unknown HTTP paths and methods.
 - Invalid `PORT` values.
-- An error log line.
 - Shutdown on `SIGINT` or `SIGTERM`.
