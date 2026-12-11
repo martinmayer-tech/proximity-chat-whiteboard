@@ -49,3 +49,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Scope Lock (error path): a missing, expired, or forged token gets refused with reason unauthorised, and the page offers sign-in again. [source: agent] (2026-12-11T01:39:29Z)
 - Scope Lock (cross-session continuity): oidc-client-ts keeps the session in session storage and renews the token silently. A reload stays signed in. [source: agent] (2026-12-11T01:39:29Z)
 - Scope Lock complete. All four scenario paths captured. (2026-12-11T01:39:29Z)
+- P0 exchange (acceptance criteria): Q: observable outcomes? / A: a signed-out page offers sign-in. After sign-in it shows the board and the user's name. sync-server refuses a bad token and logs the user id on connect. (2026-12-11T01:39:35Z)
+- P0 exchange (dev mode): Q: how do runs without Keycloak work? / A: sync-server fails closed. It needs OIDC_ISSUER, or AUTH_DISABLED=true with a warning line. canvas-web skips sign-in when it has no authority. (2026-12-11T01:39:36Z)
+- P0 exchange (NFR): Q: measurable targets? / A: with the realm keys in cache, a token check adds under 50 ms at connect. A refused token never reaches the document. (2026-12-11T01:39:36Z)
