@@ -1,0 +1,18 @@
+doc: docs/architecture-overview.md
+type: reference
+scope: The components of the system, how they talk, and who owns which data.
+out_of_scope:
+  - "Decision reasons belong in docs/adr/."
+sections:
+  - "System summary"
+  - "Components"
+  - "Communication patterns"
+  - "Data ownership"
+  - "External dependencies"
+limits:
+  words: 500
+  list_items: 20
+owner: ravintio-implement
+update_when:
+  - "src/*/component.yml"
+  - "docker-compose.yml"

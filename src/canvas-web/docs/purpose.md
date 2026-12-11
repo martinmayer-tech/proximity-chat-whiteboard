@@ -1,0 +1,17 @@
+---
+title: "Purpose - canvas-web"
+summary: "What canvas-web does for people and what it does not own."
+---
+# Purpose
+
+canvas-web is the browser app that people use to work on a board. It renders one board with PixiJS and edits its notes.
+
+canvas-web does three things:
+
+- Renders the board with pan and zoom on one full-window canvas.
+- Adds, edits, and moves notes.
+- Shows a banner while the sync connection is down.
+
+canvas-web opens each board through a sync connection to sync-server. It keeps a local Yjs replica of the board. It writes note data only through board-model.
+
+canvas-web owns no board data. sync-server hosts the data, and board-model defines its shape and rules.

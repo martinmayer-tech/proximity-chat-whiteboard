@@ -1,0 +1,98 @@
+# RAVINTIO Component Manifest
+id: "board-model"
+name: "Board Model"
+feature: "0000001-shared-canvas-skeleton"
+version: "0.1.0"
+status: "active"
+type: "component-pack"
+domain: "board"
+summary: "Defines the board's Yjs schema and the typed functions that read and write it."
+systemContext: "A library that canvas-web and sync-server import, so every component agrees on the canvas schema."
+
+responsibilities:
+  - "Define the notes root and the note shape"
+  - "Validate note input and reject invalid values"
+
+exceptions:
+    - "Store or transmit documents"
+    - "Render anything"
+
+purpose:
+  notResponsibleFor:
+    - "Store or transmit documents"
+    - "Render anything"
+
+stack:
+  language: "typescript"
+  runtime: "node"
+  framework: "none"
+  frontend: "none"
+  styling: "vanilla-css"
+  componentLibrary: "none"
+  database: "none"
+  orm: "none"
+  testing: "vitest"
+  iac: "none"
+  cloud: "none"
+  compute: "none"
+  ci: "github-actions"
+
+contract:
+  apiSpec: "none"
+  inputs:
+    - name: "createNote, moveNote, setNoteText"
+      type: "function"
+      description: "Write one note in one Yjs transaction"
+  outputs:
+    - name: "listNotes"
+      type: "function"
+      description: "Plain note objects sorted by id"
+  consumedBy:
+    - "canvas-web"
+    - "sync-server (tests only)"
+  consumes: []
+  breakingChangePolicy: "requires-adr"
+
+data:
+  ownsData: false
+  dataContract: "none"
+  tables: []
+  schemaVersion: "0.1.0"
+  migrationPath: "src/board-model/docs/migrations/"
+
+scope:
+  inScope:
+  - "Define the notes root and the note shape"
+  - "Validate note input and reject invalid values"
+  outOfScope:
+    - "Sign-in, cursors, voice, and note deletion"
+  deferred:
+    - "Durable storage in 0000002-board-persistence"
+
+risk:
+  level: "medium"
+  items: []
+
+quality:
+  testCoverage:
+    unit: 21
+    integration: 0
+    e2e: 0
+  techDebt: []
+  quirks:
+    - "setNoteText writes only the changed middle part, so concurrent edits merge"
+    - "listNotes cuts merged text to 2,000 characters"
+
+pipeline:
+  templateVersion: "1.0.0"
+  featureMode: "greenfield"
+  domainKnowledgePath: "plan/_archive/0000001-shared-canvas-skeleton-2026-12-11"
+
+metadata:
+  createdAt: "2026-12-11T00:09:46Z"
+  updatedAt: "2026-12-11T00:24:27Z"
+  createdBy: "agent"
+  lastModifiedBy: "agent"
+  skill: "ravintio-plan"
+  tool: "claude-code"
+  model: "primary tier"

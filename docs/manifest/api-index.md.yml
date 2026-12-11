@@ -1,0 +1,14 @@
+doc: docs/api-index.md
+type: reference
+scope: Each public HTTP and WebSocket interface that a component exposes.
+out_of_scope:
+  - "Request and message detail belongs in each component interface contract."
+sections:
+  - "Endpoints"
+  - "Versioning strategy"
+limits:
+  words: 300
+  list_items: 20
+owner: ravintio-implement
+update_when:
+  - "src/*/src/**"

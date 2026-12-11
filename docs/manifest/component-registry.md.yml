@@ -1,0 +1,12 @@
+doc: docs/component-registry.md
+type: reference
+scope: Each component, its type, its status, and a link to its purpose doc.
+out_of_scope:
+  - "Component internals belong in src/{component-id}/docs/."
+sections: []
+limits:
+  words: 300
+  list_items: 20
+owner: ravintio-implement
+update_when:
+  - "src/*/component.yml"

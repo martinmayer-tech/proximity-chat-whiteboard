@@ -1,0 +1,12 @@
+doc: docs/dependency-graph.md
+type: reference
+scope: The dependency direction between components and on external runtime services.
+out_of_scope:
+  - "Library versions belong in each package.json."
+sections: []
+limits:
+  words: 300
+  list_items: 20
+owner: ravintio-implement
+update_when:
+  - "src/*/package.json"

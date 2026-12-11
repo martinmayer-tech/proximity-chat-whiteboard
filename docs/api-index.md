@@ -1,0 +1,14 @@
+# API index
+
+> This doc lists each public interface that a component exposes.
+
+## Endpoints
+
+| Method | Path | Component | Description | Auth |
+|--------|------|-----------|-------------|------|
+| GET | `/healthz` | `sync-server` | Returns `ok` while the server runs | none |
+| WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for document names `board:{id}`. Refuses a browser `Origin` outside the allowed list | none until sign-in ships |
+
+## Versioning strategy
+
+No versioned HTTP API exists yet. The Hocuspocus protocol version follows the pinned `@hocuspocus/server` release.

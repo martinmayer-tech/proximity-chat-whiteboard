@@ -1,7 +1,32 @@
 ---
 title: "Backlog index"
-summary: "0 backlog entries across 0 themes."
+summary: "5 backlog entries across 4 themes."
 ---
 # Backlog index
 
 `node ravintio-north-star/scripts/backlog-index.mjs` writes this file, and CI checks it.
+
+## board-editing
+
+| Id | Entry | Priority | Status | Filed |
+|----|-------|----------|--------|-------|
+| 0000011 | Note deletion | medium | open | 2026-12-11 |
+
+## performance
+
+| Id | Entry | Priority | Status | Filed |
+|----|-------|----------|--------|-------|
+| 0000012 | Split the canvas-web bundle | low | open | 2026-12-11 |
+
+## quality
+
+| Id | Entry | Priority | Status | Filed |
+|----|-------|----------|--------|-------|
+| 0000014 | Add ESLint to the workspace | medium | open | 2026-12-11 |
+| 0000013 | Unit tests for the board view | low | open | 2026-12-11 |
+
+## security
+
+| Id | Entry | Priority | Status | Filed |
+|----|-------|----------|--------|-------|
+| 0000015 | Content-Security-Policy for canvas-web | low | open | 2026-12-11 |
