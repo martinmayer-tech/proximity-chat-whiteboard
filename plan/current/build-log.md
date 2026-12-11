@@ -104,3 +104,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-002: src/canvas-web/e2e/test-req-002-positional-voices.spec.ts three times, full canvas-web e2e twice (19 passed each), canvas-web unit (23 passed), sign-in e2e (3 passed) (2026-12-11T04:34:55Z)
 - Done: REQ-002 (code, inline, none, 2026-12-11T04:34:55Z)
 - RED: U4 living docs (2026-12-11T04:35:00Z)
+- Deviation: REQ-003 (U3): an auto fixture in e2e/boards.ts closes each test's contexts, where the design named afterEach. The design now names the fixture (2026-12-11T04:37:30Z)
+- GREEN: U4 living docs (2026-12-11T04:37:30Z)
+- Done: U4 living docs (content, subagent, none, 2026-12-11T04:37:30Z)

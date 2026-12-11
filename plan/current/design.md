@@ -61,7 +61,7 @@
 - Chromium plays no remote stream through Web Audio without a media element. Likelihood high, impact high. Mitigation: keep the muted audio element.
 - Fast cursor updates make zipper noise. Likelihood medium, impact low. Mitigation: `setTargetAtTime` ramps.
 - The AudioContext starts suspended. Likelihood medium, impact medium. Mitigation: make and resume it on the join click.
-- A full e2e run passes the WebGL context limit again. Likelihood medium, impact medium. Mitigation: each spec closes its contexts in `afterEach`.
+- A full e2e run passes the WebGL context limit again. Likelihood medium, impact medium. Mitigation: an auto fixture in `e2e/boards.ts` closes each test's contexts.
 
 ## Dependencies
 - Upstream: 0000005-voice-chat-mesh provides the peer connections and remote streams.
