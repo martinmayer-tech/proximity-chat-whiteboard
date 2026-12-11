@@ -35,3 +35,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+
+Baseline: no suite yet. The repo holds no application code. `product.yml` waits for the design because `gate-write` blocks it.
+Backlog pickup: no open entries.
+P0 exchange (problem): Q: what does the walking skeleton prove? / A: two browsers share one infinite board through sync-server, from north-star goal and roadmap row 1.
+P0 exchange (acceptance criteria): Q: what can a person do on the board? / A: pan, zoom, add a note, edit its text, and move it. A second browser sees each change. Notes are the thinnest board content that gives the later cursors a place to gather.
+P0 exchange (stack): Q: which stack? / A: the north-star Limits table: React 19 with Vite, PixiJS 8, Yjs 13, Hocuspocus 4.10 on Node.js 22, pnpm, Vitest, Playwright, Docker Compose, GitHub Actions.
+P0 exchange (scope): Q: what stays out? / A: PostgreSQL and y-indexeddb (row 2), sign-in (row 3), cursors (row 4), voice (rows 5 to 7), and the agent API (ADR-0001).
+P0 exchange (NFR): Q: measurable target? / A: a note change reaches a second browser within 500 ms at p95 on a local Compose stack.
+P0 exchange (security): Q: auth and data class? / A: no auth until row 3. Board text is internal with no regulated data. Compose binds ports to 127.0.0.1 only.
+P0 exchange (components): Q: component split? / A: board-model owns the canvas schema. sync-server owns each board document. canvas-web renders and edits through board-model.
+P0 exchange (release size): Q: budget? / A: 5 requirements near 12 points exceed the medium budget of 8. A skeleton crosses every layer, so product.yml sets releaseSize large (14). Recorded in an ADR in P1.
+P0 exchange (merge target): Q: the remote has no main. / A: continue P0 to P3. P4 takes the push or PR stop if no main exists then.
+Scope Lock (happy path): a person opens the board, double-clicks to add a note, types text, and drags it. A second browser shows the same note within 500 ms. [source: agent]
+Scope Lock (first-run path): a fresh board shows an empty canvas with a short hint to double-click and add a note. [source: agent]
+Scope Lock (error path): if sync-server is down, the page shows a "Disconnected, retrying" banner and reconnects with backoff. Local edits merge on reconnect. [source: agent]
+Scope Lock (cross-session continuity): the board lives in sync-server memory while one client stays connected. A server restart loses it. [source: agent]
+Scope Lock, deferred: durable board storage across server restarts (blocked until 0000002-board-persistence)
+Scope Lock complete. All four scenario paths captured.
