@@ -23,7 +23,7 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - With a muted element, the `peers()` audio energy reads 0. Tests read output levels from `levels()` instead.
 - The join click makes one unused HRTF panner. It starts the browser's HRTF data load before the first remote voice arrives.
 - The listener moves only on an awareness change. A pan with no cursor on the board leaves it where it was.
-- A listener with no cursor publishes its view centre only on an awareness change. A pan alone leaves the published position where it was.
+- A listener with no cursor publishes its listener position only on an awareness change. A pan alone leaves the published position where it was.
 - A crowd in one place still links every voice. The hearing radius caps the mesh only on a spread-out board.
 - Chromium gives one browser at most 16 WebGL contexts. Without cleanup, pages after the sixteenth show no board canvas. Every spec in `e2e/` and `e2e-auth/` imports `test` and `expect` from `e2e/boards.ts`. Its auto fixture closes each browser context the test opened.
 - The positional spec uses `e2e/fake-voice.ts` as its fake microphone. It writes a 140 Hz sawtooth WAV with a 4 Hz swell. Chromium's default fake microphone beeps in short narrow bursts, which give noisy ear levels.

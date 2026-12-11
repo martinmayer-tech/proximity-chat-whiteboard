@@ -46,7 +46,7 @@ Presence holds the short-lived state of one person on a board. It travels as Yjs
 
 - `Cursor`: `x` and `y` in world units.
 - `PresenceUser`: `id`, `name`, `colour`.
-- `Voice`: `muted`, a boolean, and an optional `position`, a `Cursor` in world units. A page publishes `position` only while its cursor is `null` (ADR-0011).
+- `Voice`: `muted`, a boolean. An optional `position` holds a `Cursor` in world units. A page publishes `position` only while its cursor is `null` (ADR-0011).
 - `Presence`: `user`, `cursor`, and `voice`. `cursor` holds a `Cursor` or `null`. `voice` holds a `Voice`, or `null` for a person out of voice.
 - `PRESENCE_MAX_BYTES` is 1024. sync-server drops a state whose JSON text takes more than 1024 bytes in UTF-8.
 - `CURSOR_LIMIT` is 1e9, the largest absolute world coordinate.

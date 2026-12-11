@@ -80,9 +80,9 @@ canvas-web links and plays only voices within range (ADR-0011). `src/range.ts` h
 - `distanceBetween(a, b)` returns the distance in world units, or `null` when either position is unknown.
 - `FADE_START` is 1500 and `HEARING_RADIUS` is 2000. `rangeGain(d)` returns 1 up to 1500, then falls linearly to 0 at 2000.
 - `CLOSE_RADIUS` is 2400. `keepLink(d, linked)` opens a link within 2000 and keeps an open one within 2400. An unknown distance gives no link.
-- Both ends measure between the own voice position and the peer's voice position. So both reach the same decision.
+- Each end measures from its own voice position to the peer's. Both ends therefore reach the same decision.
 - The offerer opens a link only within 2000 units. An answerer ignores an offer from a peer beyond 2400 units.
-- Each voice runs from its source through the HRTF panner and a range `GainNode` to the master gain. The range gain glides like the panner.
+- Each voice runs from its source through the HRTF panner and a range `GainNode` to the master gain. The range gain glides to each new value, as the panner does.
 - A browser without `AudioContext` sets each audio element's volume to the range gain.
 
 At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIceServer` objects. ICE servers are the STUN and TURN servers that help peers find a network path. A missing or invalid value gives no ICE servers. Voice then tries only each browser's own addresses, called host candidates.
