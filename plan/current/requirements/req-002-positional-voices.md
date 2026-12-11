@@ -16,9 +16,9 @@ As a person, I want each voice to come from its cursor and fade with distance, s
 
 ## Functional Requirements
 - On the join click, `VoiceMesh` makes one `AudioContext` and resumes it. A master gain feeds the destination.
-- Each remote stream feeds a `MediaStreamAudioSourceNode`, then a `PannerNode` with `panningModel` HRTF, `distanceModel` inverse, `refDistance` 300, and `rolloffFactor` 1.
-- The audio element stays attached and muted, so Chromium keeps the stream flowing.
 - Each remote stream feeds a `MediaStreamAudioSourceNode`, then a `PannerNode`. The panner uses HRTF panning and the `inverse` distance model, with `refDistance` 300 and `rolloffFactor` 1.
+- The audio element stays attached and muted, so Chromium keeps the stream flowing.
+- On each awareness change, `VoiceMesh` moves the listener to the own cursor and each panner to its peer's cursor. Each move uses `setTargetAtTime` with a 50 ms time constant.
 - The listener faces ahead, along negative z, with up along positive y.
 - Leave and a closed link disconnect the nodes. Leave closes the `AudioContext`.
 - Without `AudioContext`, each audio element plays unmuted, as in 0.5.0.
