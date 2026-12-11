@@ -10,6 +10,8 @@
 | [ADR-0002](adr/0002-workspace-and-board-ownership.md) | Workspace layout and board data ownership | accepted |
 | [ADR-0003](adr/0003-large-release-for-skeleton.md) | Large release budget for the walking skeleton | accepted |
 | [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host toolchain checks where no Docker daemon runs | accepted |
+| [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL owned by sync-server | proposed |
+| [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | Offline copy of each board in IndexedDB | proposed |
 
 ## Status key
 
