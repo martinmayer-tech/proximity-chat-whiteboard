@@ -92,3 +92,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-11T04:54:03Z)
 - Tests run: REQ-001: src/board-model/test/ (36 tests), src/sync-server/test/ (2026-12-11T04:54:03Z)
 - Done: REQ-001 (code, inline, none, 2026-12-11T04:54:03Z)
+- RED: REQ-002 (2026-12-11T04:54:24Z)
+- GREEN: REQ-002 (2026-12-11T04:54:31Z)
+- Tests run: REQ-002: src/canvas-web/src/test-req-002-range-rules.test.ts (2026-12-11T04:54:31Z)
+- Done: REQ-002 (code, inline, none, 2026-12-11T04:54:31Z)
