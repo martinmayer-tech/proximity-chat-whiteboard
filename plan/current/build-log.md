@@ -35,3 +35,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Baseline: started 2026-12-11T03:03:01Z, output /var/tmp/baseline-0000004.log (2026-12-11T03:03:01Z)
+- Baseline: 67 tests pass (21 board-model, 13 canvas-web, 25 sync-server, 6 e2e, 2 sign-in e2e). A stale Vite server on port 5174 failed the first sign-in run. The agent stopped it and reran. (2026-12-11T03:04:09Z)
+- Backlog pickup: 0000017 pulled in, because this run changes sync-server and its docs. 0000011 to 0000016 stay open and serve no cursor need. Review found 0 stale entries. (2026-12-11T03:04:33Z)
+- P0 exchange (problem): Q: what do live cursors prove? / A: each person sees the others' cursors with a name and colour, so people in one area can identify each other. Source: roadmap row 4 and the north-star goal. (2026-12-11T03:04:33Z)
+- P0 exchange (protocol): Q: which channel carries cursors? / A: Yjs awareness on the Hocuspocus connection, as the north-star notes say. Nothing stores awareness, so no table changes. (2026-12-11T03:04:33Z)
+- P0 exchange (security): Q: can a client claim another name? / A: no. sync-server stamps the user id, name, and colour from the connection context in beforeHandleAwareness. It keeps one awareness client per connection and drops other fields. (2026-12-11T03:04:33Z)
+- P0 exchange (data ownership): Q: who owns presence? / A: board-model defines the presence schema and the colour rule. sync-server owns the relayed state in memory. canvas-web owns only its local cursor. (2026-12-11T03:04:33Z)
+- P0 exchange (dev mode): Q: names with AUTH_DISABLED=true? / A: every connection becomes Anonymous with an id from its awareness client, so colours still differ. (2026-12-11T03:04:33Z)
+- P0 exchange (scope): Q: what stays out? / A: voice, proximity ranges, avatars, selection highlights, and follow mode. (2026-12-11T03:04:33Z)
+- P0 exchange (NFR): Q: measurable targets? / A: sync-server relays a cursor update to a peer within 100 ms on localhost. canvas-web sends at most 20 updates per second. A presence state above 1024 bytes gets dropped. (2026-12-11T03:04:33Z)
+- P0 exchange (release size): Q: budget? / A: 3 requirements, 8 points, within the large budget of 14. (2026-12-11T03:04:33Z)
+- Scope Lock (happy path): two signed-in people open one board and each sees the other's cursor move, labelled with the right name and colour. [source: agent] (2026-12-11T03:04:33Z)
+- Scope Lock (first-run path): a person alone on a board sees no remote cursors. A second person who joins appears at once. [source: agent] (2026-12-11T03:04:33Z)
+- Scope Lock (error path): a client that sends a false name or a malformed cursor gets its name replaced and the bad cursor dropped. [source: agent] (2026-12-11T03:04:33Z)
+- Scope Lock (cross-session continuity): a peer that leaves loses its cursor on the other screens. A reconnect shows the cursor again on the next move. [source: agent] (2026-12-11T03:04:33Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-11T03:04:33Z)
+- P0 exchange (acceptance criteria): Q: observable outcomes? / A: a peer sees a named, coloured cursor that follows the pointer in world space. sync-server overrides spoofed names and drops bad cursors. A cursor disappears when its peer leaves or its pointer leaves the canvas. (2026-12-11T03:04:33Z)
