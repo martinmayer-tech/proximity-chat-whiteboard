@@ -7,7 +7,7 @@
 | Method | Path | Component | Description | Auth |
 |--------|------|-----------|-------------|------|
 | GET | `/healthz` | `sync-server` | Returns `ok` while the server runs | none |
-| WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for document names `board:{id}` | none until sign-in ships |
+| WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for document names `board:{id}`. Refuses a browser `Origin` outside the allowed list | none until sign-in ships |
 
 ## Versioning strategy
 

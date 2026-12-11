@@ -10,15 +10,15 @@ The system is an infinite whiteboard in the browser. People on one board name sh
 
 | Component | Type | Purpose | Status |
 |-----------|------|---------|--------|
-| `board-model` | library | Defines the `notes` Yjs root and the typed functions that write it | active |
+| `board-model` | component-pack | Defines the `notes` Yjs root and the typed functions that write it | active |
 | `sync-server` | microservice | Hosts each board document over a Hocuspocus WebSocket | active |
-| `canvas-web` | frontend | Renders the board with PixiJS and edits notes | active |
+| `canvas-web` | microfrontend | Renders the board with PixiJS and edits notes | active |
 
 ## Communication patterns
 
 ```mermaid
 flowchart LR
-    W[canvas-web] -->|Hocuspocus WebSocket, port 1234| S[sync-server]
+    W[canvas-web] -->|Hocuspocus WebSocket, port 1234, checked Origin| S[sync-server]
     W -->|imports| M[board-model]
     S -->|imports| M
 ```
@@ -31,4 +31,4 @@ flowchart LR
 
 ## External dependencies
 
-- None at run time. Docker Compose runs both services on 127.0.0.1.
+- None at run time. Docker Compose publishes `sync-server` on port 1234 and `canvas-web` on port 5173, both bound to 127.0.0.1.
