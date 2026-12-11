@@ -79,12 +79,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-11T04:11:31Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-11T04:38:52Z` |
+| Wall clock | `27` |
+| Wall clock (s) | `1641` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
-| Agents spawned | `0` |
+| Agents spawned | `1` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
@@ -107,3 +107,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Deviation: REQ-003 (U3): an auto fixture in e2e/boards.ts closes each test's contexts, where the design named afterEach. The design now names the fixture (2026-12-11T04:37:30Z)
 - GREEN: U4 living docs (2026-12-11T04:37:30Z)
 - Done: U4 living docs (content, subagent, none, 2026-12-11T04:37:30Z)
+- Tests run: full suite: 113 passed, 0 failed. The baseline failure in test-req-004-live-notes.spec.ts no longer occurs (2026-12-11T04:38:52Z)
+- Complete: P2 (2026-12-11T04:38:52Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-11T04:38:52Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
