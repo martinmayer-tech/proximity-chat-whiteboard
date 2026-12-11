@@ -35,3 +35,17 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Baseline: clean clone at the base commit, 57 passed, 0 failed. Output kept in the session scratchpad. (2026-12-11T01:39:28Z)
+- Backlog pickup: 0000011 to 0000016 stay open. None serves sign-in. 0000015 will need the Keycloak origin later. Review found 0 stale entries. (2026-12-11T01:39:29Z)
+- P0 exchange (problem): Q: what does sign-in prove? / A: people sign in through OpenID Connect, and sync-server knows the user of each connection. Source: roadmap row 3. (2026-12-11T01:39:29Z)
+- P0 exchange (stack): Q: which libraries? / A: the north-star Limits table: oidc-client-ts in canvas-web, jose in sync-server, Keycloak 26.4 in Compose. (2026-12-11T01:39:29Z)
+- P0 exchange (protocol): Q: which flow? / A: authorisation code with PKCE and a public client `canvas-web`. An audience mapper adds `sync-server` to the access token. sync-server checks the signature, issuer, audience, and expiry against the realm keys. (2026-12-11T01:39:29Z)
+- P0 exchange (data ownership): Q: new data? / A: no table. Keycloak owns user accounts. sync-server keeps the user of each connection in memory only. (2026-12-11T01:39:29Z)
+- P0 exchange (security): Q: credentials? / A: the realm file holds no users and no secrets. Compose reads the Keycloak admin password from the environment and refuses to start without it. Tests create users with random passwords at run time. (2026-12-11T01:39:29Z)
+- P0 exchange (scope): Q: what stays out? / A: agent tokens and the /api/v1 API, roles and board permissions, and token refresh on a live socket. (2026-12-11T01:39:29Z)
+- P0 exchange (release size): Q: budget? / A: 3 requirements, 10 points, within the large budget of 14. (2026-12-11T01:39:29Z)
+- Scope Lock (happy path): a person opens a board, signs in at Keycloak, returns to the same board, and sees their name. [source: agent] (2026-12-11T01:39:29Z)
+- Scope Lock (first-run path): a new person registers an account at Keycloak, then lands on the board. [source: agent] (2026-12-11T01:39:29Z)
+- Scope Lock (error path): a missing, expired, or forged token gets refused with reason unauthorised, and the page offers sign-in again. [source: agent] (2026-12-11T01:39:29Z)
+- Scope Lock (cross-session continuity): oidc-client-ts keeps the session in session storage and renews the token silently. A reload stays signed in. [source: agent] (2026-12-11T01:39:29Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-11T01:39:29Z)
