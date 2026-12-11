@@ -1,6 +1,6 @@
 ---
 title: "Interface contract: sync-server"
-summary: "Lists the WebSocket protocol, the HTTP health endpoint, the configuration, and the log messages."
+summary: "Lists the WebSocket protocol, presence, the HTTP health endpoint, the configuration, and the log messages."
 ---
 # Interface contract
 
@@ -35,7 +35,18 @@ summary: "Lists the WebSocket protocol, the HTTP health endpoint, the configurat
 - The connection context keeps `user` as `{ userId, name }`. `userId` comes from `sub`.
 - `OIDC_ISSUER` sets the issuer. `OIDC_AUDIENCE` sets the audience, default `sync-server`.
 - `OIDC_JWKS_URL` sets the key URL. The default is `{issuer}/protocol/openid-connect/certs`.
-- With no `OIDC_ISSUER`, the server needs `AUTH_DISABLED=true` or it exits 1. That mode admits clients with no token.
+- With no `OIDC_ISSUER`, the server needs `AUTH_DISABLED=true` or it exits 1.
+- `AUTH_DISABLED=true` wins over `OIDC_ISSUER`. The server then logs a warning and admits clients with no token.
+
+## Presence
+
+Clients send cursors as Yjs awareness states on the board connection. The `beforeHandleAwareness` hook checks each inbound update before peers see it (ADR-0008).
+
+- Each connection binds the first awareness client id it sends. The hook drops states for any other id.
+- The hook replaces `user` with the connection user: `id`, `name`, and a colour from `colourForUser`.
+- It keeps only `user` and `cursor`. It drops any state with a malformed cursor, and any state over 1024 bytes of JSON.
+- With `AUTH_DISABLED=true`, the user id becomes `anonymous-{clientId}` and the name `Anonymous`.
+- Nothing stores presence. Hocuspocus removes a state when its connection closes.
 
 ## Storage
 
@@ -58,3 +69,4 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 - `database pool error`: `err`. Level `error`.
 - `token checks on`: `issuer`.
 - `AUTH_DISABLED is true, so any client can open any board`: level `warn`.
+- `presence-dropped`: `documentName` and `reason` `malformed`, `other-client`, or `too-large`. Level `warn`. It logs once per connection and reason, with no names or positions.

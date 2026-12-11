@@ -6,13 +6,19 @@ import { authConfig, createUserManager, displayName, useAuth, type AuthConfig } 
 import { boardNameFromHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
 import type { Camera } from "./camera.ts";
+import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
 import { createSync, useConnectionStatus } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
 
 declare global {
   interface Window {
     /** Test hook. Reads board state without pixel checks. */
-    __board?: { listNotes: () => Note[]; camera: () => Camera; setNoteText: (id: string, text: string) => void };
+    __board?: {
+      listNotes: () => Note[];
+      camera: () => Camera;
+      setNoteText: (id: string, text: string) => void;
+      remoteCursors: () => Array<{ name: string; colour: string; x: number; y: number }>;
+    };
   }
 }
 
@@ -34,14 +40,29 @@ function Board({ sync }: { sync: Sync }) {
         return;
       }
       view = created;
+      const awareness = sync.provider.awareness;
+      const cursors = () =>
+        awareness ? remoteCursors(awareness.getStates(), awareness.clientID, created.currentCamera) : [];
+      const drawCursors = () => layer.render(cursors());
+      created.onPointerWorld = (world) => throttle.push(world);
+      created.onCameraChange = drawCursors;
+      awareness?.on("change", drawCursors);
+      stopCursors = () => awareness?.off("change", drawCursors);
       window.__board = {
         listNotes: () => listNotes(sync.doc),
         camera: () => created.currentCamera,
         setNoteText: (id: string, text: string) => setNoteText(sync.doc, id, text),
+        remoteCursors: () => cursors().map(({ name, colour, x, y }) => ({ name, colour, x, y })),
       };
     });
+    const layer = new CursorLayer(overlay);
+    const throttle = createCursorThrottle((cursor) => sync.provider.awareness?.setLocalStateField("cursor", cursor));
+    let stopCursors = () => {};
     return () => {
       cancelled = true;
+      throttle.cancel();
+      stopCursors();
+      layer.destroy();
       view?.destroy();
       delete window.__board;
     };

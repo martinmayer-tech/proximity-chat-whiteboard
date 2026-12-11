@@ -16,6 +16,7 @@ summary: "The runtime and development dependencies of board-model, and which com
 ## Consumers
 
 - `canvas-web` imports `board-model` in its source. It writes notes through the functions.
-- `sync-server` lists `board-model` as a dependency. It imports the package in its test suite only.
+- `canvas-web` reads relayed cursors through `readPresence`.
+- `sync-server` stamps each awareness state through `stampPresence` and `PRESENCE_MAX_BYTES`. Its tests also write notes.
 
 The package does not import a network, storage, or rendering library.

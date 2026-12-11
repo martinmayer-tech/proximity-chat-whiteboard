@@ -13,7 +13,7 @@ summary: "Runtime packages, the sync-server connection, and build and test tools
 | `yjs` | 13.6.33 | Holds the board replica document |
 | `y-indexeddb` | 9.0.12 | Keeps the offline copy of each board |
 | `react`, `react-dom` | 19.3.1 | Renders the page shell and the connection banner |
-| `board-model` | workspace | Reads and writes notes |
+| `board-model` | workspace | Reads and writes notes, and reads cursor presence |
 | `oidc-client-ts` | 3.5.0 | Signs people in through Keycloak |
 
 ## Services

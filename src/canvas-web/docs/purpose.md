@@ -13,6 +13,7 @@ canvas-web does these things:
 - Adds, edits, and moves notes.
 - Shows a banner while the sync connection is down.
 - Keeps an offline copy of each board in IndexedDB.
+- Sends the local cursor and draws the others' cursors with their names and colours.
 
 canvas-web opens each board through a sync connection to sync-server. It keeps a local Yjs replica of the board. It writes note data only through board-model.
 

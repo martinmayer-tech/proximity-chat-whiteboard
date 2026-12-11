@@ -4,21 +4,22 @@
 
 ## System summary
 
-The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and edit notes together. PostgreSQL stores each board, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token.
+The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and edit notes together. PostgreSQL stores each board, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness.
 
 ## Components
 
 | Component | Type | Purpose | Status |
 |-----------|------|---------|--------|
-| `board-model` | component-pack | Defines the `notes` Yjs root and the typed functions that write it | active |
-| `sync-server` | microservice | Hosts each board document over a Hocuspocus WebSocket, checks access tokens, and stores boards in PostgreSQL | active |
-| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, and keeps an offline copy | active |
+| `board-model` | component-pack | Defines the `notes` Yjs root, the presence schema, and the user colour rule | active |
+| `sync-server` | microservice | Hosts each board document over a Hocuspocus WebSocket, checks access tokens, stamps cursor presence, and stores boards in PostgreSQL | active |
+| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws remote cursors, and keeps an offline copy | active |
 
 ## Communication patterns
 
 ```mermaid
 flowchart LR
     W[canvas-web] -->|Hocuspocus WebSocket, port 1234, checked Origin| S[sync-server]
+    S -->|stamped awareness: user and cursor| W
     W -->|imports| M[board-model]
     S -->|imports| M
     S -->|pg, private network| P[(PostgreSQL 16)]
@@ -34,6 +35,7 @@ flowchart LR
 | Board Yjs documents, in memory while open | `sync-server` | `canvas-web` holds a replica and writes through `board-model` |
 | PostgreSQL tables `board_documents` and `schema_migrations` | `sync-server` | none |
 | IndexedDB offline copy per board name | `canvas-web` | none, browser-local |
+| Awareness state of each board, in memory only (ADR-0008) | `sync-server` | `canvas-web` sends its own cursor and draws the others |
 | User accounts in realm `whiteboard` | Keycloak, external | `canvas-web` signs in, `sync-server` reads token claims |
 
 ## External dependencies

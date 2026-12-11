@@ -1,6 +1,6 @@
 ---
 title: "Board model interface contract"
-summary: "The exported functions, types, and error cases of board-model."
+summary: "The exported functions, types, constants, and error cases of board-model."
 ---
 # Interface contract
 
@@ -39,3 +39,20 @@ Returns valid notes sorted by `id`. Skips entries with a missing or invalid fiel
 ## BoardModelError
 
 An `Error` subclass named `BoardModelError`. The three write functions throw it.
+
+## Presence
+
+Presence holds the short-lived state of one person on a board. It travels as Yjs awareness, and nothing stores it (ADR-0008).
+
+- `Cursor`: `x` and `y` in world units.
+- `PresenceUser`: `id`, `name`, `colour`.
+- `Presence`: `user` and `cursor`, where `cursor` holds a `Cursor` or `null`.
+- `PRESENCE_MAX_BYTES` is 1024. sync-server drops a state whose JSON text takes more than 1024 bytes in UTF-8.
+- `CURSOR_LIMIT` is 1e9, the largest absolute world coordinate.
+- `USER_COLOURS` holds 12 colours. White text on each has a contrast ratio of at least 4.5.
+- `parseCursor(value)` returns a `Cursor`, `null` for `null`, or `undefined` for a malformed value. It drops extra fields.
+- `colourForUser(id)` picks a stable colour from `USER_COLOURS` with a 32-bit FNV-1a hash.
+- `stampPresence(state, user)` returns the given user with its colour, plus the cursor. A missing cursor becomes `null`. It returns `undefined` for a malformed cursor.
+- `readPresence(state)` returns a relayed `Presence`, or `undefined` when the user or cursor fails the checks.
+
+The presence functions never throw.

@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 7 test files and 24 tests. All 24 pass against PostgreSQL 16.15.
+Result: 8 test files and 31 tests. All 31 pass against PostgreSQL 16.15.
 
 | Test | Covers |
 |------|--------|
@@ -29,6 +29,12 @@ Result: 7 test files and 24 tests. All 24 pass against PostgreSQL 16.15.
 | 0000003 REQ-001 AC-3 | No issuer and no `AUTH_DISABLED` exits 1 |
 | 0000003 REQ-001 NFR-001 | A token check with cached keys adds under 50 ms |
 | 0000003 REQ-003 | The realm file holds a public PKCE client and no secrets. Compose runs Keycloak and refuses to start without an admin password |
+| 0000004 REQ-002 AC-1 | A spoofed `user` reaches peers as the connection user |
+| 0000004 REQ-002 AC-2 | A malformed cursor, a state over 1024 bytes of JSON, and a second client id never reach peers. Each logs `presence-dropped` with no names |
+| 0000004 REQ-002 AC-2 | The size cap counts UTF-8 bytes. A state of 700 two-byte characters never reaches peers |
+| 0000004 REQ-002 AC-3 | The server relays each cursor move within 100 ms at the 95th percentile |
+| Anonymous presence | With `AUTH_DISABLED=true`, each connection gets the name `Anonymous` and its own id |
+| Presence on leave | A peer's state disappears for the other clients when the peer disconnects |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 
@@ -40,3 +46,4 @@ Not covered:
 - Shutdown on `SIGINT` or `SIGTERM` in a test. The CI compose restart covers it.
 - A crash between stores.
 - Two servers that start at once on one database.
+- A flood of small valid awareness updates. No rate cap exists.

@@ -12,3 +12,5 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - With the sync socket down, the page still shows the offline copy and the connection banner.
 - Vite bakes the OIDC settings into the build. The Compose image targets `http://localhost:8080`, so open the page from the same machine.
 - The sign-in suite runs from its own config, `playwright.auth.config.ts`, on ports 1235 and 5174. It needs a running Keycloak and `KEYCLOAK_ADMIN_PASSWORD`.
+- Remote cursors render as DOM elements in the overlay, not in PixiJS. The label sets each name as text content, so the browser never parses it as HTML.
+- Two people can share a cursor colour, because `colourForUser` maps every id onto 12 colours.

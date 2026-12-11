@@ -4,7 +4,7 @@ summary: "Lists the risks in the feature risk register that touch sync-server, w
 ---
 # Risk
 
-Rows come from the risk registers of 0000001-shared-canvas-skeleton and 0000002-board-persistence. The 0000002 rows carry the prefix P2-.
+Rows come from the risk registers of 0000001-shared-canvas-skeleton and later features. The 0000002 rows carry the prefix P2-, and the 0000004 rows carry P4-.
 
 | ID | Category | Description | Likelihood | Impact | Mitigation | Status |
 |----|----------|-------------|------------|--------|------------|--------|
@@ -17,5 +17,7 @@ Rows come from the risk registers of 0000001-shared-canvas-skeleton and 0000002-
 | P3-R-001 | technical | The browser and the container see different Keycloak URLs | medium | high | `KC_HOSTNAME` fixes the issuer. `OIDC_JWKS_URL` names the internal host | open |
 | P3-R-004 | security | `AUTH_DISABLED` stays on in a shared stack | low | high | Only an explicit `true` turns it on, with a warning line | open |
 | P3-R-005 | security | A token stays valid on an open socket after sign-out | medium | low | Tokens expire after 5 minutes. A new socket needs a new token | accepted |
+| P4-R-001 | security | A client claims another person's name on its cursor | medium | high | `beforeHandleAwareness` replaces `user` from the connection context | open |
+| P4-R-002 | security | A client floods peers with large or many awareness updates | medium | medium | The 1024-byte cap and the client throttle. A rate cap stays out of scope | open |
 
 The server admits a client only with a valid access token, unless `AUTH_DISABLED=true`. The 0000003 rows carry the prefix P3-.
