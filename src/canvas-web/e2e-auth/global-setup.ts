@@ -1,0 +1,36 @@
+import { randomBytes, randomUUID } from "node:crypto";
+
+// Creates one test user in realm `whiteboard` with a random password. The realm file holds no users,
+// so no password lives in the repo (ADR-0007). Workers read the values from the environment.
+export default async function globalSetup(): Promise<void> {
+  const keycloak = process.env.KEYCLOAK_URL ?? "http://localhost:8080";
+  const adminPassword = process.env.KEYCLOAK_ADMIN_PASSWORD;
+  if (!adminPassword) throw new Error("KEYCLOAK_ADMIN_PASSWORD must hold the Keycloak admin password");
+
+  const tokenResponse = await fetch(`${keycloak}/realms/master/protocol/openid-connect/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "password", client_id: "admin-cli", username: "admin", password: adminPassword }),
+  });
+  if (!tokenResponse.ok) throw new Error(`admin sign-in failed with status ${tokenResponse.status}`);
+  const { access_token: adminToken } = (await tokenResponse.json()) as { access_token: string };
+
+  const username = `e2e-${randomUUID().slice(0, 8)}`;
+  const password = randomBytes(18).toString("base64url");
+  const created = await fetch(`${keycloak}/admin/realms/whiteboard/users`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+    body: JSON.stringify({
+      username,
+      email: `${username}@example.test`,
+      emailVerified: true,
+      firstName: "Ada",
+      lastName: "Tester",
+      enabled: true,
+      credentials: [{ type: "password", value: password, temporary: false }],
+    }),
+  });
+  if (created.status !== 201) throw new Error(`user creation failed with status ${created.status}`);
+  process.env.E2E_USERNAME = username;
+  process.env.E2E_PASSWORD = password;
+}

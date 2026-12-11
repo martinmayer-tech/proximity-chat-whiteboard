@@ -17,10 +17,22 @@ function syncUrl(): string {
  * Creates the replica Y.Doc, keeps its offline copy in IndexedDB, and connects it
  * to the sync server under the Board name (ADR-0006).
  */
-export function createSync(boardName: string): Sync {
+export interface SyncAuth {
+  /** Returns the current access token. */
+  token: () => Promise<string>;
+  /** Runs when sync-server refuses the token. */
+  onRefused: () => void;
+}
+
+export function createSync(boardName: string, auth?: SyncAuth): Sync {
   const doc = new Y.Doc();
   const offlineCopy = new IndexeddbPersistence(boardName, doc);
-  const provider = new HocuspocusProvider({ url: syncUrl(), name: boardName, document: doc });
+  const provider = new HocuspocusProvider({
+    url: syncUrl(),
+    name: boardName,
+    document: doc,
+    ...(auth ? { token: auth.token, onAuthenticationFailed: auth.onRefused } : {}),
+  });
   return {
     doc,
     provider,

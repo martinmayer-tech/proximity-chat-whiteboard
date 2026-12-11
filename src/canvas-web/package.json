@@ -9,11 +9,13 @@
     "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:auth": "playwright test -c playwright.auth.config.ts"
   },
   "dependencies": {
     "@hocuspocus/provider": "4.10.0",
     "board-model": "workspace:*",
+    "oidc-client-ts": "3.5.0",
     "pixi.js": "8.23.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

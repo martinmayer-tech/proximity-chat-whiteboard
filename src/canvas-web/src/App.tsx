@@ -1,12 +1,13 @@
 import { WebSocketStatus } from "@hocuspocus/provider";
 import { listNotes, setNoteText } from "board-model";
 import type { Note } from "board-model";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { authConfig, createUserManager, displayName, useAuth, type AuthConfig } from "./auth.ts";
 import { boardNameFromHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
 import type { Camera } from "./camera.ts";
 import { createSync, useConnectionStatus } from "./sync.ts";
-import type { Sync } from "./sync.ts";
+import type { Sync, SyncAuth } from "./sync.ts";
 
 declare global {
   interface Window {
@@ -63,22 +64,66 @@ function Board({ sync }: { sync: Sync }) {
   );
 }
 
-function BoardPage({ boardName }: { boardName: string }) {
+function BoardPage({ boardName, auth }: { boardName: string; auth?: SyncAuth }) {
   const [sync, setSync] = useState<Sync | null>(null);
   useEffect(() => {
-    const created = createSync(boardName);
+    const created = createSync(boardName, auth);
     setSync(created);
     return () => created.destroy();
-  }, [boardName]);
+  }, [boardName, auth]);
   return sync ? <Board sync={sync} /> : null;
 }
 
-export function App() {
+function useBoardName(): string {
   const [boardName, setBoardName] = useState(() => boardNameFromHash(location.hash));
   useEffect(() => {
     const onHashChange = () => setBoardName(boardNameFromHash(location.hash));
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+  return boardName;
+}
+
+/** The board behind sign-in. Shows a Sign in button until the person has a session. */
+function SignedInApp({ config }: { config: AuthConfig }) {
+  const manager = useMemo(() => createUserManager(config), [config]);
+  const auth = useAuth(manager);
+  const boardName = useBoardName();
+  const signedIn = auth.status === "signed-in" ? auth : null;
+  const syncAuth = useMemo<SyncAuth | undefined>(
+    () => (signedIn ? { token: signedIn.accessToken, onRefused: signedIn.expire } : undefined),
+    // A new user object after silent renewal keeps the same socket.
+    [signedIn?.user.profile.sub],
+  );
+
+  if (auth.status === "loading") return null;
+  if (auth.status === "signed-out") {
+    return (
+      <div className="signed-out">
+        <h1>Proximity Chat Whiteboard</h1>
+        <button type="button" data-testid="sign-in" onClick={auth.signIn}>
+          Sign in
+        </button>
+      </div>
+    );
+  }
+  return (
+    <>
+      <BoardPage key={boardName} boardName={boardName} auth={syncAuth} />
+      <div className="account-bar">
+        <span data-testid="user-name">{displayName(auth.user)}</span>
+        <button type="button" data-testid="sign-out" onClick={auth.signOut}>
+          Sign out
+        </button>
+      </div>
+    </>
+  );
+}
+
+const config = authConfig();
+
+export function App() {
+  const boardName = useBoardName();
+  if (config) return <SignedInApp config={config} />;
   return <BoardPage key={boardName} boardName={boardName} />;
 }

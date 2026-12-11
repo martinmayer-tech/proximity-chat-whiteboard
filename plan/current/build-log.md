@@ -91,3 +91,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-11T01:43:05Z)
 - Tests run: REQ-001: src/sync-server/test/test-req-001-checked-connections.test.ts and the 4 impacted sync-server test files, 21 passed (2026-12-11T01:43:05Z)
 - Done: REQ-001 (code, inline, none, 2026-12-11T01:43:05Z)
+- RED: REQ-002 (2026-12-11T01:44:23Z)
+- GREEN: REQ-002 (2026-12-11T01:47:00Z)
+- Tests run: REQ-002: src/canvas-web/e2e-auth/test-req-002-browser-sign-in.spec.ts against Keycloak 26.4.7 on the host, 2 passed. Main e2e suite 6 passed, canvas-web unit 13 passed (2026-12-11T01:47:00Z)
+- Done: REQ-002 (code, inline, none, 2026-12-11T01:47:00Z)
