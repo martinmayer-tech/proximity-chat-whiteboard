@@ -35,3 +35,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+
+Baseline: started in the background in a clean clone at the base commit. Output kept in the session scratchpad.
+Backlog pickup: 0000011 to 0000015 stay open. None serves board persistence. Review found 0 stale entries.
+P0 exchange (problem): Q: what does persistence prove? / A: a board survives a sync-server restart, and a page shows its notes while the server is unreachable. Source: roadmap row 2.
+P0 exchange (acceptance criteria): Q: observable outcomes? / A: notes written before a restart read back after it. A reload with no server shows the last notes. Compose keeps boards in a named volume.
+P0 exchange (stack): Q: which libraries? / A: the north-star Limits table: PostgreSQL 16 through `pg` with the Hocuspocus database extension, and y-indexeddb in the browser.
+P0 exchange (data ownership): Q: who owns the table? / A: `sync-server` owns `board_documents`, as ADR-0002 assigns board documents to it. The change is additive.
+P0 exchange (schema change): Q: how does the schema land? / A: a migration proposal first, then numbered SQL files that `sync-server` applies at start under an advisory lock.
+P0 exchange (scope): Q: what stays out? / A: a document size cap (S-005 of 0000001), backups, and offline page load without the web server.
+P0 exchange (NFR): Q: measurable targets? / A: a clean stop stores every edit. A crash loses at most the last 10 s of edits. A 500-note board reaches a new client within 1 s from PostgreSQL.
+P0 exchange (security): Q: credentials? / A: `DATABASE_URL` comes from the environment. Compose uses a local-only password for the dev stack, and PostgreSQL publishes no host port.
+P0 exchange (release size): Q: budget? / A: 3 requirements, 8 points, within the large budget of 14.
+Scope Lock (happy path): a person adds notes, the server restarts, and the board shows the same notes on reload. [source: agent]
+Scope Lock (first-run path): an empty database gets its table on the first start. A new board name starts empty. [source: agent]
+Scope Lock (error path): if PostgreSQL is down at start, sync-server logs an error line and exits non-zero, so Compose restarts it. [source: agent]
+Scope Lock (cross-session continuity): edits since the last store live in server memory for up to 10 s. The browser keeps its own copy in IndexedDB and merges it on reconnect. [source: agent]
+Scope Lock complete. All four scenario paths captured.
