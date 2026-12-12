@@ -4,7 +4,7 @@
 |-----------|------|--------|-------------|
 | `board-model` | component-pack | active, defines the board, presence, and voice signal schemas, adds, edits, and deletes notes, and merges editor text | [purpose](../src/board-model/docs/purpose.md) |
 | `sync-server` | microservice | active, owns the board and token tables, caps board size, checks tokens, serves the agent API, stamps presence, and relays voice signals | [purpose](../src/sync-server/docs/purpose.md) |
-| `agent-mcp` | microservice | active, gives MCP clients four note tools over stdio that call the agent API | [purpose](../src/agent-mcp/docs/purpose.md) |
+| `agent-mcp` | microservice | active, gives MCP clients four note tools over stdio that call the agent API, and checks its base URL | [purpose](../src/agent-mcp/docs/purpose.md) |
 | `canvas-web` | microfrontend | active, owns the offline copy, signs people in, draws cursors, deletes notes, explains failures, runs capped voice, sends a CSP, and splits its bundle | [purpose](../src/canvas-web/docs/purpose.md) |
 
 Each of the four components passes the root lint check, `pnpm run lint` (ADR-0013).
