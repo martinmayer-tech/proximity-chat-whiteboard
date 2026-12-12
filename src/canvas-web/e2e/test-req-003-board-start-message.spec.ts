@@ -49,13 +49,18 @@ test.describe("req-003-board-start-message: a board that can't draw says so", ()
     await page.goto(`/#${boardId()}`);
     await expect(page.getByTestId("board-canvas")).toBeVisible({ timeout: 15_000 });
 
+    // A lost context returns no extensions, so the test keeps the first one on window.
+    type Holder = { loseContextExtension?: WEBGL_lose_context | null };
     const lose = (action: "loseContext" | "restoreContext") =>
       page.evaluate((call) => {
-        const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="board-canvas"]');
-        const gl = canvas?.getContext("webgl2") ?? canvas?.getContext("webgl");
-        const extension = gl?.getExtension("WEBGL_lose_context");
-        if (!extension) throw new Error("no WEBGL_lose_context");
-        extension[call]();
+        const holder = window as unknown as Holder;
+        if (!holder.loseContextExtension) {
+          const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="board-canvas"]');
+          const gl = canvas?.getContext("webgl2") ?? canvas?.getContext("webgl");
+          holder.loseContextExtension = gl?.getExtension("WEBGL_lose_context");
+        }
+        if (!holder.loseContextExtension) throw new Error("no WEBGL_lose_context");
+        holder.loseContextExtension[call]();
       }, action);
 
     await lose("loseContext");

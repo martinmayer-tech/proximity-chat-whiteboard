@@ -72,6 +72,11 @@ export function connectionNotice(status: WebSocketStatus, refusal: string | null
   return null;
 }
 
+/** The board start gets this long before the page shows the start message. */
+export const BOARD_START_LIMIT_MS = 10_000;
+export const BOARD_START_FAILED = "The board can't start its drawing surface. Close other board tabs, then reload the page.";
+export const BOARD_STOPPED = "The board's drawing surface stopped. Reload the page if the board stays blank.";
+
 /** Passes the start through, and calls `onLate` once if it has not settled within `ms`. */
 export function startWithin<T>(start: Promise<T>, ms: number, onLate: () => void): Promise<T> {
   const timer = setTimeout(onLate, ms);

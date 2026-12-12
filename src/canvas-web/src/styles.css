@@ -204,3 +204,18 @@ body,
 .overlay .remote-cursor[data-voice="muted"] span::after {
   content: " (muted)";
 }
+
+.board-error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(28rem, 90vw);
+  padding: 1rem 1.25rem;
+  background: #fff;
+  color: #222;
+  border: 2px solid #b3261e;
+  border-radius: 8px;
+  font-size: 1rem;
+  text-align: center;
+}

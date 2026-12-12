@@ -81,3 +81,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-12T02:20:56Z)
 - Done: REQ-002 (content, inline, none, 2026-12-12T02:20:56Z)
 - RED: REQ-003 (2026-12-12T02:21:40Z)
+- GREEN: REQ-003 (2026-12-12T02:24:06Z)
+- Done: REQ-003 (content, inline, none, 2026-12-12T02:24:06Z)
+- Test fix: a lost WebGL context returns no extensions, so the context loss test keeps the first WEBGL_lose_context object on window. (2026-12-12T02:24:06Z)

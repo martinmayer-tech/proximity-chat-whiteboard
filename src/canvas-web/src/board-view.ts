@@ -71,6 +71,8 @@ export class BoardView {
   onPointerWorld: ((world: Point | null) => void) | undefined;
   /** Runs after each camera change. */
   onCameraChange: (() => void) | undefined;
+  /** Runs with true when the browser takes the WebGL context back, and false when it returns it. */
+  onSurfaceLost: ((lost: boolean) => void) | undefined;
   private readonly onDocUpdate = () => this.refreshNotes();
   private readonly onResize = () => {
     this.drawGrid();
@@ -135,6 +137,9 @@ export class BoardView {
     canvas.addEventListener("dblclick", (e) => this.onDoubleClick(e));
     canvas.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
     canvas.addEventListener("keydown", (e) => this.onKeyDown(e));
+    // The 2D canvas fallback never fires these.
+    canvas.addEventListener("webglcontextlost", () => this.onSurfaceLost?.(true));
+    canvas.addEventListener("webglcontextrestored", () => this.onSurfaceLost?.(false));
     // The renderer fires resize after it applies the new size, so the grid reads the new screen.
     this.app.renderer.on("resize", this.onResize);
     this.doc.on("update", this.onDocUpdate);
