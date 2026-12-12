@@ -65,9 +65,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T01:22:29Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T01:26:02Z` |
+| Wall clock | `3` |
+| Wall clock (s) | `213` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -86,3 +86,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-001: test-req-001-size-check.test.ts 3 passed (2026-12-12T01:26:02Z)
 - Tests run: REQ-002: test-req-002-size-refusal.test.ts 1 passed, and the existing sync-server tests pass (2026-12-12T01:26:02Z)
 - Tests run: full suite: 133 passed, 0 failed, 4 skipped (2026-12-12T01:26:02Z)
+- Complete: P2 (2026-12-12T01:26:02Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T01:26:02Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
