@@ -79,7 +79,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - The client sends an access token from realm `whiteboard` as the Hocuspocus `token`.
 - jose checks the RS256 signature against the realm JWKS, and the issuer, audience, and expiry.
 - The connection context keeps `user` as `{ userId, name }`. `userId` comes from `sub`.
-- `OIDC_ISSUER` sets the issuer. It must be an `http` or `https` URL. The server drops one trailing slash.
+- `OIDC_ISSUER` sets the issuer. It must be an `http` or `https` URL. The server drops trailing slashes.
 - A token passes with its issuer written with or without the trailing slash.
 - `OIDC_AUDIENCE` sets the audience, default `sync-server`.
 - `OIDC_JWKS_URL` sets the key URL. The default is `{issuer}/protocol/openid-connect/certs`.
