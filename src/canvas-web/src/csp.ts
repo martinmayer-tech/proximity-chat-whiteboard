@@ -1,0 +1,32 @@
+/** Build-time settings the policy depends on (ADR-0017). */
+export interface PolicyInput {
+  /** `VITE_SYNC_URL`. Without it, the page connects to port 1234 on its own host. */
+  syncUrl?: string;
+  /** `VITE_OIDC_AUTHORITY`. Without it, the page has no sign-in. */
+  oidcAuthority?: string;
+}
+
+/** The sync fallback in `sync.ts` is `ws://{host}:1234`, so any host on that port. */
+const SYNC_FALLBACK = ["ws://*:1234", "wss://*:1234"];
+
+/**
+ * Returns the Content-Security-Policy for the built page.
+ * Scripts and styles come from the page's own origin only, and no source may use eval.
+ */
+export function contentSecurityPolicy({ syncUrl, oidcAuthority }: PolicyInput): string {
+  const sync = syncUrl ? [new URL(syncUrl).origin] : SYNC_FALLBACK;
+  const signIn = oidcAuthority ? [new URL(oidcAuthority).origin] : [];
+  const policy: [string, string[]][] = [
+    ["default-src", ["'self'"]],
+    ["script-src", ["'self'"]],
+    ["style-src", ["'self'"]],
+    ["img-src", ["'self'", "data:", "blob:"]],
+    ["worker-src", ["'self'", "blob:"]],
+    ["connect-src", ["'self'", ...sync, ...signIn]],
+    ["frame-src", signIn.length ? signIn : ["'none'"]],
+    ["form-action", ["'self'", ...signIn]],
+    ["object-src", ["'none'"]],
+    ["base-uri", ["'self'"]],
+  ];
+  return policy.map(([name, sources]) => `${name} ${sources.join(" ")}`).join("; ");
+}
