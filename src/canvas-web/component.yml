@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000029-bundle-split"
-version: "0.15.0"
+feature: "0000034-note-text-integrity"
+version: "0.15.1"
 status: "active"
 type: "microfrontend"
 domain: "board"

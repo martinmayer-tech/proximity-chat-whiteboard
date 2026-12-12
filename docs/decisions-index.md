@@ -31,7 +31,7 @@
 | [ADR-0023](adr/0023-agent-note-routes-and-event-stream.md) | Agent note routes and event stream | accepted |
 | [ADR-0024](adr/0024-agent-mcp-stdio-server.md) | agent-mcp stdio server | accepted |
 | [ADR-0025](adr/0025-bug-hunt-fix-rows.md) | Bug hunt fix rows | accepted |
-| [ADR-0026](adr/0026-merged-note-text-edits.md) | Merged note text edits | proposed |
+| [ADR-0026](adr/0026-merged-note-text-edits.md) | Merged note text edits | accepted |
 
 ## Status key
 

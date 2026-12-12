@@ -1,7 +1,7 @@
 ---
 title: "ADR 0026: Merged note text edits"
 summary: "Text diffs keep surrogate pairs whole, and the note editor commits only the person's own change through Yjs relative positions."
-status: "proposed"
+status: "accepted"
 component: "board-model"
 version: "0.19.0"
 ---
