@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "agent-mcp"
 name: "Agent MCP Server"
-feature: "0000032-agent-mcp"
-version: "0.1.0"
+feature: "0000035-api-edge-fixes"
+version: "0.1.1"
 status: "active"
 type: "microservice"
 domain: "board"
@@ -84,7 +84,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 3
+    unit: 6
     integration: 6
     e2e: 0
   techDebt: []
