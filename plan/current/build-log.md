@@ -26,6 +26,28 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T09:54:08Z` |
+| End | `2026-12-12T09:54:58Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `50` |
+| Model tier | primary |
+| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Track: light (bug fix in sync-server, no new component and no schema change) (2026-12-12T09:54:57Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-12T09:54:57Z)
+- Version: 0.21.0, next minor 0.22.0. sync-server 0.16.0 (2026-12-12T09:54:57Z)
+- Backlog: no entry joins this row (ADR-0028) (2026-12-12T09:54:57Z)
+- Baseline: the 0000041 P3 clean clone ran the code now on main, 241 passed and 0 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/clean-0000041.log (2026-12-12T09:54:57Z)
+- Design confirmed: agent (2026-12-12T09:54:58Z)
+- Complete: P0 (2026-12-12T09:54:58Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T09:54:58Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
