@@ -6,6 +6,11 @@ import { WebSocketStatus } from "@hocuspocus/provider";
 /** The size cap's close reason (ADR-0016). Other close reasons are ordinary drops. */
 const BOARD_TOO_LARGE = "board-too-large";
 
+/** True when a refusal speaks to the sign-in itself. Other refusals keep the person signed in (ADR-0036). */
+export function signsOut(reason: string): boolean {
+  return reason === "unauthorised";
+}
+
 /** Holds the first refusal reason for one board page. */
 export interface Refusal {
   reason: () => string | null;

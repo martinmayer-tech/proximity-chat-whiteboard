@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000045-startup-settings"
-version: "0.17.0"
+feature: "0000046-editor-input-fixes"
+version: "0.18.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -113,9 +113,9 @@ risk:
 
 quality:
   testCoverage:
-    unit: 72
+    unit: 74
     integration: 0
-    e2e: 44
+    e2e: 48
   techDebt:
     - "The sign-in chunk loads even when sign-in is off (ADR-0021)"
     - "Board view has no unit tests and relies on the Playwright suite"

@@ -24,7 +24,7 @@ A `hashchange` event remounts the board with the new name.
 - oidc-client-ts runs the code flow with PKCE. Its redirect and sign-out return URL is the page origin.
 - The sign-in state keeps the board hash, so the person returns to the same board.
 - The session lives in session storage. oidc-client-ts renews the token in the background.
-- If sync-server refuses the token, the page drops the session and offers sign-in.
+- If sync-server refuses the token with `unauthorised`, the page drops the session and offers sign-in. Other refusals keep the session and show the banner (ADR-0036).
 
 ## Content-Security-Policy
 
@@ -114,6 +114,12 @@ canvas-web links and plays only voices within range (ADR-0011). `src/range.ts` h
 - A browser without `AudioContext` sets each audio element's volume to the range gain.
 
 At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIceServer` objects. ICE servers are the STUN and TURN servers that help peers find a network path. A missing or invalid value gives no ICE servers. Voice then tries only each browser's own addresses, called host candidates.
+
+## Note editor
+
+- Enter commits and closes the editor. Shift+Enter adds a line, and Escape closes without a commit.
+- During an input method composition, the editor ignores Enter and Escape (ADR-0036).
+- When the editor closes by a key, the canvas takes focus, so Delete and Backspace reach the selected note.
 
 ## Test identifiers
 

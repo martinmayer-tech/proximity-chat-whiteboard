@@ -302,6 +302,8 @@ export class BoardView {
     element.style.background = note.colour;
     const editor: Editor = { id, element, edit };
     element.addEventListener("keydown", (e) => {
+      // An input method uses Enter and Escape to end its composition, so the editor waits (ADR-0036).
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         this.closeEditor(true);
@@ -323,7 +325,10 @@ export class BoardView {
     if (!editor) return;
     this.editor = null;
     const text = editor.element.value;
+    // A removed editor drops focus to the page body, so the canvas takes it back for the delete keys (ADR-0036).
+    const hadFocus = document.activeElement === editor.element;
     editor.element.remove();
+    if (hadFocus) this.app.canvas.focus({ preventScroll: true });
     this.positionSelection();
     if (!commit) return;
     tryWrite(() => editor.edit.commit(text));

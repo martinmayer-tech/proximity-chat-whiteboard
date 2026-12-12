@@ -2,7 +2,7 @@ import { HocuspocusProvider, WebSocketStatus } from "@hocuspocus/provider";
 import { useSyncExternalStore } from "react";
 import { IndexeddbPersistence } from "y-indexeddb";
 import * as Y from "yjs";
-import { createRefusal, type Refusal } from "./notices.ts";
+import { createRefusal, signsOut, type Refusal } from "./notices.ts";
 import { restorePresenceOnReturn } from "./presence-return.ts";
 import { syncUrlFrom } from "./settings.ts";
 
@@ -40,7 +40,7 @@ export function createSync(boardName: string, auth?: SyncAuth): Sync {
     onClose: refusal.onClose,
     onAuthenticationFailed: (data) => {
       refusal.onAuthenticationFailed(data);
-      auth?.onRefused();
+      if (signsOut(data.reason)) auth?.onRefused();
     },
     ...(auth ? { token: auth.token } : {}),
   });
