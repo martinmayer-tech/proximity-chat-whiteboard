@@ -302,6 +302,8 @@ export class BoardView {
     element.style.background = note.colour;
     const editor: Editor = { id, element, edit };
     element.addEventListener("keydown", (e) => {
+      // An input method uses Enter and Escape to end its composition, so the editor waits (ADR-0036).
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         this.closeEditor(true);
