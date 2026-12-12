@@ -10,8 +10,9 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - Document name: `board:{id}`. The full name must match `^board:[a-z0-9-]{1,64}$`.
 - The `onAuthenticate` hook refuses a name that fails the pattern, with reason `invalid-board-name`.
 - The hook also refuses a browser `Origin` outside the allowlist, with reason `origin-not-allowed`. A client with no `Origin` header may connect.
-- The server drops a WebSocket message larger than 1 MiB.
+- The server drops a WebSocket message larger than the board cap plus 64 KiB, so one message can carry a full board (ADR-0030).
 - A board's encoded state stays within 4 MiB (ADR-0016). The server refuses an update that would grow it past that. It closes that document connection with reason `board-too-large`, and the client sees code 1000.
+- Below 3/4 of the cap, a running estimate adds each update's bytes plus 32 for each struct and delete range. Past it, the server measures the real size.
 - An update that does not grow a full board still applies, so people can remove content.
 - The hook refuses a missing or invalid access token with reason `unauthorised`, before the document loads.
 - A refused client lists no notes.
