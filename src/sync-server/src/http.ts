@@ -29,7 +29,7 @@ export function sendError(response: ServerResponse, err: RouteError): void {
 }
 
 export function bearer(request: IncomingMessage): string | undefined {
-  const match = /^Bearer ([^\s]+)$/.exec(request.headers.authorization ?? "");
+  const match = /^Bearer ([^\s]+)$/i.exec(request.headers.authorization ?? "");
   return match?.[1];
 }
 
@@ -39,7 +39,7 @@ export function pathOf(request: IncomingMessage): string {
 
 /** Reads a JSON body of at most `maxBytes`. */
 export async function readJson(request: IncomingMessage, maxBytes: number): Promise<unknown> {
-  if (!/^application\/json(;|$)/.test(request.headers["content-type"] ?? "")) {
+  if (!/^application\/json(;|$)/i.test(request.headers["content-type"] ?? "")) {
     throw new RouteError(415, "unsupported-media-type");
   }
   const chunks: Buffer[] = [];
