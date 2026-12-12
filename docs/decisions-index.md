@@ -20,6 +20,7 @@
 | [ADR-0012](adr/0012-next-goal-feature-split.md) | Next goal feature split | accepted |
 | [ADR-0013](adr/0013-eslint-flat-config-without-type-information.md) | ESLint flat config without type information | accepted |
 | [ADR-0014](adr/0014-pure-board-input-and-note-diff-redraw.md) | Pure board input functions and a note diff redraw | accepted |
+| [ADR-0015](adr/0015-voice-link-cap-by-mutual-nearest-peers.md) | Voice link cap by mutual nearest peers | proposed |
 
 ## Status key
 
