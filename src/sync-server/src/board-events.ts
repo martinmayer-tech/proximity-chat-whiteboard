@@ -13,6 +13,8 @@ import { pathOf, RouteError } from "./http.ts";
 export const STREAM_INTERVAL_MS = 100;
 /** The stream takes no messages. A frame past this size closes it with 1009, before the 1008 rule runs. */
 const MAX_INBOUND_BYTES = 1024;
+/** Open streams one agent token may hold (ADR-0029). */
+export const MAX_STREAMS_PER_TOKEN = 5;
 
 /** Keeps a board loaded while a stream follows it. */
 export interface BoardFollow {
@@ -45,6 +47,8 @@ function refuse(socket: Duplex, err: RouteError): void {
 export function createEventStreams(options: EventStreamOptions): EventStreams {
   const server = new WebSocketServer({ noServer: true, maxPayload: MAX_INBOUND_BYTES });
   const byToken = new Map<string, Set<WebSocket>>();
+  // Upgrades past the checks but not yet open, so parallel upgrades count towards the cap.
+  const pending = new Map<string, number>();
 
   function start(socket: WebSocket, agent: AgentIdentity, documentName: string): void {
     const tokenId = agent.record.id;
@@ -108,7 +112,27 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
         refuse(socket, err instanceof RouteError ? err : new RouteError(500, "internal"));
         return true;
       }
-      server.handleUpgrade(request, socket, head, (ws) => start(ws, agent, `board:${route.boardId}`));
+      const tokenId = agent.record.id;
+      const held = (byToken.get(tokenId)?.size ?? 0) + (pending.get(tokenId) ?? 0);
+      if (held >= MAX_STREAMS_PER_TOKEN) {
+        refuse(socket, new RouteError(429, "too-many-streams"));
+        return true;
+      }
+      pending.set(tokenId, (pending.get(tokenId) ?? 0) + 1);
+      // A failed handshake never calls back, so a socket close also releases the slot. Each runs once.
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        const left = (pending.get(tokenId) ?? 1) - 1;
+        if (left > 0) pending.set(tokenId, left);
+        else pending.delete(tokenId);
+      };
+      socket.once("close", release);
+      server.handleUpgrade(request, socket, head, (ws) => {
+        release();
+        start(ws, agent, `board:${route.boardId}`);
+      });
       return true;
     },
     closeToken(tokenId, code, reason) {
