@@ -102,7 +102,7 @@ describe("req-001-board-client: settings and route calls", () => {
       ["DELETE", "/api/v1/boards/alpha/notes/n1", ""],
     ]);
     for (const request of seen) expect(request.auth).toBe(`Bearer ${TOKEN}`);
-    expect(seen[1].type).toBe("application/json");
+    expect(seen[1]?.type).toBe("application/json");
   });
 
   it("AC-3: turns refusals, bad answers, and silence into fixed codes without the token", async () => {
