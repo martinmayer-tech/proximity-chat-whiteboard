@@ -1,5 +1,6 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { parseCursor, parseInboundSignal, readPresence, type SignalCandidate, type SignalData } from "board-model";
+import { createSignalPacer } from "./signal-pacer.ts";
 import { distanceBetween, MAX_VOICE_LINKS, meshLinks, rangeGain, voicePosition } from "./range.ts";
 import { audioPosition, listenerPosition, REF_DISTANCE, type AudioPoint, type BoardPoint } from "./spatial.ts";
 
@@ -173,6 +174,8 @@ export class VoiceMesh {
   private publishedPosition: BoardPoint | null = null;
   /** Counts join attempts. A leave ends the current one, so a late microphone stops at once. */
   private joinAttempt = 0;
+  /** Holds outbound signals under the relay cap (ADR-0032). */
+  private readonly pacer = createSignalPacer((payload) => this.provider.sendStateless(payload));
 
   /** The world point under the view centre. The page sets it, and the listener stands there before any own cursor. */
   viewCentre: () => BoardPoint = () => ({ x: 0, y: 0 });
@@ -235,6 +238,7 @@ export class VoiceMesh {
       return;
     }
     this.provider.off("stateless", this.onStateless);
+    this.pacer.clear();
     this.provider.awareness?.off("change", this.onAwarenessChange);
     for (const clientId of [...this.links.keys()]) this.closeLink(clientId);
     for (const track of this.stream?.getTracks() ?? []) track.stop();
@@ -348,7 +352,7 @@ export class VoiceMesh {
   }
 
   private send(to: number, data: SignalData): void {
-    this.provider.sendStateless(JSON.stringify({ t: "signal", to, data }));
+    this.pacer.push(JSON.stringify({ t: "signal", to, data }));
   }
 
   private syncPeers(): void {
