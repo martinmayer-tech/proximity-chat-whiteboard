@@ -11,9 +11,10 @@
 | POST, GET, DELETE | `/api/v1/agent-tokens[/{id}]` | `sync-server` | Issue, list, and revoke agent tokens (ADR-0022). `openapi.yaml` holds the spec | Keycloak bearer token |
 | GET, POST, PATCH, DELETE | `/api/v1/boards/{id}/notes[/{noteId}]` | `sync-server` | Agents read and edit notes in their scope (ADR-0023) | Agent bearer token |
 | WebSocket | `/api/v1/boards/{id}/events` | `sync-server` | Sends the note list on open and after changes (ADR-0023) | Agent bearer token |
+| MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools over the note routes (ADR-0024) | Agent token |
 | SQL | `board_documents` table | `sync-server` | Stored board state. Only `sync-server` reads or writes it | private network only |
 
-`canvas-web` exposes no network endpoint. Its board view reads notes through `listNotes` and redraws only the notes each update touches (ADR-0014). It deletes the selected note through `deleteNote` (ADR-0019). It reads each refusal reason from the provider and shows a fixed sentence for it (ADR-0020). Each peer's awareness cursor also sets where its voice plays in `canvas-web` (ADR-0010). A peer with no cursor in voice publishes `voice.position` in its awareness state instead. `canvas-web` links and plays only voices within the hearing radius (ADR-0011), and links to at most 8 mutual nearest peers (ADR-0015). Its nginx server sends `Content-Security-Policy: frame-ancestors 'none'`, and the page carries the rest of its policy in a meta tag (ADR-0017). Its build splits library chunks of at most 500 kB each (ADR-0021).
+`canvas-web` exposes no network endpoint. Its board view reads notes through `listNotes` and redraws only the notes each update touches (ADR-0014). It deletes the selected note through `deleteNote` (ADR-0019). It reads each refusal reason from the provider and shows a fixed sentence for it (ADR-0020). Each peer's cursor, or its `voice.position`, places its voice (ADR-0010). `canvas-web` links and plays only voices within the hearing radius (ADR-0011), and links to at most 8 mutual nearest peers (ADR-0015). Its nginx server sends `Content-Security-Policy: frame-ancestors 'none'`, and the page carries the rest of its policy in a meta tag (ADR-0017). Its build splits library chunks of at most 500 kB each (ADR-0021).
 
 ## Versioning strategy
 

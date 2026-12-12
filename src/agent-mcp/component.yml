@@ -1,0 +1,107 @@
+# RAVINTIO Component Manifest
+id: "agent-mcp"
+name: "Agent MCP Server"
+feature: "0000032-agent-mcp"
+version: "0.1.0"
+status: "active"
+type: "microservice"
+domain: "board"
+summary: "An MCP server over stdio that gives agent clients four note tools, each calling one sync-server note route with an agent token."
+systemContext: "An agent client starts it as a child process. It calls sync-server over HTTP under /api/v1."
+
+responsibilities:
+  - "Check the board API URL and the agent token at start"
+  - "Offer list, add, change, and delete note tools with zod input shapes"
+  - "Return API refusals as tool errors with the server's code"
+  - "Keep the token out of every output line"
+
+exceptions:
+    - "Store boards or notes"
+    - "Issue or revoke agent tokens"
+
+purpose:
+  notResponsibleFor:
+    - "Store boards or notes"
+    - "Issue or revoke agent tokens"
+
+stack:
+  language: "typescript"
+  runtime: "node"
+  framework: "mcp-sdk"
+  frontend: "none"
+  styling: "none"
+  componentLibrary: "none"
+  database: "none"
+  orm: "none"
+  testing: "vitest"
+  iac: "none"
+  cloud: "none"
+  compute: "none"
+  ci: "github-actions"
+
+contract:
+  apiSpec: "none"
+  inputs:
+    - name: "stdio"
+      type: "mcp"
+      description: "MCP tools list_notes, add_note, update_note, and delete_note (ADR-0024)"
+    - name: "BOARD_API_URL"
+      type: "env"
+      description: "sync-server base URL. HTTPS, or HTTP to a loopback host"
+    - name: "AGENT_TOKEN"
+      type: "env"
+      description: "An agent token. Never logged"
+  outputs:
+    - name: "tool results"
+      type: "mcp"
+      description: "JSON text, or an error with the server's code"
+  consumedBy: []
+  consumes:
+    - "sync-server"
+  breakingChangePolicy: "requires-adr"
+
+data:
+  ownsData: false
+  dataContract: "none"
+  tables: []
+  schemaVersion: "0.1.0"
+  migrationPath: "src/agent-mcp/docs/migrations/"
+
+scope:
+  inScope:
+  - "Check the board API URL and the agent token at start"
+  - "Offer list, add, change, and delete note tools with zod input shapes"
+  - "Return API refusals as tool errors with the server's code"
+  outOfScope:
+    - "The event stream over MCP"
+    - "A remote MCP transport over HTTP"
+    - "Token issue or revoke"
+  deferred: []
+
+risk:
+  level: "medium"
+  items: []
+
+quality:
+  testCoverage:
+    unit: 3
+    integration: 6
+    e2e: 0
+  techDebt: []
+  quirks:
+    - "update_note refuses a lone x or y itself, because an MCP input shape can't tie them"
+    - "The sync-server rate cap of 20 requests per second per token counts each tool call"
+
+pipeline:
+  templateVersion: "1.0.0"
+  featureMode: "standard-iterative"
+  domainKnowledgePath: "plan/_archive/0000032-agent-mcp-2026-12-12"
+
+metadata:
+  createdAt: "2026-12-12T03:37:46Z"
+  updatedAt: "2026-12-12T03:37:46Z"
+  createdBy: "agent"
+  lastModifiedBy: "agent"
+  skill: "ravintio-implement"
+  tool: "claude-code"
+  model: "primary tier"

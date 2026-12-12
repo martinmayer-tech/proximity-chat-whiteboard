@@ -33,3 +33,4 @@ summary: "Lists the runtime packages, the workspace package, the test-only packa
 - `canvas-web` writes notes through `board-model`. It does not call this server directly.
 - `canvas-web` sends its cursor and voice state as awareness and reads the stamped states of its peers.
 - `canvas-web` sends voice signals as stateless messages and reads the relayed signals.
+- `agent-mcp` calls the four note routes with an agent token. Its tests start this server through `test/agent-harness.ts`.

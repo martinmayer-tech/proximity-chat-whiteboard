@@ -1,0 +1,109 @@
+/** A note as the sync-server note routes return it (openapi.yaml, schema Note). */
+export interface Note {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  text: string;
+  colour: string;
+}
+
+export interface NewNote {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  text?: string;
+  colour?: string;
+}
+
+export interface NoteChange {
+  text?: string;
+  x?: number;
+  y?: number;
+}
+
+/** A refused or failed call. The code is the server's error code, `http-{status}`, or `unreachable`. */
+export class BoardApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(status: number, code: string) {
+    super(`board API refused the call: ${code}`);
+    this.name = "BoardApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export interface BoardClient {
+  listNotes(boardId: string): Promise<Note[]>;
+  createNote(boardId: string, note: NewNote): Promise<Note>;
+  updateNote(boardId: string, noteId: string, change: NoteChange): Promise<Note>;
+  deleteNote(boardId: string, noteId: string): Promise<void>;
+}
+
+export interface BoardClientOptions {
+  baseUrl: string;
+  token: string;
+  fetch?: typeof fetch;
+  timeoutMs?: number;
+}
+
+const CODE = /^[a-z0-9-]{1,64}$/;
+
+async function errorCode(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { error?: unknown };
+    if (typeof body.error === "string" && CODE.test(body.error)) return body.error;
+  } catch {
+    // A body that is not JSON falls through to the status code.
+  }
+  return `http-${response.status}`;
+}
+
+/** Calls the four note routes in src/sync-server/docs/openapi.yaml and no other endpoint. */
+export function createBoardClient(options: BoardClientOptions): BoardClient {
+  const send = options.fetch ?? fetch;
+  const timeoutMs = options.timeoutMs ?? 10_000;
+
+  async function call(method: string, path: string, body?: unknown): Promise<Response> {
+    const headers: Record<string, string> = { Authorization: `Bearer ${options.token}` };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    let response: Response;
+    try {
+      response = await send(`${options.baseUrl}${path}`, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch {
+      throw new BoardApiError(0, "unreachable");
+    }
+    if (!response.ok) throw new BoardApiError(response.status, await errorCode(response));
+    return response;
+  }
+
+  const notes = (boardId: string) => `/api/v1/boards/${encodeURIComponent(boardId)}/notes`;
+  const one = (boardId: string, noteId: string) => `${notes(boardId)}/${encodeURIComponent(noteId)}`;
+
+  return {
+    async listNotes(boardId) {
+      const response = await call("GET", notes(boardId));
+      return ((await response.json()) as { notes: Note[] }).notes;
+    },
+    async createNote(boardId, note) {
+      const response = await call("POST", notes(boardId), note);
+      return ((await response.json()) as { note: Note }).note;
+    },
+    async updateNote(boardId, noteId, change) {
+      const response = await call("PATCH", one(boardId, noteId), change);
+      return ((await response.json()) as { note: Note }).note;
+    },
+    async deleteNote(boardId, noteId) {
+      await call("DELETE", one(boardId, noteId));
+    },
+  };
+}

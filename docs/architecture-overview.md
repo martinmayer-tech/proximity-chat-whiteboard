@@ -4,7 +4,7 @@
 
 ## System summary
 
-The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and add, edit, move, or delete notes together. PostgreSQL stores each board up to 4 MiB, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a voice mesh on a board. Audio flows peer to peer over WebRTC. `sync-server` relays only the signals that set up each call. Each voice plays from its speaker's cursor, louder when near and quieter when far. A voice beyond 2000 world units falls silent, and its link closes beyond 2400. Each browser links to at most 8 voices, the mutual nearest. One root ESLint config lints all three components, and CI runs it before type checks (ADR-0013). The built page carries a Content-Security-Policy that names its sync server and sign-in provider (ADR-0017). Test hooks exist on the dev server only (ADR-0018). The page names the cause when `sync-server` refuses a board, and says so when the board can't draw (ADR-0020).
+The system is an infinite whiteboard in the browser. People on one board name share one live Yjs document. They pan, zoom, and add, edit, move, or delete notes together. PostgreSQL stores each board up to 4 MiB, and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a voice mesh on a board. Audio flows peer to peer over WebRTC. `sync-server` relays only the signals that set up each call. Each voice plays from its speaker's cursor, and fades with distance. A voice beyond 2000 world units falls silent, and its link closes beyond 2400. Each browser links to at most 8 voices, the mutual nearest. One root ESLint config lints all four components, and CI runs it before type checks (ADR-0013). The built page carries a Content-Security-Policy that names its sync server and sign-in provider (ADR-0017). Test hooks exist on the dev server only (ADR-0018). Agents edit notes through `/api/v1` or the `agent-mcp` tools (ADR-0024). The page names the cause when `sync-server` refuses a board, and says so when the board can't draw (ADR-0020).
 
 ## Components
 
@@ -12,6 +12,7 @@ The system is an infinite whiteboard in the browser. People on one board name sh
 |-----------|------|---------|--------|
 | `board-model` | component-pack | Defines the `notes` Yjs root, the presence schema, the voice signal schema, and the user colour rule | active |
 | `sync-server` | microservice | Hosts each board over a Hocuspocus WebSocket, checks tokens, serves the agent API (ADR-0022, ADR-0023), stamps presence, relays voice signals, and stores boards | active |
+| `agent-mcp` | microservice | Gives MCP clients four note tools over stdio that call the `sync-server` note routes (ADR-0024) | active |
 | `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws remote cursors, and keeps an offline copy. Runs the voice mesh with each voice at its cursor, linking at most 8 voices within the hearing radius. Redraws only the notes an update changes (ADR-0014). Splits its bundle into library chunks (ADR-0021) | active |
 
 ## Communication patterns
@@ -28,6 +29,8 @@ flowchart LR
     W -->|y-indexeddb| I[(IndexedDB)]
     W -->|OIDC code flow with PKCE| K[Keycloak realm whiteboard]
     S -->|JWKS fetch| K
+    C[MCP client] -->|stdio| G[agent-mcp]
+    G -->|HTTP under /api/v1, agent token| S
 ```
 
 ## Data ownership
