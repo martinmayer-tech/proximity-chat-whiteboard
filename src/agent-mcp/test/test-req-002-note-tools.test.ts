@@ -70,14 +70,18 @@ describe("req-002-note-tools: MCP tools work on boards through the API", () => {
     expect(deleted.json).toEqual({ deleted: note.id });
     expect(await waitFor(() => listNotes(person).length === 0, 500)).toBe(true);
 
+    // A fresh token keeps the timing calls under the server's cap of 20 requests per second.
+    const timer = await harness.issue(ada, "read");
+    const timedBoard = createBoardClient({ baseUrl: harness.base, token: timer.token });
+    const timedClient = await connect(timedBoard);
     const direct: number[] = [];
     const viaTool: number[] = [];
-    for (let i = 0; i < 9; i += 1) {
+    for (let i = 0; i < 7; i += 1) {
       let started = performance.now();
-      await board.listNotes("alpha");
+      await timedBoard.listNotes("alpha");
       direct.push(performance.now() - started);
       started = performance.now();
-      await use(client, "list_notes", { boardId: "alpha" });
+      await use(timedClient, "list_notes", { boardId: "alpha" });
       viaTool.push(performance.now() - started);
     }
     expect(median(viaTool) - median(direct)).toBeLessThan(100);
