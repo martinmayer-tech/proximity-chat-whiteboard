@@ -36,6 +36,7 @@
 | [ADR-0028](adr/0028-second-hunt-pass-rows.md) | Second hunt pass rows | accepted |
 | [ADR-0029](adr/0029-event-stream-limits.md) | Event stream limits | accepted |
 | [ADR-0030](adr/0030-weighted-size-estimate.md) | Weighted size estimate | accepted |
+| [ADR-0031](adr/0031-awareness-client-ownership.md) | Awareness client ownership | proposed |
 
 ## Status key
 
