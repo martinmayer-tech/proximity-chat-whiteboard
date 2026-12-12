@@ -8,8 +8,8 @@ Counts from the run on 2026-12-12.
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit | `cd src/canvas-web && pnpm exec vitest run` | 39 passed in 10 files |
-| End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome timeout 300 pnpm exec playwright test` in `src/canvas-web` | 23 passed |
+| Unit | `cd src/canvas-web && pnpm exec vitest run` | 45 passed in 13 files |
+| End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome timeout 300 pnpm exec playwright test` in `src/canvas-web` | 27 passed |
 | Sign-in | `KEYCLOAK_ADMIN_PASSWORD=... pnpm exec playwright test -c playwright.auth.config.ts` in `src/canvas-web`, with Keycloak on port 8080 | 3 passed |
 
 The unit tests cover the board name (REQ-002) and the camera (REQ-003). The end-to-end tests cover REQ-004 AC-1 to AC-3 and NFR-001 of 0000001. They also cover REQ-002 AC-1 and AC-2 of 0000002, the offline copy. The sign-in suite covers REQ-002 AC-1 and AC-2 of 0000003.
@@ -26,4 +26,6 @@ For 0000023, `src/test-req-001-pointer-input.test.ts` holds 3 tests for the hit 
 
 For 0000024, `src/test-req-001-link-cap-rule.test.ts` holds 4 tests. They cover REQ-001 AC-1 to AC-3 and NFR-002 for a crowd of 20 and a board of 51. `e2e/test-req-002-capped-mesh.spec.ts` holds 1 test for REQ-002 AC-1 and AC-2. Four pages 100 units apart set the cap to 2, and each holds 1 or 2 links at both ends.
 
-The end-to-end run starts sync-server and Vite. Its logged sync p95 is 74 ms over 20 edits. The limit is 500 ms.
+For 0000026, `src/test-req-001-csp-policy.test.ts` holds 4 tests. They cover REQ-001 AC-1 to AC-3 and a sync URL that does not parse. `src/test-req-002-frame-rule.test.ts` checks the nginx frame rule. `src/test-req-003-bundle-hooks.test.ts` builds the page and checks that no script holds either hook name. `e2e/test-req-002-csp-board.spec.ts` holds 2 tests on the built page. Both fail on any policy violation. `e2e/test-req-003-no-test-hooks.spec.ts` holds 2 tests. One checks the built page has no hooks, and one checks the dev server page has both.
+
+The end-to-end run starts sync-server, Vite, and `vite preview` with a fresh build. Its logged sync p95 is 74 ms over 20 edits. The limit is 500 ms.

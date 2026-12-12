@@ -117,6 +117,8 @@ jobs:
         run: |
           curl --fail --silent http://127.0.0.1:1234/healthz | grep -x ok
           curl --fail --silent http://127.0.0.1:5173/ | grep -q '<div id="root">'
+          curl --fail --silent http://127.0.0.1:5173/ | grep -q 'http-equiv="Content-Security-Policy"'
+          curl --fail --silent --head http://127.0.0.1:5173/ | grep -qi "^content-security-policy: frame-ancestors 'none'"
           curl --fail --silent http://localhost:8080/realms/whiteboard/.well-known/openid-configuration \
             | grep -q '"issuer":"http://localhost:8080/realms/whiteboard"'
       - name: Board survives a sync-server restart

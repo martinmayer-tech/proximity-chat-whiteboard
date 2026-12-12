@@ -110,9 +110,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T01:27:27Z` |
-| End | `2026-12-12T01:27:39Z` |
-| Wall clock | `0` |
-| Wall clock (s) | `12` |
+| End | `2026-12-12T01:36:18Z` |
+| Wall clock | `8` |
+| Wall clock (s) | `531` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -123,6 +123,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Complete: P4 (2026-12-12T01:27:39Z)
 - Rework: CI e2e failed on the capped mesh test of 0000024. The fourth page canvas missed the 5 s wait on the runner. The test now waits 15 s and allows 90 s in all (2026-12-12T01:32:19Z)
 
+- P4 closed: 2026-12-12T01:36:18Z
 ---
 
 ## Summary
@@ -130,8 +131,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Metric | Value |
 |--------|-------|
 | Total phases completed | `5` |
-| Total wall clock | `6` |
-| Total wall clock (s) | `418` |
+| Total wall clock | `15` |
+| Total wall clock (s) | `937` |
 | Total agents spawned | `0` |
 | Total MCP calls | `0` |
 | Phases using parallelism | `0` |
@@ -139,3 +140,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Cheaper tier agent calls | `0` |
 | Self-corrections | `3` |
 | Phases skipped | `none` |
+- CI duration: 25s (run 48913488712, 2026-12-12T01:38:46Z)
+- Merged: PR #12 (2026-12-12T01:36:18Z)
