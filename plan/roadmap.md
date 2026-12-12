@@ -30,7 +30,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 16 | 0000030-agent-tokens | Agent tokens | People issue scoped agent tokens and revoke them, and `sync-server` checks them with jose. | shipped | [#17](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/17) |
 | 17 | 0000031-agent-api | Agent API | Agents read and edit boards through REST and WebSocket endpoints under `/api/v1`, within their token scope. | shipped | [#18](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/18) |
 | 18 | 0000032-agent-mcp | Agent MCP server | `agent-mcp` exposes board tools over MCP, so an agent client works on boards through the API. | shipped | [#19](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/19) |
-| 19 | 0000034-note-text-integrity | Note text integrity | Note text survives emoji edits and other people's edits, because text writes keep surrogate pairs whole and the editor writes only real changes. | active | - |
+| 19 | 0000034-note-text-integrity | Note text integrity | Note text survives emoji edits and other people's edits, because text writes keep surrogate pairs whole and the editor writes only real changes. | shipped | [#21](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/21) |
 | 20 | 0000035-api-edge-fixes | API edge fixes | The agent API answers unknown paths with a JSON 404, reads the media type and bearer scheme in any case, and keeps memory boards. `agent-mcp` refuses unusable URLs. | planned | - |
 | 21 | 0000036-voice-link-recovery | Voice link recovery | A cancelled voice join releases the mic, a failed link rebuilds, and no offer failure goes unhandled. | planned | - |
 
@@ -79,3 +79,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-12T03:48:52Z: 0000032-agent-mcp set to shipped (PR 19 squashed into main).
 - 2026-12-12T09:00:37Z: rows 19 to 21 added for the human's bug hunt request (ADR-0025).
 - 2026-12-12T09:00:54Z: 0000034-note-text-integrity set to active (first planned row).
+- 2026-12-12T09:17:24Z: 0000034-note-text-integrity set to shipped (PR 21 squashed into main).

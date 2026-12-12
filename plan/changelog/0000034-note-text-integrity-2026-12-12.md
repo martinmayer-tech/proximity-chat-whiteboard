@@ -2,7 +2,7 @@
 
 **Feature:** Note text integrity
 **Version:** 0.19.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#21](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/21). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 
