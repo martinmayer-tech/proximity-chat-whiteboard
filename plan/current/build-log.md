@@ -35,3 +35,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: light (bug fixes in agent-mcp, no new component and no schema change) (2026-12-12T14:33:23Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-12T14:33:23Z)
+- Version: 0.25.0, next minor 0.26.0. agent-mcp 0.2.0 (2026-12-12T14:33:23Z)
+- Design confirmed: agent (2026-12-12T14:33:23Z)
