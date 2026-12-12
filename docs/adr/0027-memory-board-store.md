@@ -1,7 +1,7 @@
 ---
 title: "ADR 0027: Memory board store"
 summary: "Without a database, sync-server keeps each board's state in a map until a restart, so memory boards outlive their last connection."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.20.0"
 ---
