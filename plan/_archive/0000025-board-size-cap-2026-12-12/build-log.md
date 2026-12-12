@@ -121,6 +121,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - Self-corrections: 3 (2026-12-12T01:27:39Z)
 - Complete: P4 (2026-12-12T01:27:39Z)
+- Rework: CI e2e failed on the capped mesh test of 0000024. The fourth page canvas missed the 5 s wait on the runner. The test now waits 15 s and allows 90 s in all (2026-12-12T01:32:19Z)
 
 ---
 
