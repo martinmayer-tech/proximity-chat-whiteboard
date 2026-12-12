@@ -66,9 +66,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T03:10:37Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T03:15:20Z` |
+| Wall clock | `4` |
+| Wall clock (s) | `283` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -87,3 +87,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: REQ-003 (content, inline, none, 2026-12-12T03:14:20Z)
 - Mutation check: without the stream close on revoke REQ-003 AC-3 fails. A change reached the stream in 102 ms, and a revoke closed it in 2 ms (2026-12-12T03:14:20Z)
 - REQ-003: the test gained an error listener on each client socket, because a refused upgrade emits an unhandled error (2026-12-12T03:14:20Z)
+- Tests run: sync-server 63 passed with TEST_DATABASE_URL on a local PostgreSQL 16. ESLint and the type check passed, and main.ts started (2026-12-12T03:15:20Z)
+- Refactor: the shared HTTP helpers moved from token-routes.ts into http.ts, so both route modules use them (2026-12-12T03:15:20Z)
+- Complete: P2 (2026-12-12T03:15:20Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T03:15:20Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
