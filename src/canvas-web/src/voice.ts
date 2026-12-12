@@ -1,5 +1,6 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { parseCursor, parseInboundSignal, readPresence, type SignalCandidate, type SignalData } from "board-model";
+import { isCacheReturn, restoreEmptyPresence } from "./presence-return.ts";
 import { createSignalPacer } from "./signal-pacer.ts";
 import { distanceBetween, MAX_VOICE_LINKS, meshLinks, rangeGain, voicePosition } from "./range.ts";
 import { audioPosition, listenerPosition, REF_DISTANCE, type AudioPoint, type BoardPoint } from "./spatial.ts";
@@ -162,6 +163,7 @@ export class VoiceMesh {
   private readonly listeners = new Set<() => void>();
   private readonly onAwarenessChange = () => this.syncPeers();
   private readonly onStateless = ({ payload }: { payload: string }) => void this.onSignal(payload);
+  private readonly onPageShow = (event: Event) => this.rejoin(event);
   private graph: AudioGraph | null = null;
   private lastOwnCursor: BoardPoint | null = null;
   private listenerTarget: AudioPoint = { x: 0, y: 0, z: 0 };
@@ -183,6 +185,8 @@ export class VoiceMesh {
   constructor(
     private readonly provider: HocuspocusProvider,
     private readonly iceServers: RTCIceServer[] = parseIceServers(import.meta.env.VITE_ICE_SERVERS),
+    /** The target of `pageshow` events. Tests pass their own. */
+    private readonly page: EventTarget | undefined = typeof window === "undefined" ? undefined : window,
   ) {}
 
   private snapshot: { status: VoiceStatus; muted: boolean } = { status: "off", muted: false };
@@ -217,6 +221,7 @@ export class VoiceMesh {
     this.graph = makeGraph();
     this.provider.on("stateless", this.onStateless);
     this.provider.awareness?.on("change", this.onAwarenessChange);
+    this.page?.addEventListener("pageshow", this.onPageShow);
     this.publishedPosition = null;
     this.publishVoice();
     this.setStatus("on");
@@ -238,6 +243,7 @@ export class VoiceMesh {
       return;
     }
     this.provider.off("stateless", this.onStateless);
+    this.page?.removeEventListener("pageshow", this.onPageShow);
     this.pacer.clear();
     this.provider.awareness?.off("change", this.onAwarenessChange);
     for (const clientId of [...this.links.keys()]) this.closeLink(clientId);
@@ -314,6 +320,16 @@ export class VoiceMesh {
       this.snapshot = { status: this.status, muted: this.muted };
     }
     for (const listener of this.listeners) listener();
+  }
+
+  /** After a return from the cache, publishes the voice state again and rebuilds every link (ADR-0032). */
+  private rejoin(event: Event): void {
+    const awareness = this.provider.awareness;
+    if (!isCacheReturn(event) || this.status !== "on" || !awareness) return;
+    for (const clientId of [...this.links.keys()]) this.closeLink(clientId);
+    restoreEmptyPresence(awareness);
+    this.publishVoice();
+    this.syncPeers();
   }
 
   /** Writes the voice state. It carries a position only while the own cursor is null (ADR-0011). */

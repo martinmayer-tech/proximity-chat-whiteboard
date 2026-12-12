@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { IndexeddbPersistence } from "y-indexeddb";
 import * as Y from "yjs";
 import { createRefusal, type Refusal } from "./notices.ts";
+import { restorePresenceOnReturn } from "./presence-return.ts";
 
 export interface Sync {
   doc: Y.Doc;
@@ -42,11 +43,14 @@ export function createSync(boardName: string, auth?: SyncAuth): Sync {
     },
     ...(auth ? { token: auth.token } : {}),
   });
+  // The provider's pagehide removes the own presence, so a return from the cache restores it (ADR-0032).
+  const stopReturn = provider.awareness && typeof window !== "undefined" ? restorePresenceOnReturn(provider.awareness, window) : () => {};
   return {
     doc,
     provider,
     refusal,
     destroy: () => {
+      stopReturn();
       provider.destroy();
       void offlineCopy.destroy();
       doc.destroy();

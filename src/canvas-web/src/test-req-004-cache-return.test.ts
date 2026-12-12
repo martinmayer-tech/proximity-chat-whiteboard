@@ -41,7 +41,7 @@ describe("req-004-cache-return: a page back from the cache shows again", () => {
     awareness.setLocalState(null);
     page.dispatchEvent(pageshow(true));
     await settle();
-    expect(awareness.getLocalState()?.["voice"]).toEqual({ muted: false });
+    expect(awareness.getLocalState()?.["voice"]).toMatchObject({ muted: false });
     expect(FakePeerConnection.all[0]!.closed).toBe(true);
     expect(FakePeerConnection.all[1]!.closed).toBe(false);
     const offers = provider.sent.filter(({ payload }) => (payload as { data: { description?: { type: string } } }).data.description?.type === "offer");
