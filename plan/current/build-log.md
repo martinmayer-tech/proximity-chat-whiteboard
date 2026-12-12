@@ -66,9 +66,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T03:33:55Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T03:38:38Z` |
+| Wall clock | `4` |
+| Wall clock (s) | `283` |
 | Model tier | primary |
 | Skills loaded | ravintio-plan |
 | Agents spawned | `0` |
@@ -86,3 +86,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-12T03:37:07Z)
 - Done: REQ-003 (content, inline, none, 2026-12-12T03:37:07Z)
 - Self-correction: REQ-003 AC-1 keeps a person on the board, because a board without a database lives only while held (2026-12-12T03:37:07Z)
+- Tests run: agent-mcp 9 passed, sync-server 63, canvas-web 59, and board-model 39 with TEST_DATABASE_URL. ESLint and the type check passed (2026-12-12T03:38:38Z)
+- Mutation checks: removing the x and y guard fails REQ-002 AC-3. Logging the token fails REQ-003 AC-3 (2026-12-12T03:38:38Z)
+- Complete: P2 (2026-12-12T03:38:38Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T03:38:38Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-implement |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
