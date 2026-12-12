@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T02:15:32Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T02:18:46Z` |
+| Wall clock | `3` |
+| Wall clock (s) | `194` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -40,3 +40,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-12T02:18:45Z)
 - Version: 0.13.0, next minor 0.14.0 (2026-12-12T02:18:46Z)
 - Backlog: 0000019 and 0000020 pulled in (this row). 0000012 left for row 15 (ADR-0012). (2026-12-12T02:18:46Z)
+- Design confirmed: agent (2026-12-12T02:18:46Z)
+- Complete: P0 (2026-12-12T02:18:46Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T02:18:46Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
