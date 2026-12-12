@@ -8,7 +8,7 @@ describe("req-001-listen-settings: blank listen settings give their defaults", (
     expect(settings.HOST).toBe("127.0.0.1");
   });
 
-  it("AC-2: port 0 stops startup", () => {
-    expect(() => readSettings({ PORT: "0" })).toThrow(/PORT/);
+  it("AC-2: a port that isn't a number stops startup", () => {
+    expect(() => readSettings({ PORT: "abc" })).toThrow(/PORT/);
   });
 });
