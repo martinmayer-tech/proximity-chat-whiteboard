@@ -27,6 +27,7 @@
 | [ADR-0019](adr/0019-note-deletion-with-one-local-selection.md) | Note deletion with one local selection | accepted |
 | [ADR-0020](adr/0020-refusal-banner-and-board-start-messages.md) | Refusal banner and board start messages | accepted |
 | [ADR-0021](adr/0021-library-chunk-groups.md) | Library chunk groups | accepted |
+| [ADR-0022](adr/0022-scoped-agent-tokens.md) | Scoped agent tokens | proposed |
 
 ## Status key
 

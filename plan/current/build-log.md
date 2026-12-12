@@ -35,3 +35,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: standard (new HTTP routes, a new table, and a new token type in sync-server) (2026-12-12T02:51:01Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-12T02:51:01Z)
+- Version: 0.15.0, next minor 0.16.0. sync-server 0.11.0 to 0.12.0 (2026-12-12T02:51:01Z)
+- Backlog: none open. 0000033 filed for a token page in canvas-web (2026-12-12T02:51:01Z)
+- Schema: additive table agent_tokens, decided in ADR-0022. The migration proposal follows the design confirmation (2026-12-12T02:51:01Z)
+- Baseline: clean clone passed, 171 passed and 4 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/baseline-30.log (2026-12-12T02:51:09Z)
