@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T09:00:54Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T09:02:06Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `72` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -41,3 +41,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Backlog: 0000038 stays open (ADR-0025) (2026-12-12T09:02:05Z)
 - Baseline: clean clone of 9a7d6ea passed with TEST_DATABASE_URL set, 208 passed and 0 skipped. Only plan and ADR files changed since. Output at /tmp/claude-0/s/515714010846/scratchpad/hunt-baseline.log (2026-12-12T09:02:05Z)
 - Design confirmed: agent (2026-12-12T09:02:05Z)
+- Complete: P0 (2026-12-12T09:02:06Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T09:02:06Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
