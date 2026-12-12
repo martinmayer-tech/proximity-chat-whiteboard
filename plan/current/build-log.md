@@ -78,3 +78,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-12T02:36:51Z)
 - Done: REQ-001 (content, inline, none, 2026-12-12T02:36:51Z)
 - RED: REQ-002 (2026-12-12T02:36:57Z)
+- GREEN: REQ-002 (2026-12-12T02:37:21Z)
+- Done: REQ-002 (content, inline, none, 2026-12-12T02:37:21Z)
+- Mutation check: a PixiJS chunk group fails REQ-001 AC-3 and REQ-002 AC-2 (2026-12-12T02:37:21Z)
