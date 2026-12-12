@@ -35,3 +35,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: light (build configuration inside canvas-web, no new component and no schema change) (2026-12-12T02:35:19Z)
+- Baseline: clean clone passed, 164 passed and 4 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/baseline-29.log (2026-12-12T02:35:19Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-12T02:35:19Z)
+- Version: 0.14.0, next minor 0.15.0 (2026-12-12T02:35:19Z)
+- Backlog: 0000012 pulled in (this row). (2026-12-12T02:35:19Z)
