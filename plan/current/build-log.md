@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T02:48:32Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T02:51:10Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `158` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -41,3 +41,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Backlog: none open. 0000033 filed for a token page in canvas-web (2026-12-12T02:51:01Z)
 - Schema: additive table agent_tokens, decided in ADR-0022. The migration proposal follows the design confirmation (2026-12-12T02:51:01Z)
 - Baseline: clean clone passed, 171 passed and 4 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/baseline-30.log (2026-12-12T02:51:09Z)
+- Design confirmed: agent (2026-12-12T02:51:10Z)
+- Complete: P0 (2026-12-12T02:51:10Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T02:51:10Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
