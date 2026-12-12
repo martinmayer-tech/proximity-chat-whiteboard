@@ -19,7 +19,7 @@ canvas-web carries a medium risk level. The rows come from `plan/_archive/000000
 | P5-R-003 | Voice peers learn each other's network addresses | high | low | ADR-0009 accepts it for a local stack. A TURN relay stays out of scope | accepted |
 | P5-R-004 | Two offers cross and stall the connection | low | medium | The lower client id always offers | open |
 | P5-R-005 | The browser blocks remote audio playback | medium | medium | Audio elements start after the join click | open |
-| P5-R-006 | A large mesh overloads browsers | medium | medium | The hearing radius closes distant links. A crowd in one place stays open (P7-R-005) | open |
+| P5-R-006 | A large mesh overloads browsers | medium | medium | The hearing radius closes distant links. The cap of 8 bounds a crowd (ADR-0015) | mitigated |
 | P6-R-001 | Chromium plays no remote stream through Web Audio without a media element | high | high | Each audio element stays attached and muted | open |
 | P6-R-002 | The AudioContext starts suspended and plays nothing | medium | medium | The join click makes and resumes it | open |
 | P6-R-003 | Fast cursor updates make clicks or zipper noise | medium | low | `setTargetAtTime` with a 50 ms time constant | open |
@@ -29,7 +29,8 @@ canvas-web carries a medium risk level. The rows come from `plan/_archive/000000
 | P7-R-001 | The two ends disagree on range, so an offer goes unanswered | low | low | Both ends measure between the same published positions. The answerer accepts up to 2400 units | open |
 | P7-R-002 | A link flaps as a cursor jitters at the radius | medium | medium | Open at 2000 and close at 2400 units | open |
 | P7-R-003 | A pointer leave drops every link | medium | medium | `voice.position` holds the last cursor while the pointer is away | open |
-| P7-R-005 | A crowd in one place still opens a full mesh | medium | medium | Backlog 0000021. S-501 stays open for this case | open |
+| P7-R-005 | A crowd in one place still opens a full mesh | medium | medium | Each browser links to at most 8 mutual nearest peers (ADR-0015). S-501 closes | mitigated |
+| P24-R-001 | A link flaps when two peers swap rank at the edge of a nearest set | medium | low | Ties fall to the client id. The range gap still applies | open |
 | P7-R-006 | Awareness reaches one end late, so an offer goes unanswered | medium | low | The next move retries. NFR-001 allows 3 s | open |
 
 Assumption A-001 also applies. Headless Chromium renders WebGL through SwiftShader. If it does not, the end-to-end tests need the PixiJS canvas fallback.

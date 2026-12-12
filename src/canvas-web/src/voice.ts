@@ -1,6 +1,6 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { parseCursor, parseInboundSignal, readPresence, type SignalCandidate, type SignalData } from "board-model";
-import { distanceBetween, keepLink, rangeGain, voicePosition } from "./range.ts";
+import { distanceBetween, MAX_VOICE_LINKS, meshLinks, rangeGain, voicePosition } from "./range.ts";
 import { audioPosition, listenerPosition, REF_DISTANCE, type AudioPoint, type BoardPoint } from "./spatial.ts";
 
 export interface VoicePeer {
@@ -167,6 +167,8 @@ export class VoiceMesh {
   private readonly peerTargets = new Map<number, AudioPoint>();
   private readonly peerDistances = new Map<number, number | null>();
   private ownPosition: BoardPoint | null = null;
+  /** The link cap. Only the test hook changes it (ADR-0015). */
+  private linkCap = MAX_VOICE_LINKS;
   /** The position this page last published in its voice state, while its cursor is null. */
   private publishedPosition: BoardPoint | null = null;
 
@@ -306,10 +308,33 @@ export class VoiceMesh {
     this.provider.awareness?.setLocalStateField("voice", voice);
   }
 
-  /** Distance from the own voice position to a peer's, or `null` when either is unknown. */
-  private distanceTo(state: unknown): number | null {
-    const presence = readPresence(state);
-    return distanceBetween(this.ownPosition, presence ? voicePosition(presence.cursor, presence.voice) : null);
+  /** Test hook: sets the link cap for this page. Every page in a test must set the same cap. */
+  setLinkCap(cap: number): void {
+    this.linkCap = cap;
+    this.syncPeers();
+  }
+
+  /** Test hook: this page's awareness client id. */
+  get clientId(): number | undefined {
+    return this.ownClientId;
+  }
+
+  /** The own voice position and each voice peer's, keyed by awareness client id. */
+  private voicePositions(own: number, states: Map<number, unknown>): Map<number, BoardPoint | null> {
+    const positions = new Map<number, BoardPoint | null>([[own, this.ownPosition]]);
+    for (const peer of voicePeers(states, own)) {
+      const presence = readPresence(states.get(peer.clientId));
+      positions.set(peer.clientId, presence ? voicePosition(presence.cursor, presence.voice) : null);
+    }
+    return positions;
+  }
+
+  /** The peers to link by range and the cap (ADR-0011, ADR-0015). `extra` counts as linked. */
+  private wantedPeers(own: number, extra?: number): Set<number> {
+    const states = this.provider.awareness?.getStates() ?? new Map<number, unknown>();
+    const linked = new Set(this.links.keys());
+    if (extra !== undefined) linked.add(extra);
+    return meshLinks(own, this.voicePositions(own, states), linked, this.linkCap);
   }
 
   private send(to: number, data: SignalData): void {
@@ -321,12 +346,7 @@ export class VoiceMesh {
     const awareness = this.provider.awareness;
     if (this.status !== "on" || own === undefined || !awareness) return;
     this.updateOwnPosition();
-    const states = awareness.getStates();
-    const peers = new Set(
-      voicePeers(states, own)
-        .map((peer) => peer.clientId)
-        .filter((clientId) => keepLink(this.distanceTo(states.get(clientId)), this.links.has(clientId))),
-    );
+    const peers = this.wantedPeers(own);
     for (const clientId of peers) {
       if (this.links.has(clientId)) continue;
       const link = this.openLink(clientId);
@@ -451,8 +471,8 @@ export class VoiceMesh {
     const signal = parseInboundSignal(payload);
     const own = this.ownClientId;
     if (!signal || this.status !== "on" || own === undefined) return;
-    // An answerer takes an offer only from a peer within the close radius (ADR-0011).
-    const inRange = () => keepLink(this.distanceTo(this.provider.awareness?.getStates().get(signal.from)), true);
+    // An answerer takes an offer only from a peer within the close radius and the cap (ADR-0011, ADR-0015).
+    const inRange = () => this.wantedPeers(own, signal.from).has(signal.from);
     const link = this.links.get(signal.from) ?? (isOfferer(own, signal.from) || !inRange() ? undefined : this.openLink(signal.from));
     if (!link) return;
     const { connection } = link;
