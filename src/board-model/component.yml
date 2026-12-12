@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "board-model"
 name: "Board Model"
-feature: "0000042-presence-ownership"
-version: "0.9.1"
+feature: "0000043-note-text-schema"
+version: "0.10.0"
 status: "active"
 type: "component-pack"
 domain: "board"
@@ -92,7 +92,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 46
+    unit: 54
     integration: 0
     e2e: 0
   techDebt: []
