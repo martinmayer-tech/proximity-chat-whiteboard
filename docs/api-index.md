@@ -14,4 +14,4 @@
 
 ## Versioning strategy
 
-No versioned HTTP API exists yet. The Hocuspocus protocol version follows the pinned `@hocuspocus/server` release.
+No versioned HTTP API exists yet. The Hocuspocus protocol version follows the pinned `@hocuspocus/server` release. The root lint check (ADR-0013) covers each interface's source.
