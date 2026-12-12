@@ -78,3 +78,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-12T01:43:46Z)
 - Done: REQ-001 (content, inline, none, 2026-12-12T01:43:46Z)
 - RED: REQ-002 (2026-12-12T01:47:15Z)
+- GREEN: REQ-002 (2026-12-12T01:48:18Z)
+- Done: REQ-002 (content, inline, none, 2026-12-12T01:48:18Z)
+- Test fix: the sync server refused the preview origin 4173, so the e2e config now allows it beside 5173. A mutation run without pixi.js/unsafe-eval fails AC-1. (2026-12-12T01:48:18Z)
