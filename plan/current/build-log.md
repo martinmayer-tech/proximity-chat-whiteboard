@@ -35,3 +35,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: standard (new HTTP routes, a WebSocket stream, and a runtime dependency in sync-server) (2026-12-12T03:09:18Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-12T03:09:18Z)
+- Version: 0.16.0, next minor 0.17.0. sync-server 0.12.0 to 0.13.0 (2026-12-12T03:09:19Z)
+- Backlog: 0000033 stays open for a later token page (2026-12-12T03:09:19Z)
+- Dependency: ws 8.23.2 moves to sync-server runtime dependencies (ADR-0023) (2026-12-12T03:09:19Z)
+- Baseline: clean clone passed with TEST_DATABASE_URL set, 190 passed and 0 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/baseline-31.log (2026-12-12T03:09:40Z)
