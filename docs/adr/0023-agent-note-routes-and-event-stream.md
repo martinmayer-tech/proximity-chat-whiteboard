@@ -1,7 +1,7 @@
 ---
 title: "ADR 0023: Agent note routes and event stream"
 summary: "sync-server serves JSON note routes and a WebSocket event stream under /api/v1 for agent tokens, with edits through board-model, the size cap, and a rate cap."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.17.0"
 ---

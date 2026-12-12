@@ -28,7 +28,7 @@
 | [ADR-0020](adr/0020-refusal-banner-and-board-start-messages.md) | Refusal banner and board start messages | accepted |
 | [ADR-0021](adr/0021-library-chunk-groups.md) | Library chunk groups | accepted |
 | [ADR-0022](adr/0022-scoped-agent-tokens.md) | Scoped agent tokens | accepted |
-| [ADR-0023](adr/0023-agent-note-routes-and-event-stream.md) | Agent note routes and event stream | proposed |
+| [ADR-0023](adr/0023-agent-note-routes-and-event-stream.md) | Agent note routes and event stream | accepted |
 
 ## Status key
 
