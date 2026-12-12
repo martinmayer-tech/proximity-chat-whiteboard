@@ -83,3 +83,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: REQ-002 (content, inline, none, 2026-12-12T02:54:06Z)
 - REQ-002: test-req-001-durable-boards AC-2 now expects migrations 0001 and 0002, as the test impact table planned. PostgreSQL tests ran against a local PostgreSQL 16 (2026-12-12T02:54:06Z)
 - RED: REQ-003 (2026-12-12T02:55:00Z)
+- GREEN: REQ-003 (2026-12-12T02:56:01Z)
+- Done: REQ-003 (content, inline, none, 2026-12-12T02:56:01Z)
+- REQ-003: main.ts failed to start, because Node type stripping refuses constructor parameter properties. RouteError now assigns its fields (2026-12-12T02:56:01Z)
