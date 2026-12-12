@@ -19,7 +19,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 5 | 0000005-voice-chat-mesh | Voice chat | People on one board can talk to each other over WebRTC, with signalling on the Hocuspocus connection. | shipped | [#5](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/5) |
 | 6 | 0000006-positional-audio | Positional audio | Each voice comes from the direction of its cursor, with volume that falls with distance. Several voices stay distinct. | shipped | [#6](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/6) |
 | 7 | 0000007-proximity-range | Proximity range | Voices beyond a hearing radius go silent and their connections close, so distant groups don't disturb each other. | shipped | [#7](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/7) |
-| 8 | 0000022-workspace-eslint | ESLint in CI | The workspace runs ESLint in CI, so every later feature lands linted. | planned | |
+| 8 | 0000022-workspace-eslint | ESLint in CI | The workspace runs ESLint in CI, so every later feature lands linted. | active | |
 | 9 | 0000023-board-view-unit-tests | Board view unit tests | The board view has Vitest unit tests, so the polish features change it behind a test net. | planned | |
 | 10 | 0000024-voice-peer-cap | Voice peer cap | A crowd in one place links each browser to a capped set of the nearest voices, so no browser overloads. | planned | |
 | 11 | 0000025-board-size-cap | Board size cap | `sync-server` refuses to store a board above a size cap, so one board can't fill the database. | planned | |
@@ -51,3 +51,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-11T04:49:16Z: 0000007-proximity-range set to active (first planned row).
 - 2026-12-11T05:15:18Z: 0000007-proximity-range set to shipped (PR 7 squashed into main).
 - 2026-12-12T00:29:38Z: rows 8 to 18 added for the next goal in the north star (ADR-0012).
+- 2026-12-12T00:30:03Z: 0000022-workspace-eslint set to active (first planned row).
