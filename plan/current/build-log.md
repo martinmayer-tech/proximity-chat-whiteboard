@@ -92,6 +92,24 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T00:34:56Z` |
+| End | `2026-12-12T00:36:41Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `105` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Clean-clone suite: exit 0, 116 passed, 4 skipped. baseline-failures check exit 0. Archetype gates: none installed. (2026-12-12T00:36:40Z)
+- Self-correction: backlog 0000014 folder deleted in P3, not at P0 pull-in. (2026-12-12T00:36:40Z)
+- Complete: P3 (2026-12-12T00:36:41Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T00:36:41Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
@@ -101,5 +119,3 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
-- Clean-clone suite: exit 0, 116 passed, 4 skipped. baseline-failures check exit 0. Archetype gates: none installed. (2026-12-12T00:36:40Z)
-- Self-correction: backlog 0000014 folder deleted in P3, not at P0 pull-in. (2026-12-12T00:36:40Z)
