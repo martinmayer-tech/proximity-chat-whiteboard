@@ -75,3 +75,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `none` |
 - RED: REQ-001 (2026-12-12T09:03:06Z)
+- GREEN: REQ-001 (2026-12-12T09:03:39Z)
+- Done: REQ-001 (content, inline, none, 2026-12-12T09:03:39Z)
+- Fuzz: 20000 random emoji edits over three replicas each, 0 mismatches (2026-12-12T09:03:39Z)
