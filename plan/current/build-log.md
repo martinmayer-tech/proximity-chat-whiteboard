@@ -104,3 +104,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Tests run: full suite: 124 passed, 0 failed, 4 skipped (clean clone in P3. P2 ran only the canvas-web unit and e2e suites) (2026-12-12T00:47:41Z)
+- Clean-clone suite: exit 0. baseline-failures check exit 0. Archetype gates: none installed. (2026-12-12T00:47:41Z)
