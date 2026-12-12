@@ -4,6 +4,10 @@ summary: "Behaviours of board-model that callers and tests depend on."
 ---
 # Quirks
 
+## deleteNote wins over a concurrent edit
+
+A Yjs map delete removes the whole note entry. An edit inside that note from another replica merges into the deleted entry, so every replica ends without the note.
+
 ## setNoteText writes only the changed middle part
 
 `setNoteText` finds the common prefix and suffix with the new text. It deletes and inserts only the middle. Concurrent edits outside that middle part merge without conflict.
