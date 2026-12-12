@@ -81,3 +81,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-12T02:37:21Z)
 - Done: REQ-002 (content, inline, none, 2026-12-12T02:37:21Z)
 - Mutation check: a PixiJS chunk group fails REQ-001 AC-3 and REQ-002 AC-2 (2026-12-12T02:37:21Z)
+- RED: REQ-003 (2026-12-12T02:37:45Z)
+- REQ-003 red: AC-1 fails against the vite.config.ts before the split. The split config was already committed, so the run swapped the old config in for the red run (2026-12-12T02:37:45Z)
+- GREEN: REQ-003 (2026-12-12T02:37:46Z)
+- Done: REQ-003 (content, inline, none, 2026-12-12T02:37:46Z)
