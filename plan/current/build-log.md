@@ -65,9 +65,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T02:36:11Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T02:38:30Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `139` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -85,3 +85,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - REQ-003 red: AC-1 fails against the vite.config.ts before the split. The split config was already committed, so the run swapped the old config in for the red run (2026-12-12T02:37:45Z)
 - GREEN: REQ-003 (2026-12-12T02:37:46Z)
 - Done: REQ-003 (content, inline, none, 2026-12-12T02:37:46Z)
+- Tests run: canvas-web unit 59 passed in 17 files. ESLint and the type check passed (2026-12-12T02:38:30Z)
+- Tests run: REQ-003 e2e 2 passed against the split build, and AC-1 failed against the unsplit build (2026-12-12T02:38:30Z)
+- Complete: P2 (2026-12-12T02:38:30Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T02:38:30Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
