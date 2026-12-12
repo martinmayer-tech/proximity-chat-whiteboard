@@ -4,6 +4,9 @@ import { MIN_SECRET_LENGTH } from "./agent-tokens.ts";
 /** Compose and Docker pass an unset host variable as an empty string, so blank means unset (ADR-0035). */
 const blank = <T extends z.ZodType>(schema: T) => z.preprocess((value) => (value === "" ? undefined : value), schema);
 
+/** An http or https URL. A bare host such as `localhost:8080/realms/x` passes `z.url()` but never fetches. */
+const webUrl = z.url({ protocol: /^https?$/ });
+
 const schema = z.object({
   PORT: blank(z.coerce.number().int().min(0).max(65535).default(1234)),
   HOST: blank(z.string().default("127.0.0.1")),
@@ -15,9 +18,10 @@ const schema = z.object({
       .refine((value) => /^postgres(ql)?:\/\//.test(value), "DATABASE_URL must use postgres: or postgresql:")
       .optional(),
   ),
-  OIDC_ISSUER: blank(z.url().optional()),
+  // Drops a trailing slash, so the key URL and the `iss` check start from one form (ADR-0035).
+  OIDC_ISSUER: blank(webUrl.transform((value) => value.replace(/\/+$/, "")).optional()),
   OIDC_AUDIENCE: blank(z.string().min(1).default("sync-server")),
-  OIDC_JWKS_URL: blank(z.url().optional()),
+  OIDC_JWKS_URL: blank(webUrl.optional()),
   AUTH_DISABLED: blank(z.enum(["true", "false"]).default("false")),
   // Signs agent tokens (ADR-0022). Unset turns agent tokens off.
   AGENT_TOKEN_SECRET: blank(z.string().min(MIN_SECRET_LENGTH).max(512).optional()),

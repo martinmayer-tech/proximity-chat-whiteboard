@@ -31,6 +31,12 @@ export function oidcJwksUrl(issuer: string): string {
   return `${issuer.replace(/\/$/, "")}/protocol/openid-connect/certs`;
 }
 
+/** The issuer with and without a trailing slash. */
+function issuerForms(issuer: string): string[] {
+  const bare = issuer.replace(/\/+$/, "");
+  return [bare, `${bare}/`];
+}
+
 /** Builds the token check. The remote key set caches keys and refetches on an unknown key id. */
 export function createTokenCheck(settings: AuthSettings): TokenCheck {
   if ("disabled" in settings) return async () => ANONYMOUS;
@@ -39,7 +45,8 @@ export function createTokenCheck(settings: AuthSettings): TokenCheck {
     if (!token || token.length > MAX_TOKEN_LENGTH || !COMPACT_JWS.test(token)) throw new Unauthorised();
     try {
       const { payload } = await jwtVerify(token, keys, {
-        issuer: settings.issuer,
+        // Keycloak leaves the slash off `iss`, and other providers keep it, so both forms pass (ADR-0035).
+        issuer: issuerForms(settings.issuer),
         audience: settings.audience,
         algorithms: ["RS256"],
       });
