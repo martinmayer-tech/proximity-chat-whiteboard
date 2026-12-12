@@ -1,7 +1,7 @@
 ---
 title: "ADR 0030: Weighted size estimate"
 summary: "The size cap estimate weighs each struct and delete range, and one WebSocket message may carry a board at its cap."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.22.0"
 ---
