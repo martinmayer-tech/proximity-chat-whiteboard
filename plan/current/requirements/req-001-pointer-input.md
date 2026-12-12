@@ -20,19 +20,15 @@ As a maintainer, I want the board view's logic in tested pure functions, so that
 - `dragMove(drag, camera, screen)` returns a pan result with the new camera and drag, or a note move with the id and new world point.
 
 ## Acceptance Criteria
-- [ ] AC-1: Topmost note
-  - Given two overlapping notes and a point inside both
-  - When `noteAt` runs
-  - Then it returns the later note
-- [ ] AC-2: Empty point
-  - Given a point outside every note
-  - When `noteAt` runs
-  - Then it returns `undefined`
-- [ ] AC-3: Note drag
+- [ ] AC-1: Hit test
+  - Given two overlapping notes, a point inside both, and a point outside every note
+  - When \`noteAt\` runs on each point
+  - Then it returns the later note for the first point and \`undefined\` for the second
+- [ ] AC-2: Note drag
   - Given a camera at zoom 2 and a pointer down inside a note
   - When the pointer moves 20 screen pixels right
   - Then the note's new x is 10 world units more, with the grab offset kept
-- [ ] AC-4: Pan drag
+- [ ] AC-3: Pan drag
   - Given a pointer down on empty board
   - When the pointer moves
   - Then the camera pans by the screen delta, and the drag's last point is the new point
