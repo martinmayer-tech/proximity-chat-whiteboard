@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000034-note-text-integrity"
-version: "0.15.1"
+feature: "0000036-voice-link-recovery"
+version: "0.16.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -16,6 +16,7 @@ responsibilities:
   - "Sign people in and out through Keycloak"
   - "Send the local cursor and draw named remote cursors"
   - "Join, mute, and leave voice over a WebRTC mesh"
+  - "Rebuild failed voice links and pace signals under the relay cap"
   - "Play each remote voice from its cursor, relative to the own cursor"
   - "Link and play only voices within the hearing radius"
   - "Send a Content-Security-Policy with the built page"
@@ -112,7 +113,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 59
+    unit: 70
     integration: 0
     e2e: 44
   techDebt:

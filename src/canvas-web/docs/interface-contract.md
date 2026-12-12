@@ -75,6 +75,11 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 - **Leave voice** closes every peer connection, stops the microphone, and sets `voice` to `null`.
 - A refused microphone shows "Microphone blocked". The page stays out of voice and keeps **Join voice**.
 - If a peer leaves voice or the board, canvas-web closes its connection to that peer.
+- A leave during the microphone wait stops the new tracks when they arrive. Voice stays off.
+- A link whose state turns `failed` closes, and the offerer builds a fresh one with a new offer (ADR-0032). A fresh offer on an answered link replaces that link.
+- A failed offer step closes its link, so a later sync rebuilds it. No voice step leaves an unhandled rejection.
+- Outbound signals pass a token bucket in `src/signal-pacer.ts`. It sends up to 10 at once and refills 40 a second, so any 1000 ms window holds at most 50. A leave clears the queue.
+- On a `pageshow` with `persisted`, a null local presence becomes `{ cursor: null, voice: null }`. A page in voice then rebuilds every link and publishes its voice state.
 
 ## Positional audio
 
