@@ -1,6 +1,7 @@
 import pino from "pino";
 import { z } from "zod";
 import { createSyncServer } from "./server.ts";
+import { MIN_SECRET_LENGTH } from "./agent-tokens.ts";
 import { oidcJwksUrl, type AuthSettings } from "./auth.ts";
 import { openBoardStore, type BoardStore } from "./storage.ts";
 
@@ -18,6 +19,8 @@ const env = z
     OIDC_AUDIENCE: z.string().min(1).default("sync-server"),
     OIDC_JWKS_URL: z.url().optional(),
     AUTH_DISABLED: z.enum(["true", "false"]).default("false"),
+    // Signs agent tokens (ADR-0022). Unset turns agent tokens off.
+    AGENT_TOKEN_SECRET: z.string().min(MIN_SECRET_LENGTH).max(512).optional(),
   })
   .parse(process.env);
 const logger = pino();
@@ -80,7 +83,9 @@ try {
     auth,
     ...(allowedOrigins ? { allowedOrigins } : {}),
     ...(store ? { store } : {}),
+    agentTokenSecret: env.AGENT_TOKEN_SECRET,
   });
+  logger.info({ agentTokens: env.AGENT_TOKEN_SECRET ? "on" : "off" }, "agent tokens");
   await server.listen();
   logger.info({ port: server.port }, "listening");
 } catch (err) {

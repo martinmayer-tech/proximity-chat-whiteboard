@@ -7,6 +7,8 @@ import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
 import { createSignalRelay } from "./signals.ts";
 import type { BoardStore } from "./storage.ts";
+import { handleTokenRoute } from "./token-routes.ts";
+import { createMemoryTokenStore } from "./token-store.ts";
 
 const BOARD_NAME_PATTERN = /^board:[a-z0-9-]{1,64}$/;
 const LOG_NAME_LIMIT = 70;
@@ -25,6 +27,8 @@ export interface SyncServerOptions {
   store?: BoardStore;
   /** Largest encoded board state in bytes. Defaults to MAX_BOARD_BYTES. Tests set a small cap. */
   maxBoardBytes?: number;
+  /** Signs and checks agent tokens (ADR-0022). Without it, agent tokens are off. */
+  agentTokenSecret?: string | undefined;
 }
 
 const DEFAULT_ALLOWED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"];
@@ -53,6 +57,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const stampPresence = createPresenceStamp(warnOnce);
   const relaySignal = createSignalRelay(warnOnce);
   const allowsSize = createSizeCap(options.maxBoardBytes ?? MAX_BOARD_BYTES);
+  // Without PostgreSQL, token records live in memory, so a restart voids every agent token.
+  const agentTokens = store?.agentTokens ?? createMemoryTokenStore();
   const hocuspocus = new Server({
     port: options.port,
     address: options.host ?? "127.0.0.1",
@@ -76,6 +82,15 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         // Hocuspocus treats a falsy rejection as "response sent".
         throw undefined;
       }
+      const handled = await handleTokenRoute(request, response, {
+        secret: options.agentTokenSecret,
+        store: agentTokens,
+        checkPerson: checkToken,
+        allowedOrigins,
+        logger,
+        onRevoke: () => undefined,
+      });
+      if (handled) throw undefined;
     },
     async onAuthenticate({ documentName, requestHeaders, token }): Promise<{ user: ConnectionUser }> {
       const origin = requestHeaders.get("origin");
