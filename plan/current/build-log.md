@@ -93,6 +93,23 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T01:26:02Z` |
+| End | `2026-12-12T01:27:27Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `85` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Clean-clone suite: exit 0, 133 passed, 4 skipped. baseline-failures check exit 0. Archetype gates: none installed. (2026-12-12T01:27:22Z)
+- Complete: P3 (2026-12-12T01:27:27Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T01:27:27Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
@@ -102,4 +119,3 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
-- Clean-clone suite: exit 0, 133 passed, 4 skipped. baseline-failures check exit 0. Archetype gates: none installed. (2026-12-12T01:27:22Z)
