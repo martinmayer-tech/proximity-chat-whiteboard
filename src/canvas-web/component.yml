@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000027-note-deletion"
-version: "0.13.0"
+feature: "0000028-failure-messages"
+version: "0.14.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -12,13 +12,14 @@ systemContext: "The browser app that people use. It replicates each board from s
 responsibilities:
   - "Render the board with pan and zoom"
   - "Add, edit, move, and delete notes"
-  - "Show the connection state"
+  - "Show the connection state and the cause of a refusal"
   - "Sign people in and out through Keycloak"
   - "Send the local cursor and draw named remote cursors"
   - "Join, mute, and leave voice over a WebRTC mesh"
   - "Play each remote voice from its cursor, relative to the own cursor"
   - "Link and play only voices within the hearing radius"
   - "Send a Content-Security-Policy with the built page"
+  - "Say when the board can't start or loses its drawing surface"
 
 exceptions:
     - "Own board data"
@@ -88,7 +89,7 @@ scope:
   inScope:
   - "Render the board with pan and zoom"
   - "Add, edit, move, and delete notes"
-  - "Show the connection state"
+  - "Show the connection state and the cause of a refusal"
   - "Keep an offline copy of each board in IndexedDB"
   - "Sign people in and out through Keycloak"
   - "Send the local cursor and draw named remote cursors"
@@ -111,9 +112,9 @@ risk:
 
 quality:
   testCoverage:
-    unit: 48
+    unit: 54
     integration: 0
-    e2e: 34
+    e2e: 39
   techDebt:
     - "Bundle is about 620 kB because PixiJS is not code-split"
     - "Board view has no unit tests and relies on the Playwright suite"
@@ -131,6 +132,8 @@ quality:
     - "The join click makes one HRTF panner at once, so the browser loads its HRTF data before the first voice"
     - "A listener with no cursor republishes its view centre only on the next awareness change"
     - "Every e2e spec imports test from e2e/boards.ts, which closes each test's browser contexts under the 16 WebGL context limit"
+    - "A refusal banner stays until the page reloads (ADR-0020)"
+    - "Without WebGL, PixiJS draws the board on a 2D canvas"
 
 pipeline:
   templateVersion: "1.0.0"

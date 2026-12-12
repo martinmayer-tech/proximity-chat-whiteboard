@@ -12,6 +12,11 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - The bundle is about 620 kB, because PixiJS is not code-split. The main chunk measures 621,237 bytes.
 - canvas-web owns one IndexedDB database per board name. `data-contract.md` describes it. Nothing clears an old copy.
 - With the sync socket down, the page still shows the offline copy and the connection banner.
+- A refusal banner stays until the page reloads or the board changes. The provider opens no new connection for a refused document on the open socket (ADR-0020).
+- The banner never shows the server's reason text. `notices.ts` maps each known reason to a fixed sentence.
+- The e2e refusal test opens the dev server at `localhost`. The e2e sync server allows only the `127.0.0.1` origins, so it refuses that page.
+- Without WebGL, PixiJS falls back to its 2D canvas renderer, and the board still works. Only a page with no canvas context at all shows the start message.
+- The context loss test keeps the `WEBGL_lose_context` extension on `window`, because a lost context returns no extensions.
 - Vite bakes the OIDC settings into the build. The Compose image targets `http://localhost:8080`, so open the page from the same machine.
 - The sign-in suite runs from its own config, `playwright.auth.config.ts`, on ports 1235 and 5174. It needs a running Keycloak and `KEYCLOAK_ADMIN_PASSWORD`.
 - Remote cursors render as DOM elements in the overlay, not in PixiJS. The label sets each name as text content, so the browser never parses it as HTML.

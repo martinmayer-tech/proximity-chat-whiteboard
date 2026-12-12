@@ -33,6 +33,8 @@ canvas-web carries a medium risk level. The rows come from `plan/_archive/000000
 | P24-R-001 | A link flaps when two peers swap rank at the edge of a nearest set | medium | low | Ties fall to the client id. The range gap still applies | open |
 | P26-R-001 | A missing source in the policy blocks part of the page | medium | high | The e2e tests of the built page fail on any violation | open |
 | P26-R-002 | A new test hook lands outside the dev guard | low | medium | The bundle test checks both hook names | open |
+| P28-R-001 | A refusal banner stays after its cause goes away | medium | low | The text asks for a reload, which retries | open |
+| P28-R-002 | A slow but healthy board start passes 10 seconds | low | low | A late start hides the message and shows the board | open |
 | P7-R-006 | Awareness reaches one end late, so an offer goes unanswered | medium | low | The next move retries. NFR-001 allows 3 s | open |
 
 Assumption A-001 also applies. Headless Chromium renders WebGL through SwiftShader. If it does not, the end-to-end tests need the PixiJS canvas fallback.

@@ -108,8 +108,9 @@ At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIce
 | `note-editor` | Textarea over a note | A note is in edit mode |
 | `note-selection` | Outline around the selected note | A note is selected and not in edit mode |
 | `note-delete` | **Delete note** button on the outline | A note is selected and not in edit mode |
-| `empty-hint` | Text "Double-click to add a note" | The board has no notes |
-| `connection-banner` | Text "Disconnected, retrying" | The provider is not connected |
+| `empty-hint` | Text "Double-click to add a note" | The board has no notes and draws |
+| `connection-banner` | Alert with `data-kind` `refused` and the refusal sentence, or `offline` and "Disconnected, retrying" | The server refused the board, or the provider is not connected |
+| `board-error` | Alert that says the board can't start or its drawing surface stopped | The board start failed or took over 10 seconds, or the WebGL context is lost |
 | `sign-in` | **Sign in** button | Sign-in is on and the person has no session |
 | `user-name` | The signed-in person's name | The person has a session |
 | `sign-out` | **Sign out** button | The person has a session |
