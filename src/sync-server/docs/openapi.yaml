@@ -1,0 +1,124 @@
+openapi: 3.1.0
+info:
+  title: sync-server agent tokens
+  version: 0.12.0
+  description: >-
+    People issue, list, and revoke scoped agent tokens (ADR-0022).
+    Every route needs a Keycloak access token as a bearer token. An agent token can't call these routes.
+servers:
+  - url: http://127.0.0.1:1234
+paths:
+  /api/v1/agent-tokens:
+    get:
+      summary: List the caller's agent token records
+      operationId: listAgentTokens
+      security: [{ personToken: [] }]
+      responses:
+        "200":
+          description: The caller's records, newest first. No record holds a token.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tokens]
+                properties:
+                  tokens:
+                    type: array
+                    items: { $ref: "#/components/schemas/AgentTokenRecord" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Issue an agent token for the caller
+      operationId: issueAgentToken
+      security: [{ personToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentTokenRequest" }
+      responses:
+        "201":
+          description: The new record and its token. The server shows the token only here.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/AgentTokenRecord"
+                  - type: object
+                    required: [token]
+                    properties:
+                      token: { type: string, description: An HS256 JWT. }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/agent-tokens/{id}:
+    delete:
+      summary: Revoke one of the caller's agent tokens and close its connections
+      operationId: revokeAgentToken
+      security: [{ personToken: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Revoked. }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    personToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Error:
+      description: >-
+        An error code. 400 invalid-request, 401 unauthorised, 403 origin-not-allowed, 404 not-found,
+        405 method-not-allowed, 409 too-many-tokens, 413 body-too-large, 415 unsupported-media-type,
+        503 agent-tokens-off.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }
+  schemas:
+    AgentTokenRequest:
+      type: object
+      additionalProperties: false
+      required: [name, boards, access]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 64 }
+        boards:
+          type: array
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+          items: { type: string, pattern: "^[a-z0-9-]{1,64}$" }
+        access: { type: string, enum: [read, write] }
+        expiresInDays: { type: integer, minimum: 1, maximum: 90, default: 30 }
+    AgentTokenRecord:
+      type: object
+      required: [id, name, boards, access, createdAt, expiresAt, revokedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        boards:
+          type: array
+          items: { type: string }
+        access: { type: string, enum: [read, write] }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        revokedAt: { type: [string, "null"], format: date-time }

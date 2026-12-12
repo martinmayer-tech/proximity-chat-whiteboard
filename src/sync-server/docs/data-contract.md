@@ -2,14 +2,14 @@
 title: "Data Contract: sync-server"
 summary: "Defines the precise schema and relationships of data owned by this component."
 status: "active"
-version: "0.2.0"
+version: "0.3.0"
 ---
 # Data Contract - sync-server
 
 **Component:** sync-server
 **Feature:** 0000002-board-persistence
 **Owner:** sync-server
-**Schema Version:** 0.2.0
+**Schema Version:** 0.3.0
 
 > This is the authoritative schema definition for this component's data. `board-model` defines the shape in code.
 
@@ -53,6 +53,25 @@ Each board is one Yjs document. PostgreSQL stores its encoded state in `board_do
 **Relationships:**
 - None.
 
+### Table `agent_tokens`
+
+One record per agent token (ADR-0022). The table never holds a token.
+
+| Column | Type | Nullable | Default | Constraints |
+|--------|------|----------|---------|------------|
+| id | uuid | no | none | primary key, the token's `jti` |
+| owner_id | text | no | none | the Keycloak subject of the person who issued it |
+| name | text | no | none | 1 to 64 printable characters |
+| boards | text[] | no | none | 1 to 20 unique ids matching `^[a-z0-9-]{1,64}$` |
+| access | text | no | none | `read` or `write` |
+| created_at | timestamptz | no | `now()` | none |
+| expires_at | timestamptz | no | none | at most 90 days after `created_at` |
+| revoked_at | timestamptz | yes | none | set once by a revoke |
+
+**Indexes:**
+- Primary key on `id`.
+- `agent_tokens_owner_id` on `owner_id`.
+
 ## Invariants
 
 - Only `board-model` functions write the `notes` root.
@@ -61,6 +80,7 @@ Each board is one Yjs document. PostgreSQL stores its encoded state in `board_do
 - A note id is unique. `createNote` refuses an id that exists.
 - Only `sync-server` writes `board_documents`, through the Hocuspocus database extension.
 - A store replaces the whole state of one board. It waits at most 10 s after an edit.
+- Only the token routes write `agent_tokens`. A revoke sets `revoked_at` once and never clears it.
 
 ## Migration History
 
@@ -68,3 +88,4 @@ Each board is one Yjs document. PostgreSQL stores its encoded state in `board_do
 |----|---------|------------|--------|------------|
 | M-001 | 0.1.0 | Initial `notes` root | applied | no |
 | M-002 | 0.2.0 | Create `board_documents` and `schema_migrations` (migration `0001`) | applied | no |
+| M-003 | 0.3.0 | Create `agent_tokens` (migration `0002`) | applied | no |

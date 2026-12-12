@@ -28,6 +28,8 @@ A store runs 2 s after the last edit and at most 10 s after the first unstored e
 
 `AUTH_DISABLED=true` wins over `OIDC_ISSUER`. That one variable opens the stack to clients with no token, so the server logs a warning at start.
 
+Compose passes `AGENT_TOKEN_SECRET` from the host, and an empty value turns agent tokens off. With `AUTH_DISABLED=true`, any client can issue agent tokens as `anonymous`. Each agent token still opens only its own boards.
+
 ## One awareness client per connection
 
 Each connection binds the first awareness client id it sends. A client that sends states for a second id loses those states, and the log says `other-client`.

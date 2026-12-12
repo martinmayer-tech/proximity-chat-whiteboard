@@ -11,7 +11,7 @@ The system is an infinite whiteboard in the browser. People on one board name sh
 | Component | Type | Purpose | Status |
 |-----------|------|---------|--------|
 | `board-model` | component-pack | Defines the `notes` Yjs root, the presence schema, the voice signal schema, and the user colour rule | active |
-| `sync-server` | microservice | Hosts each board document over a Hocuspocus WebSocket, checks access tokens, stamps presence, relays voice signals, and stores boards in PostgreSQL | active |
+| `sync-server` | microservice | Hosts each board over a Hocuspocus WebSocket, checks access tokens, issues agent tokens (ADR-0022), stamps presence, relays voice signals, and stores boards | active |
 | `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws remote cursors, and keeps an offline copy. Runs the voice mesh with each voice at its cursor, linking at most 8 voices within the hearing radius. Redraws only the notes an update changes (ADR-0014). Splits its bundle into library chunks (ADR-0021) | active |
 
 ## Communication patterns
@@ -35,7 +35,7 @@ flowchart LR
 | Data Store | Owner | Consumers |
 |------------|-------|-----------|
 | Board Yjs documents, in memory while open | `sync-server` | `canvas-web` holds a replica and writes through `board-model` |
-| PostgreSQL tables `board_documents` and `schema_migrations` | `sync-server` | none |
+| PostgreSQL tables `board_documents`, `agent_tokens`, and `schema_migrations` | `sync-server` | none |
 | IndexedDB offline copy per board name | `canvas-web` | none, browser-local |
 | Awareness state of each board, in memory only (ADR-0008) | `sync-server` | `canvas-web` sends its own cursor and voice state, draws the others, places each voice at its voice position, and links only voices in range |
 | User accounts in realm `whiteboard` | Keycloak, external | `canvas-web` signs in, `sync-server` reads token claims |

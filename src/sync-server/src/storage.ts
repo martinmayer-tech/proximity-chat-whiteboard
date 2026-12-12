@@ -2,17 +2,83 @@ import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import type { Logger } from "pino";
+import type { AgentAccess, AgentTokenRecord } from "./agent-tokens.ts";
+import type { AgentTokenStore } from "./token-store.ts";
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../migrations/", import.meta.url));
 const MIGRATION_FILE = /^(\d{4})-[a-z0-9-]+\.sql$/;
 // Any fixed key works. It must stay the same across releases.
 const MIGRATION_LOCK_KEY = 7_340_021;
 
-/** The PostgreSQL store for board state. `sync-server` owns both tables. */
+/** The PostgreSQL store for board state and agent token records. `sync-server` owns every table. */
 export interface BoardStore {
   fetch(name: string): Promise<Uint8Array | null>;
   store(name: string, state: Uint8Array): Promise<void>;
+  agentTokens: AgentTokenStore;
   close(): Promise<void>;
+}
+
+interface TokenRow {
+  id: string;
+  owner_id: string;
+  name: string;
+  boards: string[];
+  access: AgentAccess;
+  created_at: Date;
+  expires_at: Date;
+  revoked_at: Date | null;
+}
+
+const TOKEN_COLUMNS = "id, owner_id, name, boards, access, created_at, expires_at, revoked_at";
+
+function tokenRecord(row: TokenRow): AgentTokenRecord {
+  return {
+    id: row.id,
+    ownerId: row.owner_id,
+    name: row.name,
+    boards: row.boards,
+    access: row.access,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+    revokedAt: row.revoked_at,
+  };
+}
+
+function postgresTokenStore(pool: pg.Pool): AgentTokenStore {
+  return {
+    async create(record) {
+      await pool.query(
+        `INSERT INTO agent_tokens (${TOKEN_COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [record.id, record.ownerId, record.name, record.boards, record.access, record.createdAt, record.expiresAt, record.revokedAt],
+      );
+    },
+    async list(ownerId) {
+      const result = await pool.query<TokenRow>(
+        `SELECT ${TOKEN_COLUMNS} FROM agent_tokens WHERE owner_id = $1 ORDER BY created_at DESC`,
+        [ownerId],
+      );
+      return result.rows.map(tokenRecord);
+    },
+    async get(id) {
+      const result = await pool.query<TokenRow>(`SELECT ${TOKEN_COLUMNS} FROM agent_tokens WHERE id = $1`, [id]);
+      const row = result.rows[0];
+      return row ? tokenRecord(row) : null;
+    },
+    async revoke(ownerId, id, now = new Date()) {
+      const result = await pool.query(
+        "UPDATE agent_tokens SET revoked_at = $3 WHERE id = $1 AND owner_id = $2 AND revoked_at IS NULL",
+        [id, ownerId, now],
+      );
+      return result.rowCount === 1;
+    },
+    async countLive(ownerId, now = new Date()) {
+      const result = await pool.query<{ count: string }>(
+        "SELECT count(*) FROM agent_tokens WHERE owner_id = $1 AND revoked_at IS NULL AND expires_at > $2",
+        [ownerId, now],
+      );
+      return Number(result.rows[0]?.count ?? 0);
+    },
+  };
 }
 
 async function migrate(pool: pg.Pool, logger: Logger): Promise<void> {
@@ -68,6 +134,7 @@ export async function openBoardStore(connectionString: string, logger: Logger): 
         [name, Buffer.from(state)],
       );
     },
+    agentTokens: postgresTokenStore(pool),
     async close() {
       await pool.end();
     },

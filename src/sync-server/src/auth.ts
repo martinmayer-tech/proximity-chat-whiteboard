@@ -4,6 +4,8 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 export interface ConnectionUser {
   userId: string;
   name: string;
+  /** Set for an agent connection, so a revoke can find it (ADR-0022). */
+  agentTokenId?: string;
 }
 
 export interface OidcSettings {

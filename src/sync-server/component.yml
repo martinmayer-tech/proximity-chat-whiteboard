@@ -1,12 +1,12 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000025-board-size-cap"
-version: "0.11.0"
+feature: "0000030-agent-tokens"
+version: "0.12.0"
 status: "active"
 type: "microservice"
 domain: "board"
-summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket, stamps presence, relays voice signals, and stores boards in PostgreSQL."
+summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket, issues scoped agent tokens, stamps presence, relays voice signals, and stores boards in PostgreSQL."
 systemContext: "The single server that every browser connects to. It owns each board document."
 
 responsibilities:
@@ -16,6 +16,7 @@ responsibilities:
   - "Serve a health endpoint and JSON logs"
   - "Store each board in PostgreSQL and apply its migrations"
   - "Check the access token of each connection"
+  - "Issue, list, and revoke scoped agent tokens, and check them on each connection"
   - "Stamp each awareness state with the connection user and drop bad states"
   - "Relay voice signals between voice peers on one board"
   - "Cap the awareness and signal rate of each connection"
@@ -45,7 +46,7 @@ stack:
   ci: "github-actions"
 
 contract:
-  apiSpec: "none"
+  apiSpec: "src/sync-server/docs/openapi.yaml"
   inputs:
     - name: "ws://host:1234"
       type: "websocket"
@@ -56,6 +57,12 @@ contract:
     - name: "stateless signal"
       type: "websocket"
       description: "Voice signals routed to one voice peer and stamped with from, at most 60 per second (ADR-0009)"
+    - name: "/api/v1/agent-tokens"
+      type: "http"
+      description: "Issue, list, and revoke agent tokens with a Keycloak bearer token (ADR-0022)"
+    - name: "AGENT_TOKEN_SECRET"
+      type: "env"
+      description: "Signs agent tokens, 32 to 512 characters. Unset turns agent tokens off"
     - name: "DATABASE_URL"
       type: "env"
       description: "PostgreSQL connection string. Unset means memory mode"
@@ -77,7 +84,8 @@ data:
   tables:
     - "board_documents"
     - "schema_migrations"
-  schemaVersion: "0.2.0"
+    - "agent_tokens"
+  schemaVersion: "0.3.0"
   migrationPath: "src/sync-server/docs/migrations/"
 
 scope:
@@ -90,11 +98,12 @@ scope:
   - "Stamp each awareness state with the connection user and drop bad states"
   - "Relay voice signals between voice peers on one board"
   - "Cap the awareness and signal rate of each connection"
+  - "Issue, list, and revoke scoped agent tokens"
   outOfScope:
     - "Note deletion"
     - "Audio relay, STUN, and TURN"
     - "Storing presence or signals"
-    - "Roles, board permissions, and agent tokens"
+    - "Roles, board permissions, and board routes for agents"
     - "Backups and document history"
   deferred:
     - "A document size cap (S-005 of 0000001)"
@@ -106,7 +115,7 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 35
+    integration: 54
     e2e: 0
   techDebt: []
   quirks:
@@ -117,6 +126,8 @@ quality:
     - "No OIDC_ISSUER and no AUTH_DISABLED=true stops startup."
     - "Hocuspocus checks the token once per connection. An open socket outlives token expiry."
     - "AUTH_DISABLED=true wins over OIDC_ISSUER."
+    - "An HS256 token goes to the agent check and any other token to the Keycloak check (ADR-0022)."
+    - "Without DATABASE_URL, agent token records live in memory, so a restart voids every agent token."
     - "Each connection binds the first awareness client id it sends. States for other ids get dropped."
     - "A connection with no bound awareness client id cannot send signals."
     - "Rate caps count fixed one-second windows, so a burst across a window edge passes up to twice the cap."
@@ -128,7 +139,7 @@ pipeline:
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-11T03:45:00Z"
+  updatedAt: "2026-12-12T02:58:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"
