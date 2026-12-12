@@ -3,6 +3,8 @@ import type { AgentTokenRecord } from "./agent-tokens.ts";
 /** Keeps one record per agent token (ADR-0022). `sync-server` owns the records. */
 export interface AgentTokenStore {
   create(record: AgentTokenRecord): Promise<void>;
+  /** Creates the record only while its owner holds fewer than `max` live records, in one step. */
+  createUnderCap(record: AgentTokenRecord, max: number): Promise<boolean>;
   /** The owner's records, newest first. */
   list(ownerId: string): Promise<AgentTokenRecord[]>;
   get(id: string): Promise<AgentTokenRecord | null>;
@@ -16,9 +18,17 @@ export interface AgentTokenStore {
 export function createMemoryTokenStore(): AgentTokenStore {
   const records = new Map<string, AgentTokenRecord>();
   const copy = (record: AgentTokenRecord): AgentTokenRecord => ({ ...record, boards: [...record.boards] });
+  const liveCount = (ownerId: string, now: Date): number =>
+    [...records.values()].filter((record) => record.ownerId === ownerId && !record.revokedAt && record.expiresAt > now).length;
   return {
     async create(record) {
       records.set(record.id, copy(record));
+    },
+    async createUnderCap(record, max) {
+      // No await between the count and the write, so parallel calls can't both pass.
+      if (liveCount(record.ownerId, record.createdAt) >= max) return false;
+      records.set(record.id, copy(record));
+      return true;
     },
     async list(ownerId) {
       return [...records.values()]
@@ -37,9 +47,7 @@ export function createMemoryTokenStore(): AgentTokenStore {
       return true;
     },
     async countLive(ownerId, now = new Date()) {
-      return [...records.values()].filter(
-        (record) => record.ownerId === ownerId && !record.revokedAt && record.expiresAt > now,
-      ).length;
+      return liveCount(ownerId, now);
     },
   };
 }

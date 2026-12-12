@@ -52,6 +52,33 @@ function postgresTokenStore(pool: pg.Pool): AgentTokenStore {
         [record.id, record.ownerId, record.name, record.boards, record.access, record.createdAt, record.expiresAt, record.revokedAt],
       );
     },
+    async createUnderCap(record, max) {
+      // The owner lock lasts until the transaction ends, so parallel issues count one at a time.
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [record.ownerId]);
+        const live = await client.query<{ count: string }>(
+          "SELECT count(*) FROM agent_tokens WHERE owner_id = $1 AND revoked_at IS NULL AND expires_at > $2",
+          [record.ownerId, record.createdAt],
+        );
+        if (Number(live.rows[0]?.count ?? 0) >= max) {
+          await client.query("ROLLBACK");
+          return false;
+        }
+        await client.query(
+          `INSERT INTO agent_tokens (${TOKEN_COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [record.id, record.ownerId, record.name, record.boards, record.access, record.createdAt, record.expiresAt, record.revokedAt],
+        );
+        await client.query("COMMIT");
+        return true;
+      } catch (err) {
+        await client.query("ROLLBACK").catch(() => undefined);
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
     async list(ownerId) {
       const result = await pool.query<TokenRow>(
         `SELECT ${TOKEN_COLUMNS} FROM agent_tokens WHERE owner_id = $1 ORDER BY created_at DESC`,

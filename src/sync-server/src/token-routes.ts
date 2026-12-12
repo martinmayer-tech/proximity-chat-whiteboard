@@ -64,9 +64,8 @@ export async function handleTokenRoute(
     } else if (path === BASE_PATH && request.method === "POST") {
       const parsed = tokenRequest.safeParse(await readJson(request, MAX_BODY_BYTES));
       if (!parsed.success) throw new RouteError(400, "invalid-request");
-      if ((await options.store.countLive(person.userId)) >= MAX_LIVE_TOKENS) throw new RouteError(409, "too-many-tokens");
       const record = newTokenRecord(person.userId, parsed.data);
-      await options.store.create(record);
+      if (!(await options.store.createUnderCap(record, MAX_LIVE_TOKENS))) throw new RouteError(409, "too-many-tokens");
       options.logger.info({ userId: person.userId, tokenId: record.id }, "agent token issued");
       send(response, 201, { ...view(record), token: await signAgentToken(options.secret, record) });
     } else if (path.startsWith(`${BASE_PATH}/`) && request.method === "DELETE") {
