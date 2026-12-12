@@ -171,6 +171,8 @@ export class VoiceMesh {
   private linkCap = MAX_VOICE_LINKS;
   /** The position this page last published in its voice state, while its cursor is null. */
   private publishedPosition: BoardPoint | null = null;
+  /** Counts join attempts. A leave ends the current one, so a late microphone stops at once. */
+  private joinAttempt = 0;
 
   /** The world point under the view centre. The page sets it, and the listener stands there before any own cursor. */
   viewCentre: () => BoardPoint = () => ({ x: 0, y: 0 });
@@ -195,12 +197,19 @@ export class VoiceMesh {
   async join(): Promise<void> {
     if (this.status === "on" || this.status === "joining") return;
     this.setStatus("joining");
+    const attempt = ++this.joinAttempt;
+    let stream: MediaStream;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch {
-      this.setStatus("blocked");
+      if (attempt === this.joinAttempt) this.setStatus("blocked");
       return;
     }
+    if (attempt !== this.joinAttempt) {
+      for (const track of stream.getTracks()) track.stop();
+      return;
+    }
+    this.stream = stream;
     this.muted = false;
     this.graph = makeGraph();
     this.provider.on("stateless", this.onStateless);
@@ -220,6 +229,7 @@ export class VoiceMesh {
   }
 
   leave(): void {
+    this.joinAttempt++;
     if (this.status === "off" || this.status === "blocked") {
       this.setStatus("off");
       return;
