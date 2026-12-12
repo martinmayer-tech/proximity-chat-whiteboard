@@ -452,7 +452,14 @@ export class VoiceMesh {
       void audio.play().catch(() => undefined);
     };
     connection.onicecandidate = (event) => this.send(clientId, { candidate: event.candidate ? (event.candidate.toJSON() as SignalCandidate) : null });
-    connection.onconnectionstatechange = () => this.notify();
+    connection.onconnectionstatechange = () => {
+      // A failed link closes, and the sync builds a fresh one (ADR-0032).
+      if (connection.connectionState === "failed" && this.links.get(clientId) === link) {
+        this.closeLink(clientId);
+        this.syncPeers();
+      }
+      this.notify();
+    };
     this.links.set(clientId, link);
     return link;
   }
@@ -471,10 +478,16 @@ export class VoiceMesh {
     link.audio.remove();
   }
 
+  /** Sends an offer. A failed step closes the link if it is still current, so a later sync rebuilds it. */
   private async sendOffer(clientId: number, link: PeerLink): Promise<void> {
-    const offer = await link.connection.createOffer();
-    await link.connection.setLocalDescription(offer);
-    this.send(clientId, { description: { type: "offer", sdp: offer.sdp ?? "" } });
+    try {
+      const offer = await link.connection.createOffer();
+      await link.connection.setLocalDescription(offer);
+      if (this.links.get(clientId) !== link) return;
+      this.send(clientId, { description: { type: "offer", sdp: offer.sdp ?? "" } });
+    } catch {
+      if (this.links.get(clientId) === link) this.closeLink(clientId);
+    }
   }
 
   private async onSignal(payload: string): Promise<void> {
@@ -483,6 +496,9 @@ export class VoiceMesh {
     if (!signal || this.status !== "on" || own === undefined) return;
     // An answerer takes an offer only from a peer within the close radius and the cap (ADR-0011, ADR-0015).
     const inRange = () => this.wantedPeers(own, signal.from).has(signal.from);
+    // A fresh offer on an answered link means the peer rebuilt it, so this side starts afresh too (ADR-0032).
+    const offer = "description" in signal.data && signal.data.description.type === "offer";
+    if (offer && !isOfferer(own, signal.from) && this.links.get(signal.from)?.connection.remoteDescription) this.closeLink(signal.from);
     const link = this.links.get(signal.from) ?? (isOfferer(own, signal.from) || !inRange() ? undefined : this.openLink(signal.from));
     if (!link) return;
     const { connection } = link;
@@ -502,7 +518,7 @@ export class VoiceMesh {
         else link.pendingCandidates.push(signal.data.candidate);
       }
     } catch {
-      // A failed step leaves this link unconnected. Leaving and joining voice again retries it.
+      // A failed step leaves this link unconnected. Its failed state or a fresh offer rebuilds it (ADR-0032).
     }
   }
 }
