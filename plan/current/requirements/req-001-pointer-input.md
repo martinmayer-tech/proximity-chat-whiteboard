@@ -22,8 +22,8 @@ As a maintainer, I want the board view's logic in tested pure functions, so that
 ## Acceptance Criteria
 - [ ] AC-1: Hit test
   - Given two overlapping notes, a point inside both, and a point outside every note
-  - When \`noteAt\` runs on each point
-  - Then it returns the later note for the first point and \`undefined\` for the second
+  - When `noteAt` runs on each point
+  - Then it returns the later note for the first point and `undefined` for the second
 - [ ] AC-2: Note drag
   - Given a camera at zoom 2 and a pointer down inside a note
   - When the pointer moves 20 screen pixels right
