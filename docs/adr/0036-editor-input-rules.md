@@ -1,7 +1,7 @@
 ---
 title: "ADR 0036: Editor input rules"
 summary: "Only the unauthorised refusal signs the person out, editor keys wait for a composition to end, and a closed editor gives focus back to the canvas."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.28.0"
 ---
