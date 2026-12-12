@@ -9,11 +9,14 @@ flowchart TD
     W -.->|OIDC at run time| K[Keycloak 26.4]
     S -.->|JWKS at run time| K
     W -.->|WebRTC audio at run time| W
+    A[Agent] -.->|HTTP and WebSocket under /api/v1| S
 ```
 
 - `board-model` depends on no other component.
 - `sync-server` imports `board-model` presence functions to stamp each awareness state. It imports `parseSignal` to check each voice signal. It connects to PostgreSQL 16 at run time.
 - `canvas-web` imports `board-model` for notes, to read presence, and to read relayed voice signals. It connects to `sync-server` at run time. It signs people in at Keycloak.
 - `sync-server` fetches the realm keys from Keycloak at run time.
+- `sync-server` imports `board-model` note functions for the agent routes. It uses `ws` for the agent event stream (ADR-0023).
+- Agents reach `sync-server` over HTTP and WebSocket under `/api/v1`, with an agent token (ADR-0022).
 - In voice, each browser that runs `canvas-web` connects over WebRTC to each other voice peer within the hearing radius (ADR-0011). No media server sits between them.
 - `canvas-web` plays each remote voice through the browser's Web Audio API. It adds no package for it.
