@@ -59,6 +59,6 @@ Nothing deferred.
 ## Acceptance Criteria
 
 1. Batches of scattered deletes never grow a board past its cap.
-2. The batch that would pass the cap closes the connection with 4413 `board-too-large`.
+2. The batch that would pass the cap closes the board with reason `board-too-large`.
 3. A delete that shrinks a full board still applies.
 4. A first sync of 1.5 MiB reaches a board with a 4 MiB cap.

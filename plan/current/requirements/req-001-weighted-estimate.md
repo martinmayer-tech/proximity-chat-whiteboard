@@ -26,7 +26,7 @@ As an operator, I want every board to stay under its cap, whatever updates clien
 - [ ] AC-2: The over-cap batch closes the connection
   - Given a server with a cap of 100000 bytes and a client that sends scattered delete batches
   - When a batch would pass the cap
-  - Then the connection closes with 4413 `board-too-large`, and a fresh client reads at most 100000 bytes
+  - Then the board closes with reason `board-too-large`, and a fresh client reads at most 100000 bytes
 - [ ] AC-3: A shrinking delete still applies
   - Given a board measured above 3/4 of its cap
   - When a client deletes one whole note
