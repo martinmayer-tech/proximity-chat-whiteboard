@@ -26,6 +26,17 @@ A `hashchange` event remounts the board with the new name.
 - The session lives in session storage. oidc-client-ts renews the token in the background.
 - If sync-server refuses the token, the page drops the session and offers sign-in.
 
+## Content-Security-Policy
+
+The build writes the policy into `index.html` as a `<meta http-equiv="Content-Security-Policy">` tag (ADR-0017). `contentSecurityPolicy` in `csp.ts` builds it from `VITE_SYNC_URL` and `VITE_OIDC_AUTHORITY`.
+
+- `default-src`, `script-src`, and `style-src` allow `'self'` only. No source allows eval or inline script.
+- `connect-src` allows `'self'`, the sync URL origin, and the authority origin. With no sync URL, it allows `ws://*:1234` and `wss://*:1234`.
+- `frame-src` and `form-action` allow the authority origin. With no authority, `frame-src` is `'none'`.
+- `img-src` adds `data:` and `blob:`, and `worker-src` adds `blob:`, for PixiJS.
+- `object-src` is `'none'`, and `base-uri` is `'self'`.
+- nginx sends `Content-Security-Policy: frame-ancestors 'none'` on every response, because a meta tag can't carry that directive.
+
 ## Outputs
 
 canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a Yjs document with sync-server and sends the access token.
@@ -107,6 +118,8 @@ At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIce
 | `voice-error` | Text "Microphone blocked" | The browser refused the microphone |
 
 ## Test hooks
+
+The hooks exist on the Vite dev server only. A production build drops them (ADR-0018).
 
 ### `window.__board`
 

@@ -5,7 +5,7 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 # Quirks
 
 - The note editor is a DOM textarea over the note. PixiJS has no text field. Enter without Shift and blur commit the text. Escape cancels the edit.
-- `window.__board` exists in every build. No build flag gates it. Tests depend on it, so production builds expose it too.
+- `window.__board` and `window.__voice` exist on the Vite dev server only. A production build drops them (ADR-0018). The e2e suites run on the dev server, so they keep both.
 - `main.tsx` does not wrap the app in React StrictMode. This avoids a second PixiJS initialisation in development.
 - The bundle is about 620 kB, because PixiJS is not code-split. The main chunk measures 621,237 bytes.
 - canvas-web owns one IndexedDB database per board name. `data-contract.md` describes it. Nothing clears an old copy.
@@ -15,7 +15,10 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - Remote cursors render as DOM elements in the overlay, not in PixiJS. The label sets each name as text content, so the browser never parses it as HTML.
 - Two people can share a cursor colour, because `colourForUser` maps every id onto 12 colours.
 - The "(muted)" label comes from CSS on `data-voice="muted"`. The label text content stays the name.
-- `window.__voice` exists in every build, like `window.__board`.
+- The built page carries its Content-Security-Policy in a meta tag, and the dev server sends none (ADR-0017). Only the e2e tests on `vite preview`, port 4173, check the policy.
+- `main.tsx` imports `pixi.js/unsafe-eval`. Without it, PixiJS builds shader code with eval, the policy blocks it, and the board canvas never appears.
+- Vitest sets `NODE_ENV` to `test`. A Vite build inside a test then keeps `DEV` true, so the bundle test sets `NODE_ENV` to `production` around its build.
+- With no `VITE_SYNC_URL`, the policy allows `ws://*:1234` and `wss://*:1234`, to match the fallback sync URL on any host.
 - Vite bakes `VITE_ICE_SERVERS` into the build. Compose passes an empty value, so voice works only where two browsers can reach each other directly.
 - A failed signalling step leaves that peer connection unconnected. Leaving and joining voice again retries it.
 - Both Playwright configs launch Chromium with a fake microphone and no permission prompt. The voice tests rely on these flags.

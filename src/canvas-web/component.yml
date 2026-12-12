@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000024-voice-peer-cap"
-version: "0.10.0"
+feature: "0000026-production-build-hardening"
+version: "0.12.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -18,6 +18,7 @@ responsibilities:
   - "Join, mute, and leave voice over a WebRTC mesh"
   - "Play each remote voice from its cursor, relative to the own cursor"
   - "Link and play only voices within the hearing radius"
+  - "Send a Content-Security-Policy with the built page"
 
 exceptions:
     - "Own board data"
@@ -94,11 +95,11 @@ scope:
   - "Join, mute, and leave voice over a WebRTC mesh"
   - "Play each remote voice from its cursor, relative to the own cursor"
   - "Link and play only voices within the hearing radius"
+  - "Send a Content-Security-Policy with the built page"
   outOfScope:
     - "Note deletion"
     - "Speaking indicators, input device choice, volume per voice, and room reverb"
-    - "A mesh cap for a crowd in one place (backlog 0000021)"
-    - "A mesh size cap, video, and TURN servers"
+    - "Video and TURN servers"
     - "Avatars, selection highlights, and follow mode"
     - "Password reset, roles, and board permissions"
     - "Offline page load while the web server is down"
@@ -110,21 +111,21 @@ risk:
 
 quality:
   testCoverage:
-    unit: 27
+    unit: 45
     integration: 0
-    e2e: 25
+    e2e: 30
   techDebt:
     - "Bundle is about 620 kB because PixiJS is not code-split"
     - "Board view has no unit tests and relies on the Playwright suite"
     - "drawNote rebuilds every note on each doc update"
   quirks:
     - "Note editor is a DOM textarea over the note because PixiJS has no text field"
-    - "window.__board exists in every build"
+    - "window.__board and window.__voice exist on the dev server only (ADR-0018)"
+    - "The built page carries its policy in a meta tag, and the dev server sends none (ADR-0017)"
     - "No React StrictMode, to avoid a double Pixi init"
     - "The offline copy keeps each opened board in IndexedDB with no expiry"
     - "OIDC settings come from the build. An image built with no authority skips sign-in"
     - "Remote cursors are DOM elements in the overlay, not PixiJS sprites"
-    - "window.__voice exists in every build"
     - "ICE servers come from the build. An image built with none uses host candidates only"
     - "Each remote audio element stays attached but muted, because Chromium plays a remote stream through Web Audio only then"
     - "The join click makes one HRTF panner at once, so the browser loads its HRTF data before the first voice"
