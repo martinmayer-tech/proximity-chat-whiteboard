@@ -12,7 +12,7 @@ The system is an infinite whiteboard in the browser. People on one board name sh
 |-----------|------|---------|--------|
 | `board-model` | component-pack | Defines the `notes` Yjs root, the presence schema, the voice signal schema, and the user colour rule | active |
 | `sync-server` | microservice | Hosts each board document over a Hocuspocus WebSocket, checks access tokens, stamps presence, relays voice signals, and stores boards in PostgreSQL | active |
-| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws remote cursors, and keeps an offline copy. Runs the voice mesh with each voice at its cursor, linking at most 8 voices within the hearing radius. Redraws only the notes an update changes (ADR-0014) | active |
+| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws remote cursors, and keeps an offline copy. Runs the voice mesh with each voice at its cursor, linking at most 8 voices within the hearing radius. Redraws only the notes an update changes (ADR-0014). Splits its bundle into library chunks (ADR-0021) | active |
 
 ## Communication patterns
 

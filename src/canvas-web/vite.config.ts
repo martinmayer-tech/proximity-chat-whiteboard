@@ -18,8 +18,19 @@ function contentSecurityPolicyTag(env: Record<string, string>): Plugin {
   };
 }
 
+/**
+ * Library chunks a release can leave cached (ADR-0021). PixiJS gets no group, so its renderers
+ * stay in chunks that load on demand.
+ */
+const libraryChunks = [
+  { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+  { name: "sync", test: /node_modules[\\/](yjs|y-indexeddb|y-protocols|lib0|@hocuspocus[\\/][^\\/]+)[\\/]/ },
+  { name: "auth", test: /node_modules[\\/]oidc-client-ts[\\/]/ },
+];
+
 export default defineConfig(({ mode }) => ({
   plugins: [react(), contentSecurityPolicyTag(loadEnv(mode, process.cwd(), "VITE_"))],
+  build: { rolldownOptions: { output: { codeSplitting: { groups: libraryChunks } } } },
   server: { host: "127.0.0.1", port: 5173, strictPort: true },
   test: {
     include: ["src/**/*.test.ts"],

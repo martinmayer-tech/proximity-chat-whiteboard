@@ -26,6 +26,7 @@
 | [ADR-0018](adr/0018-test-hooks-in-dev-builds-only.md) | Test hooks in dev builds only | accepted |
 | [ADR-0019](adr/0019-note-deletion-with-one-local-selection.md) | Note deletion with one local selection | accepted |
 | [ADR-0020](adr/0020-refusal-banner-and-board-start-messages.md) | Refusal banner and board start messages | accepted |
+| [ADR-0021](adr/0021-library-chunk-groups.md) | Library chunk groups | accepted |
 
 ## Status key
 
