@@ -10,7 +10,7 @@
 | WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for document names `board:{id}`. Refuses a browser `Origin` outside the allowed list. Carries cursor and voice presence as Yjs awareness, stamped with the connection user. Relays voice signals as stateless messages to one voice peer (ADR-0009) | Keycloak access token with audience `sync-server` |
 | SQL | `board_documents` table | `sync-server` | Stored board state. Only `sync-server` reads or writes it | private network only |
 
-`canvas-web` exposes no network endpoint. Each peer's awareness cursor also sets where its voice plays in `canvas-web` (ADR-0010). A peer with no cursor in voice publishes `voice.position` in its awareness state instead. `canvas-web` links and plays only voices within the hearing radius (ADR-0011).
+`canvas-web` exposes no network endpoint. Its board view reads notes through `listNotes` and redraws only the notes each update touches (ADR-0014). Each peer's awareness cursor also sets where its voice plays in `canvas-web` (ADR-0010). A peer with no cursor in voice publishes `voice.position` in its awareness state instead. `canvas-web` links and plays only voices within the hearing radius (ADR-0011).
 
 ## Versioning strategy
 

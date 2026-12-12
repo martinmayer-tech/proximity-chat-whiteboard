@@ -2,17 +2,13 @@ import { Application, Container, Graphics, Text } from "pixi.js";
 import { BoardModelError, createNote, listNotes, moveNote, setNoteText } from "board-model";
 import type { Note } from "board-model";
 import * as Y from "yjs";
-import { panBy, screenToWorld, worldToScreen, zoomAt } from "./camera.ts";
+import { screenToWorld, zoomAt } from "./camera.ts";
 import type { Camera, Point } from "./camera.ts";
+import { diffNotes, dragMove, editorBox, gridLayout, NOTE_FONT_SIZE, NOTE_PADDING, noteAt, startDrag, wheelSteps } from "./board-input.ts";
+import type { Drag } from "./board-input.ts";
 
-const GRID_SPACING = 32;
-const MIN_GRID_PIXELS = 12;
 const NOTE_RADIUS = 8;
-const NOTE_PADDING = 8;
-const NOTE_FONT_SIZE = 14;
 const MAX_NOTE_TEXT = 2000;
-const WHEEL_STEP_DELTA = 100;
-const MAX_WHEEL_STEPS = 3;
 
 /** Runs a board-model write and drops its validation error, since the model rejects bad input. */
 function tryWrite(write: () => void): void {
@@ -22,10 +18,6 @@ function tryWrite(write: () => void): void {
     if (!(error instanceof BoardModelError)) throw error;
   }
 }
-
-type Drag =
-  | { kind: "pan"; pointerId: number; last: Point }
-  | { kind: "note"; pointerId: number; id: string; offset: Point };
 
 interface Editor {
   id: string;
@@ -39,7 +31,9 @@ export class BoardView {
   private drag: Drag | null = null;
   private editor: Editor | null = null;
   private readonly grid = new Graphics();
-  private readonly world = new Container();
+  private readonly world = new Container({ sortableChildren: true });
+  /** One container per note id, so an update redraws only the notes it changed (ADR-0014). */
+  private readonly noteViews = new Map<string, Container>();
   /** Receives the pointer's world point on each move, and `null` when it leaves the canvas. */
   onPointerWorld: ((world: Point | null) => void) | undefined;
   /** Runs after each camera change. */
@@ -114,40 +108,24 @@ export class BoardView {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
 
-  private noteAt(world: Point): Note | undefined {
-    for (let i = this.notes.length - 1; i >= 0; i--) {
-      const note = this.notes[i];
-      if (note && world.x >= note.x && world.x <= note.x + note.w && world.y >= note.y && world.y <= note.y + note.h) {
-        return note;
-      }
-    }
-    return undefined;
-  }
-
   private onPointerDown(e: PointerEvent): void {
     if (e.button !== 0 || this.drag) return;
-    const screen = this.screenPoint(e);
-    const world = screenToWorld(this.camera, screen);
-    const note = this.noteAt(world);
-    this.drag = note
-      ? { kind: "note", pointerId: e.pointerId, id: note.id, offset: { x: world.x - note.x, y: world.y - note.y } }
-      : { kind: "pan", pointerId: e.pointerId, last: screen };
+    this.drag = startDrag(this.notes, this.camera, this.screenPoint(e), e.pointerId);
     this.app.canvas.setPointerCapture(e.pointerId);
   }
 
   private onPointerMove(e: PointerEvent): void {
-    this.onPointerWorld?.(screenToWorld(this.camera, this.screenPoint(e)));
-    if (!this.drag || this.drag.pointerId !== e.pointerId) return;
     const screen = this.screenPoint(e);
-    if (this.drag.kind === "pan") {
-      this.camera = panBy(this.camera, screen.x - this.drag.last.x, screen.y - this.drag.last.y);
-      this.drag.last = screen;
+    this.onPointerWorld?.(screenToWorld(this.camera, screen));
+    if (!this.drag || this.drag.pointerId !== e.pointerId) return;
+    const move = dragMove(this.drag, this.camera, screen);
+    if (move.kind === "pan") {
+      this.camera = move.camera;
+      this.drag = move.drag;
       this.applyCamera();
       return;
     }
-    const world = screenToWorld(this.camera, screen);
-    const { id, offset } = this.drag;
-    tryWrite(() => moveNote(this.doc, id, world.x - offset.x, world.y - offset.y));
+    tryWrite(() => moveNote(this.doc, move.id, move.x, move.y));
   }
 
   private onPointerUp(e: PointerEvent): void {
@@ -158,7 +136,7 @@ export class BoardView {
 
   private onDoubleClick(e: MouseEvent): void {
     const world = screenToWorld(this.camera, this.screenPoint(e));
-    const existing = this.noteAt(world);
+    const existing = noteAt(this.notes, world);
     if (existing) {
       this.openEditor(existing.id);
       return;
@@ -168,9 +146,7 @@ export class BoardView {
 
   private onWheel(e: WheelEvent): void {
     e.preventDefault();
-    const lineScale = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 33 : 1;
-    const steps = Math.max(-MAX_WHEEL_STEPS, Math.min(MAX_WHEEL_STEPS, (-e.deltaY * lineScale) / WHEEL_STEP_DELTA));
-    this.camera = zoomAt(this.camera, this.screenPoint(e), steps);
+    this.camera = zoomAt(this.camera, this.screenPoint(e), wheelSteps(e.deltaY, e.deltaMode));
     this.applyCamera();
   }
 
@@ -184,15 +160,8 @@ export class BoardView {
 
   /** Draws dots in screen space for the visible part only, so the grid has no edge. */
   private drawGrid(): void {
-    let spacing = GRID_SPACING;
-    while (spacing * this.camera.zoom < MIN_GRID_PIXELS) spacing *= 2;
     const { width, height } = this.app.screen;
-    const first = worldToScreen(this.camera, {
-      x: Math.floor(this.camera.x / spacing) * spacing,
-      y: Math.floor(this.camera.y / spacing) * spacing,
-    });
-    const step = spacing * this.camera.zoom;
-    const radius = Math.min(2, Math.max(0.75, this.camera.zoom));
+    const { first, step, radius } = gridLayout(this.camera);
     this.grid.clear();
     for (let x = first.x; x < width; x += step) {
       for (let y = first.y; y < height; y += step) {
@@ -203,9 +172,24 @@ export class BoardView {
   }
 
   private refreshNotes(): void {
-    this.notes = listNotes(this.doc);
-    for (const child of this.world.removeChildren()) child.destroy({ children: true });
-    for (const note of this.notes) this.world.addChild(this.drawNote(note));
+    const next = listNotes(this.doc);
+    const { added, changed, removed } = diffNotes(this.notes, next);
+    this.notes = next;
+    for (const id of [...removed, ...changed]) {
+      this.noteViews.get(id)?.destroy({ children: true });
+      this.noteViews.delete(id);
+    }
+    const redraw = new Set([...added, ...changed]);
+    this.notes.forEach((note, index) => {
+      if (redraw.has(note.id)) {
+        const view = this.drawNote(note);
+        this.noteViews.set(note.id, view);
+        this.world.addChild(view);
+      }
+      // listNotes sorts by id, and that order is the draw order.
+      const view = this.noteViews.get(note.id);
+      if (view) view.zIndex = index;
+    });
     if (this.editor && !this.notes.some((n) => n.id === this.editor?.id)) this.closeEditor(false);
     this.positionEditor();
     this.onNotesChange(this.notes);
@@ -272,13 +256,13 @@ export class BoardView {
     const editor = this.editor;
     const note = editor && this.notes.find((n) => n.id === editor.id);
     if (!editor || !note) return;
-    const origin = worldToScreen(this.camera, note);
+    const box = editorBox(this.camera, note);
     const style = editor.element.style;
-    style.left = `${origin.x}px`;
-    style.top = `${origin.y}px`;
-    style.width = `${note.w * this.camera.zoom}px`;
-    style.height = `${note.h * this.camera.zoom}px`;
-    style.fontSize = `${NOTE_FONT_SIZE * this.camera.zoom}px`;
-    style.padding = `${NOTE_PADDING * this.camera.zoom}px`;
+    style.left = `${box.left}px`;
+    style.top = `${box.top}px`;
+    style.width = `${box.width}px`;
+    style.height = `${box.height}px`;
+    style.fontSize = `${box.fontSize}px`;
+    style.padding = `${box.padding}px`;
   }
 }
