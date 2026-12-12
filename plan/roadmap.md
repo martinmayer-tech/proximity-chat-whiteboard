@@ -23,7 +23,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 9 | 0000023-board-view-unit-tests | Board view unit tests | The board view has Vitest unit tests, so the polish features change it behind a test net. | shipped | [#10](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/10) |
 | 10 | 0000024-voice-peer-cap | Voice peer cap | A crowd in one place links each browser to a capped set of the nearest voices, so no browser overloads. | shipped | [#11](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/11) |
 | 11 | 0000025-board-size-cap | Board size cap | `sync-server` refuses to store a board above a size cap, so one board can't fill the database. | shipped | [#12](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/12) |
-| 12 | 0000026-production-build-hardening | Production build hardening | `canvas-web` sends a Content-Security-Policy, and production builds hold no test hooks. | active | - |
+| 12 | 0000026-production-build-hardening | Production build hardening | `canvas-web` sends a Content-Security-Policy, and production builds hold no test hooks. | shipped | [#13](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/13) |
 | 13 | 0000027-note-deletion | Note deletion | People can delete notes, and the deletion syncs to everyone on the board. | planned | - |
 | 14 | 0000028-failure-messages | Failure messages | A refused connection shows a banner, and a board that can't start WebGL says why. | planned | - |
 | 15 | 0000029-bundle-split | Bundle split | The `canvas-web` bundle splits into smaller chunks that load on demand. | planned | - |
@@ -61,3 +61,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-12T01:20:41Z: 0000025-board-size-cap set to active (first planned row).
 - 2026-12-12T01:38:46Z: 0000025-board-size-cap set to shipped (PR 12 squashed into main).
 - 2026-12-12T01:38:55Z: 0000026-production-build-hardening set to active (first planned row).
+- 2026-12-12T01:59:46Z: 0000026-production-build-hardening set to shipped (PR 13 squashed into main).
