@@ -17,6 +17,7 @@
 | [ADR-0009](adr/0009-voice-mesh-with-stateless-signalling.md) | Voice over a WebRTC mesh with signals relayed by sync-server | accepted |
 | [ADR-0010](adr/0010-positional-audio-with-hrtf-panners.md) | Positional audio with one HRTF panner per voice | accepted |
 | [ADR-0011](adr/0011-hearing-radius-with-shared-voice-positions.md) | Hearing radius with shared voice positions | accepted |
+| [ADR-0012](adr/0012-next-goal-feature-split.md) | Next goal feature split | accepted |
 
 ## Status key
 
