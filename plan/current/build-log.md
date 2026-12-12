@@ -40,3 +40,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Version: 0.18.0, next minor 0.19.0. board-model 0.9.0, canvas-web 0.15.1 (2026-12-12T09:02:05Z)
 - Backlog: 0000038 stays open (ADR-0025) (2026-12-12T09:02:05Z)
 - Baseline: clean clone of 9a7d6ea passed with TEST_DATABASE_URL set, 208 passed and 0 skipped. Only plan and ADR files changed since. Output at /tmp/claude-0/s/515714010846/scratchpad/hunt-baseline.log (2026-12-12T09:02:05Z)
+- Design confirmed: agent (2026-12-12T09:02:05Z)
