@@ -10,6 +10,8 @@ flowchart TD
     S -.->|JWKS at run time| K
     W -.->|WebRTC audio at run time| W
     A[Agent] -.->|HTTP and WebSocket under /api/v1| S
+    C[MCP client] -.->|stdio| G[agent-mcp]
+    G -.->|HTTP under /api/v1| S
 ```
 
 - `board-model` depends on no other component.
@@ -17,6 +19,7 @@ flowchart TD
 - `canvas-web` imports `board-model` for notes, to read presence, and to read relayed voice signals. It connects to `sync-server` at run time. It signs people in at Keycloak.
 - `sync-server` fetches the realm keys from Keycloak at run time.
 - `sync-server` imports `board-model` note functions for the agent routes. It uses `ws` for the agent event stream (ADR-0023).
+- `agent-mcp` imports no component at run time. An MCP client starts it over stdio, and it calls the `sync-server` note routes (ADR-0024). Its tests import `board-model` and the `sync-server` agent harness.
 - Agents reach `sync-server` over HTTP and WebSocket under `/api/v1`, with an agent token (ADR-0022).
 - In voice, each browser that runs `canvas-web` connects over WebRTC to each other voice peer within the hearing radius (ADR-0011). No media server sits between them.
 - `canvas-web` plays each remote voice through the browser's Web Audio API. It adds no package for it.
