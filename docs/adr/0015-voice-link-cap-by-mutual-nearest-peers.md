@@ -1,7 +1,7 @@
 ---
 title: "ADR 0015: Voice link cap by mutual nearest peers"
 summary: "Each browser links to at most 8 voice peers. A pair links only when each end is among the other's 8 nearest, so both ends agree."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.10.0"
 ---
