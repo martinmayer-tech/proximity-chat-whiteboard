@@ -84,3 +84,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Fuzz: 20000 concurrent edit pairs converged with no U+FFFD. 15463 disjoint pairs kept both edits (2026-12-12T09:04:31Z)
 - RED: REQ-003 (2026-12-12T09:05:30Z)
 - REQ-003 red: AC-1 and AC-2 fail. AC-3 passes after REQ-001, and fails against the board-model of 9a7d6ea with text a��b (2026-12-12T09:05:30Z)
+- GREEN: REQ-003 (2026-12-12T09:06:18Z)
+- Done: REQ-003 (content, inline, none, 2026-12-12T09:06:18Z)
