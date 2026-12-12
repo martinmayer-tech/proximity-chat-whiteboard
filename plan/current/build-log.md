@@ -35,3 +35,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: light (update check inside sync-server, no new component and no schema change) (2026-12-12T01:21:22Z)
+- Baseline: started in a clean clone, output at /tmp/claude-0/s/515714010846/scratchpad/baseline25.txt (2026-12-12T01:21:22Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-12T01:21:22Z)
+- Version: 0.10.0, next minor 0.11.0 (2026-12-12T01:21:22Z)
+- Backlog: 0000016 pulled in (this row). 0000011, 0000012, 0000015, 0000019, 0000020 left for later rows (ADR-0012). (2026-12-12T01:21:22Z)
