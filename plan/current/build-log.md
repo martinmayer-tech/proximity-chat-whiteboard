@@ -75,16 +75,10 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
-- RED: REQ-001 (2026-12-12T00:43:39Z)
-- RED: REQ-002 (2026-12-12T00:43:39Z)
-- RED: REQ-003 (2026-12-12T00:43:39Z)
+- Note: one Vitest run at 2026-12-12T00:43:39Z failed all three new test files at once, REQ-001 to REQ-003. With the human's approval, P4 reruns the cycle one unit at a time, so the markers for these units sit in the P4 block.
 - Deviation: gridLayout takes the camera only. The width and height in the design had no use in a pure layout. design.md and REQ-002 now match. (2026-12-12T00:44:15Z)
-- GREEN: REQ-001 (2026-12-12T00:44:15Z)
-- GREEN: REQ-002 (2026-12-12T00:44:15Z)
-- Done: REQ-001 (content, inline, none, 2026-12-12T00:44:15Z)
-- Done: REQ-002 (content, inline, none, 2026-12-12T00:44:15Z)
-- GREEN: REQ-003 (2026-12-12T00:45:42Z)
-- Done: REQ-003 (content, inline, none, 2026-12-12T00:45:42Z)
+- Note: REQ-001 and REQ-002 tests passed at 2026-12-12T00:44:15Z with board-input.ts in place.
+- Note: REQ-003 tests passed at 2026-12-12T00:45:42Z with the board view redraw in place.
 - Tests run: REQ-001: test-req-001-pointer-input.test.ts 3 passed (2026-12-12T00:46:10Z)
 - Tests run: REQ-002: test-req-002-view-layout.test.ts 3 passed (2026-12-12T00:46:10Z)
 - Tests run: REQ-003: test-req-003-note-diff.test.ts 2 passed, and e2e live notes 4 passed (2026-12-12T00:46:10Z)
@@ -113,18 +107,26 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T00:47:42Z` |
-| End | `2026-12-12T00:48:39Z` |
-| Wall clock | `0` |
-| Wall clock (s) | `57` |
+| End | `2026-12-12T01:06:59Z` |
+| Wall clock | `19` |
+| Wall clock (s) | `1157` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
-- RED rerun per unit in P4 with board-input.ts moved aside: each of the three test files exits 1 alone. The P2 markers stay as logged. (2026-12-12T00:48:39Z)
-- Self-corrections: 5 (2026-12-12T00:48:39Z)
-- Complete: P4 (2026-12-12T00:48:39Z)
+- RED: REQ-001 (2026-12-12T01:06:46Z)
+- RED: REQ-002 (2026-12-12T01:06:48Z)
+- RED: REQ-003 (2026-12-12T01:06:49Z)
+- GREEN: REQ-001 (2026-12-12T01:06:51Z)
+- Done: REQ-001 (content, inline, none, 2026-12-12T01:06:51Z)
+- GREEN: REQ-002 (2026-12-12T01:06:52Z)
+- Done: REQ-002 (content, inline, none, 2026-12-12T01:06:52Z)
+- GREEN: REQ-003 (2026-12-12T01:06:54Z)
+- Done: REQ-003 (content, inline, none, 2026-12-12T01:06:54Z)
+- Self-corrections: 5 (2026-12-12T01:06:59Z)
+- Complete: P4 (2026-12-12T01:06:59Z)
 
 ---
 
@@ -133,8 +135,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Metric | Value |
 |--------|-------|
 | Total phases completed | `5` |
-| Total wall clock | `7` |
-| Total wall clock (s) | `441` |
+| Total wall clock | `25` |
+| Total wall clock (s) | `1541` |
 | Total agents spawned | `0` |
 | Total MCP calls | `0` |
 | Phases using parallelism | `0` |

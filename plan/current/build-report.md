@@ -19,7 +19,7 @@ Self-corrections: 5.
 - Stops: none.
 - Rework: the living docs check found two change words and one long row. Three edits fixed them.
 - P2 ran the `canvas-web` unit and end-to-end suites, not the full suite. The P3 clean-clone run covered the full suite.
-- `build-log-check.mjs` reports one finding: RED markers for REQ-001 to REQ-003 share one time. One Vitest run failed all three new test files at once. The log keeps that true record. A per-unit RED rerun in P4 confirmed each file fails alone without `board-input.ts`.
+- `build-log-check.mjs` found RED markers for REQ-001 to REQ-003 at one time, from one Vitest run. With the human's approval, P4 turned the P2 markers into notes and reran RED and GREEN one unit at a time.
 
 ## Inherited failures
 
