@@ -26,7 +26,8 @@ function camera(page: Page): Promise<Camera> {
 async function openBoard(browser: Browser, id: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.goto(`/#${id}`);
-  await expect(page.getByTestId("board-canvas")).toBeVisible();
+  // Four WebGL pages start one after another, and a CI runner draws them in software.
+  await expect(page.getByTestId("board-canvas")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("connection-banner")).toBeHidden({ timeout: 10_000 });
   return page;
 }
@@ -37,6 +38,7 @@ async function linkedIds(page: Page): Promise<number[]> {
 
 test.describe("req-002-capped-mesh: a crowd links within the cap", () => {
   test("AC-1 and AC-2: four people near each other with a cap of 2 hold 1 or 2 links, each at both ends", async ({ browser }) => {
+    test.setTimeout(90_000);
     const id = `cap-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
     const pages: Page[] = [];
     for (let i = 0; i < 4; i++) pages.push(await openBoard(browser, id));
