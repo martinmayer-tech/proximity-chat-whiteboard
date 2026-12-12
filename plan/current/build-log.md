@@ -78,3 +78,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-12T09:03:39Z)
 - Done: REQ-001 (content, inline, none, 2026-12-12T09:03:39Z)
 - Fuzz: 20000 random emoji edits over three replicas each, 0 mismatches (2026-12-12T09:03:39Z)
+- RED: REQ-002 (2026-12-12T09:03:51Z)
