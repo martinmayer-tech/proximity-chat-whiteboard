@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T03:26:12Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T03:33:01Z` |
+| Wall clock | `6` |
+| Wall clock (s) | `409` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -42,3 +42,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Dependency: @modelcontextprotocol/sdk 1.32.2 and zod 4.6.7 in agent-mcp (ADR-0024) (2026-12-12T03:27:42Z)
 - Baseline: clean clone passed with TEST_DATABASE_URL set, 199 passed and 0 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/baseline-32.log (2026-12-12T03:32:55Z)
 - Design confirmed: agent (2026-12-12T03:32:58Z)
+- Complete: P0 (2026-12-12T03:33:01Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T03:33:01Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
