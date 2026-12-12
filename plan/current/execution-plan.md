@@ -65,7 +65,7 @@ flowchart LR
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U1 lint command | none | eslint.config.js, package.json, pnpm-lock.yaml | 1 | - | none |
+| U1 lint command | none | eslint.config.js, package.json, pnpm-lock.yaml | 1 | Every other unit needs the config | none |
 | U2 lint fixes | U1 lint command | src/ | 2 | It needs the findings | none |
 | U3 CI step | U1 lint command | .github/workflows/app-ci.yml | 2 | It needs the script | none |
 | U4 living docs | U3 CI step | docs/, product.yml, src/*/component.yml | 3 | It describes what the units built | none |
