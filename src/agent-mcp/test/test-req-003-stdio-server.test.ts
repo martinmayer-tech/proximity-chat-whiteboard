@@ -43,12 +43,15 @@ describe("req-003-stdio-server: the MCP server runs over stdio", () => {
   it("AC-1: an MCP client starts it and lists a board's notes", async () => {
     harness = await startAgentHarness();
     const ada = await harness.issuer.token("user-ada");
+    // Without a database the board lives only while someone holds it, so a person stays on it.
+    await harness.join("alpha", ada);
     const { token } = await harness.issue(ada, "write");
-    await fetch(`${harness.base}/api/v1/boards/alpha/notes`, {
+    const seeded = await fetch(`${harness.base}/api/v1/boards/alpha/notes`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ x: 3, y: 4, text: "from stdio" }),
     });
+    expect(seeded.status).toBe(201);
 
     const transport = new StdioClientTransport({
       command: process.execPath,

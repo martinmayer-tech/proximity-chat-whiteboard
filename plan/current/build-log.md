@@ -83,3 +83,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: REQ-002 (content, inline, none, 2026-12-12T03:36:01Z)
 - Self-correction: the REQ-002 timing loop hit the 20 per second rate cap, so it uses a fresh token (2026-12-12T03:36:02Z)
 - RED: REQ-003 (2026-12-12T03:36:26Z)
+- GREEN: REQ-003 (2026-12-12T03:37:07Z)
+- Done: REQ-003 (content, inline, none, 2026-12-12T03:37:07Z)
+- Self-correction: REQ-003 AC-1 keeps a person on the board, because a board without a database lives only while held (2026-12-12T03:37:07Z)
