@@ -1,7 +1,7 @@
 ---
 title: "ADR 0014: Pure board input functions and a note diff redraw"
 summary: "The board view's logic moves into pure functions that Vitest tests in Node, and the view redraws only notes that a diff names."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.9.0"
 ---
