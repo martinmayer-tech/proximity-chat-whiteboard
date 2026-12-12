@@ -78,6 +78,8 @@ export function createBoardClient(options: BoardClientOptions): BoardClient {
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(timeoutMs),
+        // A redirect would carry the token to another server, so a 3xx stays an error (ADR-0034).
+        redirect: "manual",
       });
     } catch {
       throw new BoardApiError(0, "unreachable");
