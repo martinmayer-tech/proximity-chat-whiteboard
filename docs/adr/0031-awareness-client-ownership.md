@@ -1,7 +1,7 @@
 ---
 title: "ADR 0031: Awareness client ownership"
 summary: "Each awareness client id belongs to the first connection that sends it, and agents never join voice."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.23.0"
 ---
