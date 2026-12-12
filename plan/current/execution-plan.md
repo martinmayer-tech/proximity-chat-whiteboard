@@ -54,7 +54,7 @@ flowchart LR
 | Cause | Test | Unit |
 |-------|------|------|
 | Output change | Existing stream tests open at most 2 streams per token and send no frames | U2, U3 |
-| Interface change | `AgentTokenStore.create` becomes `createIfUnder`. The token store tests call it | U4 |
+| Interface change | `AgentTokenStore` gains `createUnderCap`. `create` stays for the token store tests | U4 |
 | New test file | `src/sync-server/test/test-req-001-stream-errors.test.ts` to `test-req-004-token-cap-race.test.ts` | U1 to U4 |
 | Workflow job or step edit | none | - |
 

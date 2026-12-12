@@ -15,7 +15,7 @@ version: "0.21.0"
 As an operator, I want the 50-token cap to hold under parallel requests.
 
 ## Functional Requirements
-- The token store counts and creates in one step.
+- The token store gains `createUnderCap`, which counts and creates in one step.
 - PostgreSQL takes a transaction advisory lock on the owner before the count.
 - The memory store checks and creates with no await between them.
 
