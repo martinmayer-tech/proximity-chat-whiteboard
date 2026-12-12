@@ -65,9 +65,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T02:19:28Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T02:24:41Z` |
+| Wall clock | `5` |
+| Wall clock (s) | `313` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -84,3 +84,23 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-12T02:24:06Z)
 - Done: REQ-003 (content, inline, none, 2026-12-12T02:24:06Z)
 - Test fix: a lost WebGL context returns no extensions, so the context loss test keeps the first WEBGL_lose_context object on window. (2026-12-12T02:24:06Z)
+- Tests run: REQ-001: test-req-001-notice-rules.test.ts 6 passed (2026-12-12T02:24:41Z)
+- Tests run: REQ-002: test-req-002-refused-banner.spec.ts 2 passed (2026-12-12T02:24:41Z)
+- Tests run: REQ-003: test-req-003-board-start-message.spec.ts 3 passed (2026-12-12T02:24:41Z)
+- Tests run: full suite: lint clean, 128 unit passed, 4 skipped, 36 e2e passed (2026-12-12T02:24:41Z)
+- Complete: P2 (2026-12-12T02:24:41Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T02:24:41Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
