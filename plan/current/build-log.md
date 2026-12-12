@@ -35,3 +35,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: light (page build settings inside canvas-web, no new component and no schema change) (2026-12-12T01:41:37Z)
+- Baseline: clean clone passed, output at /tmp/claude-0/s/515714010846/scratchpad/baseline-26.log (2026-12-12T01:41:37Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-12T01:41:37Z)
+- Version: 0.11.0, next minor 0.12.0 (2026-12-12T01:41:37Z)
+- Backlog: 0000015 pulled in (this row). 0000011, 0000012, 0000019, 0000020 left for later rows (ADR-0012). (2026-12-12T01:41:37Z)
