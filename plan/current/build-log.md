@@ -40,3 +40,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Version: 0.17.0, next minor 0.18.0. agent-mcp starts at 0.1.0 (2026-12-12T03:27:42Z)
 - Backlog: 0000033 stays open for a later token page (2026-12-12T03:27:42Z)
 - Dependency: @modelcontextprotocol/sdk 1.32.2 and zod 4.6.7 in agent-mcp (ADR-0024) (2026-12-12T03:27:42Z)
+- Baseline: clean clone passed with TEST_DATABASE_URL set, 199 passed and 0 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/baseline-32.log (2026-12-12T03:32:55Z)
+- Design confirmed: agent (2026-12-12T03:32:58Z)
