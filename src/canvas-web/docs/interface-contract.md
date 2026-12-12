@@ -37,6 +37,16 @@ The build writes the policy into `index.html` as a `<meta http-equiv="Content-Se
 - `object-src` is `'none'`, and `base-uri` is `'self'`.
 - nginx sends `Content-Security-Policy: frame-ancestors 'none'` on every response, because a meta tag can't carry that directive.
 
+## Build output
+
+`vite.config.ts` sets Rolldown `codeSplitting` groups (ADR-0021).
+
+- `react` holds `react`, `react-dom`, and `scheduler`.
+- `sync` holds `yjs`, `y-indexeddb`, `y-protocols`, `lib0`, and `@hocuspocus/*`.
+- `auth` holds `oidc-client-ts`.
+- PixiJS stays out of the groups, so its renderer chunks load on demand.
+- `bundle-report.ts` exports `CHUNK_LIMIT_BYTES` (500 000), `oversizeChunks(chunks, limit)`, and `rendererPreloads(html)`. The build tests use them.
+
 ## Outputs
 
 canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a Yjs document with sync-server and sends the access token.

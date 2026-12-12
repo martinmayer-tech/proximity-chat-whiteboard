@@ -21,6 +21,7 @@ Features: 0000001-shared-canvas-skeleton to 0000026-production-build-hardening.
 - The Content-Security-Policy of the built page, and test hooks on the dev server only (0000026).
 - One selected note, and its deletion by key or button (0000027).
 - The board start limit, the start and stop messages, and the 2D canvas fallback (0000028).
+- Library chunks and a 500 kB limit per chunk (0000029).
 
 ## Out of scope
 

@@ -112,11 +112,11 @@ risk:
 
 quality:
   testCoverage:
-    unit: 54
+    unit: 59
     integration: 0
-    e2e: 39
+    e2e: 41
   techDebt:
-    - "Bundle is about 620 kB because PixiJS is not code-split"
+    - "The sign-in chunk loads even when sign-in is off (ADR-0021)"
     - "Board view has no unit tests and relies on the Playwright suite"
     - "drawNote rebuilds every note on each doc update"
   quirks:
