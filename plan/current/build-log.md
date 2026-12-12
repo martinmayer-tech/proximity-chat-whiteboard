@@ -81,3 +81,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-12T09:20:57Z)
 - Done: REQ-002 (content, inline, none, 2026-12-12T09:20:57Z)
 - RED: REQ-003 (2026-12-12T09:21:29Z)
+- GREEN: REQ-003 (2026-12-12T09:21:55Z)
+- Done: REQ-003 (content, inline, none, 2026-12-12T09:21:55Z)
