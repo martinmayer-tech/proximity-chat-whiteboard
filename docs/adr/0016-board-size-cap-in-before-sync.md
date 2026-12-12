@@ -1,7 +1,7 @@
 ---
 title: "ADR 0016: Board size cap in beforeSync"
 summary: "sync-server refuses an update that would grow a board past 4 MiB. It checks a cheap estimate first and measures only near the cap."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.11.0"
 ---

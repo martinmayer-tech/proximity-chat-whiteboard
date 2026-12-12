@@ -21,7 +21,7 @@
 | [ADR-0013](adr/0013-eslint-flat-config-without-type-information.md) | ESLint flat config without type information | accepted |
 | [ADR-0014](adr/0014-pure-board-input-and-note-diff-redraw.md) | Pure board input functions and a note diff redraw | accepted |
 | [ADR-0015](adr/0015-voice-link-cap-by-mutual-nearest-peers.md) | Voice link cap by mutual nearest peers | accepted |
-| [ADR-0016](adr/0016-board-size-cap-in-before-sync.md) | Board size cap in beforeSync | proposed |
+| [ADR-0016](adr/0016-board-size-cap-in-before-sync.md) | Board size cap in beforeSync | accepted |
 
 ## Status key
 
