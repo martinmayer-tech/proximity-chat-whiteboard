@@ -54,6 +54,21 @@ const TOKEN_REVOKED = { code: 4401, reason: "token-revoked" };
 /** Requests per second per agent token on the board routes (ADR-0023). */
 const AGENT_REQUESTS_PER_SECOND = 20;
 
+/** Where board states rest between loads: PostgreSQL, or a map in this process. */
+type BoardStates = Pick<BoardStore, "fetch" | "store">;
+
+function createMemoryBoardStates(): BoardStates {
+  const states = new Map<string, Uint8Array>();
+  return {
+    async fetch(name) {
+      return states.get(name) ?? null;
+    },
+    async store(name, state) {
+      states.set(name, state);
+    },
+  };
+}
+
 export interface SyncServer {
   readonly port: number;
   listen(): Promise<void>;
@@ -71,6 +86,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const allowsSize = createSizeCap(options.maxBoardBytes ?? MAX_BOARD_BYTES);
   // Without PostgreSQL, token records live in memory, so a restart voids every agent token.
   const agentTokens = store?.agentTokens ?? createMemoryTokenStore();
+  // Without PostgreSQL, board states live in a map until the process ends (ADR-0027).
+  const boards: BoardStates = store ?? createMemoryBoardStates();
 
   const allowAgentRequest = createKeyRateCap(AGENT_REQUESTS_PER_SECOND);
 
@@ -100,7 +117,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     async read(documentName) {
       const loaded = hocuspocus.hocuspocus.documents.get(documentName);
       if (loaded) return listNotes(loaded);
-      const state = await store?.fetch(documentName);
+      const state = await boards.fetch(documentName);
       if (!state) return [] as Note[];
       const doc = new Y.Doc();
       try {
@@ -172,14 +189,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     quiet: true,
     debounce: DEBOUNCE_MS,
     maxDebounce: MAX_DEBOUNCE_MS,
-    extensions: store
-      ? [
-          new Database({
-            fetch: ({ documentName }) => store.fetch(documentName),
-            store: ({ documentName, state }) => store.store(documentName, state),
-          }),
-        ]
-      : [],
+    extensions: [
+      new Database({
+        fetch: ({ documentName }) => boards.fetch(documentName),
+        store: ({ documentName, state }) => boards.store(documentName, state),
+      }),
+    ],
     stopOnSignals: false,
     async onRequest({ request, response }) {
       const path = pathOf(request);
