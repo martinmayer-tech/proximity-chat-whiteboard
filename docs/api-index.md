@@ -7,7 +7,7 @@
 | Method | Path | Component | Description | Auth |
 |--------|------|-----------|-------------|------|
 | GET | `/healthz` | `sync-server` | Returns `ok` while the server runs. Other `/api` paths get 404 | none |
-| WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for `board:{id}`. Refuses unlisted browser origins. Carries stamped cursor and voice presence. Relays voice signals to one peer (ADR-0009). Refuses growth past 4 MiB (ADR-0030). Admits an agent token for its boards only (ADR-0022) | Keycloak access token, or an agent token |
+| WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for `board:{id}`. Refuses unlisted origins. Stamps presence per client id owner (ADR-0031). Relays voice signals to one peer (ADR-0009). Refuses growth past 4 MiB (ADR-0030). Admits an agent token for its boards only (ADR-0022) | Keycloak access token, or an agent token |
 | POST, GET, DELETE | `/api/v1/agent-tokens[/{id}]` | `sync-server` | Issue, list, and revoke agent tokens (ADR-0022). `openapi.yaml` holds the spec | Keycloak bearer token |
 | GET, POST, PATCH, DELETE | `/api/v1/boards/{id}/notes[/{noteId}]` | `sync-server` | Agents read and edit notes in their scope (ADR-0023) | Agent bearer token |
 | WebSocket | `/api/v1/boards/{id}/events` | `sync-server` | Sends notes on open and on change, 5 per token (ADR-0029) | Agent bearer token |
