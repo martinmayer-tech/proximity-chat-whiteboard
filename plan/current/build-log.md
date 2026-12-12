@@ -66,9 +66,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T02:52:23Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T02:58:49Z` |
+| Wall clock | `6` |
+| Wall clock (s) | `386` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -90,3 +90,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-004 (2026-12-12T02:57:05Z)
 - Done: REQ-004 (content, inline, none, 2026-12-12T02:57:05Z)
 - Mutation check: without the read-only line REQ-004 AC-2 fails, and without the revoke close AC-3 fails. Revoke to close took 2 ms (2026-12-12T02:57:05Z)
+- Tests run: sync-server 54 passed with TEST_DATABASE_URL on a local PostgreSQL 16, and 47 passed with 7 skipped without it. ESLint and the type check passed (2026-12-12T02:58:49Z)
+- Deviation: main.ts treats an empty AGENT_TOKEN_SECRET as unset, because Compose passes an empty value when the host leaves it unset (2026-12-12T02:58:49Z)
+- Complete: P2 (2026-12-12T02:58:49Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T02:58:49Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
