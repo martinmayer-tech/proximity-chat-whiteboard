@@ -37,7 +37,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 23 | 0000042-presence-ownership | Presence ownership | Each awareness client id belongs to one connection, so no one can wear, clear, or sign as another person's presence. Agents can't join voice, and malformed states drop quietly. | shipped | [#25](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/25) |
 | 24 | 0000036-voice-link-recovery | Voice link recovery | A cancelled voice join releases the mic, a failed link rebuilds, no offer failure goes unhandled, eight links fit the signal cap, and a page back from the cache rejoins. | shipped | [#26](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/26) |
 | 25 | 0000043-note-text-schema | Note text schema | Edits stay exact beside embeds, markup types read as malformed, and lone surrogates read the same on every replica. | shipped | [#27](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/27) |
-| 26 | 0000044-mcp-client-hardening | MCP client hardening | `agent-mcp` refuses redirects, maps slow and odd bodies to clear errors, and answers every call before it exits. | active | - |
+| 26 | 0000044-mcp-client-hardening | MCP client hardening | `agent-mcp` refuses redirects, maps slow and odd bodies to clear errors, and answers every call before it exits. | shipped | [#28](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/28) |
 | 27 | 0000045-startup-settings | Startup settings | Empty or malformed settings stop startup or fall back to the documented default, in `sync-server` and the `canvas-web` build. | planned | - |
 | 28 | 0000046-editor-input-fixes | Editor input fixes | Input method typing finishes words, Delete works after an edit, and a refusal other than `unauthorised` keeps the person signed in. | planned | - |
 
@@ -101,3 +101,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-12T10:42:14Z: 0000043-note-text-schema set to active (first planned row).
 - 2026-12-12T10:56:33Z: 0000043-note-text-schema set to shipped (PR 27 squashed into main).
 - 2026-12-12T14:32:55Z: 0000044-mcp-client-hardening set to active (first planned row).
+- 2026-12-12T14:47:38Z: 0000044-mcp-client-hardening set to shipped (PR 28 squashed into main).
