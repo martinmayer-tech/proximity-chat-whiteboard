@@ -1,7 +1,7 @@
 ---
 title: "ADR 0024: agent-mcp stdio server"
 summary: "A new agent-mcp component serves four note tools over MCP stdio with the MCP SDK and zod, and calls only the sync-server note routes with an agent token."
-status: "proposed"
+status: "accepted"
 component: "agent-mcp"
 version: "0.18.0"
 ---

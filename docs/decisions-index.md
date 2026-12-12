@@ -29,7 +29,7 @@
 | [ADR-0021](adr/0021-library-chunk-groups.md) | Library chunk groups | accepted |
 | [ADR-0022](adr/0022-scoped-agent-tokens.md) | Scoped agent tokens | accepted |
 | [ADR-0023](adr/0023-agent-note-routes-and-event-stream.md) | Agent note routes and event stream | accepted |
-| [ADR-0024](adr/0024-agent-mcp-stdio-server.md) | agent-mcp stdio server | proposed |
+| [ADR-0024](adr/0024-agent-mcp-stdio-server.md) | agent-mcp stdio server | accepted |
 
 ## Status key
 
