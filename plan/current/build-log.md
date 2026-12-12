@@ -78,3 +78,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-12T01:23:01Z)
 - Done: REQ-001 (content, inline, none, 2026-12-12T01:23:01Z)
 - RED: REQ-002 (2026-12-12T01:23:21Z)
+- GREEN: REQ-002 (2026-12-12T01:24:27Z)
+- Done: REQ-002 (content, inline, none, 2026-12-12T01:24:27Z)
+- Deviation: the client sees reason board-too-large with code 1000. Hocuspocus 4 closes the document, not the shared socket, and its close message carries only the reason. design.md and REQ-002 now match. (2026-12-12T01:24:27Z)
+- Test fix: the refusal test first measured a new client after the writer closed. The in-memory board had unloaded, so a watcher client now stays connected. (2026-12-12T01:24:27Z)
+- Baseline: 129 passed, 0 failed, 4 skipped (lint clean, 36 board-model, 39 canvas-web unit, 31 sync-server, 23 e2e) (2026-12-12T01:24:57Z)
