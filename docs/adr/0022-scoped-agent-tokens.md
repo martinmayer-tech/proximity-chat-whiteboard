@@ -1,7 +1,7 @@
 ---
 title: "ADR 0022: Scoped agent tokens"
 summary: "sync-server signs agent tokens with HS256, keeps a record of each one in PostgreSQL, and checks scope and revocation on every connection."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.16.0"
 ---
