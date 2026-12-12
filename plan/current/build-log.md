@@ -49,6 +49,24 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T01:11:25Z` |
+| End | `2026-12-12T01:12:11Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `46` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Baseline: 124 passed, 0 failed, 4 skipped (lint clean, 36 board-model, 35 canvas-web unit, 31 sync-server, 22 e2e) (2026-12-12T01:11:28Z)
+- Consistency check: clean (2026-12-12T01:12:11Z)
+- Complete: P1 (2026-12-12T01:12:11Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T01:12:11Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
@@ -58,4 +76,3 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
-- Baseline: 124 passed, 0 failed, 4 skipped (lint clean, 36 board-model, 35 canvas-web unit, 31 sync-server, 22 e2e) (2026-12-12T01:11:28Z)
