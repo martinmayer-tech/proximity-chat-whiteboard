@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000005-voice-chat-mesh"
-version: "0.5.0"
+feature: "0000025-board-size-cap"
+version: "0.11.0"
 status: "active"
 type: "microservice"
 domain: "board"
@@ -11,6 +11,7 @@ systemContext: "The single server that every browser connects to. It owns each b
 
 responsibilities:
   - "Own each board Yjs document"
+  - "Refuse an update that grows a board past 4 MiB"
   - "Refuse invalid document names"
   - "Serve a health endpoint and JSON logs"
   - "Store each board in PostgreSQL and apply its migrations"

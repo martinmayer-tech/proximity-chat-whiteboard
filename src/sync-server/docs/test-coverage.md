@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 9 test files and 35 tests. Without `TEST_DATABASE_URL`, 31 pass and the 4 storage tests in `test-req-001-durable-boards.test.ts` skip.
+Result: 11 test files and 39 tests. Without `TEST_DATABASE_URL`, 35 pass and the 4 storage tests in `test-req-001-durable-boards.test.ts` skip.
 
 | Test | Covers |
 |------|--------|
@@ -39,6 +39,8 @@ Result: 9 test files and 35 tests. Without `TEST_DATABASE_URL`, 31 pass and the 
 | 0000005 REQ-002 AC-2 | The relay drops and logs unsolicited, malformed, and unknown-target signals |
 | 0000005 REQ-002 AC-3 | Rate caps hold signals to 60 and awareness updates to 30 per second |
 | 0000005 REQ-002 NFR-002 | A signal reaches its target within 100 ms at the 95th percentile |
+| 0000025 REQ-001 | The size check refuses growth past a 20000-byte cap, allows a delete on a full board, and takes under 1 ms per small update |
+| 0000025 REQ-002 | A client that grows a board past the cap gets reason `board-too-large`. The board stays within the cap, and the log holds one `refused` line |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 
