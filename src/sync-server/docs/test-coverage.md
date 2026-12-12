@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 21 test files and 72 tests. Without `TEST_DATABASE_URL`, 65 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts` and the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts` skip.
+Result: 25 test files and 84 tests. Without `TEST_DATABASE_URL`, 75 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts`, the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts`, and 2 tests in `test-req-004-token-cap-race.test.ts` skip.
 
 | Test | Covers |
 |------|--------|
@@ -51,6 +51,10 @@ Result: 21 test files and 72 tests. Without `TEST_DATABASE_URL`, 65 pass. The 4 
 | 0000035 REQ-001 | Unknown paths under `/api` get a JSON 404. `/healthz` answers GET and HEAD, and refuses other methods |
 | 0000035 REQ-002 | The JSON media type and the bearer scheme pass in any letter case. Other types and schemes still fail |
 | 0000035 REQ-003 | Memory boards outlive the request and the last connection, and a restart loses them |
+| 0000041 REQ-001 | A frame over 1 KiB closes only its stream with 1009. The server keeps serving, and other streams stay open |
+| 0000041 REQ-002 | Text and binary frames close the stream with 1008 `no-messages`. A ping keeps it |
+| 0000041 REQ-003 | A token opens 5 streams, the sixth gets 429 `too-many-streams`, and a closed stream frees its slot |
+| 0000041 REQ-004 | 80 parallel token issues leave 50 live tokens in the memory store and in PostgreSQL |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 

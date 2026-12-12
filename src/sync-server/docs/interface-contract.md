@@ -38,7 +38,9 @@ Agents read and edit notes with an agent token as a bearer token (ADR-0023). A p
 - Each token may make 20 requests per second on these routes and stream upgrades. The next gets 429.
 - Bodies may hold 16 KiB.
 - The event stream needs the same checks on its upgrade, and refuses with an HTTP error and a JSON code.
-- It sends `{ "type": "notes", "notes": [...] }` on open and after changes, at most 10 times per second. It takes no messages, and a frame over 1 KiB closes it.
+- It sends `{ "type": "notes", "notes": [...] }` on open and after changes, at most 10 times per second. It takes no messages. Any data frame closes it with 1008 `no-messages`, and a frame over 1 KiB with 1009.
+- A token holds at most 5 open streams (ADR-0029). The next upgrade gets 429 `too-many-streams`.
+- A socket error closes only its own stream and logs `agent stream error` at `warn`.
 - A revoke closes the token's streams with code 4401 and reason `token-revoked`.
 
 ## Agent tokens
@@ -47,7 +49,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 
 - A token is an HS256 JWT signed with `AGENT_TOKEN_SECRET`. Its claims are `iss` `sync-server`, `aud` `agent`, `sub` the owner, `jti` the token id, `boards`, `access`, and `exp`.
 - A request names 1 to 20 unique board ids, access `read` or `write`, and an expiry of 1 to 90 days. The default expiry is 30 days.
-- Each person holds at most 50 live tokens. The 51st request gets 409.
+- Each person holds at most 50 live tokens. The 51st request gets 409. The store counts and creates in one step, so parallel issues hold the cap.
 - The issue response shows the token once, with `Cache-Control: no-store`. Lists show records only.
 - An agent token, a missing token, or a bad token gets 401 on every route. A disallowed `Origin` gets 403.
 - Without `AGENT_TOKEN_SECRET`, every route answers 503.
