@@ -74,6 +74,24 @@ function assertText(text: string): void {
   }
 }
 
+/**
+ * Turns each lone surrogate into U+FFFD. Yjs sends text as UTF-8, which does the same on the
+ * wire only, so a writer that stores the raw text would read differently from its peers (ADR-0033).
+ */
+function wellFormed(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (isHighSurrogate(code) && isLowSurrogate(text.charCodeAt(i + 1))) {
+      out += text.slice(i, i + 2);
+      i++;
+    } else {
+      out += isHighSurrogate(code) || isLowSurrogate(code) ? "\ufffd" : text[i];
+    }
+  }
+  return out;
+}
+
 function getNote(doc: Y.Doc, id: string): Y.Map<unknown> {
   const note = notesRoot(doc).get(id);
   if (!(note instanceof Y.Map)) {
@@ -85,7 +103,7 @@ function getNote(doc: Y.Doc, id: string): Y.Map<unknown> {
 export function createNote(doc: Y.Doc, input: NewNote): string {
   const w = input.w ?? DEFAULT_WIDTH;
   const h = input.h ?? DEFAULT_HEIGHT;
-  const text = input.text ?? "";
+  const text = wellFormed(input.text ?? "");
   const colour = input.colour ?? DEFAULT_COLOUR;
   const id = input.id ?? generateId();
 
@@ -126,7 +144,8 @@ export function moveNote(doc: Y.Doc, id: string, x: number, y: number): void {
   });
 }
 
-export function setNoteText(doc: Y.Doc, id: string, text: string): void {
+export function setNoteText(doc: Y.Doc, id: string, input: string): void {
+  const text = wellFormed(input);
   assertText(text);
   const note = getNote(doc, id);
   const current = note.get("text");
@@ -241,7 +260,8 @@ export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   }
   return {
     text,
-    commit(next) {
+    commit(input) {
+      const next = wellFormed(input);
       assertText(next);
       const note = notesRoot(doc).get(id);
       if (!(note instanceof Y.Map) || note.get("text") !== ytext) return false;
