@@ -41,6 +41,7 @@
 | [ADR-0033](adr/0033-note-text-repair.md) | Note text repair | accepted |
 | [ADR-0034](adr/0034-mcp-client-answers.md) | MCP client answers | accepted |
 | [ADR-0035](adr/0035-blank-settings.md) | Blank settings | accepted |
+| [ADR-0036](adr/0036-editor-input-rules.md) | Editor input rules | proposed |
 
 ## Status key
 
