@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000031-agent-api"
-version: "0.13.0"
+feature: "0000035-api-edge-fixes"
+version: "0.14.0"
 status: "active"
 type: "microservice"
 domain: "board"
@@ -123,13 +123,13 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 63
+    integration: 72
     e2e: 0
   techDebt: []
   quirks:
     - "onRequest throws undefined after the health reply. Hocuspocus must treat a falsy rejection as sent."
     - "Listens on 127.0.0.1 by default. Compose sets HOST 0.0.0.0 in the container."
-    - "With DATABASE_URL unset, boards live only in memory and a warning line says so."
+    - "With DATABASE_URL unset, boards live in a map until restart and a warning line says so."
     - "PostgreSQL integration tests skip unless TEST_DATABASE_URL is set. CI sets it."
     - "No OIDC_ISSUER and no AUTH_DISABLED=true stops startup."
     - "Hocuspocus checks the token once per connection. An open socket outlives token expiry."

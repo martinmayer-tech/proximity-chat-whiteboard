@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 18 test files and 63 tests. Without `TEST_DATABASE_URL`, 56 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts` and the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts` skip.
+Result: 21 test files and 72 tests. Without `TEST_DATABASE_URL`, 65 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts` and the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts` skip.
 
 | Test | Covers |
 |------|--------|
@@ -48,13 +48,16 @@ Result: 18 test files and 63 tests. Without `TEST_DATABASE_URL`, 56 pass. The 4 
 | 0000031 REQ-001 | The route paths, the note request rules, and the rate cap per key |
 | 0000031 REQ-002 | An agent adds, lists, changes, and deletes notes, and a person sees each edit within 500 ms. The routes refuse callers out of scope or access, and an edit past the size cap gets 413 |
 | 0000031 REQ-003 | The stream sends the notes on open and each change within 500 ms. It refuses bad upgrades and closes on revoke |
+| 0000035 REQ-001 | Unknown paths under `/api` get a JSON 404. `/healthz` answers GET and HEAD, and refuses other methods |
+| 0000035 REQ-002 | The JSON media type and the bearer scheme pass in any letter case. Other types and schemes still fail |
+| 0000035 REQ-003 | Memory boards outlive the request and the last connection, and a restart loses them |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 
 Not covered:
 
 - Board names at the length limits of 64 and 65 characters.
-- Unknown HTTP paths and methods.
+- Unknown HTTP paths outside `/api`, which get the Hocuspocus welcome text.
 - Invalid `PORT` values.
 - Shutdown on `SIGINT` or `SIGTERM` in a test. The CI compose restart covers it.
 - A crash between stores.

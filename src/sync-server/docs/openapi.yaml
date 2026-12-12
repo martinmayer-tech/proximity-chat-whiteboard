@@ -11,6 +11,18 @@ info:
 servers:
   - url: http://127.0.0.1:1234
 paths:
+  /healthz:
+    get:
+      summary: Report that the server runs
+      operationId: health
+      security: []
+      responses:
+        "200":
+          description: The server runs. HEAD gets the same status with no body.
+          content:
+            text/plain:
+              schema: { type: string, enum: [ok] }
+        "405": { $ref: "#/components/responses/Error" }
   /api/v1/agent-tokens:
     get:
       summary: List the caller's agent token records
@@ -175,6 +187,7 @@ components:
         405 method-not-allowed, 409 too-many-tokens, 413 body-too-large or board-too-large,
         415 unsupported-media-type, 426 upgrade-required, 429 too-many-requests, 503 agent-tokens-off.
         A note route also answers 403 out-of-scope or read-only.
+        Any other path under /api answers 404 not-found. Media types and the bearer scheme match in any letter case.
       content:
         application/json:
           schema:

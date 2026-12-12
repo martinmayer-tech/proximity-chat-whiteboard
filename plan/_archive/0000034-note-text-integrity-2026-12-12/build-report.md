@@ -13,22 +13,6 @@
 | P4 Ship | 0 | primary | 0 | 17 | 0 |
 
 - The P4 time is provisional. `post-squash.mjs` closes it at the PR's close time.
-
-# Build report - 0000034-note-text-integrity
-
-**Run speed:** standard
-
-## Phases
-
-| Phase | Agents | Model tier | Wall clock (min) | Wall clock (s) | Parallel batches |
-|-------|--------|------------|------------------|----------------|------------------|
-| P0 Discovery | 0 | primary | 1 | 72 | 0 |
-| P1 Plan | 0 | primary | 0 | 42 | 0 |
-| P2 Implement | 0 | primary | 4 | 262 | 0 |
-| P3 Validate and Accept | 0 | primary | 1 | 117 | 0 |
-| P4 Ship | 0 | primary | 0 | 0 | 0 |
-
-- The P4 time is provisional. `post-squash.mjs` closes it at the PR's close time.
 - One subagent ran the `canvas-web` bug hunt before this run opened. ADR-0025 records its findings.
 
 ## Parallelism

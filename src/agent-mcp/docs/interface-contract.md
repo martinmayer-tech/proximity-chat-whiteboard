@@ -10,7 +10,7 @@ summary: "The MCP tools, settings, and error codes of agent-mcp."
 
 | Variable | Rule |
 |----------|------|
-| `BOARD_API_URL` | The `sync-server` base URL. HTTPS, or HTTP to `127.0.0.1`, `localhost`, or `[::1]` |
+| `BOARD_API_URL` | The `sync-server` base URL. HTTPS, or HTTP to `127.0.0.1`, `localhost`, or `[::1]`. No query, fragment, or credentials |
 | `AGENT_TOKEN` | An agent token from `POST /api/v1/agent-tokens`. Never logged |
 
 A bad setting stops the process with exit code 1 and one stderr line that names the setting.

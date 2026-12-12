@@ -14,7 +14,7 @@ The server listens on `127.0.0.1` by default. Compose sets `HOST` to `0.0.0.0` i
 
 ## Memory mode
 
-With `DATABASE_URL` unset, boards live only in memory and a restart loses them. The server logs a warning at start. Unit and end-to-end tests use this mode.
+With `DATABASE_URL` unset, boards live in a map inside the process. They outlive the last connection, and a restart loses them. The map never shrinks, so memory mode suits only development and tests. The server logs a warning at start. Unit and end-to-end tests use this mode.
 
 ## Storage tests need TEST_DATABASE_URL
 

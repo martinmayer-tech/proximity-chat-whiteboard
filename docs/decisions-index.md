@@ -32,6 +32,7 @@
 | [ADR-0024](adr/0024-agent-mcp-stdio-server.md) | agent-mcp stdio server | accepted |
 | [ADR-0025](adr/0025-bug-hunt-fix-rows.md) | Bug hunt fix rows | accepted |
 | [ADR-0026](adr/0026-merged-note-text-edits.md) | Merged note text edits | accepted |
+| [ADR-0027](adr/0027-memory-board-store.md) | Memory board store | accepted |
 
 ## Status key
 

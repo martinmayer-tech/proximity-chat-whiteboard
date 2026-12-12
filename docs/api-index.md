@@ -6,7 +6,7 @@
 
 | Method | Path | Component | Description | Auth |
 |--------|------|-----------|-------------|------|
-| GET | `/healthz` | `sync-server` | Returns `ok` while the server runs | none |
+| GET | `/healthz` | `sync-server` | Returns `ok` while the server runs. Other `/api` paths get 404 | none |
 | WebSocket | `ws://{host}:1234` | `sync-server` | Hocuspocus sync for `board:{id}`. Refuses unlisted browser origins. Carries stamped cursor and voice presence. Relays voice signals to one peer (ADR-0009). Refuses growth past 4 MiB (ADR-0016). Admits an agent token for its boards only (ADR-0022) | Keycloak access token, or an agent token |
 | POST, GET, DELETE | `/api/v1/agent-tokens[/{id}]` | `sync-server` | Issue, list, and revoke agent tokens (ADR-0022). `openapi.yaml` holds the spec | Keycloak bearer token |
 | GET, POST, PATCH, DELETE | `/api/v1/boards/{id}/notes[/{noteId}]` | `sync-server` | Agents read and edit notes in their scope (ADR-0023) | Agent bearer token |
@@ -14,7 +14,7 @@
 | MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools over the note routes (ADR-0024) | Agent token |
 | SQL | `board_documents` table | `sync-server` | Stored board state. Only `sync-server` reads or writes it | private network only |
 
-`canvas-web` exposes no network endpoint. Its board view reads notes through `listNotes` and redraws only the notes each update touches (ADR-0014). Its note editor commits through `beginTextEdit` (ADR-0026). It deletes the selected note through `deleteNote` (ADR-0019). It shows a fixed sentence for each refusal reason (ADR-0020). Each peer's cursor, or its `voice.position`, places its voice (ADR-0010). `canvas-web` links and plays only voices within the hearing radius (ADR-0011), and links to at most 8 mutual nearest peers (ADR-0015). Its nginx server sends `frame-ancestors 'none'`, and a meta tag carries the rest of its policy (ADR-0017). Its build splits library chunks of at most 500 kB each (ADR-0021).
+`canvas-web` exposes no network endpoint. Its board view reads notes through `listNotes` and redraws only the notes each update touches (ADR-0014). Its note editor commits through `beginTextEdit` (ADR-0026). It deletes the selected note through `deleteNote` (ADR-0019). It shows a fixed sentence for each refusal reason (ADR-0020). Each peer's cursor, or its `voice.position`, places its voice (ADR-0010). `canvas-web` links and plays only voices within the hearing radius (ADR-0011), and links to at most 8 mutual nearest peers (ADR-0015). Its nginx server sends `frame-ancestors 'none'`, and a meta tag carries the rest of its policy (ADR-0017). Its build caps library chunks at 500 kB (ADR-0021).
 
 ## Versioning strategy
 
