@@ -1,3 +1,5 @@
+import * as z from "zod";
+
 /** A note as the sync-server note routes return it (openapi.yaml, schema Note). */
 export interface Note {
   id: string;
@@ -53,6 +55,38 @@ export interface BoardClientOptions {
 
 const CODE = /^[a-z0-9-]{1,64}$/;
 
+// The success bodies of the note routes in openapi.yaml. A body of any other shape gives `bad-response` (ADR-0034).
+const noteShape = z.object({
+  id: z.string(),
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  h: z.number(),
+  text: z.string(),
+  colour: z.string(),
+});
+const notesBody = z.object({ notes: z.array(noteShape) });
+const noteBody = z.object({ note: noteShape });
+
+/** Reads a success body inside the error mapping, so a stalled body gives `unreachable`. */
+async function readBody<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+  let text: string;
+  try {
+    text = await response.text();
+  } catch {
+    throw new BoardApiError(0, "unreachable");
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new BoardApiError(response.status, "bad-response");
+  }
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) throw new BoardApiError(response.status, "bad-response");
+  return parsed.data;
+}
+
 async function errorCode(response: Response): Promise<string> {
   try {
     const body = (await response.json()) as { error?: unknown };
@@ -94,15 +128,15 @@ export function createBoardClient(options: BoardClientOptions): BoardClient {
   return {
     async listNotes(boardId) {
       const response = await call("GET", notes(boardId));
-      return ((await response.json()) as { notes: Note[] }).notes;
+      return (await readBody(response, notesBody)).notes;
     },
     async createNote(boardId, note) {
       const response = await call("POST", notes(boardId), note);
-      return ((await response.json()) as { note: Note }).note;
+      return (await readBody(response, noteBody)).note;
     },
     async updateNote(boardId, noteId, change) {
       const response = await call("PATCH", one(boardId, noteId), change);
-      return ((await response.json()) as { note: Note }).note;
+      return (await readBody(response, noteBody)).note;
     },
     async deleteNote(boardId, noteId) {
       await call("DELETE", one(boardId, noteId));
