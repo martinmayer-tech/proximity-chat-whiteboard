@@ -82,3 +82,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-12T03:36:01Z)
 - Done: REQ-002 (content, inline, none, 2026-12-12T03:36:01Z)
 - Self-correction: the REQ-002 timing loop hit the 20 per second rate cap, so it uses a fresh token (2026-12-12T03:36:02Z)
+- RED: REQ-003 (2026-12-12T03:36:26Z)
