@@ -134,20 +134,49 @@ export function setNoteText(doc: Y.Doc, id: string, text: string): void {
     throw new BoardModelError(`note has no text field: ${id}`);
   }
   // Apply only the changed middle part, so concurrent edits on other parts merge.
-  const old = current.toString();
+  const change = changedRange(current.toString(), text);
+  if (!change) return;
+  doc.transact(() => {
+    if (change.oldEnd > change.start) current.delete(change.start, change.oldEnd - change.start);
+    if (change.newEnd > change.start) current.insert(change.start, text.slice(change.start, change.newEnd));
+  });
+}
+
+function isHighSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff;
+}
+
+function isLowSurrogate(code: number): boolean {
+  return code >= 0xdc00 && code <= 0xdfff;
+}
+
+/**
+ * The middle part that differs between two texts, or null when they match. Both ends fall between
+ * whole characters, because Yjs stores each half of a split surrogate pair as U+FFFD (ADR-0026).
+ */
+export function changedRange(before: string, after: string): { start: number; oldEnd: number; newEnd: number } | null {
   let start = 0;
-  while (start < old.length && start < text.length && old[start] === text[start]) start++;
-  let oldEnd = old.length;
-  let newEnd = text.length;
-  while (oldEnd > start && newEnd > start && old[oldEnd - 1] === text[newEnd - 1]) {
+  while (start < before.length && start < after.length && before[start] === after[start]) start++;
+  if (start > 0 && isHighSurrogate(before.charCodeAt(start - 1))) start--;
+  let oldEnd = before.length;
+  let newEnd = after.length;
+  while (oldEnd > start && newEnd > start && before[oldEnd - 1] === after[newEnd - 1]) {
     oldEnd--;
     newEnd--;
   }
-  if (oldEnd === start && newEnd === start) return;
-  doc.transact(() => {
-    if (oldEnd > start) current.delete(start, oldEnd - start);
-    if (newEnd > start) current.insert(start, text.slice(start, newEnd));
-  });
+  if (oldEnd < before.length && isLowSurrogate(before.charCodeAt(oldEnd))) {
+    oldEnd++;
+    newEnd++;
+  }
+  if (oldEnd === start && newEnd === start) return null;
+  return { start, oldEnd, newEnd };
+}
+
+/** Cuts text to the limit without leaving the high half of a pair at the end. */
+function cutText(text: string): string {
+  if (text.length <= MAX_TEXT_LENGTH) return text;
+  const end = isHighSurrogate(text.charCodeAt(MAX_TEXT_LENGTH - 1)) ? MAX_TEXT_LENGTH - 1 : MAX_TEXT_LENGTH;
+  return text.slice(0, end);
 }
 
 /**
@@ -174,7 +203,7 @@ function readNote(id: string, note: Y.Map<unknown>): Note | undefined {
   if (typeof colour !== "string" || !COLOUR_PATTERN.test(colour)) return undefined;
   if (!(text instanceof Y.Text)) return undefined;
   // Concurrent edits can merge past the limit, so the reader cuts the text.
-  return { id, x, y, w, h, text: text.toString().slice(0, MAX_TEXT_LENGTH), colour };
+  return { id, x, y, w, h, text: cutText(text.toString()), colour };
 }
 
 export function listNotes(doc: Y.Doc): Note[] {
