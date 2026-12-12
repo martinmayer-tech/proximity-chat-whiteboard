@@ -39,7 +39,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 25 | 0000043-note-text-schema | Note text schema | Edits stay exact beside embeds, markup types read as malformed, and lone surrogates read the same on every replica. | shipped | [#27](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/27) |
 | 26 | 0000044-mcp-client-hardening | MCP client hardening | `agent-mcp` refuses redirects, maps slow and odd bodies to clear errors, and answers every call before it exits. | shipped | [#28](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/28) |
 | 27 | 0000045-startup-settings | Startup settings | Empty or malformed settings stop startup or fall back to the documented default, in `sync-server` and the `canvas-web` build. | shipped | [#29](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/29) |
-| 28 | 0000046-editor-input-fixes | Editor input fixes | Input method typing finishes words, Delete works after an edit, and a refusal other than `unauthorised` keeps the person signed in. | planned | - |
+| 28 | 0000046-editor-input-fixes | Editor input fixes | Input method typing finishes words, Delete works after an edit, and a refusal other than `unauthorised` keeps the person signed in. | active | - |
 
 ## Change log
 
@@ -104,3 +104,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-12T14:47:38Z: 0000044-mcp-client-hardening set to shipped (PR 28 squashed into main).
 - 2026-12-12T14:48:20Z: 0000045-startup-settings set to active (first planned row).
 - 2026-12-12T15:00:47Z: 0000045-startup-settings set to shipped (PR 29 squashed into main).
+- 2026-12-12T15:00:55Z: 0000046-editor-input-fixes set to active (first planned row).
