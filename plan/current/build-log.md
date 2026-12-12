@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T01:20:41Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T01:21:42Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `61` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -41,3 +41,36 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Version: 0.10.0, next minor 0.11.0 (2026-12-12T01:21:22Z)
 - Backlog: 0000016 pulled in (this row). 0000011, 0000012, 0000015, 0000019, 0000020 left for later rows (ADR-0012). (2026-12-12T01:21:22Z)
 - Design confirmed: agent (2026-12-12T01:21:42Z)
+- Complete: P0 (2026-12-12T01:21:42Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T01:21:42Z` |
+| End | `2026-12-12T01:22:29Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `47` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Consistency check: clean (2026-12-12T01:22:29Z)
+- Complete: P1 (2026-12-12T01:22:29Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T01:22:29Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
