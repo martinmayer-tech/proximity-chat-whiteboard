@@ -1,7 +1,7 @@
 ---
 title: "ADR 0020: Refusal banner and board start messages"
 summary: "canvas-web keeps the first refusal reason per board page and maps it to a fixed banner sentence. The board start has a 10 second limit and a message."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.14.0"
 ---
