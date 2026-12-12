@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T00:41:18Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T00:42:10Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `52` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -41,3 +41,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Version: 0.8.0, next minor 0.9.0 (2026-12-12T00:41:39Z)
 - Backlog: 0000013 pulled in (this row). 0000011, 0000012, 0000015, 0000016, 0000019, 0000020, 0000021 left for later rows (ADR-0012). (2026-12-12T00:41:39Z)
 - Design confirmed: agent (2026-12-12T00:42:09Z)
+- Complete: P0 (2026-12-12T00:42:10Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T00:42:10Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Baseline: 116 passed, 0 failed, 4 skipped (lint clean, 36 board-model, 27 canvas-web unit, 31 sync-server, 22 e2e) (2026-12-12T00:43:11Z)
