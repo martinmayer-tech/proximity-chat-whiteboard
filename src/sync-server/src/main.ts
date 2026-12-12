@@ -1,33 +1,21 @@
 import pino from "pino";
-import { z } from "zod";
 import { createSyncServer } from "./server.ts";
-import { MIN_SECRET_LENGTH } from "./agent-tokens.ts";
 import { oidcJwksUrl, type AuthSettings } from "./auth.ts";
+import { readSettings, type Settings } from "./settings.ts";
 import { openBoardStore, type BoardStore } from "./storage.ts";
 
-const env = z
-  .object({
-    PORT: z.coerce.number().int().min(0).max(65535).default(1234),
-    HOST: z.string().default("127.0.0.1"),
-    ALLOWED_ORIGINS: z.string().optional(),
-    DATABASE_URL: z
-      .string()
-      .max(2048)
-      .refine((value) => /^postgres(ql)?:\/\//.test(value), "DATABASE_URL must use postgres: or postgresql:")
-      .optional(),
-    OIDC_ISSUER: z.url().optional(),
-    OIDC_AUDIENCE: z.string().min(1).default("sync-server"),
-    OIDC_JWKS_URL: z.url().optional(),
-    AUTH_DISABLED: z.enum(["true", "false"]).default("false"),
-    // Signs agent tokens (ADR-0022). Unset turns agent tokens off.
-    // Compose passes an empty value when the host leaves it unset, so empty means unset.
-    AGENT_TOKEN_SECRET: z.preprocess(
-      (value) => (value === "" ? undefined : value),
-      z.string().min(MIN_SECRET_LENGTH).max(512).optional(),
-    ),
-  })
-  .parse(process.env);
 const logger = pino();
+const env = loadSettings();
+
+/** Stops startup with one log line that names each bad setting (ADR-0035). */
+function loadSettings(): Settings {
+  try {
+    return readSettings(process.env);
+  } catch (err) {
+    logger.error({ reason: err instanceof Error ? err.message : "invalid settings" }, "settings refused");
+    process.exit(1);
+  }
+}
 const allowedOrigins = env.ALLOWED_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean);
 
 let store: BoardStore | undefined;

@@ -2,7 +2,7 @@
 
 **Feature:** MCP client hardening
 **Version:** 0.26.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#28](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/28). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 

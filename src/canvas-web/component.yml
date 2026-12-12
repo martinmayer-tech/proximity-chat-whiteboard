@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000036-voice-link-recovery"
-version: "0.16.0"
+feature: "0000045-startup-settings"
+version: "0.17.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -113,7 +113,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 70
+    unit: 72
     integration: 0
     e2e: 44
   techDebt:

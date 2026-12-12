@@ -4,6 +4,7 @@ import { IndexeddbPersistence } from "y-indexeddb";
 import * as Y from "yjs";
 import { createRefusal, type Refusal } from "./notices.ts";
 import { restorePresenceOnReturn } from "./presence-return.ts";
+import { syncUrlFrom } from "./settings.ts";
 
 export interface Sync {
   doc: Y.Doc;
@@ -14,7 +15,7 @@ export interface Sync {
 }
 
 function syncUrl(): string {
-  return import.meta.env.VITE_SYNC_URL ?? `ws://${location.hostname}:1234`;
+  return syncUrlFrom(import.meta.env.VITE_SYNC_URL, location.hostname);
 }
 
 /**

@@ -3,7 +3,7 @@
 | Component | Type | Status | Purpose doc |
 |-----------|------|--------|-------------|
 | `board-model` | component-pack | active, defines the board, presence, and voice signal schemas, stamps only object presence, adds, edits, and deletes notes, and merges and repairs editor text | [purpose](../src/board-model/docs/purpose.md) |
-| `sync-server` | microservice | active, owns board and token tables, caps board weight, checks tokens, serves a capped agent API, stamps owned presence, and relays voice signals | [purpose](../src/sync-server/docs/purpose.md) |
+| `sync-server` | microservice | active, owns board and token tables, caps board weight, checks tokens, serves a capped agent API, stamps owned presence, relays voice signals, and checks settings | [purpose](../src/sync-server/docs/purpose.md) |
 | `agent-mcp` | microservice | active, gives MCP clients four note tools over stdio that call the agent API, checks its base URL and each answer | [purpose](../src/agent-mcp/docs/purpose.md) |
 | `canvas-web` | microfrontend | active, owns the offline copy, signs people in, draws cursors, deletes notes, explains failures, runs self-healing capped voice, sends a CSP, and splits its bundle | [purpose](../src/canvas-web/docs/purpose.md) |
 

@@ -1,5 +1,6 @@
 import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
 import { useEffect, useState } from "react";
+import { clientIdFrom } from "./settings.ts";
 
 /** OIDC settings from the build. With no authority, the page skips sign-in (ADR-0007). */
 export interface AuthConfig {
@@ -10,7 +11,7 @@ export interface AuthConfig {
 export function authConfig(): AuthConfig | null {
   const authority = import.meta.env.VITE_OIDC_AUTHORITY;
   if (!authority) return null;
-  return { authority, clientId: import.meta.env.VITE_OIDC_CLIENT_ID ?? "canvas-web" };
+  return { authority, clientId: clientIdFrom(import.meta.env.VITE_OIDC_CLIENT_ID) };
 }
 
 export function createUserManager(config: AuthConfig): UserManager {
