@@ -18,7 +18,9 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 
 ## HTTP
 
-- `GET /healthz` returns status 200 with the body `ok`, as `text/plain`.
+- `GET /healthz` returns status 200 with the body `ok`, as `text/plain`. `HEAD` gets 200 with no body, and any other method gets 405.
+- Any other path under `/api` gets a JSON 404 `not-found`.
+- The `Bearer` scheme and the `application/json` media type match in any letter case.
 - `POST`, `GET`, and `DELETE /api/v1/agent-tokens[/{id}]` issue, list, and revoke agent tokens. `openapi.yaml` describes each route, body, and status.
 - `GET` and `POST /api/v1/boards/{id}/notes`, and `PATCH` and `DELETE /api/v1/boards/{id}/notes/{noteId}`, let agents read and edit notes.
 - `GET /api/v1/boards/{id}/events` upgrades to the agent event stream.
@@ -63,7 +65,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - `ALLOWED_ORIGINS` is a comma-separated list of browser origins. The default is `http://127.0.0.1:5173` and `http://localhost:5173`.
 - `DATABASE_URL` is a `postgres:` or `postgresql:` URL of at most 2,048 characters. Any other value stops startup.
 - With `DATABASE_URL` set, the server applies pending migrations, then listens. If PostgreSQL is unreachable, it logs `error` and exits 1.
-- With `DATABASE_URL` unset, boards live only in memory.
+- With `DATABASE_URL` unset, boards live in a map inside the process until it ends (ADR-0027).
 - `AGENT_TOKEN_SECRET` signs agent tokens. It needs 32 to 512 characters, or startup stops. Empty or unset turns agent tokens off.
 - Without `DATABASE_URL`, agent token records live in memory, so a restart voids every agent token.
 
