@@ -1,7 +1,7 @@
 ---
 title: "ADR 0035: Blank settings"
 summary: "A blank setting means unset, each setting gets checked at startup, and the token check accepts the issuer with or without a trailing slash."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.27.0"
 ---
