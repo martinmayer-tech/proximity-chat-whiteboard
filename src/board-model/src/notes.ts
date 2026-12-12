@@ -150,6 +150,17 @@ export function setNoteText(doc: Y.Doc, id: string, text: string): void {
   });
 }
 
+/**
+ * Removes a note from the board (ADR-0019). Returns false when no note has the id,
+ * for example because another person deleted it first. Then it writes nothing.
+ */
+export function deleteNote(doc: Y.Doc, id: string): boolean {
+  const root = notesRoot(doc);
+  if (!root.has(id)) return false;
+  doc.transact(() => root.delete(id));
+  return true;
+}
+
 function readNote(id: string, note: Y.Map<unknown>): Note | undefined {
   const x = note.get("x");
   const y = note.get("y");
