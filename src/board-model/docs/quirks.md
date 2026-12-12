@@ -10,11 +10,15 @@ A Yjs map delete removes the whole note entry. An edit inside that note from ano
 
 ## setNoteText writes only the changed middle part
 
-`setNoteText` finds the common prefix and suffix with the new text. It deletes and inserts only the middle. Concurrent edits outside that middle part merge without conflict.
+`setNoteText` finds the common prefix and suffix with the new text. It deletes and inserts only the middle. Concurrent edits outside that middle part merge without conflict. The middle widens to whole surrogate pairs, because Yjs stores each half of a split pair as U+FFFD.
 
 ## listNotes cuts merged text to 2,000 characters
 
-Concurrent inserts can push a stored text past 2,000 characters. `listNotes` returns the first 2,000 characters and keeps the note. The stored text keeps its full length.
+Concurrent inserts can push a stored text past 2,000 characters. `listNotes` returns the first 2,000 characters and keeps the note. It returns 1,999 when the 2,000th is the first half of a pair. The stored text keeps its full length.
+
+## A text edit commit gives way only inside its own range
+
+`beginTextEdit` keeps a Yjs relative position for each index. A commit replaces the range the person changed. A concurrent edit inside that range gives way, and edits outside it survive. An open edit holds up to 4,002 positions.
 
 ## stampPresence keeps three fields only
 

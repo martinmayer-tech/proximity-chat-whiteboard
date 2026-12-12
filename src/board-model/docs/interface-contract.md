@@ -30,7 +30,13 @@ Sets `x` and `y`. Throws `BoardModelError` when either is not finite, or the not
 
 ## setNoteText(doc: Y.Doc, id: string, text: string): void
 
-Replaces the text. Writes nothing when the text matches. Throws `BoardModelError` when `text` is over 2,000 characters, the note is missing, or the note has no text field.
+Replaces the text. Writes nothing when the text matches. The written range never splits a surrogate pair (ADR-0026). Throws `BoardModelError` when `text` is over 2,000 characters, the note is missing, or the note has no text field.
+
+## beginTextEdit(doc: Y.Doc, id: string): TextEdit
+
+Starts an editor session on a note's text (ADR-0026). `TextEdit.text` holds the text at the start. `TextEdit.commit(next)` writes only the range where `next` differs from that text, mapped onto the current text. Edits that others made outside that range survive. An unchanged text writes nothing.
+
+`commit` returns `false` when the note or its text is gone. It throws `BoardModelError` when `next` is over 2,000 characters. `beginTextEdit` throws it when the note is missing.
 
 ## deleteNote(doc: Y.Doc, id: string): boolean
 
@@ -38,7 +44,7 @@ Removes the note in one transaction and returns `true`. Returns `false` and writ
 
 ## listNotes(doc: Y.Doc): Note[]
 
-Returns valid notes sorted by `id`. Skips entries with a missing or invalid field. Cuts `text` to 2,000 characters. Never throws `BoardModelError`.
+Returns valid notes sorted by `id`. Skips entries with a missing or invalid field. Cuts `text` to 2,000 characters, or 1,999 when the cut would split a surrogate pair. Never throws `BoardModelError`.
 
 ## BoardModelError
 

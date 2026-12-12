@@ -1,6 +1,6 @@
 import { Application, Container, Graphics, Text } from "pixi.js";
-import { BoardModelError, createNote, deleteNote, listNotes, moveNote, setNoteText } from "board-model";
-import type { Note } from "board-model";
+import { BoardModelError, beginTextEdit, createNote, deleteNote, listNotes, moveNote } from "board-model";
+import type { Note, TextEdit } from "board-model";
 import * as Y from "yjs";
 import { screenToWorld, zoomAt } from "./camera.ts";
 import type { Camera, Point } from "./camera.ts";
@@ -34,6 +34,8 @@ function tryWrite(write: () => void): void {
 interface Editor {
   id: string;
   element: HTMLTextAreaElement;
+  /** Commits only the person's own change, so other people's edits survive (ADR-0026). */
+  edit: TextEdit;
 }
 
 /** The outline around the selected note, with its delete button (ADR-0019). */
@@ -291,13 +293,14 @@ export class BoardView {
     this.closeEditor(true);
     const note = this.notes.find((n) => n.id === id);
     if (!note) return;
+    const edit = beginTextEdit(this.doc, id);
     const element = document.createElement("textarea");
     element.className = "note-editor";
     element.dataset["testid"] = "note-editor";
     element.maxLength = MAX_NOTE_TEXT;
-    element.value = note.text;
+    element.value = edit.text;
     element.style.background = note.colour;
-    const editor: Editor = { id, element };
+    const editor: Editor = { id, element, edit };
     element.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -323,7 +326,7 @@ export class BoardView {
     editor.element.remove();
     this.positionSelection();
     if (!commit) return;
-    tryWrite(() => setNoteText(this.doc, editor.id, text));
+    tryWrite(() => editor.edit.commit(text));
   }
 
   private positionEditor(): void {

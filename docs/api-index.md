@@ -14,7 +14,7 @@
 | MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools over the note routes (ADR-0024) | Agent token |
 | SQL | `board_documents` table | `sync-server` | Stored board state. Only `sync-server` reads or writes it | private network only |
 
-`canvas-web` exposes no network endpoint. Its board view reads notes through `listNotes` and redraws only the notes each update touches (ADR-0014). It deletes the selected note through `deleteNote` (ADR-0019). It reads each refusal reason from the provider and shows a fixed sentence for it (ADR-0020). Each peer's cursor, or its `voice.position`, places its voice (ADR-0010). `canvas-web` links and plays only voices within the hearing radius (ADR-0011), and links to at most 8 mutual nearest peers (ADR-0015). Its nginx server sends `Content-Security-Policy: frame-ancestors 'none'`, and the page carries the rest of its policy in a meta tag (ADR-0017). Its build splits library chunks of at most 500 kB each (ADR-0021).
+`canvas-web` exposes no network endpoint. Its board view reads notes through `listNotes` and redraws only the notes each update touches (ADR-0014). Its note editor commits through `beginTextEdit` (ADR-0026). It deletes the selected note through `deleteNote` (ADR-0019). It shows a fixed sentence for each refusal reason (ADR-0020). Each peer's cursor, or its `voice.position`, places its voice (ADR-0010). `canvas-web` links and plays only voices within the hearing radius (ADR-0011), and links to at most 8 mutual nearest peers (ADR-0015). Its nginx server sends `frame-ancestors 'none'`, and a meta tag carries the rest of its policy (ADR-0017). Its build splits library chunks of at most 500 kB each (ADR-0021).
 
 ## Versioning strategy
 

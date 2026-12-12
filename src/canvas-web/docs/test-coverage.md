@@ -9,7 +9,7 @@ Counts from the run on 2026-12-12.
 | Suite | Command | Result |
 |---|---|---|
 | Unit | `cd src/canvas-web && pnpm exec vitest run` | 59 passed in 17 files |
-| End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome timeout 300 pnpm exec playwright test` in `src/canvas-web` | 36 passed |
+| End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium timeout 300 pnpm exec playwright test` in `src/canvas-web` | 41 passed |
 | Sign-in | `KEYCLOAK_ADMIN_PASSWORD=... pnpm exec playwright test -c playwright.auth.config.ts` in `src/canvas-web`, with Keycloak on port 8080 | 3 passed |
 
 The unit tests cover the board name (REQ-002) and the camera (REQ-003). The end-to-end tests cover REQ-004 AC-1 to AC-3 and NFR-001 of 0000001. They also cover REQ-002 AC-1 and AC-2 of 0000002, the offline copy. The sign-in suite covers REQ-002 AC-1 and AC-2 of 0000003.
@@ -35,3 +35,5 @@ For 0000028, `src/test-req-001-notice-rules.test.ts` holds 6 tests. They cover R
 For 0000029, `src/test-req-001-chunk-groups.test.ts` holds 3 tests. They check the size rule, the three named chunks, and the 500 kB limit on a real build. `src/test-req-002-renderers-on-demand.test.ts` holds 2 tests. They check that the built page preloads no renderer chunk. `e2e/test-req-003-split-page-board.spec.ts` holds 2 tests. One checks the page fetches each library chunk, and one syncs a note between two split pages.
 
 The end-to-end run starts sync-server, Vite, and `vite preview` with a fresh build. Its logged sync p95 is 74 ms over 20 edits. The limit is 500 ms.
+
+For 0000034, `e2e/test-req-003-editor-keeps-edits.spec.ts` holds 3 tests with two browsers. They cover REQ-003 AC-1 to AC-3: an editor closed without typing, edits in two places, and an emoji swap.
