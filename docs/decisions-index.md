@@ -25,6 +25,7 @@
 | [ADR-0017](adr/0017-content-security-policy-from-the-build.md) | Content-Security-Policy from the build | accepted |
 | [ADR-0018](adr/0018-test-hooks-in-dev-builds-only.md) | Test hooks in dev builds only | accepted |
 | [ADR-0019](adr/0019-note-deletion-with-one-local-selection.md) | Note deletion with one local selection | accepted |
+| [ADR-0020](adr/0020-refusal-banner-and-board-start-messages.md) | Refusal banner and board start messages | proposed |
 
 ## Status key
 
