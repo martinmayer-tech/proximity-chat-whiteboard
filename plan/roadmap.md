@@ -34,8 +34,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 20 | 0000035-api-edge-fixes | API edge fixes | The agent API answers unknown paths with a JSON 404, reads the media type and bearer scheme in any case, and keeps memory boards. `agent-mcp` refuses unusable URLs. | shipped | [#22](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/22) |
 | 21 | 0000041-event-stream-guards | Event stream guards | An oversized frame closes only its own event stream, each token holds a capped number of streams, and the 50-token cap holds under parallel issues. | shipped | [#23](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/23) |
 | 22 | 0000055-size-cap-estimate | Size cap estimate | Delete-heavy updates count towards the size cap, so no board grows past 4 MiB, and a full board's first sync fits the frame limit. | shipped | [#24](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/24) |
-| 23 | 0000042-presence-ownership | Presence ownership | Each awareness client id belongs to one connection, so no one can wear, clear, or sign as another person's presence. Agents can't join voice, and malformed states drop quietly. | active | - |
-| 24 | 0000036-voice-link-recovery | Voice link recovery | A cancelled voice join releases the mic, a failed link rebuilds, no offer failure goes unhandled, eight links fit the signal cap, and a page back from the cache rejoins. | planned | - |
+| 23 | 0000042-presence-ownership | Presence ownership | Each awareness client id belongs to one connection, so no one can wear, clear, or sign as another person's presence. Agents can't join voice, and malformed states drop quietly. | shipped | [#25](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/25) |
+| 24 | 0000036-voice-link-recovery | Voice link recovery | A cancelled voice join releases the mic, a failed link rebuilds, no offer failure goes unhandled, eight links fit the signal cap, and a page back from the cache rejoins. | active | - |
 | 25 | 0000043-note-text-schema | Note text schema | Note writers refuse text with embeds, markup types, or lone surrogates, so another client can't make edits corrupt a note. | planned | - |
 | 26 | 0000044-mcp-client-hardening | MCP client hardening | `agent-mcp` refuses redirects, maps slow and odd bodies to clear errors, and answers every call before it exits. | planned | - |
 | 27 | 0000045-startup-settings | Startup settings | Empty or malformed settings stop startup or fall back to the documented default, in `sync-server` and the `canvas-web` build. | planned | - |
@@ -95,3 +95,5 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-12T09:54:08Z: 0000055-size-cap-estimate set to active (first planned row).
 - 2026-12-12T10:07:16Z: 0000055-size-cap-estimate set to shipped (PR 24 squashed into main).
 - 2026-12-12T10:07:18Z: 0000042-presence-ownership set to active (first planned row).
+- 2026-12-12T10:23:17Z: 0000042-presence-ownership set to shipped (PR 25 squashed into main).
+- 2026-12-12T10:25:01Z: 0000036-voice-link-recovery set to active (first planned row).

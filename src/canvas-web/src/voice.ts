@@ -1,5 +1,7 @@
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { parseCursor, parseInboundSignal, readPresence, type SignalCandidate, type SignalData } from "board-model";
+import { isCacheReturn, restoreEmptyPresence } from "./presence-return.ts";
+import { createSignalPacer } from "./signal-pacer.ts";
 import { distanceBetween, MAX_VOICE_LINKS, meshLinks, rangeGain, voicePosition } from "./range.ts";
 import { audioPosition, listenerPosition, REF_DISTANCE, type AudioPoint, type BoardPoint } from "./spatial.ts";
 
@@ -161,6 +163,7 @@ export class VoiceMesh {
   private readonly listeners = new Set<() => void>();
   private readonly onAwarenessChange = () => this.syncPeers();
   private readonly onStateless = ({ payload }: { payload: string }) => void this.onSignal(payload);
+  private readonly onPageShow = (event: Event) => this.rejoin(event);
   private graph: AudioGraph | null = null;
   private lastOwnCursor: BoardPoint | null = null;
   private listenerTarget: AudioPoint = { x: 0, y: 0, z: 0 };
@@ -171,6 +174,10 @@ export class VoiceMesh {
   private linkCap = MAX_VOICE_LINKS;
   /** The position this page last published in its voice state, while its cursor is null. */
   private publishedPosition: BoardPoint | null = null;
+  /** Counts join attempts. A leave ends the current one, so a late microphone stops at once. */
+  private joinAttempt = 0;
+  /** Holds outbound signals under the relay cap (ADR-0032). */
+  private readonly pacer = createSignalPacer((payload) => this.provider.sendStateless(payload));
 
   /** The world point under the view centre. The page sets it, and the listener stands there before any own cursor. */
   viewCentre: () => BoardPoint = () => ({ x: 0, y: 0 });
@@ -178,6 +185,8 @@ export class VoiceMesh {
   constructor(
     private readonly provider: HocuspocusProvider,
     private readonly iceServers: RTCIceServer[] = parseIceServers(import.meta.env.VITE_ICE_SERVERS),
+    /** The target of `pageshow` events. Tests pass their own. */
+    private readonly page: EventTarget | undefined = typeof window === "undefined" ? undefined : window,
   ) {}
 
   private snapshot: { status: VoiceStatus; muted: boolean } = { status: "off", muted: false };
@@ -195,16 +204,24 @@ export class VoiceMesh {
   async join(): Promise<void> {
     if (this.status === "on" || this.status === "joining") return;
     this.setStatus("joining");
+    const attempt = ++this.joinAttempt;
+    let stream: MediaStream;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch {
-      this.setStatus("blocked");
+      if (attempt === this.joinAttempt) this.setStatus("blocked");
       return;
     }
+    if (attempt !== this.joinAttempt) {
+      for (const track of stream.getTracks()) track.stop();
+      return;
+    }
+    this.stream = stream;
     this.muted = false;
     this.graph = makeGraph();
     this.provider.on("stateless", this.onStateless);
     this.provider.awareness?.on("change", this.onAwarenessChange);
+    this.page?.addEventListener("pageshow", this.onPageShow);
     this.publishedPosition = null;
     this.publishVoice();
     this.setStatus("on");
@@ -220,11 +237,14 @@ export class VoiceMesh {
   }
 
   leave(): void {
+    this.joinAttempt++;
     if (this.status === "off" || this.status === "blocked") {
       this.setStatus("off");
       return;
     }
     this.provider.off("stateless", this.onStateless);
+    this.page?.removeEventListener("pageshow", this.onPageShow);
+    this.pacer.clear();
     this.provider.awareness?.off("change", this.onAwarenessChange);
     for (const clientId of [...this.links.keys()]) this.closeLink(clientId);
     for (const track of this.stream?.getTracks() ?? []) track.stop();
@@ -302,6 +322,16 @@ export class VoiceMesh {
     for (const listener of this.listeners) listener();
   }
 
+  /** After a return from the cache, publishes the voice state again and rebuilds every link (ADR-0032). */
+  private rejoin(event: Event): void {
+    const awareness = this.provider.awareness;
+    if (!isCacheReturn(event) || this.status !== "on" || !awareness) return;
+    for (const clientId of [...this.links.keys()]) this.closeLink(clientId);
+    restoreEmptyPresence(awareness);
+    this.publishVoice();
+    this.syncPeers();
+  }
+
   /** Writes the voice state. It carries a position only while the own cursor is null (ADR-0011). */
   private publishVoice(): void {
     const voice = this.publishedPosition ? { muted: this.muted, position: this.publishedPosition } : { muted: this.muted };
@@ -338,7 +368,7 @@ export class VoiceMesh {
   }
 
   private send(to: number, data: SignalData): void {
-    this.provider.sendStateless(JSON.stringify({ t: "signal", to, data }));
+    this.pacer.push(JSON.stringify({ t: "signal", to, data }));
   }
 
   private syncPeers(): void {
@@ -442,7 +472,14 @@ export class VoiceMesh {
       void audio.play().catch(() => undefined);
     };
     connection.onicecandidate = (event) => this.send(clientId, { candidate: event.candidate ? (event.candidate.toJSON() as SignalCandidate) : null });
-    connection.onconnectionstatechange = () => this.notify();
+    connection.onconnectionstatechange = () => {
+      // A failed link closes, and the sync builds a fresh one (ADR-0032).
+      if (connection.connectionState === "failed" && this.links.get(clientId) === link) {
+        this.closeLink(clientId);
+        this.syncPeers();
+      }
+      this.notify();
+    };
     this.links.set(clientId, link);
     return link;
   }
@@ -461,10 +498,16 @@ export class VoiceMesh {
     link.audio.remove();
   }
 
+  /** Sends an offer. A failed step closes the link if it is still current, so a later sync rebuilds it. */
   private async sendOffer(clientId: number, link: PeerLink): Promise<void> {
-    const offer = await link.connection.createOffer();
-    await link.connection.setLocalDescription(offer);
-    this.send(clientId, { description: { type: "offer", sdp: offer.sdp ?? "" } });
+    try {
+      const offer = await link.connection.createOffer();
+      await link.connection.setLocalDescription(offer);
+      if (this.links.get(clientId) !== link) return;
+      this.send(clientId, { description: { type: "offer", sdp: offer.sdp ?? "" } });
+    } catch {
+      if (this.links.get(clientId) === link) this.closeLink(clientId);
+    }
   }
 
   private async onSignal(payload: string): Promise<void> {
@@ -473,6 +516,9 @@ export class VoiceMesh {
     if (!signal || this.status !== "on" || own === undefined) return;
     // An answerer takes an offer only from a peer within the close radius and the cap (ADR-0011, ADR-0015).
     const inRange = () => this.wantedPeers(own, signal.from).has(signal.from);
+    // A fresh offer on an answered link means the peer rebuilt it, so this side starts afresh too (ADR-0032).
+    const offer = "description" in signal.data && signal.data.description.type === "offer";
+    if (offer && !isOfferer(own, signal.from) && this.links.get(signal.from)?.connection.remoteDescription) this.closeLink(signal.from);
     const link = this.links.get(signal.from) ?? (isOfferer(own, signal.from) || !inRange() ? undefined : this.openLink(signal.from));
     if (!link) return;
     const { connection } = link;
@@ -492,7 +538,7 @@ export class VoiceMesh {
         else link.pendingCandidates.push(signal.data.candidate);
       }
     } catch {
-      // A failed step leaves this link unconnected. Leaving and joining voice again retries it.
+      // A failed step leaves this link unconnected. Its failed state or a fresh offer rebuilds it (ADR-0032).
     }
   }
 }

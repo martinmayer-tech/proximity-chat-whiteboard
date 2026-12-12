@@ -8,7 +8,7 @@ Counts from the run on 2026-12-12.
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit | `cd src/canvas-web && pnpm exec vitest run` | 59 passed in 17 files |
+| Unit | `cd src/canvas-web && pnpm exec vitest run` | 70 passed in 21 files |
 | End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium timeout 300 pnpm exec playwright test` in `src/canvas-web` | 41 passed |
 | Sign-in | `KEYCLOAK_ADMIN_PASSWORD=... pnpm exec playwright test -c playwright.auth.config.ts` in `src/canvas-web`, with Keycloak on port 8080 | 3 passed |
 
@@ -37,3 +37,10 @@ For 0000029, `src/test-req-001-chunk-groups.test.ts` holds 3 tests. They check t
 The end-to-end run starts sync-server, Vite, and `vite preview` with a fresh build. Its logged sync p95 is 74 ms over 20 edits. The limit is 500 ms.
 
 For 0000034, `e2e/test-req-003-editor-keeps-edits.spec.ts` holds 3 tests with two browsers. They cover REQ-003 AC-1 to AC-3: an editor closed without typing, edits in two places, and an emoji swap.
+
+For 0000036, four unit files cover REQ-001 to REQ-004 with fake peer connections, awareness, and timers. `src/voice-fakes.ts` holds the fakes.
+
+- `src/test-req-001-cancelled-join.test.ts`: a leave during the microphone wait, and a second join.
+- `src/test-req-002-link-rebuild.test.ts`: a failed link, a fresh offer, and a rejected offer step.
+- `src/test-req-003-signal-pacing.test.ts`: 96 signals stay at 50 or fewer a second, in order, and a leave clears the queue.
+- `src/test-req-004-cache-return.test.ts`: the presence and voice after a cache return, and a normal show.
