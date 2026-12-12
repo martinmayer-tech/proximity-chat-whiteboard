@@ -1,7 +1,7 @@
 ---
 title: "ADR 0032: Voice link recovery"
 summary: "Failed voice links rebuild, outbound signals keep under the relay cap, and a page back from the cache rejoins."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.24.0"
 ---
