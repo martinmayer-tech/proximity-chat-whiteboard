@@ -50,6 +50,8 @@ services:
       OIDC_JWKS_URL: http://keycloak:8080/realms/whiteboard/protocol/openid-connect/certs
       # Only an explicit true admits anonymous clients. CI sets it for the storage smoke check.
       AUTH_DISABLED: ${AUTH_DISABLED:-false}
+      # Signs agent tokens (ADR-0022). Empty turns them off. Set it in the host environment, never in this file.
+      AGENT_TOKEN_SECRET: ${AGENT_TOKEN_SECRET:-}
     ports:
       - "127.0.0.1:1234:1234"
     healthcheck:

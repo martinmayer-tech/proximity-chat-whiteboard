@@ -20,7 +20,11 @@ const env = z
     OIDC_JWKS_URL: z.url().optional(),
     AUTH_DISABLED: z.enum(["true", "false"]).default("false"),
     // Signs agent tokens (ADR-0022). Unset turns agent tokens off.
-    AGENT_TOKEN_SECRET: z.string().min(MIN_SECRET_LENGTH).max(512).optional(),
+    // Compose passes an empty value when the host leaves it unset, so empty means unset.
+    AGENT_TOKEN_SECRET: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(MIN_SECRET_LENGTH).max(512).optional(),
+    ),
   })
   .parse(process.env);
 const logger = pino();

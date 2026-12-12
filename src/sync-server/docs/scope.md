@@ -16,10 +16,11 @@ summary: "Defines what sync-server includes, excludes, and defers."
 - Stamped cursor and voice presence on Yjs awareness.
 - Voice signal routing between voice peers on one board.
 - Rate caps on awareness updates and signals per connection.
+- Agent tokens: the issue, list, and revoke routes, and agent connections within their scope (0000030).
 
 ## Out of scope
 
-- Sign-in pages and the agent API.
+- Sign-in pages, a token page, and board routes for agents.
 - Audio relay, STUN, and TURN.
 - Storing presence or signals.
 - Note deletion.

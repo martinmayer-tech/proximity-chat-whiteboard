@@ -1,6 +1,6 @@
 ---
 title: "Interface contract: sync-server"
-summary: "Lists the WebSocket protocol, presence, voice signals, the HTTP health endpoint, the configuration, and the log messages."
+summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, the HTTP routes, the configuration, and the log messages."
 ---
 # Interface contract
 
@@ -19,6 +19,23 @@ summary: "Lists the WebSocket protocol, presence, voice signals, the HTTP health
 ## HTTP
 
 - `GET /healthz` returns status 200 with the body `ok`, as `text/plain`.
+- `POST`, `GET`, and `DELETE /api/v1/agent-tokens[/{id}]` issue, list, and revoke agent tokens. `openapi.yaml` describes each route, body, and status.
+
+## Agent tokens
+
+People issue agent tokens through the routes above, with their Keycloak access token as a bearer token (ADR-0022).
+
+- A token is an HS256 JWT signed with `AGENT_TOKEN_SECRET`. Its claims are `iss` `sync-server`, `aud` `agent`, `sub` the owner, `jti` the token id, `boards`, `access`, and `exp`.
+- A request names 1 to 20 unique board ids, access `read` or `write`, and an expiry of 1 to 90 days. The default expiry is 30 days.
+- Each person holds at most 50 live tokens. The 51st request gets 409.
+- The issue response shows the token once, with `Cache-Control: no-store`. Lists show records only.
+- An agent token, a missing token, or a bad token gets 401 on every route. A disallowed `Origin` gets 403.
+- Without `AGENT_TOKEN_SECRET`, every route answers 503.
+- On the WebSocket, an HS256 token goes to the agent check and any other token to the Keycloak check.
+- The agent check needs a valid signature and a live record. The board must be in the token's scope. Otherwise the reason is `unauthorised`.
+- A `read` token opens its boards read-only, so the server drops its document updates.
+- The connection user is `{ userId: "agent:{id}", name, agentTokenId }`.
+- A revoke closes each open connection of the token with code 4401 and reason `token-revoked`.
 
 ## Configuration
 
@@ -29,6 +46,8 @@ summary: "Lists the WebSocket protocol, presence, voice signals, the HTTP health
 - `DATABASE_URL` is a `postgres:` or `postgresql:` URL of at most 2,048 characters. Any other value stops startup.
 - With `DATABASE_URL` set, the server applies pending migrations, then listens. If PostgreSQL is unreachable, it logs `error` and exits 1.
 - With `DATABASE_URL` unset, boards live only in memory.
+- `AGENT_TOKEN_SECRET` signs agent tokens. It needs 32 to 512 characters, or startup stops. Empty or unset turns agent tokens off.
+- Without `DATABASE_URL`, agent token records live in memory, so a restart voids every agent token.
 
 ## Token checks
 
@@ -84,6 +103,9 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 - `database pool error`: `err`. Level `error`.
 - `token checks on`: `issuer`.
 - `AUTH_DISABLED is true, so any client can open any board`: level `warn`.
+- `agent tokens`: `agentTokens` `on` or `off`. The log never holds the secret.
+- `agent token issued` and `agent token revoked`: `userId` and `tokenId`. The log never holds a token.
+- `agent token route failed`: `err`. Level `error`.
 - `presence-dropped`: `documentName` and `reason` `malformed`, `other-client`, or `too-large`. Level `warn`. It logs once per connection and reason, with no names or positions.
 - `signal-dropped`: `documentName` and `reason` `malformed`, `no-target`, or `not-in-voice`. Level `warn`. It logs once per connection and reason, with no signal content.
 - `rate-limited`: `documentName` and `kind` `awareness` or `signal`. Level `warn`. It logs once per connection and kind.

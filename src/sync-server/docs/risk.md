@@ -17,6 +17,10 @@ Rows come from the risk registers of 0000001-shared-canvas-skeleton and later fe
 | P2-R-005 | security | A database password lands in the repo | low | high | `trust` auth on a private network with no host port | open |
 | P3-R-001 | technical | The browser and the container see different Keycloak URLs | medium | high | `KC_HOSTNAME` fixes the issuer. `OIDC_JWKS_URL` names the internal host | open |
 | P3-R-004 | security | `AUTH_DISABLED` stays on in a shared stack | low | high | Only an explicit `true` turns it on, with a warning line | open |
+| P30-R-001 | security | A leaked `AGENT_TOKEN_SECRET` lets someone sign tokens | low | high | Each token also needs a live record with its id. A new secret voids every token | open |
+| P30-R-002 | security | A read token edits a board | low | high | `connectionConfig.readOnly`, checked by a test that sends an edit | mitigated |
+| P30-R-003 | security | A token outlives its owner's account | medium | medium | Every token expires within 90 days, and its owner can revoke it | open |
+| P30-R-004 | operational | An open agent connection stays past its token's expiry | medium | low | A revoke closes it | open |
 | P3-R-005 | security | A token stays valid on an open socket after sign-out | medium | low | Tokens expire after 5 minutes. A new socket needs a new token | accepted |
 | P4-R-001 | security | A client claims another person's name on its cursor | medium | high | `beforeHandleAwareness` replaces `user` from the connection context | open |
 | P4-R-002 | security | A client floods peers with large or many awareness updates | medium | medium | The 1024-byte cap and a cap of 30 updates per second per connection | mitigated |
