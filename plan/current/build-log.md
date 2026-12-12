@@ -79,3 +79,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: REQ-001 (content, inline, none, 2026-12-12T09:03:39Z)
 - Fuzz: 20000 random emoji edits over three replicas each, 0 mismatches (2026-12-12T09:03:39Z)
 - RED: REQ-002 (2026-12-12T09:03:51Z)
+- GREEN: REQ-002 (2026-12-12T09:04:31Z)
+- Done: REQ-002 (content, inline, none, 2026-12-12T09:04:31Z)
+- Fuzz: 20000 concurrent edit pairs converged with no U+FFFD. 15463 disjoint pairs kept both edits (2026-12-12T09:04:31Z)

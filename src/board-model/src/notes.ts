@@ -215,3 +215,48 @@ export function listNotes(doc: Y.Doc): Note[] {
   });
   return notes.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
+
+/** One editor session on a note's text (ADR-0026). */
+export interface TextEdit {
+  /** The note text when the edit began. */
+  readonly text: string;
+  /**
+   * Writes only the range where `next` differs from `text`, mapped onto the current text, so
+   * concurrent edits elsewhere survive. Returns false when the note or its text is gone.
+   */
+  commit(next: string): boolean;
+}
+
+export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
+  const ytext = getNote(doc, id).get("text");
+  if (!(ytext instanceof Y.Text)) throw new BoardModelError(`note has no text field: ${id}`);
+  const text = ytext.toString();
+  // Each index keeps two anchors: the character to its right for a range start, and the one to
+  // its left for a range end. Remote inserts at either edge then stay outside the range.
+  const starts: Y.RelativePosition[] = [];
+  const ends: Y.RelativePosition[] = [];
+  for (let index = 0; index <= text.length; index++) {
+    starts.push(Y.createRelativePositionFromTypeIndex(ytext, index, 0));
+    ends.push(Y.createRelativePositionFromTypeIndex(ytext, index, -1));
+  }
+  return {
+    text,
+    commit(next) {
+      assertText(next);
+      const note = notesRoot(doc).get(id);
+      if (!(note instanceof Y.Map) || note.get("text") !== ytext) return false;
+      const change = changedRange(text, next);
+      if (!change) return true;
+      const from = Y.createAbsolutePositionFromRelativePosition(starts[change.start] as Y.RelativePosition, doc);
+      const to = Y.createAbsolutePositionFromRelativePosition(ends[change.oldEnd] as Y.RelativePosition, doc);
+      if (!from || !to || from.type !== ytext || to.type !== ytext) return false;
+      const start = from.index;
+      const end = Math.max(start, to.index);
+      doc.transact(() => {
+        if (end > start) ytext.delete(start, end - start);
+        if (change.newEnd > change.start) ytext.insert(start, next.slice(change.start, change.newEnd));
+      });
+      return true;
+    },
+  };
+}
