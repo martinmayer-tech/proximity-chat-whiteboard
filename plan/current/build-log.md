@@ -104,3 +104,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Clean-clone suite: exit 0, 153 passed, 4 skipped. baseline-failures: none before or after. Archetype gates: none installed. (2026-12-12T02:07:47Z)
