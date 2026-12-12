@@ -97,6 +97,19 @@ function isNoteText(value: unknown): value is Y.Text {
   return value instanceof Y.Text && value.constructor === Y.Text;
 }
 
+/** True if the text holds only strings and format marks. Each embed takes an index that `toString()` skips. */
+function isPlain(text: Y.Text): boolean {
+  return text.length === text.toString().length;
+}
+
+/** Writes `text` over the whole of `ytext`, which drops any embed (ADR-0033). */
+function replaceAll(doc: Y.Doc, ytext: Y.Text, text: string): void {
+  doc.transact(() => {
+    ytext.delete(0, ytext.length);
+    if (text.length > 0) ytext.insert(0, text);
+  });
+}
+
 function getNote(doc: Y.Doc, id: string): Y.Map<unknown> {
   const note = notesRoot(doc).get(id);
   if (!(note instanceof Y.Map)) {
@@ -160,6 +173,7 @@ export function setNoteText(doc: Y.Doc, id: string, input: string): void {
   // Apply only the changed middle part, so concurrent edits on other parts merge.
   const change = changedRange(current.toString(), text);
   if (!change) return;
+  if (!isPlain(current)) return replaceAll(doc, current, text);
   doc.transact(() => {
     if (change.oldEnd > change.start) current.delete(change.start, change.oldEnd - change.start);
     if (change.newEnd > change.start) current.insert(change.start, text.slice(change.start, change.newEnd));
@@ -255,6 +269,7 @@ export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   const ytext = getNote(doc, id).get("text");
   if (!isNoteText(ytext)) throw new BoardModelError(`note has no text field: ${id}`);
   const text = ytext.toString();
+  const plain = isPlain(ytext);
   // Each index keeps two anchors: the character to its right for a range start, and the one to
   // its left for a range end. Remote inserts at either edge then stay outside the range.
   const starts: Y.RelativePosition[] = [];
@@ -272,6 +287,11 @@ export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
       if (!(note instanceof Y.Map) || note.get("text") !== ytext) return false;
       const change = changedRange(text, next);
       if (!change) return true;
+      // String offsets miss Yjs indexes past an embed, so a text with one takes a whole replace.
+      if (!plain || !isPlain(ytext)) {
+        replaceAll(doc, ytext, next);
+        return true;
+      }
       const from = Y.createAbsolutePositionFromRelativePosition(starts[change.start] as Y.RelativePosition, doc);
       const to = Y.createAbsolutePositionFromRelativePosition(ends[change.oldEnd] as Y.RelativePosition, doc);
       if (!from || !to || from.type !== ytext || to.type !== ytext) return false;
