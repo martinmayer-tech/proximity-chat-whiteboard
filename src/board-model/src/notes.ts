@@ -92,6 +92,11 @@ function wellFormed(text: string): string {
   return out;
 }
 
+/** True only for a `Y.Text` itself. A subclass such as `Y.XmlText` writes markup in `toString()` (ADR-0033). */
+function isNoteText(value: unknown): value is Y.Text {
+  return value instanceof Y.Text && value.constructor === Y.Text;
+}
+
 function getNote(doc: Y.Doc, id: string): Y.Map<unknown> {
   const note = notesRoot(doc).get(id);
   if (!(note instanceof Y.Map)) {
@@ -149,7 +154,7 @@ export function setNoteText(doc: Y.Doc, id: string, input: string): void {
   assertText(text);
   const note = getNote(doc, id);
   const current = note.get("text");
-  if (!(current instanceof Y.Text)) {
+  if (!isNoteText(current)) {
     throw new BoardModelError(`note has no text field: ${id}`);
   }
   // Apply only the changed middle part, so concurrent edits on other parts merge.
@@ -220,7 +225,7 @@ function readNote(id: string, note: Y.Map<unknown>): Note | undefined {
   if (!isFiniteNumber(x) || !isFiniteNumber(y)) return undefined;
   if (!isSize(w) || !isSize(h)) return undefined;
   if (typeof colour !== "string" || !COLOUR_PATTERN.test(colour)) return undefined;
-  if (!(text instanceof Y.Text)) return undefined;
+  if (!isNoteText(text)) return undefined;
   // Concurrent edits can merge past the limit, so the reader cuts the text.
   return { id, x, y, w, h, text: cutText(text.toString()), colour };
 }
@@ -248,7 +253,7 @@ export interface TextEdit {
 
 export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   const ytext = getNote(doc, id).get("text");
-  if (!(ytext instanceof Y.Text)) throw new BoardModelError(`note has no text field: ${id}`);
+  if (!isNoteText(ytext)) throw new BoardModelError(`note has no text field: ${id}`);
   const text = ytext.toString();
   // Each index keeps two anchors: the character to its right for a range start, and the one to
   // its left for a range end. Remote inserts at either edge then stay outside the range.
