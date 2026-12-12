@@ -29,7 +29,7 @@
 
 ## Engineering Layer
 - Stack: unchanged. No new dependencies.
-- Components: `board-model` (`notes.ts`, `index.ts`) and `canvas-web` (`board-view.ts`, `board-input.ts`, `styles.css`, and `App.tsx` for the test hook).
+- Components: `board-model` (`notes.ts`, `index.ts`) and `canvas-web` (`board-view.ts`, `board-input.ts`, and `styles.css`).
 - Data ownership: unchanged.
 - Configuration: none.
 - Dependency order: `deleteNote`, then the selection and delete in the view, then docs.

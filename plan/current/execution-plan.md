@@ -66,7 +66,7 @@ flowchart LR
 |------|-------------|------|
 | src/board-model/src/notes.ts, src/board-model/src/index.ts | eb0e7b3 | U1 |
 | src/canvas-web/src/board-input.ts | eb0e7b3 | U2 |
-| src/canvas-web/src/board-view.ts, src/canvas-web/src/styles.css, src/canvas-web/src/App.tsx | eb0e7b3 | U3 |
+| src/canvas-web/src/board-view.ts, src/canvas-web/src/styles.css | eb0e7b3 | U3 |
 | src/board-model/docs/, src/canvas-web/docs/, docs/ | eb0e7b3 | U4 |
 
 ## Concurrency plan
@@ -75,7 +75,7 @@ flowchart LR
 |------|-----------|--------|-------|-------------------|------------------|
 | U1 delete note | none | src/board-model/src/notes.ts, src/board-model/src/index.ts, src/board-model/test/test-req-001-delete-note.test.ts | 1 | none | none |
 | U2 selection rules | none | src/canvas-web/src/board-input.ts, src/canvas-web/src/test-req-002-note-selection.test.ts | 1 | none | none |
-| U3 delete in browser | U1 delete note, U2 selection rules | src/canvas-web/src/board-view.ts, src/canvas-web/src/styles.css, src/canvas-web/src/App.tsx, src/canvas-web/e2e/test-req-003-delete-in-browser.spec.ts | 2 | It calls both | none |
+| U3 delete in browser | U1 delete note, U2 selection rules | src/canvas-web/src/board-view.ts, src/canvas-web/src/styles.css, src/canvas-web/e2e/test-req-003-delete-in-browser.spec.ts | 2 | It calls both | none |
 | U4 living docs | U3 delete in browser | src/board-model/docs/, src/board-model/component.yml, src/canvas-web/docs/, src/canvas-web/component.yml, docs/, product.yml | 3 | It describes what the units built | none |
 
 ## Assumptions

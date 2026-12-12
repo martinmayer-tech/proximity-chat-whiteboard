@@ -81,3 +81,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-12T02:02:30Z)
 - Done: REQ-002 (content, inline, none, 2026-12-12T02:02:30Z)
 - RED: REQ-003 (2026-12-12T02:03:27Z)
+- GREEN: REQ-003 (2026-12-12T02:05:36Z)
+- Done: REQ-003 (content, inline, none, 2026-12-12T02:05:36Z)
+- Deviation: App.tsx needed no change, because the e2e tests read notes through the existing listNotes hook. design.md now lists the components the run touched. (2026-12-12T02:05:36Z)

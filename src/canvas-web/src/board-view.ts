@@ -1,10 +1,22 @@
 import { Application, Container, Graphics, Text } from "pixi.js";
-import { BoardModelError, createNote, listNotes, moveNote, setNoteText } from "board-model";
+import { BoardModelError, createNote, deleteNote, listNotes, moveNote, setNoteText } from "board-model";
 import type { Note } from "board-model";
 import * as Y from "yjs";
 import { screenToWorld, zoomAt } from "./camera.ts";
 import type { Camera, Point } from "./camera.ts";
-import { diffNotes, dragMove, editorBox, gridLayout, NOTE_FONT_SIZE, NOTE_PADDING, noteAt, startDrag, wheelSteps } from "./board-input.ts";
+import {
+  diffNotes,
+  dragMove,
+  editorBox,
+  gridLayout,
+  NOTE_FONT_SIZE,
+  NOTE_PADDING,
+  noteAt,
+  selectAt,
+  selectionKey,
+  startDrag,
+  wheelSteps,
+} from "./board-input.ts";
 import type { Drag } from "./board-input.ts";
 
 const NOTE_RADIUS = 8;
@@ -24,12 +36,33 @@ interface Editor {
   element: HTMLTextAreaElement;
 }
 
+/** The outline around the selected note, with its delete button (ADR-0019). */
+function createSelectionOutline(onDelete: () => void): HTMLDivElement {
+  const outline = document.createElement("div");
+  outline.className = "note-selection";
+  outline.dataset["testid"] = "note-selection";
+  outline.hidden = true;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "note-delete";
+  button.dataset["testid"] = "note-delete";
+  button.ariaLabel = "Delete note";
+  button.title = "Delete note";
+  button.textContent = "\u00d7";
+  button.addEventListener("click", onDelete);
+  outline.append(button);
+  return outline;
+}
+
 /** PixiJS board view. Reads Notes from the Y.Doc and writes them only through board-model. */
 export class BoardView {
   private camera: Camera = { x: 0, y: 0, zoom: 1 };
   private notes: Note[] = [];
   private drag: Drag | null = null;
   private editor: Editor | null = null;
+  /** The one selected note on this page. It never syncs. */
+  private selected: string | null = null;
+  private readonly selection = createSelectionOutline(() => this.deleteSelected());
   private readonly grid = new Graphics();
   private readonly world = new Container({ sortableChildren: true });
   /** One container per note id, so an update redraws only the notes it changed (ADR-0014). */
@@ -42,6 +75,7 @@ export class BoardView {
   private readonly onResize = () => {
     this.drawGrid();
     this.positionEditor();
+    this.positionSelection();
   };
 
   private constructor(
@@ -77,6 +111,7 @@ export class BoardView {
 
   destroy(): void {
     this.closeEditor(false);
+    this.selection.remove();
     this.doc.off("update", this.onDocUpdate);
     this.app.renderer.off("resize", this.onResize);
     this.app.destroy(true, { children: true });
@@ -85,7 +120,11 @@ export class BoardView {
   private mount(host: HTMLElement): void {
     const canvas = this.app.canvas;
     canvas.dataset["testid"] = "board-canvas";
+    // The canvas takes focus on a press, so it receives the delete keys.
+    canvas.tabIndex = 0;
+    canvas.ariaLabel = "Board";
     host.prepend(canvas);
+    this.overlay.append(this.selection);
     this.app.stage.addChild(this.grid, this.world);
 
     canvas.addEventListener("pointerdown", (e) => this.onPointerDown(e));
@@ -95,6 +134,7 @@ export class BoardView {
     canvas.addEventListener("pointerleave", () => this.onPointerWorld?.(null));
     canvas.addEventListener("dblclick", (e) => this.onDoubleClick(e));
     canvas.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
+    canvas.addEventListener("keydown", (e) => this.onKeyDown(e));
     // The renderer fires resize after it applies the new size, so the grid reads the new screen.
     this.app.renderer.on("resize", this.onResize);
     this.doc.on("update", this.onDocUpdate);
@@ -110,6 +150,8 @@ export class BoardView {
 
   private onPointerDown(e: PointerEvent): void {
     if (e.button !== 0 || this.drag) return;
+    this.app.canvas.focus({ preventScroll: true });
+    this.select(selectAt(this.notes, this.camera, this.screenPoint(e)));
     this.drag = startDrag(this.notes, this.camera, this.screenPoint(e), e.pointerId);
     this.app.canvas.setPointerCapture(e.pointerId);
   }
@@ -144,6 +186,28 @@ export class BoardView {
     tryWrite(() => this.openEditor(createNote(this.doc, { x: world.x, y: world.y })));
   }
 
+  private onKeyDown(e: KeyboardEvent): void {
+    if (this.editor) return;
+    const action = selectionKey(e.key, this.selected);
+    if (!action) return;
+    e.preventDefault();
+    if (action === "delete") this.deleteSelected();
+    else this.select(null);
+  }
+
+  private select(id: string | null): void {
+    this.selected = id;
+    this.positionSelection();
+  }
+
+  private deleteSelected(): void {
+    const id = this.selected;
+    if (!id) return;
+    this.select(null);
+    // A note another page removed first returns false and writes nothing.
+    deleteNote(this.doc, id);
+  }
+
   private onWheel(e: WheelEvent): void {
     e.preventDefault();
     this.camera = zoomAt(this.camera, this.screenPoint(e), wheelSteps(e.deltaY, e.deltaMode));
@@ -155,6 +219,7 @@ export class BoardView {
     this.world.position.set(-this.camera.x * this.camera.zoom, -this.camera.y * this.camera.zoom);
     this.drawGrid();
     this.positionEditor();
+    this.positionSelection();
     this.onCameraChange?.();
   }
 
@@ -191,7 +256,9 @@ export class BoardView {
       if (view) view.zIndex = index;
     });
     if (this.editor && !this.notes.some((n) => n.id === this.editor?.id)) this.closeEditor(false);
+    if (this.selected && !this.notes.some((n) => n.id === this.selected)) this.selected = null;
     this.positionEditor();
+    this.positionSelection();
     this.onNotesChange(this.notes);
   }
 
@@ -239,6 +306,7 @@ export class BoardView {
     this.editor = editor;
     this.overlay.append(element);
     this.positionEditor();
+    this.positionSelection();
     element.focus();
   }
 
@@ -248,6 +316,7 @@ export class BoardView {
     this.editor = null;
     const text = editor.element.value;
     editor.element.remove();
+    this.positionSelection();
     if (!commit) return;
     tryWrite(() => setNoteText(this.doc, editor.id, text));
   }
@@ -264,5 +333,19 @@ export class BoardView {
     style.height = `${box.height}px`;
     style.fontSize = `${box.fontSize}px`;
     style.padding = `${box.padding}px`;
+  }
+
+  /** Frames the selected note. The outline hides while the editor is open, so Backspace edits text. */
+  private positionSelection(): void {
+    const id = this.selected;
+    const note = id && !this.editor ? this.notes.find((n) => n.id === id) : undefined;
+    this.selection.hidden = !note;
+    if (!note) return;
+    const box = editorBox(this.camera, note);
+    const style = this.selection.style;
+    style.left = `${box.left}px`;
+    style.top = `${box.top}px`;
+    style.width = `${box.width}px`;
+    style.height = `${box.height}px`;
   }
 }
