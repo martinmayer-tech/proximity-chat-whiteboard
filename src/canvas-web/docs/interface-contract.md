@@ -81,7 +81,9 @@ canvas-web links and plays only voices within range (ADR-0011). `src/range.ts` h
 - `FADE_START` is 1500 and `HEARING_RADIUS` is 2000. `rangeGain(d)` returns 1 up to 1500, then falls linearly to 0 at 2000.
 - `CLOSE_RADIUS` is 2400. `keepLink(d, linked)` opens a link within 2000 and keeps an open one within 2400. An unknown distance gives no link.
 - Each end measures from its own voice position to the peer's. Both ends therefore reach the same decision.
-- The offerer opens a link only within 2000 units. An answerer ignores an offer from a peer beyond 2400 units.
+- `MAX_VOICE_LINKS` is 8 (ADR-0015). A client's nearest set holds up to 8 voice peers within 2400 units, nearest first. Ties fall to the lower client id.
+- `meshLinks(own, positions, linked, cap)` returns the peers to link. A peer needs `keepLink` to hold, and each end in the other's nearest set.
+- The offerer opens a link only when `meshLinks` includes the peer. An answerer takes an offer only when `meshLinks` includes the offerer, counted as linked.
 - Each voice runs from its source through the HRTF panner and a range `GainNode` to the master gain. The range gain glides to each new value, as the panner does.
 - A browser without `AudioContext` sets each audio element's volume to the range gain.
 
@@ -123,4 +125,6 @@ canvas-web sets `window.__voice` when the board mounts. It removes the hook on u
 - `muted()` returns the mute flag.
 - `peers()` returns a promise of one entry per peer connection. Each entry holds the client id, connection state, audio bytes sent and received, and received audio energy.
 - `spatial()` returns the listener and each peer's panner target in audio units, as `{ listener: { x, y, z }, peers: [{ clientId, x, y, z, distance, gain }] }`. `distance` holds the world distance or `null`, and `gain` holds the range gain.
+- `setLinkCap(cap)` sets the link cap for this page. A test sets the same cap on every page.
+- `clientId()` returns this page's awareness client id.
 - `levels()` returns `{ left, right, total }` in dB. `left` and `right` hold each ear's output level from 2 to 8 kHz, where the head shadows sound. `total` holds both ears across all frequencies. Without an audio graph, as out of voice, each reads -150.

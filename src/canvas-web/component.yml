@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000023-board-view-unit-tests"
-version: "0.9.0"
+feature: "0000024-voice-peer-cap"
+version: "0.10.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
