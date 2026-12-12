@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T01:09:59Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T01:11:25Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `86` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -42,3 +42,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Backlog: 0000021 pulled in (this row). 0000011, 0000012, 0000015, 0000016, 0000019, 0000020 left for later rows (ADR-0012). (2026-12-12T01:10:58Z)
 - North-star check: the first goal wants one big group to talk. The next goal asks for a link cap. A cap of 8 keeps groups up to 9 fully linked, so no conflict stop applies. (2026-12-12T01:10:58Z)
 - Design confirmed: agent (2026-12-12T01:11:24Z)
+- Complete: P0 (2026-12-12T01:11:25Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T01:11:25Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Baseline: 124 passed, 0 failed, 4 skipped (lint clean, 36 board-model, 35 canvas-web unit, 31 sync-server, 22 e2e) (2026-12-12T01:11:28Z)
