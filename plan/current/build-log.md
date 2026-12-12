@@ -95,11 +95,28 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T09:07:10Z` |
+| End | `2026-12-12T09:09:07Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `117` |
+| Model tier | primary |
+| Skills loaded | ravintio-implement |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Clean clone: passed, 217 passed and 0 skipped with TEST_DATABASE_URL set, output at /tmp/claude-0/s/515714010846/scratchpad/p3-34.log (2026-12-12T09:09:07Z)
+- Complete: P3 (2026-12-12T09:09:07Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T09:09:07Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-implement |
+| Skills loaded | ravintio-validate-and-accept |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
