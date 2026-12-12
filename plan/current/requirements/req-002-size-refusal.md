@@ -23,7 +23,7 @@ As an operator, I want each board capped in size, so that one client can't fill 
 - [ ] AC-1: Refusal
   - Given a server with a cap of 20000 bytes and a client on one board
   - When the client adds notes past the cap
-  - Then the server's board stays within 20000 bytes, and the client's socket closes with 4413
+  - Then the server's board stays within 20000 bytes, and the client's provider closes with reason `board-too-large`
 - [ ] AC-2: Log
   - Given the same refusal
   - When the agent reads the server log

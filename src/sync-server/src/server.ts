@@ -3,7 +3,7 @@ import { Server } from "@hocuspocus/server";
 import type { Logger } from "pino";
 import pino from "pino";
 import { createTokenCheck, type AuthSettings, type ConnectionUser } from "./auth.ts";
-import { createWarnOnce } from "./limits.ts";
+import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
 import { createSignalRelay } from "./signals.ts";
 import type { BoardStore } from "./storage.ts";
@@ -23,6 +23,8 @@ export interface SyncServerOptions {
   auth: AuthSettings;
   /** PostgreSQL board store. Without one, boards live only in memory. */
   store?: BoardStore;
+  /** Largest encoded board state in bytes. Defaults to MAX_BOARD_BYTES. Tests set a small cap. */
+  maxBoardBytes?: number;
 }
 
 const DEFAULT_ALLOWED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"];
@@ -30,6 +32,11 @@ const MAX_PAYLOAD_BYTES = 1024 * 1024;
 // A crash loses at most MAX_DEBOUNCE_MS of edits (ADR-0005).
 const DEBOUNCE_MS = 2000;
 const MAX_DEBOUNCE_MS = 10_000;
+// Yjs sync message types that carry an update: sync step 2 and update.
+const SYNC_STEP_2 = 1;
+const SYNC_UPDATE = 2;
+/** Close code for a refused update, after HTTP 413 (ADR-0016). */
+const BOARD_TOO_LARGE = { code: 4413, reason: "board-too-large" };
 
 export interface SyncServer {
   readonly port: number;
@@ -45,6 +52,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const warnOnce = createWarnOnce(logger);
   const stampPresence = createPresenceStamp(warnOnce);
   const relaySignal = createSignalRelay(warnOnce);
+  const allowsSize = createSizeCap(options.maxBoardBytes ?? MAX_BOARD_BYTES);
   const hocuspocus = new Server({
     port: options.port,
     address: options.host ?? "127.0.0.1",
@@ -89,6 +97,13 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     },
     async beforeHandleAwareness({ connection, context, documentName, states, removedClients }) {
       stampPresence({ connection, context, documentName, states, removedClients });
+    },
+    async beforeSync({ connection, document, documentName, type, payload }) {
+      if (type !== SYNC_STEP_2 && type !== SYNC_UPDATE) return;
+      if (allowsSize(document, payload)) return;
+      warnOnce(connection, "refused", { documentName, reason: BOARD_TOO_LARGE.reason });
+      // Hocuspocus drops the message and closes this connection with the thrown code and reason.
+      throw BOARD_TOO_LARGE;
     },
     async onStateless({ connection, document, documentName, payload }) {
       relaySignal({ connection, document, documentName, payload });

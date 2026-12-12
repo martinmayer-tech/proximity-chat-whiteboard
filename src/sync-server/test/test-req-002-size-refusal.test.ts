@@ -22,11 +22,12 @@ async function startServer(): Promise<SyncServer> {
   return server;
 }
 
-function connect(server: SyncServer, name: string, closeCodes: number[] = []) {
+function connect(server: SyncServer, name: string, closeReasons: string[] = []) {
   const websocket = new HocuspocusProviderWebsocket({ url: `ws://127.0.0.1:${server.port}`, WebSocketPolyfill: WebSocket });
-  websocket.on("close", ({ event }: { event: { code: number } }) => closeCodes.push(event.code));
   const doc = new Y.Doc();
-  const provider = new HocuspocusProvider({ name, document: doc, websocketProvider: websocket });
+  // Hocuspocus 4 closes the document, not the shared socket, so the reason arrives on the provider.
+  const onClose = ({ event }: { event: { reason: string } }) => void closeReasons.push(event.reason);
+  const provider = new HocuspocusProvider({ name, document: doc, websocketProvider: websocket, onClose });
   provider.attach();
   const client = { doc, provider, websocket };
   clients.push(client);
@@ -52,20 +53,22 @@ afterEach(async () => {
 });
 
 describe("req-002-size-refusal: sync-server refuses a board past the cap", () => {
-  it("AC-1 and AC-2: closes the socket with 4413, keeps the board within the cap, and logs once", async () => {
+  it("AC-1 and AC-2: closes the board with reason board-too-large, keeps it within the cap, and logs", async () => {
     const server = await startServer();
-    const closeCodes: number[] = [];
-    const writer = connect(server, "board:size-cap", closeCodes);
+    const closeReasons: string[] = [];
+    // The watcher stays connected, so the in-memory board stays loaded and the watcher holds what the server applied.
+    const watcher = connect(server, "board:size-cap");
+    await waitFor(() => watcher.provider.isSynced);
+    const writer = connect(server, "board:size-cap", closeReasons);
     await waitFor(() => writer.provider.isSynced);
-    for (let i = 0; i < 20 && !closeCodes.includes(4413); i++) {
+    for (let i = 0; i < 20 && !closeReasons.includes("board-too-large"); i++) {
       createNote(writer.doc, { id: `note-${i}`, x: i, y: 0, text: LONG_TEXT });
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
-    await waitFor(() => closeCodes.includes(4413));
+    await waitFor(() => closeReasons.includes("board-too-large"));
 
-    const reader = connect(server, "board:size-cap");
-    await waitFor(() => reader.provider.isSynced);
-    const stored = Y.encodeStateAsUpdate(reader.doc).byteLength;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const stored = Y.encodeStateAsUpdate(watcher.doc).byteLength;
     expect(stored).toBeGreaterThan(CAP / 2);
     expect(stored).toBeLessThanOrEqual(CAP);
 

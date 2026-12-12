@@ -19,7 +19,7 @@
 - Estimate: a `WeakMap` holds a size estimate per document. Each allowed update adds its byte length.
 - Measure: while the estimate plus the update stays within 3/4 of the cap, the check allows at once. Past that, it applies the update to a copy and measures the encoded state.
 - Rule: allow when the measured size is within the cap, or when it does not grow the current state. The estimate then resets to the measured size.
-- Hook: `beforeSync` runs the check for sync step 2 and update messages. A refusal throws `{ code: 4413, reason: "board-too-large" }`, so Hocuspocus closes that connection.
+- Hook: `beforeSync` runs the check for sync step 2 and update messages. A refusal throws `{ code: 4413, reason: "board-too-large" }`, so Hocuspocus closes that document connection. The client sees reason `board-too-large` with code 1000, because the close message carries only the reason.
 - Log: one `refused` warning per connection with `reason: board-too-large`, through `createWarnOnce`.
 - Performance target: under 1 ms per update below 3 MiB.
 - Security: closes S-103. Data class: internal.
