@@ -49,6 +49,9 @@ contract:
     - name: "listNotes"
       type: "function"
       description: "Plain note objects sorted by id"
+    - name: "beginTextEdit"
+      type: "function"
+      description: "An editor session that commits only its own text change (ADR-0026)"
     - name: "parseCursor, stampPresence, readPresence, colourForUser"
       type: "function"
       description: "Check, stamp, and read cursor presence for Yjs awareness (ADR-0008)"
@@ -89,7 +92,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 36
+    unit: 45
     integration: 0
     e2e: 0
   techDebt: []
