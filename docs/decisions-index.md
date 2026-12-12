@@ -34,7 +34,7 @@
 | [ADR-0026](adr/0026-merged-note-text-edits.md) | Merged note text edits | accepted |
 | [ADR-0027](adr/0027-memory-board-store.md) | Memory board store | accepted |
 | [ADR-0028](adr/0028-second-hunt-pass-rows.md) | Second hunt pass rows | accepted |
-| [ADR-0029](adr/0029-event-stream-limits.md) | Event stream limits | proposed |
+| [ADR-0029](adr/0029-event-stream-limits.md) | Event stream limits | accepted |
 
 ## Status key
 

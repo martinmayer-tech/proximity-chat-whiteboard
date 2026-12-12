@@ -1,7 +1,7 @@
 ---
 title: "ADR 0029: Event stream limits"
 summary: "Each agent token holds at most five event streams, and any inbound frame closes its stream."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.21.0"
 ---
