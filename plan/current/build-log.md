@@ -65,9 +65,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T09:02:48Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T09:07:10Z` |
+| Wall clock | `4` |
+| Wall clock (s) | `262` |
 | Model tier | primary |
 | Skills loaded | ravintio-plan |
 | Agents spawned | `0` |
@@ -86,3 +86,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - REQ-003 red: AC-1 and AC-2 fail. AC-3 passes after REQ-001, and fails against the board-model of 9a7d6ea with text a��b (2026-12-12T09:05:30Z)
 - GREEN: REQ-003 (2026-12-12T09:06:18Z)
 - Done: REQ-003 (content, inline, none, 2026-12-12T09:06:18Z)
+- Tests run: board-model 45 passed, canvas-web 59 unit, and 11 e2e across the editor, live note, and delete specs. ESLint and the type check passed (2026-12-12T09:07:10Z)
+- Mutation check: REQ-003 AC-3 fails against the board-model of 9a7d6ea (2026-12-12T09:07:10Z)
+- Complete: P2 (2026-12-12T09:07:10Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T09:07:10Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-implement |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
