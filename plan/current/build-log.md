@@ -40,3 +40,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Version: 0.19.0, next minor 0.20.0. sync-server 0.14.0, agent-mcp 0.1.1 (2026-12-12T09:18:10Z)
 - Backlog: 0000040 stays open (ADR-0025) (2026-12-12T09:18:10Z)
 - Baseline: the 0000034 P3 clean clone ran the code now on main, 217 passed and 0 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/p3-34.log (2026-12-12T09:18:10Z)
+- Design confirmed: agent (2026-12-12T09:18:11Z)
