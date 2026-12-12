@@ -1,0 +1,37 @@
+---
+title: "agent-mcp interface contract"
+summary: "The MCP tools, settings, and error codes of agent-mcp."
+---
+# Interface contract
+
+`agent-mcp` speaks MCP over stdio. Its server name is `agent-mcp`. Every log line goes to stderr, because stdout carries the protocol.
+
+## Settings
+
+| Variable | Rule |
+|----------|------|
+| `BOARD_API_URL` | The `sync-server` base URL. HTTPS, or HTTP to `127.0.0.1`, `localhost`, or `[::1]` |
+| `AGENT_TOKEN` | An agent token from `POST /api/v1/agent-tokens`. Never logged |
+
+A bad setting stops the process with exit code 1 and one stderr line that names the setting.
+
+## Tools
+
+| Tool | Input | Route | Result |
+|------|-------|-------|--------|
+| `list_notes` | `boardId` | `GET /api/v1/boards/{id}/notes` | `{ "notes": [...] }` |
+| `add_note` | `boardId`, `x`, `y`, and optional `w`, `h`, `text`, `colour` | `POST /api/v1/boards/{id}/notes` | `{ "note": {...} }` |
+| `update_note` | `boardId`, `noteId`, and `text`, `x` with `y`, or both | `PATCH /api/v1/boards/{id}/notes/{noteId}` | `{ "note": {...} }` |
+| `delete_note` | `boardId`, `noteId` | `DELETE /api/v1/boards/{id}/notes/{noteId}` | `{ "deleted": "{noteId}" }` |
+
+Each result is one text block that holds JSON. The input shapes follow the limits in `src/sync-server/docs/openapi.yaml`.
+
+## Errors
+
+A failed call returns `isError` true and the text `Error: {code}`.
+
+- A refusal from `sync-server` gives its code, such as `read-only`, `out-of-scope`, or `unauthorised`.
+- An answer without a code gives `http-{status}`.
+- No answer within 10 seconds gives `unreachable`.
+- `update_note` gives `x-and-y-together` or `nothing-to-change` before any request.
+- Input that fails a shape gives the SDK's validation error before any request.
