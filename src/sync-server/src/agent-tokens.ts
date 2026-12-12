@@ -114,6 +114,6 @@ export function isAgentToken(token: string | undefined): boolean {
   }
 }
 
-export function allowsBoard(grant: AgentGrant, documentName: string): boolean {
+export function allowsBoard(grant: Pick<AgentGrant, "boards">, documentName: string): boolean {
   return grant.boards.some((board) => documentName === `board:${board}`);
 }

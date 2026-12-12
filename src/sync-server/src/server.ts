@@ -2,7 +2,8 @@ import { Database } from "@hocuspocus/extension-database";
 import { Server } from "@hocuspocus/server";
 import type { Logger } from "pino";
 import pino from "pino";
-import { createTokenCheck, type AuthSettings, type ConnectionUser } from "./auth.ts";
+import { allowsBoard, isAgentToken, verifyAgentToken } from "./agent-tokens.ts";
+import { createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
 import { createSignalRelay } from "./signals.ts";
@@ -41,6 +42,8 @@ const SYNC_STEP_2 = 1;
 const SYNC_UPDATE = 2;
 /** Close code for a refused update, after HTTP 413 (ADR-0016). */
 const BOARD_TOO_LARGE = { code: 4413, reason: "board-too-large" };
+/** Close code for a revoked agent token, after HTTP 401 (ADR-0022). */
+const TOKEN_REVOKED = { code: 4401, reason: "token-revoked" };
 
 export interface SyncServer {
   readonly port: number;
@@ -59,6 +62,28 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const allowsSize = createSizeCap(options.maxBoardBytes ?? MAX_BOARD_BYTES);
   // Without PostgreSQL, token records live in memory, so a restart voids every agent token.
   const agentTokens = store?.agentTokens ?? createMemoryTokenStore();
+
+  /** Checks an agent token, its live record, and its scope for one board. */
+  async function checkAgent(token: string, documentName: string): Promise<{ user: ConnectionUser; readOnly: boolean }> {
+    if (!options.agentTokenSecret) throw new Unauthorised();
+    const grant = await verifyAgentToken(options.agentTokenSecret, token);
+    const record = await agentTokens.get(grant.tokenId);
+    const live = record !== null && record.revokedAt === null && record.expiresAt > new Date();
+    if (!live || record.ownerId !== grant.ownerId || !allowsBoard(record, documentName)) throw new Unauthorised();
+    return {
+      user: { userId: `agent:${record.id}`, name: record.name, agentTokenId: record.id },
+      readOnly: record.access === "read",
+    };
+  }
+
+  /** Closes every open connection of a revoked agent token. */
+  function closeAgentConnections(tokenId: string): void {
+    for (const document of hocuspocus.hocuspocus.documents.values()) {
+      for (const connection of document.getConnections()) {
+        if ((connection.context as { user?: ConnectionUser }).user?.agentTokenId === tokenId) connection.close(TOKEN_REVOKED);
+      }
+    }
+  }
   const hocuspocus = new Server({
     port: options.port,
     address: options.host ?? "127.0.0.1",
@@ -88,11 +113,11 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         checkPerson: checkToken,
         allowedOrigins,
         logger,
-        onRevoke: () => undefined,
+        onRevoke: closeAgentConnections,
       });
       if (handled) throw undefined;
     },
-    async onAuthenticate({ documentName, requestHeaders, token }): Promise<{ user: ConnectionUser }> {
+    async onAuthenticate({ documentName, requestHeaders, token, connectionConfig }): Promise<{ user: ConnectionUser }> {
       const origin = requestHeaders.get("origin");
       if (origin !== null && !allowedOrigins.has(origin)) {
         logger.warn({ origin: origin.slice(0, LOG_NAME_LIMIT) }, "refused");
@@ -104,7 +129,11 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       }
       try {
         // Runs before the document loads, so a refused client never reaches it.
-        return { user: await checkToken(token) };
+        if (!isAgentToken(token)) return { user: await checkToken(token) };
+        const agent = await checkAgent(token, documentName);
+        // Hocuspocus drops every document update from a read-only connection.
+        if (agent.readOnly) connectionConfig.readOnly = true;
+        return { user: agent.user };
       } catch {
         logger.warn({ reason: "unauthorised" }, "refused");
         throw { reason: "unauthorised" };
