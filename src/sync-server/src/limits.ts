@@ -32,6 +32,17 @@ export function createRateCap(limit: number, windowMs = 1000, now: () => number 
 /** The largest encoded state a board may reach (ADR-0016). 2000 notes of full text fit. */
 export const MAX_BOARD_BYTES = 4 * 1024 * 1024;
 
+/** State bytes one struct or one delete range may add past the update's own bytes. A probe measured 13 (ADR-0030). */
+const SPLIT_WEIGHT_BYTES = 32;
+
+/** An update's byte length plus a weight for each struct and delete range, since each can split stored items. */
+function weightedSize(update: Uint8Array): number {
+  const { structs, ds } = Y.decodeUpdate(update);
+  let ranges = 0;
+  for (const items of ds.clients.values()) ranges += items.length;
+  return update.byteLength + SPLIT_WEIGHT_BYTES * (structs.length + ranges);
+}
+
 /** Encoded state size of a document, or of a copy with `update` applied. Throws on a malformed update. */
 function stateSizes(document: Y.Doc, update: Uint8Array): { before: number; after: number } {
   const state = Y.encodeStateAsUpdate(document);
@@ -47,7 +58,8 @@ function stateSizes(document: Y.Doc, update: Uint8Array): { before: number; afte
 
 /**
  * Allows an update unless it grows a board past `maxBytes` (ADR-0016). A running estimate per
- * document keeps small boards cheap. Past 3/4 of the cap, the check measures the real size.
+ * document keeps small boards cheap, and weighs each struct and delete range (ADR-0030). Past 3/4
+ * of the cap, the check measures the real size.
  */
 export function createSizeCap(maxBytes: number): (document: Y.Doc, update: Uint8Array) => boolean {
   const estimates = new WeakMap<Y.Doc, number>();
@@ -58,8 +70,14 @@ export function createSizeCap(maxBytes: number): (document: Y.Doc, update: Uint8
       estimate = Y.encodeStateAsUpdate(document).byteLength;
       estimates.set(document, estimate);
     }
-    if (estimate + update.byteLength <= threshold) {
-      estimates.set(document, estimate + update.byteLength);
+    let weighted: number;
+    try {
+      weighted = weightedSize(update);
+    } catch {
+      return false;
+    }
+    if (estimate + weighted <= threshold) {
+      estimates.set(document, estimate + weighted);
       return true;
     }
     let sizes: { before: number; after: number };
