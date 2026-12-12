@@ -1,6 +1,6 @@
 ---
 title: "North Star"
-status: "achieved"
+status: "active"
 speed: "standard"
 ---
 # North Star
@@ -14,6 +14,15 @@ Develop an infinite whiteboard with proximity chat. Other users can talk to me. 
 - If we work in the same area, we can easily identify each other and talk.
 - If others work further away, our separate groups don't disturb each other.
 - We can all move together to talk as one big group. Because the audio is positional, we can pick out several voices at once.
+
+### Next goal (2026-12-12)
+
+Make the whiteboard ready for a hosted deployment, polish it, keep it maintainable, and let agents work on boards.
+
+- **Hosted deployment:** a crowd in one place can't overload a browser with voice links. Stored boards have a size cap. `canvas-web` sends a Content-Security-Policy. Production builds hold no test hooks.
+- **Polish:** people can delete notes. A refused connection shows a banner. A board that can't start WebGL says why.
+- **Upkeep:** the workspace runs ESLint in CI. The board view has unit tests. The `canvas-web` bundle splits into smaller chunks.
+- **Agent access:** agents work on boards through the access layer in the Limits table. That means scoped tokens that can be revoked, an API under `/api/v1`, and `agent-mcp`.
 
 ## Limits
 
