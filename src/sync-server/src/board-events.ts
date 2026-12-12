@@ -11,7 +11,7 @@ import { pathOf, RouteError } from "./http.ts";
 
 /** At most 10 stream messages per second. The last change in a window always goes out (ADR-0023). */
 export const STREAM_INTERVAL_MS = 100;
-/** The stream takes no messages, so any frame past this closes it. */
+/** The stream takes no messages. A frame past this size closes it with 1009, before the 1008 rule runs. */
 const MAX_INBOUND_BYTES = 1024;
 
 /** Keeps a board loaded while a stream follows it. */
@@ -71,7 +71,8 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
     socket.on("error", (err) => {
       options.logger.warn({ tokenId, documentName, reason: err.message }, "agent stream error");
     });
-    socket.on("message", () => undefined);
+    // The stream takes no messages (ADR-0029). Control frames such as ping stay with ws.
+    socket.on("message", () => socket.close(1008, "no-messages"));
     socket.on("close", () => {
       closed = true;
       sockets.delete(socket);
