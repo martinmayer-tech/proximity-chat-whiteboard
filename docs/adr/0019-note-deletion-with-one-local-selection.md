@@ -1,7 +1,7 @@
 ---
 title: "ADR 0019: Note deletion with one local selection"
 summary: "board-model deletes a note with a map delete that returns whether it removed one. canvas-web deletes the one selected note by key or button."
-status: "proposed"
+status: "accepted"
 component: "board-model"
 version: "0.13.0"
 ---
