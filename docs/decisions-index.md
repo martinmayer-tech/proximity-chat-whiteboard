@@ -18,7 +18,7 @@
 | [ADR-0010](adr/0010-positional-audio-with-hrtf-panners.md) | Positional audio with one HRTF panner per voice | accepted |
 | [ADR-0011](adr/0011-hearing-radius-with-shared-voice-positions.md) | Hearing radius with shared voice positions | accepted |
 | [ADR-0012](adr/0012-next-goal-feature-split.md) | Next goal feature split | accepted |
-| [ADR-0013](adr/0013-eslint-flat-config-without-type-information.md) | ESLint flat config without type information | proposed |
+| [ADR-0013](adr/0013-eslint-flat-config-without-type-information.md) | ESLint flat config without type information | accepted |
 
 ## Status key
 

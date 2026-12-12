@@ -1,7 +1,7 @@
 ---
 title: "ADR 0013: ESLint flat config without type information"
 summary: "One root ESLint flat config applies the recommended sets without type-aware rules, and CI fails on any finding."
-status: "proposed"
+status: "accepted"
 component: "-"
 version: "0.8.0"
 ---
