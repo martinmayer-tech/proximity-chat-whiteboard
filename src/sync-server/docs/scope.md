@@ -27,4 +27,4 @@ summary: "Defines what sync-server includes, excludes, and defers."
 
 ## Deferred
 
-- A document size cap (S-005 of 0000001).
+- A storage quota per person across boards.

@@ -11,6 +11,8 @@ summary: "Lists the WebSocket protocol, presence, voice signals, the HTTP health
 - The `onAuthenticate` hook refuses a name that fails the pattern, with reason `invalid-board-name`.
 - The hook also refuses a browser `Origin` outside the allowlist, with reason `origin-not-allowed`. A client with no `Origin` header may connect.
 - The server drops a WebSocket message larger than 1 MiB.
+- A board's encoded state stays within 4 MiB (ADR-0016). The server refuses an update that would grow it past that. It closes that document connection with reason `board-too-large`, and the client sees code 1000.
+- An update that does not grow a full board still applies, so people can remove content.
 - The hook refuses a missing or invalid access token with reason `unauthorised`, before the document loads.
 - A refused client lists no notes.
 
@@ -73,7 +75,7 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 
 - `connect`: `documentName`, `socketId`, `userId`. The log never holds the token or the name.
 - `disconnect`: `documentName`, `socketId`, `clientsCount`.
-- `refused`: `documentName`, cut to 70 characters, or `reason` `unauthorised`. Level `warn`.
+- `refused`: `documentName`, cut to 70 characters, or `reason` `unauthorised`. A size refusal logs `documentName` and `reason` `board-too-large`, once per connection. Level `warn`.
 - `listening`: `port`.
 - `stopping`: `signal`.
 - `migrated`: `migration`, the id of each migration applied.

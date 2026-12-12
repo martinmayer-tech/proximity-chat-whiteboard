@@ -12,7 +12,8 @@ Rows come from the risk registers of 0000001-shared-canvas-skeleton and later fe
 | R-005 | security | A client writes malformed notes into the shared map | medium | low | `listNotes` validates each note and skips malformed ones | open |
 | P2-R-002 | technical | Two servers start at once and race on migrations | low | medium | `pg_advisory_lock` around the runner | open |
 | P2-R-003 | technical | A crash drops edits that the debounce has not stored | medium | low | `maxDebounce` 10 s bounds the loss | accepted |
-| P2-R-004 | security | A client grows a stored board without limit | medium | medium | The 1 MiB message cap. A size cap is deferred | accepted |
+| P2-R-004 | security | A client grows a stored board without limit | medium | medium | A 4 MiB cap per board (ADR-0016) | mitigated |
+| P25-R-001 | security | Many boards each up to the cap still fill the disk | low | medium | Sign-in limits who can open boards. A quota stays out of scope | open |
 | P2-R-005 | security | A database password lands in the repo | low | high | `trust` auth on a private network with no host port | open |
 | P3-R-001 | technical | The browser and the container see different Keycloak URLs | medium | high | `KC_HOSTNAME` fixes the issuer. `OIDC_JWKS_URL` names the internal host | open |
 | P3-R-004 | security | `AUTH_DISABLED` stays on in a shared stack | low | high | Only an explicit `true` turns it on, with a warning line | open |
