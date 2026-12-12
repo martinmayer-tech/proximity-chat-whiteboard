@@ -86,3 +86,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-12T02:56:01Z)
 - Done: REQ-003 (content, inline, none, 2026-12-12T02:56:01Z)
 - REQ-003: main.ts failed to start, because Node type stripping refuses constructor parameter properties. RouteError now assigns its fields (2026-12-12T02:56:01Z)
+- RED: REQ-004 (2026-12-12T02:56:39Z)
