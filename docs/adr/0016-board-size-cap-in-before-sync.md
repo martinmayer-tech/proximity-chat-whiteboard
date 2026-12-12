@@ -20,7 +20,8 @@ version: "0.11.0"
 - The cap is 4 MiB of encoded Yjs state per board. A board of 2000 full notes fits.
 - `createSizeCap` keeps a size estimate per document. It allows at once while the estimate plus the update stays within 3/4 of the cap.
 - Past that, it applies the update to a copy and measures the state. It allows the update when the result is within the cap or no larger than the current state.
-- A refusal closes the connection with code 4413 and reason `board-too-large`. The server logs one `refused` line per connection.
+- A refusal throws code 4413 and reason `board-too-large`. Hocuspocus 4 closes that document connection, not the shared socket. The client sees the reason with code 1000.
+- The server logs one `refused` line per connection.
 
 ## Alternatives Considered
 
