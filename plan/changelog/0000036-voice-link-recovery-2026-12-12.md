@@ -2,7 +2,7 @@
 
 **Feature:** Voice link recovery
 **Version:** 0.24.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#26](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/26). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 

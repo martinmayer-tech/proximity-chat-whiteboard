@@ -74,6 +74,42 @@ function assertText(text: string): void {
   }
 }
 
+/**
+ * Turns each lone surrogate into U+FFFD. Yjs sends text as UTF-8, which does the same on the
+ * wire only, so a writer that stores the raw text would read differently from its peers (ADR-0033).
+ */
+function wellFormed(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (isHighSurrogate(code) && isLowSurrogate(text.charCodeAt(i + 1))) {
+      out += text.slice(i, i + 2);
+      i++;
+    } else {
+      out += isHighSurrogate(code) || isLowSurrogate(code) ? "\ufffd" : text[i];
+    }
+  }
+  return out;
+}
+
+/** True only for a `Y.Text` itself. A subclass such as `Y.XmlText` writes markup in `toString()` (ADR-0033). */
+function isNoteText(value: unknown): value is Y.Text {
+  return value instanceof Y.Text && value.constructor === Y.Text;
+}
+
+/** True if the text holds only strings and format marks. Each embed takes an index that `toString()` skips. */
+function isPlain(text: Y.Text): boolean {
+  return text.length === text.toString().length;
+}
+
+/** Writes `text` over the whole of `ytext`, which drops any embed (ADR-0033). */
+function replaceAll(doc: Y.Doc, ytext: Y.Text, text: string): void {
+  doc.transact(() => {
+    ytext.delete(0, ytext.length);
+    if (text.length > 0) ytext.insert(0, text);
+  });
+}
+
 function getNote(doc: Y.Doc, id: string): Y.Map<unknown> {
   const note = notesRoot(doc).get(id);
   if (!(note instanceof Y.Map)) {
@@ -85,7 +121,7 @@ function getNote(doc: Y.Doc, id: string): Y.Map<unknown> {
 export function createNote(doc: Y.Doc, input: NewNote): string {
   const w = input.w ?? DEFAULT_WIDTH;
   const h = input.h ?? DEFAULT_HEIGHT;
-  const text = input.text ?? "";
+  const text = wellFormed(input.text ?? "");
   const colour = input.colour ?? DEFAULT_COLOUR;
   const id = input.id ?? generateId();
 
@@ -126,16 +162,18 @@ export function moveNote(doc: Y.Doc, id: string, x: number, y: number): void {
   });
 }
 
-export function setNoteText(doc: Y.Doc, id: string, text: string): void {
+export function setNoteText(doc: Y.Doc, id: string, input: string): void {
+  const text = wellFormed(input);
   assertText(text);
   const note = getNote(doc, id);
   const current = note.get("text");
-  if (!(current instanceof Y.Text)) {
+  if (!isNoteText(current)) {
     throw new BoardModelError(`note has no text field: ${id}`);
   }
   // Apply only the changed middle part, so concurrent edits on other parts merge.
   const change = changedRange(current.toString(), text);
   if (!change) return;
+  if (!isPlain(current)) return replaceAll(doc, current, text);
   doc.transact(() => {
     if (change.oldEnd > change.start) current.delete(change.start, change.oldEnd - change.start);
     if (change.newEnd > change.start) current.insert(change.start, text.slice(change.start, change.newEnd));
@@ -201,7 +239,7 @@ function readNote(id: string, note: Y.Map<unknown>): Note | undefined {
   if (!isFiniteNumber(x) || !isFiniteNumber(y)) return undefined;
   if (!isSize(w) || !isSize(h)) return undefined;
   if (typeof colour !== "string" || !COLOUR_PATTERN.test(colour)) return undefined;
-  if (!(text instanceof Y.Text)) return undefined;
+  if (!isNoteText(text)) return undefined;
   // Concurrent edits can merge past the limit, so the reader cuts the text.
   return { id, x, y, w, h, text: cutText(text.toString()), colour };
 }
@@ -229,8 +267,9 @@ export interface TextEdit {
 
 export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   const ytext = getNote(doc, id).get("text");
-  if (!(ytext instanceof Y.Text)) throw new BoardModelError(`note has no text field: ${id}`);
+  if (!isNoteText(ytext)) throw new BoardModelError(`note has no text field: ${id}`);
   const text = ytext.toString();
+  const plain = isPlain(ytext);
   // Each index keeps two anchors: the character to its right for a range start, and the one to
   // its left for a range end. Remote inserts at either edge then stay outside the range.
   const starts: Y.RelativePosition[] = [];
@@ -241,12 +280,18 @@ export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   }
   return {
     text,
-    commit(next) {
+    commit(input) {
+      const next = wellFormed(input);
       assertText(next);
       const note = notesRoot(doc).get(id);
       if (!(note instanceof Y.Map) || note.get("text") !== ytext) return false;
       const change = changedRange(text, next);
       if (!change) return true;
+      // String offsets miss Yjs indexes past an embed, so a text with one takes a whole replace.
+      if (!plain || !isPlain(ytext)) {
+        replaceAll(doc, ytext, next);
+        return true;
+      }
       const from = Y.createAbsolutePositionFromRelativePosition(starts[change.start] as Y.RelativePosition, doc);
       const to = Y.createAbsolutePositionFromRelativePosition(ends[change.oldEnd] as Y.RelativePosition, doc);
       if (!from || !to || from.type !== ytext || to.type !== ytext) return false;

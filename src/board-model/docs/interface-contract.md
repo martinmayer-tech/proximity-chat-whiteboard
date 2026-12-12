@@ -15,6 +15,8 @@ The package exports these names from `src/index.ts`. Write functions run in one 
 
 Adds a note and returns its id. Defaults: `w` 200, `h` 120, `text` `""`, `colour` `#ffe58a`. Without `id`, it generates 21 characters.
 
+Every writer turns each lone surrogate into U+FFFD before it stores text, so all replicas read the same characters (ADR-0033).
+
 Throws `BoardModelError` when:
 
 - `x` or `y` is not finite.
@@ -30,11 +32,11 @@ Sets `x` and `y`. Throws `BoardModelError` when either is not finite, or the not
 
 ## setNoteText(doc: Y.Doc, id: string, text: string): void
 
-Replaces the text. Writes nothing when the text matches. The written range never splits a surrogate pair (ADR-0026). Throws `BoardModelError` when `text` is over 2,000 characters, the note is missing, or the note has no text field.
+Replaces the text. Writes nothing when the text matches. The written range never splits a surrogate pair (ADR-0026). If the text holds an embed, it replaces the whole text, which drops the embed (ADR-0033). Throws `BoardModelError` when `text` is over 2,000 characters, the note is missing, or the note has no text field.
 
 ## beginTextEdit(doc: Y.Doc, id: string): TextEdit
 
-Starts an editor session on a note's text (ADR-0026). `TextEdit.text` holds the text at the start. `TextEdit.commit(next)` writes only the range where `next` differs from that text, mapped onto the current text. Edits that others made outside that range survive. An unchanged text writes nothing.
+Starts an editor session on a note's text (ADR-0026). `TextEdit.text` holds the text at the start. `TextEdit.commit(next)` writes only the range where `next` differs from that text, mapped onto the current text. Edits that others made outside that range survive. An unchanged text writes nothing. If the text held an embed at the start or holds one now, `commit` replaces the whole text.
 
 `commit` returns `false` when the note or its text is gone. It throws `BoardModelError` when `next` is over 2,000 characters. `beginTextEdit` throws it when the note is missing.
 
@@ -44,7 +46,7 @@ Removes the note in one transaction and returns `true`. Returns `false` and writ
 
 ## listNotes(doc: Y.Doc): Note[]
 
-Returns valid notes sorted by `id`. Skips entries with a missing or invalid field. Cuts `text` to 2,000 characters, or 1,999 when the cut would split a surrogate pair. Never throws `BoardModelError`.
+Returns valid notes sorted by `id`. Skips entries with a missing or invalid field. A `text` field must be exactly a `Y.Text`, so a `Y.XmlText` makes the note invalid. `text` holds only the string parts, without embeds. Cuts `text` to 2,000 characters, or 1,999 when the cut would split a surrogate pair. Never throws `BoardModelError`.
 
 ## BoardModelError
 

@@ -4,7 +4,7 @@ summary: "The unit test count and what the suite covers for board-model."
 ---
 # Test coverage
 
-The suite has 46 unit tests in 8 files. Run it with `pnpm exec vitest run` from `src/board-model`. All 46 tests pass.
+The suite has 54 unit tests in 11 files. Run it with `pnpm exec vitest run` from `src/board-model`. All 54 tests pass.
 
 - `test/test-req-001-board-schema.test.ts` holds 21 tests. They cover REQ-001 AC-1 to AC-3 of 0000001, plus defaults, id rules, input limits, malformed remote notes, and merges.
 - `test/test-req-001-presence-schema.test.ts` holds 8 tests. They cover REQ-001 AC-1 to AC-3 of 0000004, the size constant, `readPresence`, and colour contrast.
@@ -14,5 +14,8 @@ The suite has 46 unit tests in 8 files. Run it with `pnpm exec vitest run` from 
 - `test/test-req-001-surrogate-safe-text.test.ts` holds 3 tests. They cover REQ-001 AC-1 to AC-3 of 0000034: emoji that share a high or low surrogate, and the cut at 2,000.
 - `test/test-req-002-merged-text-edit.test.ts` holds 3 tests. They cover REQ-002 AC-1 to AC-3 of 0000034: an unchanged commit, edits in two places, and a deleted note.
 - `test/test-req-001-malformed-presence.test.ts` holds 1 test. It covers REQ-001 AC-1 of 0000042: `stampPresence` gives no presence for primitives, `null`, and arrays.
+- `test/test-req-001-embed-repair.test.ts` holds 3 tests. They cover REQ-001 AC-1 to AC-3 of 0000043: a set and a commit on a text with an embed, and replicas that agree.
+- `test/test-req-002-exact-text-type.test.ts` holds 2 tests. They cover REQ-002 AC-1 and AC-2 of 0000043: a `Y.XmlText` note leaves the list, and edits to it throw.
+- `test/test-req-003-well-formed-text.test.ts` holds 3 tests. They cover REQ-003 AC-1 to AC-3 of 0000043: lone surrogates read as U+FFFD on both replicas.
 
 No integration or end-to-end tests exist for this component.
