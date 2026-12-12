@@ -11,7 +11,7 @@
 | POST, GET, DELETE | `/api/v1/agent-tokens[/{id}]` | `sync-server` | Issue, list, and revoke agent tokens (ADR-0022). `openapi.yaml` holds the spec | Keycloak bearer token |
 | GET, POST, PATCH, DELETE | `/api/v1/boards/{id}/notes[/{noteId}]` | `sync-server` | Agents read and edit notes in scope (ADR-0023, ADR-0033) | Agent bearer token |
 | WebSocket | `/api/v1/boards/{id}/events` | `sync-server` | Sends notes on open and change, 5 per token (ADR-0029) | Agent bearer token |
-| MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools over the note routes (ADR-0024) | Agent token |
+| MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools over the note routes (ADR-0024, ADR-0034) | Agent token |
 | SQL | `board_documents` table | `sync-server` | Stored board state. Only `sync-server` reads or writes it | private network only |
 
 `canvas-web` exposes no network endpoint. Its board view reads notes through `listNotes` and redraws only the notes each update touches (ADR-0014). Its note editor commits through `beginTextEdit` (ADR-0026). It deletes the selected note through `deleteNote` (ADR-0019). It shows a fixed sentence for each refusal reason (ADR-0020). Each peer's cursor, or its `voice.position`, places its voice (ADR-0010). `canvas-web` links and plays only voices within the hearing radius (ADR-0011), and links to at most 8 mutual nearest peers (ADR-0015). Its nginx server sends `frame-ancestors 'none'`, and a meta tag carries the rest of its policy (ADR-0017). Its build caps library chunks at 500 kB (ADR-0021).

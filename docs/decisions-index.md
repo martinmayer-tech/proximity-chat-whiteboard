@@ -39,6 +39,7 @@
 | [ADR-0031](adr/0031-awareness-client-ownership.md) | Awareness client ownership | accepted |
 | [ADR-0032](adr/0032-voice-link-recovery.md) | Voice link recovery | accepted |
 | [ADR-0033](adr/0033-note-text-repair.md) | Note text repair | accepted |
+| [ADR-0034](adr/0034-mcp-client-answers.md) | MCP client answers | accepted |
 
 ## Status key
 
