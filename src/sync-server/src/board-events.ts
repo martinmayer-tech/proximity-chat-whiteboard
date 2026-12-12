@@ -1,0 +1,116 @@
+import type { IncomingMessage } from "node:http";
+import { STATUS_CODES } from "node:http";
+import type { Duplex } from "node:stream";
+import { listNotes } from "board-model";
+import type { Logger } from "pino";
+import { WebSocketServer, type WebSocket } from "ws";
+import type * as Y from "yjs";
+import { matchBoardRoute } from "./board-api.ts";
+import { authoriseAgent, type AgentIdentity, type BoardRouteOptions } from "./board-routes.ts";
+import { pathOf, RouteError } from "./http.ts";
+
+/** At most 10 stream messages per second. The last change in a window always goes out (ADR-0023). */
+export const STREAM_INTERVAL_MS = 100;
+/** The stream takes no messages, so any frame past this closes it. */
+const MAX_INBOUND_BYTES = 1024;
+
+/** Keeps a board loaded while a stream follows it. */
+export interface BoardFollow {
+  doc: Y.Doc;
+  close(): Promise<void>;
+}
+
+export interface EventStreamOptions {
+  routes: BoardRouteOptions;
+  logger: Logger;
+  follow(documentName: string, agent: AgentIdentity): Promise<BoardFollow>;
+}
+
+export interface EventStreams {
+  /** Takes the upgrade of an event stream path. Returns false for any other path. */
+  upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): Promise<boolean>;
+  closeToken(tokenId: string, code: number, reason: string): void;
+  closeAll(): void;
+}
+
+function refuse(socket: Duplex, err: RouteError): void {
+  const body = JSON.stringify({ error: err.code });
+  socket.end(
+    `HTTP/1.1 ${err.status} ${STATUS_CODES[err.status] ?? "Error"}\r\n` +
+      `Content-Type: application/json\r\nContent-Length: ${Buffer.byteLength(body)}\r\nConnection: close\r\n\r\n${body}`,
+  );
+}
+
+/** Serves `/api/v1/boards/{id}/events` for agent tokens (ADR-0023). */
+export function createEventStreams(options: EventStreamOptions): EventStreams {
+  const server = new WebSocketServer({ noServer: true, maxPayload: MAX_INBOUND_BYTES });
+  const byToken = new Map<string, Set<WebSocket>>();
+
+  function start(socket: WebSocket, agent: AgentIdentity, documentName: string): void {
+    const tokenId = agent.record.id;
+    const sockets = byToken.get(tokenId) ?? new Set<WebSocket>();
+    byToken.set(tokenId, sockets);
+    sockets.add(socket);
+    options.logger.info({ tokenId, documentName }, "agent stream open");
+
+    let follow: BoardFollow | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let lastSent = 0;
+    const sendNotes = () => {
+      timer = undefined;
+      lastSent = Date.now();
+      if (follow && socket.readyState === socket.OPEN) socket.send(JSON.stringify({ type: "notes", notes: listNotes(follow.doc) }));
+    };
+    const onUpdate = () => {
+      if (timer) return;
+      timer = setTimeout(sendNotes, Math.max(0, lastSent + STREAM_INTERVAL_MS - Date.now()));
+    };
+
+    let closed = false;
+    socket.on("message", () => undefined);
+    socket.on("close", () => {
+      closed = true;
+      sockets.delete(socket);
+      if (sockets.size === 0) byToken.delete(tokenId);
+      if (timer) clearTimeout(timer);
+      follow?.doc.off("update", onUpdate);
+      void follow?.close();
+      options.logger.info({ tokenId, documentName }, "agent stream closed");
+    });
+
+    options
+      .follow(documentName, agent)
+      .then((opened) => {
+        if (closed) return opened.close();
+        follow = opened;
+        opened.doc.on("update", onUpdate);
+        sendNotes();
+      })
+      .catch((err: unknown) => {
+        options.logger.error({ err }, "agent stream failed");
+        socket.close(1011, "internal");
+      });
+  }
+
+  return {
+    async upgrade(request, socket, head) {
+      const route = matchBoardRoute(pathOf(request));
+      if (!route || route.kind !== "events") return false;
+      let agent: AgentIdentity;
+      try {
+        agent = await authoriseAgent(request, route.boardId, options.routes);
+      } catch (err) {
+        refuse(socket, err instanceof RouteError ? err : new RouteError(500, "internal"));
+        return true;
+      }
+      server.handleUpgrade(request, socket, head, (ws) => start(ws, agent, `board:${route.boardId}`));
+      return true;
+    },
+    closeToken(tokenId, code, reason) {
+      for (const socket of byToken.get(tokenId) ?? []) socket.close(code, reason);
+    },
+    closeAll() {
+      for (const sockets of byToken.values()) for (const socket of sockets) socket.terminate();
+    },
+  };
+}

@@ -6,7 +6,8 @@ import { listNotes, type Note } from "board-model";
 import * as Y from "yjs";
 import { allowsBoard, isAgentToken, verifyAgentToken } from "./agent-tokens.ts";
 import { createKeyRateCap } from "./board-api.ts";
-import { handleBoardRoute, type AgentIdentity, type BoardAccess } from "./board-routes.ts";
+import { createEventStreams } from "./board-events.ts";
+import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
 import { RouteError } from "./http.ts";
 import { createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
@@ -135,14 +136,34 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     },
   };
 
-  /** Closes every open connection of a revoked agent token. */
+  /** Closes every open connection and event stream of a revoked agent token. */
   function closeAgentConnections(tokenId: string): void {
+    events.closeToken(tokenId, TOKEN_REVOKED.code, TOKEN_REVOKED.reason);
     for (const document of hocuspocus.hocuspocus.documents.values()) {
       for (const connection of document.getConnections()) {
         if ((connection.context as { user?: ConnectionUser }).user?.agentTokenId === tokenId) connection.close(TOKEN_REVOKED);
       }
     }
   }
+  const boardRoutes: BoardRouteOptions = {
+    secret: options.agentTokenSecret,
+    allowedOrigins,
+    logger,
+    identify: identifyAgent,
+    allowRequest: allowAgentRequest,
+    boards: boardAccess,
+  };
+  const events = createEventStreams({
+    routes: boardRoutes,
+    logger,
+    async follow(documentName, agent) {
+      // A direct connection keeps the board loaded while the stream follows it.
+      const connection = await hocuspocus.hocuspocus.openDirectConnection(documentName, { user: agentUser(agent) });
+      if (!connection.document) throw new Error("direct connection closed");
+      return { doc: connection.document, close: () => connection.disconnect() };
+    },
+  });
+
   const hocuspocus = new Server({
     port: options.port,
     address: options.host ?? "127.0.0.1",
@@ -175,15 +196,11 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         onRevoke: closeAgentConnections,
       });
       if (handled) throw undefined;
-      const boardHandled = await handleBoardRoute(request, response, {
-        secret: options.agentTokenSecret,
-        allowedOrigins,
-        logger,
-        identify: identifyAgent,
-        allowRequest: allowAgentRequest,
-        boards: boardAccess,
-      });
-      if (boardHandled) throw undefined;
+      if (await handleBoardRoute(request, response, boardRoutes)) throw undefined;
+    },
+    async onUpgrade({ request, socket, head }) {
+      // Hocuspocus skips its own upgrade on a falsy rejection, so the stream keeps the socket.
+      if (await events.upgrade(request, socket, head)) throw undefined;
     },
     async onAuthenticate({ documentName, requestHeaders, token, connectionConfig }): Promise<{ user: ConnectionUser }> {
       const origin = requestHeaders.get("origin");
@@ -237,6 +254,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       await hocuspocus.listen();
     },
     async destroy() {
+      events.closeAll();
       await hocuspocus.destroy();
     },
   };
