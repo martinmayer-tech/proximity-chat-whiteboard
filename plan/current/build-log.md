@@ -67,9 +67,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T01:12:11Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T01:15:56Z` |
+| Wall clock | `3` |
+| Wall clock (s) | `225` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -86,3 +86,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-001: test-req-001-link-cap-rule.test.ts 4 passed (2026-12-12T01:15:56Z)
 - Tests run: REQ-002: e2e test-req-002-capped-mesh.spec.ts 1 passed, and the range and voice mesh e2e tests pass (2026-12-12T01:15:56Z)
 - Tests run: full suite: 129 passed, 0 failed, 4 skipped (2026-12-12T01:15:56Z)
+- Complete: P2 (2026-12-12T01:15:56Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T01:15:56Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
