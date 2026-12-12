@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000028-failure-messages"
-version: "0.14.0"
+feature: "0000029-bundle-split"
+version: "0.15.0"
 status: "active"
 type: "microfrontend"
 domain: "board"

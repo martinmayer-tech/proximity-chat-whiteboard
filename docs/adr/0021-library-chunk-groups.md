@@ -1,7 +1,7 @@
 ---
 title: "ADR 0021: Library chunk groups"
 summary: "canvas-web splits React, the sync libraries, and the sign-in library into named chunks, leaves PixiJS to its own split, and tests a 500 kB limit per chunk."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.15.0"
 ---
