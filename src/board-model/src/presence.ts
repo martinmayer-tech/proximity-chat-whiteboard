@@ -83,9 +83,12 @@ export function colourForUser(id: string): string {
 
 /**
  * Builds the presence that peers see: the given user and colour, plus the cursor and voice.
- * Drops every other field. Returns `undefined` for a malformed cursor or voice.
+ * Drops every other field. Returns `undefined` for a state that isn't a plain object, or a malformed cursor or voice.
  */
-export function stampPresence(state: Record<string, unknown>, user: { id: string; name: string }): Presence | undefined {
+export function stampPresence(input: unknown, user: { id: string; name: string }): Presence | undefined {
+  // A client may send any JSON value as its state. Only a plain object can carry presence.
+  if (typeof input !== "object" || input === null || Array.isArray(input)) return undefined;
+  const state = input as Record<string, unknown>;
   const cursor = "cursor" in state ? parseCursor(state.cursor) : null;
   const voice = parseVoice(state.voice);
   if (cursor === undefined || voice === undefined) return undefined;

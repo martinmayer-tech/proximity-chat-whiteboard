@@ -87,6 +87,9 @@ People issue agent tokens through the routes above, with their Keycloak access t
 Clients send cursors and voice states as Yjs awareness states on the board connection. The `beforeHandleAwareness` hook checks each inbound update before peers see it (ADR-0008).
 
 - Each connection binds the first awareness client id it sends. The hook drops states for any other id.
+- A client id belongs to the first connection on the board that holds it, until that connection leaves (ADR-0031). The hook drops states and removals for an id that another connection holds, with reason `other-client`.
+- A state that isn't a plain object drops as `malformed`, and the connection stays open.
+- An agent's presence always carries `voice` null, so the relay drops every signal to or from an agent.
 - The hook replaces `user` with the connection user: `id`, `name`, and a colour from `colourForUser`.
 - It keeps only `user`, `cursor`, and `voice`. It drops any state with a malformed cursor or voice, and any state over 1024 bytes of JSON.
 - Each connection may send 30 awareness updates per second (`AWARENESS_RATE_LIMIT`). Over the cap, the hook drops the update but keeps removals, so a leaving peer still disappears.

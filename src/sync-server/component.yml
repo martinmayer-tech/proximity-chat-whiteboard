@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000055-size-cap-estimate"
-version: "0.16.0"
+feature: "0000042-presence-ownership"
+version: "0.17.0"
 status: "active"
 type: "microservice"
 domain: "board"
@@ -123,7 +123,7 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 89
+    integration: 96
     e2e: 0
   techDebt: []
   quirks:

@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 27 test files and 89 tests. Without `TEST_DATABASE_URL`, 80 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts`, the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts`, and 2 tests in `test-req-004-token-cap-race.test.ts` skip.
+Result: 30 test files and 96 tests. Without `TEST_DATABASE_URL`, 87 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts`, the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts`, and 2 tests in `test-req-004-token-cap-race.test.ts` skip.
 
 | Test | Covers |
 |------|--------|
@@ -57,6 +57,9 @@ Result: 27 test files and 89 tests. Without `TEST_DATABASE_URL`, 80 pass. The 4 
 | 0000041 REQ-004 | 80 parallel token issues leave 50 live tokens in the memory store and in PostgreSQL |
 | 0000055 REQ-001 | Scattered delete batches with the largest client id never pass the cap. The over-cap batch closes the board, and a shrinking delete still applies |
 | 0000055 REQ-002 | A first sync of about 1.5 MiB arrives under the 4 MiB cap. A state past a 100000-byte cap stays out |
+| 0000042 REQ-001 | A state of `5` drops for peers, and the sender's next cursor arrives with no close |
+| 0000042 REQ-002 | A second connection on another's client id can't change it, clear it, or sign signals with it |
+| 0000042 REQ-003 | An agent shows with `voice` null, and no signal passes between it and a person |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 
