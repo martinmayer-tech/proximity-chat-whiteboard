@@ -7,7 +7,8 @@ info:
     Agents read and edit notes with an agent bearer token (ADR-0023).
     The event stream at GET /api/v1/boards/{id}/events is a WebSocket. It needs the same agent bearer token
     on the upgrade, sends {"type":"notes","notes":[...]} on open and after changes at most 10 times per second,
-    takes no messages, and closes with code 4401 when the token is revoked.
+    takes no messages, and closes with code 4401 when the token is revoked. Any data frame closes it with 1008,
+    or 1009 past 1 KiB. A token holds at most 5 open streams, and the next upgrade gets 429 too-many-streams.
 servers:
   - url: http://127.0.0.1:1234
 paths:
@@ -185,7 +186,7 @@ components:
       description: >-
         An error code. 400 invalid-request, 401 unauthorised, 403 origin-not-allowed, 404 not-found,
         405 method-not-allowed, 409 too-many-tokens, 413 body-too-large or board-too-large,
-        415 unsupported-media-type, 426 upgrade-required, 429 too-many-requests, 503 agent-tokens-off.
+        415 unsupported-media-type, 426 upgrade-required, 429 too-many-requests or too-many-streams, 503 agent-tokens-off.
         A note route also answers 403 out-of-scope or read-only.
         Any other path under /api answers 404 not-found. Media types and the bearer scheme match in any letter case.
       content:
