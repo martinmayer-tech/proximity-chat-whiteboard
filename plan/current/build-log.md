@@ -82,3 +82,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-12T02:54:06Z)
 - Done: REQ-002 (content, inline, none, 2026-12-12T02:54:06Z)
 - REQ-002: test-req-001-durable-boards AC-2 now expects migrations 0001 and 0002, as the test impact table planned. PostgreSQL tests ran against a local PostgreSQL 16 (2026-12-12T02:54:06Z)
+- RED: REQ-003 (2026-12-12T02:55:00Z)
