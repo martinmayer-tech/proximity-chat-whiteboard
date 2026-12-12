@@ -12,7 +12,7 @@ The system is an infinite whiteboard in the browser. People on one board name sh
 |-----------|------|---------|--------|
 | `board-model` | component-pack | Defines the `notes` root, presence and signal schemas, and user colours. Merges and repairs edits (ADR-0026, ADR-0033) | active |
 | `sync-server` | microservice | Hosts each board over a Hocuspocus WebSocket, checks tokens, serves agents (ADR-0022, ADR-0023, ADR-0029), stamps owned presence (ADR-0031), relays voice, and stores boards | active |
-| `agent-mcp` | microservice | Gives MCP clients four note tools over stdio that call the `sync-server` note routes (ADR-0024) | active |
+| `agent-mcp` | microservice | Gives MCP clients four stdio note tools over the `sync-server` routes (ADR-0024, ADR-0034) | active |
 | `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes, draws cursors, and keeps an offline copy. Runs voice with each voice at its cursor, linking at most 8 voices within the hearing radius. Rebuilds failed links (ADR-0032). Redraws only the notes an update changes (ADR-0014). Splits its bundle into library chunks (ADR-0021) | active |
 
 ## Communication patterns
