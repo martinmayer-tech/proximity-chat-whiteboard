@@ -146,6 +146,8 @@ function BoardPage({ boardName, auth }: { boardName: string; auth?: SyncAuth }) 
   const [sync, setSync] = useState<Sync | null>(null);
   useEffect(() => {
     const created = createSync(boardName, auth);
+    // The effect owns the socket's lifetime, so it hands the new sync to render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one update per board or auth change
     setSync(created);
     return () => created.destroy();
   }, [boardName, auth]);
@@ -171,6 +173,7 @@ function SignedInApp({ config }: { config: AuthConfig }) {
   const syncAuth = useMemo<SyncAuth | undefined>(
     () => (signedIn ? { token: signedIn.accessToken, onRefused: signedIn.expire } : undefined),
     // A new user object after silent renewal keeps the same socket.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the user id on purpose
     [signedIn?.user.profile.sub],
   );
 
