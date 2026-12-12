@@ -72,18 +72,21 @@ function Board({ sync }: { sync: Sync }) {
   const mesh = useMemo(() => new VoiceMesh(sync.provider), [sync]);
 
   useEffect(() => {
-    window.__voice = {
-      status: () => mesh.state.status,
-      muted: () => mesh.state.muted,
-      peers: () => mesh.stats(),
-      spatial: () => mesh.spatial(),
-      levels: () => mesh.levels(),
-      setLinkCap: (cap) => mesh.setLinkCap(cap),
-      clientId: () => mesh.clientId,
-    };
+    // Test hooks exist in dev builds only, so the bundler drops them from production (ADR-0018).
+    if (import.meta.env.DEV) {
+      window.__voice = {
+        status: () => mesh.state.status,
+        muted: () => mesh.state.muted,
+        peers: () => mesh.stats(),
+        spatial: () => mesh.spatial(),
+        levels: () => mesh.levels(),
+        setLinkCap: (cap) => mesh.setLinkCap(cap),
+        clientId: () => mesh.clientId,
+      };
+    }
     return () => {
       mesh.destroy();
-      delete window.__voice;
+      if (import.meta.env.DEV) delete window.__voice;
     };
   }, [mesh]);
 
@@ -108,12 +111,14 @@ function Board({ sync }: { sync: Sync }) {
       created.onCameraChange = drawCursors;
       awareness?.on("change", drawCursors);
       stopCursors = () => awareness?.off("change", drawCursors);
-      window.__board = {
-        listNotes: () => listNotes(sync.doc),
-        camera: () => created.currentCamera,
-        setNoteText: (id: string, text: string) => setNoteText(sync.doc, id, text),
-        remoteCursors: () => cursors().map(({ name, colour, x, y, voice }) => ({ name, colour, x, y, voice })),
-      };
+      if (import.meta.env.DEV) {
+        window.__board = {
+          listNotes: () => listNotes(sync.doc),
+          camera: () => created.currentCamera,
+          setNoteText: (id: string, text: string) => setNoteText(sync.doc, id, text),
+          remoteCursors: () => cursors().map(({ name, colour, x, y, voice }) => ({ name, colour, x, y, voice })),
+        };
+      }
     });
     const layer = new CursorLayer(overlay);
     const throttle = createCursorThrottle((cursor) => sync.provider.awareness?.setLocalStateField("cursor", cursor));
@@ -124,7 +129,7 @@ function Board({ sync }: { sync: Sync }) {
       stopCursors();
       layer.destroy();
       view?.destroy();
-      delete window.__board;
+      if (import.meta.env.DEV) delete window.__board;
     };
   }, [sync, mesh]);
 

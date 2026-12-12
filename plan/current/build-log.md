@@ -82,3 +82,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: REQ-002 (content, inline, none, 2026-12-12T01:48:18Z)
 - Test fix: the sync server refused the preview origin 4173, so the e2e config now allows it beside 5173. A mutation run without pixi.js/unsafe-eval fails AC-1. (2026-12-12T01:48:18Z)
 - RED: REQ-003 (2026-12-12T01:48:42Z)
+- GREEN: REQ-003 (2026-12-12T01:49:40Z)
+- Done: REQ-003 (content, inline, none, 2026-12-12T01:49:40Z)
+- Test fix: Vitest sets NODE_ENV to test, so a Vite build inside a test keeps DEV true. The bundle test builds with NODE_ENV production, as a deployment does. A run without the guard fails it. (2026-12-12T01:49:40Z)
