@@ -74,3 +74,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: REQ-001 (2026-12-12T00:32:21Z)
+- RED: REQ-002 (2026-12-12T00:32:21Z)
+- Baseline: 116 passed, 0 failed, 4 skipped (36 board-model, 27 canvas-web unit, 31 sync-server with 4 PostgreSQL tests skipped for no TEST_DATABASE_URL, 22 e2e). Two earlier runs failed on host setup: no install step, then no PW_CHROMIUM_PATH. The baseline command now installs first. (2026-12-12T00:32:46Z)
