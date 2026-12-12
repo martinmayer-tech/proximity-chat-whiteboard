@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 25 test files and 84 tests. Without `TEST_DATABASE_URL`, 75 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts`, the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts`, and 2 tests in `test-req-004-token-cap-race.test.ts` skip.
+Result: 27 test files and 89 tests. Without `TEST_DATABASE_URL`, 80 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts`, the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts`, and 2 tests in `test-req-004-token-cap-race.test.ts` skip.
 
 | Test | Covers |
 |------|--------|
@@ -55,6 +55,8 @@ Result: 25 test files and 84 tests. Without `TEST_DATABASE_URL`, 75 pass. The 4 
 | 0000041 REQ-002 | Text and binary frames close the stream with 1008 `no-messages`. A ping keeps it |
 | 0000041 REQ-003 | A token opens 5 streams, the sixth gets 429 `too-many-streams`, and a closed stream frees its slot |
 | 0000041 REQ-004 | 80 parallel token issues leave 50 live tokens in the memory store and in PostgreSQL |
+| 0000055 REQ-001 | Scattered delete batches with the largest client id never pass the cap. The over-cap batch closes the board, and a shrinking delete still applies |
+| 0000055 REQ-002 | A first sync of about 1.5 MiB arrives under the 4 MiB cap. A state past a 100000-byte cap stays out |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 

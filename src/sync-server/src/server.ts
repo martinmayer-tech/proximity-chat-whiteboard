@@ -40,7 +40,8 @@ export interface SyncServerOptions {
 }
 
 const DEFAULT_ALLOWED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"];
-const MAX_PAYLOAD_BYTES = 1024 * 1024;
+// One message may carry a board at its cap, plus room for the sync framing (ADR-0030).
+const PAYLOAD_MARGIN_BYTES = 64 * 1024;
 // A crash loses at most MAX_DEBOUNCE_MS of edits (ADR-0005).
 const DEBOUNCE_MS = 2000;
 const MAX_DEBOUNCE_MS = 10_000;
@@ -83,7 +84,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const warnOnce = createWarnOnce(logger);
   const stampPresence = createPresenceStamp(warnOnce);
   const relaySignal = createSignalRelay(warnOnce);
-  const allowsSize = createSizeCap(options.maxBoardBytes ?? MAX_BOARD_BYTES);
+  const maxBoardBytes = options.maxBoardBytes ?? MAX_BOARD_BYTES;
+  const allowsSize = createSizeCap(maxBoardBytes);
   // Without PostgreSQL, token records live in memory, so a restart voids every agent token.
   const agentTokens = store?.agentTokens ?? createMemoryTokenStore();
   // Without PostgreSQL, board states live in a map until the process ends (ADR-0027).
@@ -185,7 +187,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const hocuspocus = new Server({
     port: options.port,
     address: options.host ?? "127.0.0.1",
-    websocketOptions: { maxPayload: MAX_PAYLOAD_BYTES },
+    websocketOptions: { maxPayload: maxBoardBytes + PAYLOAD_MARGIN_BYTES },
     quiet: true,
     debounce: DEBOUNCE_MS,
     maxDebounce: MAX_DEBOUNCE_MS,
