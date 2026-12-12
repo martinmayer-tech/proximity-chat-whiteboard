@@ -15,7 +15,7 @@ The feature adds a Content-Security-Policy to the built page and removes test ho
 
 | ID | Severity | Category | Component | Description | Recommendation | Status |
 |----|----------|----------|-----------|-------------|----------------|--------|
-| S-010 | low | hardening | canvas-web | nginx sent no security headers | The build writes a policy meta tag (`src/canvas-web/vite.config.ts:6`, `src/canvas-web/src/csp.ts:21`), and nginx sends `frame-ancestors 'none'` (`src/canvas-web/nginx.conf:5`) | mitigated |
+| S-010 | low | hardening | canvas-web | nginx sent no security headers | The build writes a policy meta tag (`src/canvas-web/vite.config.ts:7`, `src/canvas-web/src/csp.ts:21`), and nginx sends `frame-ancestors 'none'` (`src/canvas-web/nginx.conf:5`) | mitigated |
 | S-008 | low | data-exposure | canvas-web | `window.__board` existed in production builds | `App.tsx` sets it only when `import.meta.env.DEV` holds (`src/canvas-web/src/App.tsx:114`) | mitigated |
 | S-1002 | low | availability | canvas-web | The `setLinkCap` hook let a page script raise its own cap | `window.__voice` exists on the dev server only (`src/canvas-web/src/App.tsx:76`) | mitigated |
 | S-2601 | low | hardening | canvas-web | With no `VITE_SYNC_URL`, `connect-src` allows `ws` and `wss` on port 1234 of any host | Set `VITE_SYNC_URL` for a hosted build, so the policy names one host | accepted |

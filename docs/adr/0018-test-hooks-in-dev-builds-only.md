@@ -1,7 +1,7 @@
 ---
 title: "ADR 0018: Test hooks in dev builds only"
 summary: "canvas-web sets window.__board and window.__voice only when import.meta.env.DEV holds, so production bundles drop them."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.12.0"
 ---

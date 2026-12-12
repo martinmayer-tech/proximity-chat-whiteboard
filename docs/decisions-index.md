@@ -22,8 +22,8 @@
 | [ADR-0014](adr/0014-pure-board-input-and-note-diff-redraw.md) | Pure board input functions and a note diff redraw | accepted |
 | [ADR-0015](adr/0015-voice-link-cap-by-mutual-nearest-peers.md) | Voice link cap by mutual nearest peers | accepted |
 | [ADR-0016](adr/0016-board-size-cap-in-before-sync.md) | Board size cap in beforeSync | accepted |
-| [ADR-0017](adr/0017-content-security-policy-from-the-build.md) | Content-Security-Policy from the build | proposed |
-| [ADR-0018](adr/0018-test-hooks-in-dev-builds-only.md) | Test hooks in dev builds only | proposed |
+| [ADR-0017](adr/0017-content-security-policy-from-the-build.md) | Content-Security-Policy from the build | accepted |
+| [ADR-0018](adr/0018-test-hooks-in-dev-builds-only.md) | Test hooks in dev builds only | accepted |
 
 ## Status key
 

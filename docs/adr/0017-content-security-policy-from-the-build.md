@@ -1,7 +1,7 @@
 ---
 title: "ADR 0017: Content-Security-Policy from the build"
 summary: "The Vite build writes the policy into the page as a meta tag, from the sync URL and OIDC authority it already knows. nginx adds the frame rule."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.12.0"
 ---
