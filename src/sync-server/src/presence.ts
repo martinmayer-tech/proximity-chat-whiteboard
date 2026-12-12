@@ -68,6 +68,8 @@ export function createPresenceStamp(warnOnce: ReturnType<typeof createWarnOnce>)
         drop(connection, documentName, "malformed");
         continue;
       }
+      // Agents never join voice, so the relay drops every signal to or from them (ADR-0031).
+      if (user.agentTokenId !== undefined) stamped.voice = null;
       states.set(clientId, stamped as unknown as Record<string, unknown>);
     }
   };
