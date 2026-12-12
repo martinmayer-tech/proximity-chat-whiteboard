@@ -54,6 +54,21 @@ export function noteAt(notes: readonly Note[], world: Point): Note | undefined {
   return undefined;
 }
 
+/** The id of the top note under a press on the screen, or null on empty board (ADR-0019). */
+export function selectAt(notes: readonly Note[], camera: Camera, screen: Point): string | null {
+  return noteAt(notes, screenToWorld(camera, screen))?.id ?? null;
+}
+
+export type SelectionAction = "delete" | "clear";
+
+/** What a key on the board canvas does to the selected note. With no selection, no key acts. */
+export function selectionKey(key: string, selected: string | null): SelectionAction | null {
+  if (selected === null) return null;
+  if (key === "Delete" || key === "Backspace") return "delete";
+  if (key === "Escape") return "clear";
+  return null;
+}
+
 /** A note drag when the pointer lands on a note, otherwise a pan drag. */
 export function startDrag(notes: readonly Note[], camera: Camera, screen: Point, pointerId: number): Drag {
   const world = screenToWorld(camera, screen);

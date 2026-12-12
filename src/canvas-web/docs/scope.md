@@ -19,10 +19,11 @@ Features: 0000001-shared-canvas-skeleton to 0000026-production-build-hardening.
 - The e2e helper that closes each test's browser contexts (0000006 REQ-003).
 - The range rules and the hearing radius on the voice mesh (0000007 REQ-002 and REQ-003).
 - The Content-Security-Policy of the built page, and test hooks on the dev server only (0000026).
+- One selected note, and its deletion by key or button (0000027).
 
 ## Out of scope
 
-- Note deletion.
+- Undo, a trash bin, and selecting more than one note.
 - Speaking indicators, input device choice, volume per voice, and room reverb.
 - A page message when WebGL can't start (backlog 0000020).
 - Video and TURN servers.

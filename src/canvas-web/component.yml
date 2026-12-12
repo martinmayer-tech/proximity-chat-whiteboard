@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000026-production-build-hardening"
-version: "0.12.0"
+feature: "0000027-note-deletion"
+version: "0.13.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -11,7 +11,7 @@ systemContext: "The browser app that people use. It replicates each board from s
 
 responsibilities:
   - "Render the board with pan and zoom"
-  - "Add, edit, and move notes"
+  - "Add, edit, move, and delete notes"
   - "Show the connection state"
   - "Sign people in and out through Keycloak"
   - "Send the local cursor and draw named remote cursors"
@@ -87,7 +87,7 @@ data:
 scope:
   inScope:
   - "Render the board with pan and zoom"
-  - "Add, edit, and move notes"
+  - "Add, edit, move, and delete notes"
   - "Show the connection state"
   - "Keep an offline copy of each board in IndexedDB"
   - "Sign people in and out through Keycloak"
@@ -97,7 +97,7 @@ scope:
   - "Link and play only voices within the hearing radius"
   - "Send a Content-Security-Policy with the built page"
   outOfScope:
-    - "Note deletion"
+    - "Undo, a trash bin, and selecting more than one note"
     - "Speaking indicators, input device choice, volume per voice, and room reverb"
     - "Video and TURN servers"
     - "Avatars, selection highlights, and follow mode"
@@ -111,9 +111,9 @@ risk:
 
 quality:
   testCoverage:
-    unit: 45
+    unit: 48
     integration: 0
-    e2e: 30
+    e2e: 34
   techDebt:
     - "Bundle is about 620 kB because PixiJS is not code-split"
     - "Board view has no unit tests and relies on the Playwright suite"

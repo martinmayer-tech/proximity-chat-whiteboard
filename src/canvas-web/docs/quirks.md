@@ -6,6 +6,8 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 
 - The note editor is a DOM textarea over the note. PixiJS has no text field. Enter without Shift and blur commit the text. Escape cancels the edit.
 - `window.__board` and `window.__voice` exist on the Vite dev server only. A production build drops them (ADR-0018). The e2e suites run on the dev server, so they keep both.
+- A press on a note selects it and starts a drag. Delete or Backspace on the focused board canvas deletes the selected note, and no undo exists (ADR-0019).
+- The selection stays on its page. Other people don't see it.
 - `main.tsx` does not wrap the app in React StrictMode. This avoids a second PixiJS initialisation in development.
 - The bundle is about 620 kB, because PixiJS is not code-split. The main chunk measures 621,237 bytes.
 - canvas-web owns one IndexedDB database per board name. `data-contract.md` describes it. Nothing clears an old copy.

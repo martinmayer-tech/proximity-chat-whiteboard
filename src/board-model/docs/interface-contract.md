@@ -32,6 +32,10 @@ Sets `x` and `y`. Throws `BoardModelError` when either is not finite, or the not
 
 Replaces the text. Writes nothing when the text matches. Throws `BoardModelError` when `text` is over 2,000 characters, the note is missing, or the note has no text field.
 
+## deleteNote(doc: Y.Doc, id: string): boolean
+
+Removes the note in one transaction and returns `true`. Returns `false` and writes nothing when no note has the id. Never throws `BoardModelError` (ADR-0019).
+
 ## listNotes(doc: Y.Doc): Note[]
 
 Returns valid notes sorted by `id`. Skips entries with a missing or invalid field. Cuts `text` to 2,000 characters. Never throws `BoardModelError`.

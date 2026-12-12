@@ -106,6 +106,8 @@ At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIce
 |---|---|---|
 | `board-canvas` | PixiJS canvas | The board mounts |
 | `note-editor` | Textarea over a note | A note is in edit mode |
+| `note-selection` | Outline around the selected note | A note is selected and not in edit mode |
+| `note-delete` | **Delete note** button on the outline | A note is selected and not in edit mode |
 | `empty-hint` | Text "Double-click to add a note" | The board has no notes |
 | `connection-banner` | Text "Disconnected, retrying" | The provider is not connected |
 | `sign-in` | **Sign in** button | Sign-in is on and the person has no session |

@@ -1,4 +1,4 @@
-export { BoardModelError, createNote, listNotes, moveNote, setNoteText } from "./notes.ts";
+export { BoardModelError, createNote, deleteNote, listNotes, moveNote, setNoteText } from "./notes.ts";
 export type { NewNote, Note } from "./notes.ts";
 export {
   CURSOR_LIMIT,
