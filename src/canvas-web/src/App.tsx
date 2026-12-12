@@ -1,4 +1,3 @@
-import { WebSocketStatus } from "@hocuspocus/provider";
 import { listNotes, setNoteText } from "board-model";
 import type { Note } from "board-model";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -7,7 +6,8 @@ import { boardNameFromHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
 import { screenToWorld, type Camera } from "./camera.ts";
 import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
-import { createSync, useConnectionStatus } from "./sync.ts";
+import { BOARD_START_FAILED, BOARD_START_LIMIT_MS, BOARD_STOPPED, connectionNotice, startWithin } from "./notices.ts";
+import { createSync, useConnectionStatus, useRefusal } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
 import { VoiceMesh, type EarLevels, type PeerStats, type SpatialState, type VoiceStatus } from "./voice.ts";
 
@@ -69,6 +69,9 @@ function Board({ sync }: { sync: Sync }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const [noteCount, setNoteCount] = useState(() => listNotes(sync.doc).length);
   const status = useConnectionStatus(sync.provider);
+  const refusal = useRefusal(sync.refusal);
+  const notice = connectionNotice(status, refusal, location.origin);
+  const [boardError, setBoardError] = useState<string | null>(null);
   const mesh = useMemo(() => new VoiceMesh(sync.provider), [sync]);
 
   useEffect(() => {
@@ -96,12 +99,19 @@ function Board({ sync }: { sync: Sync }) {
     if (!host || !overlay) return;
     let cancelled = false;
     let view: BoardView | undefined;
-    void BoardView.create(host, overlay, sync.doc, (notes) => setNoteCount(notes.length)).then((created) => {
+    const start = BoardView.create(host, overlay, sync.doc, (notes) => setNoteCount(notes.length));
+    // A start past the limit shows the message, and a late success still shows the board (ADR-0020).
+    const onLate = () => {
+      if (!cancelled) setBoardError(BOARD_START_FAILED);
+    };
+    void startWithin(start, BOARD_START_LIMIT_MS, onLate).then((created) => {
       if (cancelled) {
         created.destroy();
         return;
       }
       view = created;
+      setBoardError(null);
+      created.onSurfaceLost = (lost) => setBoardError(lost ? BOARD_STOPPED : null);
       const awareness = sync.provider.awareness;
       const cursors = () =>
         awareness ? remoteCursors(awareness.getStates(), awareness.clientID, created.currentCamera) : [];
@@ -119,6 +129,10 @@ function Board({ sync }: { sync: Sync }) {
           remoteCursors: () => cursors().map(({ name, colour, x, y, voice }) => ({ name, colour, x, y, voice })),
         };
       }
+    }, (error: unknown) => {
+      if (cancelled) return;
+      console.error("The board could not start its drawing surface", error);
+      setBoardError(BOARD_START_FAILED);
     });
     const layer = new CursorLayer(overlay);
     const throttle = createCursorThrottle((cursor) => sync.provider.awareness?.setLocalStateField("cursor", cursor));
@@ -137,14 +151,19 @@ function Board({ sync }: { sync: Sync }) {
     <div className="board" ref={hostRef}>
       <div className="overlay" ref={overlayRef} />
       <VoiceBar mesh={mesh} />
-      {noteCount === 0 && (
+      {boardError && (
+        <div className="board-error" data-testid="board-error" role="alert">
+          {boardError}
+        </div>
+      )}
+      {noteCount === 0 && !boardError && (
         <div className="empty-hint" data-testid="empty-hint">
           Double-click to add a note
         </div>
       )}
-      {status !== WebSocketStatus.Connected && (
-        <div className="connection-banner" data-testid="connection-banner">
-          Disconnected, retrying
+      {notice && (
+        <div className="connection-banner" data-testid="connection-banner" data-kind={notice.kind} role="alert">
+          {notice.text}
         </div>
       )}
     </div>

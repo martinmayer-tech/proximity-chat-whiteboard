@@ -24,8 +24,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 10 | 0000024-voice-peer-cap | Voice peer cap | A crowd in one place links each browser to a capped set of the nearest voices, so no browser overloads. | shipped | [#11](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/11) |
 | 11 | 0000025-board-size-cap | Board size cap | `sync-server` refuses to store a board above a size cap, so one board can't fill the database. | shipped | [#12](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/12) |
 | 12 | 0000026-production-build-hardening | Production build hardening | `canvas-web` sends a Content-Security-Policy, and production builds hold no test hooks. | shipped | [#13](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/13) |
-| 13 | 0000027-note-deletion | Note deletion | People can delete notes, and the deletion syncs to everyone on the board. | active | - |
-| 14 | 0000028-failure-messages | Failure messages | A refused connection shows a banner, and a board that can't start WebGL says why. | planned | - |
+| 13 | 0000027-note-deletion | Note deletion | People can delete notes, and the deletion syncs to everyone on the board. | shipped | [#14](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/14) |
+| 14 | 0000028-failure-messages | Failure messages | A refused connection shows a banner, and a board that can't start WebGL says why. | active | - |
 | 15 | 0000029-bundle-split | Bundle split | The `canvas-web` bundle splits into smaller chunks that load on demand. | planned | - |
 | 16 | 0000030-agent-tokens | Agent tokens | People issue scoped agent tokens and revoke them, and `sync-server` checks them with jose. | planned | - |
 | 17 | 0000031-agent-api | Agent API | Agents read and edit boards through REST and WebSocket endpoints under `/api/v1`, within their token scope. | planned | - |
@@ -63,3 +63,5 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-12T01:38:55Z: 0000026-production-build-hardening set to active (first planned row).
 - 2026-12-12T01:59:46Z: 0000026-production-build-hardening set to shipped (PR 13 squashed into main).
 - 2026-12-12T02:00:00Z: 0000027-note-deletion set to active (first planned row).
+- 2026-12-12T02:15:25Z: 0000027-note-deletion set to shipped (PR 14 squashed into main).
+- 2026-12-12T02:15:32Z: 0000028-failure-messages set to active (first planned row).

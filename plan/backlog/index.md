@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "3 backlog entries across 2 themes."
+summary: "1 backlog entries across 1 themes."
 ---
 # Backlog index
 
@@ -11,10 +11,3 @@ summary: "3 backlog entries across 2 themes."
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
 | 0000012 | Split the canvas-web bundle | low | open | 2026-12-11 |
-
-## usability
-
-| Id | Entry | Priority | Status | Filed |
-|----|-------|----------|--------|-------|
-| 0000019 | Banner for a refused connection | medium | open | 2026-12-11 |
-| 0000020 | Message when WebGL can't start | low | open | 2026-12-11 |

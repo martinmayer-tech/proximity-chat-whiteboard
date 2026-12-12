@@ -2,10 +2,13 @@ import { HocuspocusProvider, WebSocketStatus } from "@hocuspocus/provider";
 import { useSyncExternalStore } from "react";
 import { IndexeddbPersistence } from "y-indexeddb";
 import * as Y from "yjs";
+import { createRefusal, type Refusal } from "./notices.ts";
 
 export interface Sync {
   doc: Y.Doc;
   provider: HocuspocusProvider;
+  /** The server's refusal of this board, if any (ADR-0020). */
+  refusal: Refusal;
   destroy: () => void;
 }
 
@@ -27,21 +30,33 @@ export interface SyncAuth {
 export function createSync(boardName: string, auth?: SyncAuth): Sync {
   const doc = new Y.Doc();
   const offlineCopy = new IndexeddbPersistence(boardName, doc);
+  const refusal = createRefusal();
   const provider = new HocuspocusProvider({
     url: syncUrl(),
     name: boardName,
     document: doc,
-    ...(auth ? { token: auth.token, onAuthenticationFailed: auth.onRefused } : {}),
+    onClose: refusal.onClose,
+    onAuthenticationFailed: (data) => {
+      refusal.onAuthenticationFailed(data);
+      auth?.onRefused();
+    },
+    ...(auth ? { token: auth.token } : {}),
   });
   return {
     doc,
     provider,
+    refusal,
     destroy: () => {
       provider.destroy();
       void offlineCopy.destroy();
       doc.destroy();
     },
   };
+}
+
+/** The refusal reason of this board page, updated when the server refuses it. */
+export function useRefusal(refusal: Refusal): string | null {
+  return useSyncExternalStore(refusal.subscribe, refusal.reason);
 }
 
 /** Connection status of the provider, updated on every status event. */
