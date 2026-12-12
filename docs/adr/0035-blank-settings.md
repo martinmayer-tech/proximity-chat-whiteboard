@@ -18,7 +18,7 @@ Compose and Docker pass an unset host variable as an empty string. `sync-server`
 ## Decision
 
 - Every `sync-server` setting treats a blank value as unset, through `readSettings(env)`.
-- `PORT` must be 1 to 65535. `OIDC_ISSUER` and `OIDC_JWKS_URL` must use `http` or `https`.
+- `PORT` must be 0 to 65535, where 0 asks for a free port. `OIDC_ISSUER` and `OIDC_JWKS_URL` must use `http` or `https`.
 - The settings drop a trailing slash from the issuer. The token check accepts `iss` with and without one.
 - The page treats blank build values as unset, and the `canvas-web` image takes `VITE_SYNC_URL` as a build argument.
 
@@ -36,7 +36,7 @@ Compose and Docker pass an unset host variable as an empty string. `sync-server`
 - A blank setting never widens what the server listens on, and a bad issuer stops startup.
 
 **Negative:**
-- A deployment that set `PORT=0` now stops at startup.
+- A setting that fails its check now stops startup, where before some passed.
 
 **Risks:**
 - A deployment that relied on a blank `HOST` now listens on 127.0.0.1 only. The docs say to set `HOST=0.0.0.0`.

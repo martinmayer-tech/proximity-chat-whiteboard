@@ -15,7 +15,7 @@
 
 ## Architecture Layer
 - Settings: `src/sync-server/src/settings.ts` exports `readSettings(env)`. It treats a blank value as unset for every setting (ADR-0035).
-- Port and host: `PORT` must be 1 to 65535 and defaults to 1234. `HOST` defaults to 127.0.0.1.
+- Port and host: `PORT` must be 0 to 65535 and defaults to 1234. Port 0 stays for tests that need a free port. `HOST` defaults to 127.0.0.1.
 - Issuer: `OIDC_ISSUER` and `OIDC_JWKS_URL` must use `http` or `https`. The settings drop a trailing slash from the issuer.
 - Token check: `jwtVerify` accepts the issuer with and without a trailing slash, since providers differ on the slash (ADR-0035).
 - Build: `src/canvas-web/src/settings.ts` treats a blank build value as unset. The Dockerfile takes `VITE_SYNC_URL` as a build argument.
@@ -45,7 +45,7 @@
 - Deferred: nothing.
 
 ## Assumptions
-- No deployment sets `PORT=0` on purpose - impact if wrong: that deployment stops at startup. The docs name 1234 as the port.
+- Only tests set `PORT=0`, to get a free port - impact if wrong: none, since 0 stays allowed.
 
 ## Risks
 - A deployment relies on a blank `HOST` to listen on every interface. Likelihood low, impact medium. Mitigation: the docs say to set `HOST=0.0.0.0`, as the compose file does.

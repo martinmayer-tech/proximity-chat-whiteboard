@@ -61,6 +61,6 @@ Nothing deferred.
 
 ## Acceptance Criteria
 
-1. Blank `PORT` and `HOST` give 1234 and 127.0.0.1, and `PORT` 0 stops startup.
+1. Blank `PORT` and `HOST` give 1234 and 127.0.0.1, and a `PORT` that isn't a number stops startup.
 2. An issuer without `http` or `https` stops startup. A token passes whether or not the setting ends in a slash.
 3. Blank `VITE_SYNC_URL` and `VITE_OIDC_CLIENT_ID` give their defaults, and the Dockerfile passes `VITE_SYNC_URL` to the build.

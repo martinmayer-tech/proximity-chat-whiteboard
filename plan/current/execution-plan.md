@@ -78,7 +78,7 @@ flowchart LR
 
 | ID | Assumption | Impact if Wrong |
 |----|-----------|----------------|
-| A-001 | No deployment sets `PORT=0` on purpose | That deployment stops at startup |
+| A-001 | Only tests set `PORT=0`, to get a free port | None, since 0 stays allowed |
 
 ## Open Questions
 
