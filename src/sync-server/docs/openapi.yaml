@@ -1,10 +1,13 @@
 openapi: 3.1.0
 info:
-  title: sync-server agent tokens
-  version: 0.12.0
+  title: sync-server agent access
+  version: 0.13.0
   description: >-
-    People issue, list, and revoke scoped agent tokens (ADR-0022).
-    Every route needs a Keycloak access token as a bearer token. An agent token can't call these routes.
+    People issue, list, and revoke scoped agent tokens with a Keycloak bearer token (ADR-0022).
+    Agents read and edit notes with an agent bearer token (ADR-0023).
+    The event stream at GET /api/v1/boards/{id}/events is a WebSocket. It needs the same agent bearer token
+    on the upgrade, sends {"type":"notes","notes":[...]} on open and after changes at most 10 times per second,
+    takes no messages, and closes with code 4401 when the token is revoked.
 servers:
   - url: http://127.0.0.1:1234
 paths:
@@ -75,18 +78,103 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
+  /api/v1/boards/{id}/notes:
+    parameters:
+      - $ref: "#/components/parameters/BoardId"
+    get:
+      summary: List the board's notes
+      operationId: listNotes
+      security: [{ agentToken: [] }]
+      responses:
+        "200":
+          description: Every note on the board.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [notes]
+                properties:
+                  notes:
+                    type: array
+                    items: { $ref: "#/components/schemas/Note" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Add a note. Needs write access
+      operationId: createNote
+      security: [{ agentToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewNote" }
+      responses:
+        "201": { $ref: "#/components/responses/OneNote" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/boards/{id}/notes/{noteId}:
+    parameters:
+      - $ref: "#/components/parameters/BoardId"
+      - name: noteId
+        in: path
+        required: true
+        schema: { type: string, pattern: "^[A-Za-z0-9_-]{1,64}$" }
+    patch:
+      summary: Change a note's text, position, or both. Needs write access
+      operationId: updateNote
+      security: [{ agentToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NoteChange" }
+      responses:
+        "200": { $ref: "#/components/responses/OneNote" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+    delete:
+      summary: Delete a note. Needs write access
+      operationId: deleteNote
+      security: [{ agentToken: [] }]
+      responses:
+        "204": { description: Deleted. }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     personToken:
       type: http
       scheme: bearer
       bearerFormat: JWT
+    agentToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: An agent token from POST /api/v1/agent-tokens.
+  parameters:
+    BoardId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[a-z0-9-]{1,64}$" }
   responses:
     Error:
       description: >-
         An error code. 400 invalid-request, 401 unauthorised, 403 origin-not-allowed, 404 not-found,
-        405 method-not-allowed, 409 too-many-tokens, 413 body-too-large, 415 unsupported-media-type,
-        503 agent-tokens-off.
+        405 method-not-allowed, 409 too-many-tokens, 413 body-too-large or board-too-large,
+        415 unsupported-media-type, 426 upgrade-required, 429 too-many-requests, 503 agent-tokens-off.
+        A note route also answers 403 out-of-scope or read-only.
       content:
         application/json:
           schema:
@@ -94,7 +182,50 @@ components:
             required: [error]
             properties:
               error: { type: string }
+    OneNote:
+      description: The note after the change.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [note]
+            properties:
+              note: { $ref: "#/components/schemas/Note" }
   schemas:
+    Note:
+      type: object
+      required: [id, x, y, w, h, text, colour]
+      properties:
+        id: { type: string }
+        x: { type: number }
+        y: { type: number }
+        w: { type: number }
+        h: { type: number }
+        text: { type: string }
+        colour: { type: string }
+    NewNote:
+      type: object
+      additionalProperties: false
+      required: [x, y]
+      properties:
+        x: { type: number, minimum: -1000000000, maximum: 1000000000 }
+        y: { type: number, minimum: -1000000000, maximum: 1000000000 }
+        w: { type: number, minimum: 40, maximum: 2000 }
+        h: { type: number, minimum: 40, maximum: 2000 }
+        text: { type: string, maxLength: 2000 }
+        colour: { type: string, pattern: "^#[0-9a-f]{6}$" }
+    NoteChange:
+      type: object
+      additionalProperties: false
+      description: Text, a position with both x and y, or both.
+      minProperties: 1
+      properties:
+        text: { type: string, maxLength: 2000 }
+        x: { type: number, minimum: -1000000000, maximum: 1000000000 }
+        y: { type: number, minimum: -1000000000, maximum: 1000000000 }
+      dependentRequired:
+        x: [y]
+        y: [x]
     AgentTokenRequest:
       type: object
       additionalProperties: false

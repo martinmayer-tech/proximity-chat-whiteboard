@@ -20,6 +20,24 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 
 - `GET /healthz` returns status 200 with the body `ok`, as `text/plain`.
 - `POST`, `GET`, and `DELETE /api/v1/agent-tokens[/{id}]` issue, list, and revoke agent tokens. `openapi.yaml` describes each route, body, and status.
+- `GET` and `POST /api/v1/boards/{id}/notes`, and `PATCH` and `DELETE /api/v1/boards/{id}/notes/{noteId}`, let agents read and edit notes.
+- `GET /api/v1/boards/{id}/events` upgrades to the agent event stream.
+
+## Agent API
+
+Agents read and edit notes with an agent token as a bearer token (ADR-0023). A person token gets 401.
+
+- The board must be in the token's scope, or the route answers 403 `out-of-scope`.
+- `POST`, `PATCH`, and `DELETE` need `write` access, or the route answers 403 `read-only`.
+- A note body holds `x` and `y`, and may hold `w`, `h`, `text`, and `colour`. A change holds `text`, a position with `x` and `y`, or both.
+- The server applies each edit to a copy of the board through `board-model`. The size cap checks the update first, and an edit past it gets 413 `board-too-large`.
+- A direct connection applies the update, so people on the board see it at once.
+- A list reads a loaded board from memory, and an unloaded board from its stored state.
+- Each token may make 20 requests per second on these routes and stream upgrades. The next gets 429.
+- Bodies may hold 16 KiB.
+- The event stream needs the same checks on its upgrade, and refuses with an HTTP error and a JSON code.
+- It sends `{ "type": "notes", "notes": [...] }` on open and after changes, at most 10 times per second. It takes no messages, and a frame over 1 KiB closes it.
+- A revoke closes the token's streams with code 4401 and reason `token-revoked`.
 
 ## Agent tokens
 
@@ -106,6 +124,9 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 - `agent tokens`: `agentTokens` `on` or `off`. The log never holds the secret.
 - `agent token issued` and `agent token revoked`: `userId` and `tokenId`. The log never holds a token.
 - `agent token route failed`: `err`. Level `error`.
+- `agent edit`: `tokenId`, `documentName`, and `action` `create`, `update`, or `delete`. The log never holds note text.
+- `agent stream open` and `agent stream closed`: `tokenId` and `documentName`.
+- `agent route failed` and `agent stream failed`: `err`. Level `error`.
 - `presence-dropped`: `documentName` and `reason` `malformed`, `other-client`, or `too-large`. Level `warn`. It logs once per connection and reason, with no names or positions.
 - `signal-dropped`: `documentName` and `reason` `malformed`, `no-target`, or `not-in-voice`. Level `warn`. It logs once per connection and reason, with no signal content.
 - `rate-limited`: `documentName` and `kind` `awareness` or `signal`. Level `warn`. It logs once per connection and kind.
