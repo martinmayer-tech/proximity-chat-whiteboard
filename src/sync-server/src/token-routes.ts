@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { bearer, pathOf, readJson, RouteError, send, sendError } from "./http.ts";
 import type { Logger } from "pino";
 import {
   isAgentToken,
@@ -26,28 +27,6 @@ export interface TokenRouteOptions {
   onRevoke(tokenId: string): void;
 }
 
-// Node strips types without transforms, so the class uses no constructor parameter properties.
-class RouteError extends Error {
-  readonly status: number;
-  readonly code: string;
-  constructor(status: number, code: string) {
-    super(code);
-    this.status = status;
-    this.code = code;
-  }
-}
-
-function send(response: ServerResponse, status: number, body?: unknown): void {
-  const headers: Record<string, string> = { "Cache-Control": "no-store" };
-  if (body === undefined) {
-    response.writeHead(status, headers);
-    response.end();
-    return;
-  }
-  response.writeHead(status, { ...headers, "Content-Type": "application/json" });
-  response.end(JSON.stringify(body));
-}
-
 function view(record: AgentTokenRecord) {
   return {
     id: record.id,
@@ -60,36 +39,13 @@ function view(record: AgentTokenRecord) {
   };
 }
 
-function bearer(request: IncomingMessage): string | undefined {
-  const match = /^Bearer ([^\s]+)$/.exec(request.headers.authorization ?? "");
-  return match?.[1];
-}
-
-async function readJson(request: IncomingMessage): Promise<unknown> {
-  if (!/^application\/json(;|$)/.test(request.headers["content-type"] ?? "")) {
-    throw new RouteError(415, "unsupported-media-type");
-  }
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of request as AsyncIterable<Buffer>) {
-    size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new RouteError(413, "body-too-large");
-    chunks.push(chunk);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    throw new RouteError(400, "invalid-request");
-  }
-}
-
 /** Serves `/api/v1/agent-tokens` (ADR-0022). Returns false for any other path. */
 export async function handleTokenRoute(
   request: IncomingMessage,
   response: ServerResponse,
   options: TokenRouteOptions,
 ): Promise<boolean> {
-  const path = (request.url ?? "").split("?")[0] ?? "";
+  const path = pathOf(request);
   const idMatch = ID_PATH.exec(path);
   if (path !== BASE_PATH && !idMatch && !path.startsWith(`${BASE_PATH}/`)) return false;
   try {
@@ -106,7 +62,7 @@ export async function handleTokenRoute(
     if (path === BASE_PATH && request.method === "GET") {
       send(response, 200, { tokens: (await options.store.list(person.userId)).map(view) });
     } else if (path === BASE_PATH && request.method === "POST") {
-      const parsed = tokenRequest.safeParse(await readJson(request));
+      const parsed = tokenRequest.safeParse(await readJson(request, MAX_BODY_BYTES));
       if (!parsed.success) throw new RouteError(400, "invalid-request");
       if ((await options.store.countLive(person.userId)) >= MAX_LIVE_TOKENS) throw new RouteError(409, "too-many-tokens");
       const record = newTokenRecord(person.userId, parsed.data);
@@ -126,7 +82,7 @@ export async function handleTokenRoute(
     }
   } catch (err) {
     if (err instanceof RouteError) {
-      send(response, err.status, { error: err.code });
+      sendError(response, err);
     } else {
       options.logger.error({ err }, "agent token route failed");
       send(response, 500, { error: "internal" });

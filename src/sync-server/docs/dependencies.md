@@ -12,8 +12,9 @@ summary: "Lists the runtime packages, the workspace package, the test-only packa
 - `jose` 6.3.1 checks access tokens against the realm keys.
 - `yjs` 13.6.33 holds the board document.
 - `pino` 10.4.0 writes the JSON logs.
+- `ws` 8.23.2 serves the agent event stream (ADR-0023).
 - `zod` 4.6.7 validates the `PORT`, `HOST`, `ALLOWED_ORIGINS`, `DATABASE_URL`, and OIDC settings.
-- `board-model` is a workspace package. The server imports `stampPresence`, `PRESENCE_MAX_BYTES`, and `parseSignal` from it. The Dockerfile copies its source into the image.
+- `board-model` is a workspace package. The server imports `stampPresence`, `PRESENCE_MAX_BYTES`, and `parseSignal` from it. The agent routes import its note functions. The Dockerfile copies its source into the image.
 - Node.js 22 runs the server, as set in the Dockerfile.
 - Keycloak 26.4 issues the access tokens. The server fetches its keys over HTTP.
 - PostgreSQL 16 stores the boards. Compose runs it as service `postgres`.
@@ -22,7 +23,7 @@ summary: "Lists the runtime packages, the workspace package, the test-only packa
 
 - `@hocuspocus/provider` 4.10.0 acts as the client in the tests.
 - `board-model` supplies `createNote` and `listNotes` to the tests.
-- `ws` 8.23.2 provides the WebSocket client in the tests.
+- `ws` 8.23.2 also provides the WebSocket client in the tests.
 - `vitest` 5.1.2 runs the tests.
 - `@types/pg` 8.23.1 types the `pg` client.
 

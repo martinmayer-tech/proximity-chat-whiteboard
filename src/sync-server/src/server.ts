@@ -2,7 +2,13 @@ import { Database } from "@hocuspocus/extension-database";
 import { Server } from "@hocuspocus/server";
 import type { Logger } from "pino";
 import pino from "pino";
+import { listNotes, type Note } from "board-model";
+import * as Y from "yjs";
 import { allowsBoard, isAgentToken, verifyAgentToken } from "./agent-tokens.ts";
+import { createKeyRateCap } from "./board-api.ts";
+import { createEventStreams } from "./board-events.ts";
+import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
+import { RouteError } from "./http.ts";
 import { createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
@@ -44,6 +50,8 @@ const SYNC_UPDATE = 2;
 const BOARD_TOO_LARGE = { code: 4413, reason: "board-too-large" };
 /** Close code for a revoked agent token, after HTTP 401 (ADR-0022). */
 const TOKEN_REVOKED = { code: 4401, reason: "token-revoked" };
+/** Requests per second per agent token on the board routes (ADR-0023). */
+const AGENT_REQUESTS_PER_SECOND = 20;
 
 export interface SyncServer {
   readonly port: number;
@@ -63,27 +71,99 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   // Without PostgreSQL, token records live in memory, so a restart voids every agent token.
   const agentTokens = store?.agentTokens ?? createMemoryTokenStore();
 
-  /** Checks an agent token, its live record, and its scope for one board. */
-  async function checkAgent(token: string, documentName: string): Promise<{ user: ConnectionUser; readOnly: boolean }> {
+  const allowAgentRequest = createKeyRateCap(AGENT_REQUESTS_PER_SECOND);
+
+  /** Checks an agent token's signature and its live record (ADR-0022). Throws Unauthorised. */
+  async function identifyAgent(token: string): Promise<AgentIdentity> {
     if (!options.agentTokenSecret) throw new Unauthorised();
     const grant = await verifyAgentToken(options.agentTokenSecret, token);
     const record = await agentTokens.get(grant.tokenId);
     const live = record !== null && record.revokedAt === null && record.expiresAt > new Date();
-    if (!live || record.ownerId !== grant.ownerId || !allowsBoard(record, documentName)) throw new Unauthorised();
-    return {
-      user: { userId: `agent:${record.id}`, name: record.name, agentTokenId: record.id },
-      readOnly: record.access === "read",
-    };
+    if (!live || record.ownerId !== grant.ownerId) throw new Unauthorised();
+    return { record };
   }
 
-  /** Closes every open connection of a revoked agent token. */
+  function agentUser(agent: AgentIdentity): ConnectionUser {
+    return { userId: `agent:${agent.record.id}`, name: agent.record.name, agentTokenId: agent.record.id };
+  }
+
+  /** Checks an agent token for one board on the Hocuspocus WebSocket. */
+  async function checkAgent(token: string, documentName: string): Promise<{ user: ConnectionUser; readOnly: boolean }> {
+    const agent = await identifyAgent(token);
+    if (!allowsBoard(agent.record, documentName)) throw new Unauthorised();
+    return { user: agentUser(agent), readOnly: agent.record.access === "read" };
+  }
+
+  /** Board reads and edits for the agent routes (ADR-0023). */
+  const boardAccess: BoardAccess = {
+    async read(documentName) {
+      const loaded = hocuspocus.hocuspocus.documents.get(documentName);
+      if (loaded) return listNotes(loaded);
+      const state = await store?.fetch(documentName);
+      if (!state) return [] as Note[];
+      const doc = new Y.Doc();
+      try {
+        Y.applyUpdate(doc, state);
+        return listNotes(doc);
+      } finally {
+        doc.destroy();
+      }
+    },
+    async edit(documentName, agent, change) {
+      const connection = await hocuspocus.hocuspocus.openDirectConnection(documentName, { user: agentUser(agent) });
+      try {
+        const document = connection.document;
+        if (!document) throw new Error("direct connection closed");
+        // The edit runs on a copy first, so the size cap can refuse it before it lands (ADR-0016).
+        const copy = new Y.Doc();
+        try {
+          Y.applyUpdate(copy, Y.encodeStateAsUpdate(document));
+          const before = Y.encodeStateVector(copy);
+          const result = change(copy);
+          const update = Y.encodeStateAsUpdate(copy, before);
+          if (!allowsSize(document, update)) {
+            logger.warn({ documentName, reason: BOARD_TOO_LARGE.reason }, "refused");
+            throw new RouteError(413, BOARD_TOO_LARGE.reason);
+          }
+          await connection.transact((doc) => Y.applyUpdate(doc, update));
+          return result;
+        } finally {
+          copy.destroy();
+        }
+      } finally {
+        await connection.disconnect();
+      }
+    },
+  };
+
+  /** Closes every open connection and event stream of a revoked agent token. */
   function closeAgentConnections(tokenId: string): void {
+    events.closeToken(tokenId, TOKEN_REVOKED.code, TOKEN_REVOKED.reason);
     for (const document of hocuspocus.hocuspocus.documents.values()) {
       for (const connection of document.getConnections()) {
         if ((connection.context as { user?: ConnectionUser }).user?.agentTokenId === tokenId) connection.close(TOKEN_REVOKED);
       }
     }
   }
+  const boardRoutes: BoardRouteOptions = {
+    secret: options.agentTokenSecret,
+    allowedOrigins,
+    logger,
+    identify: identifyAgent,
+    allowRequest: allowAgentRequest,
+    boards: boardAccess,
+  };
+  const events = createEventStreams({
+    routes: boardRoutes,
+    logger,
+    async follow(documentName, agent) {
+      // A direct connection keeps the board loaded while the stream follows it.
+      const connection = await hocuspocus.hocuspocus.openDirectConnection(documentName, { user: agentUser(agent) });
+      if (!connection.document) throw new Error("direct connection closed");
+      return { doc: connection.document, close: () => connection.disconnect() };
+    },
+  });
+
   const hocuspocus = new Server({
     port: options.port,
     address: options.host ?? "127.0.0.1",
@@ -116,6 +196,11 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         onRevoke: closeAgentConnections,
       });
       if (handled) throw undefined;
+      if (await handleBoardRoute(request, response, boardRoutes)) throw undefined;
+    },
+    async onUpgrade({ request, socket, head }) {
+      // Hocuspocus skips its own upgrade on a falsy rejection, so the stream keeps the socket.
+      if (await events.upgrade(request, socket, head)) throw undefined;
     },
     async onAuthenticate({ documentName, requestHeaders, token, connectionConfig }): Promise<{ user: ConnectionUser }> {
       const origin = requestHeaders.get("origin");
@@ -169,6 +254,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       await hocuspocus.listen();
     },
     async destroy() {
+      events.closeAll();
       await hocuspocus.destroy();
     },
   };

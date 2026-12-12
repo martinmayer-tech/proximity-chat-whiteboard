@@ -17,10 +17,12 @@ summary: "Defines what sync-server includes, excludes, and defers."
 - Voice signal routing between voice peers on one board.
 - Rate caps on awareness updates and signals per connection.
 - Agent tokens: the issue, list, and revoke routes, and agent connections within their scope (0000030).
+- The agent note routes and event stream under `/api/v1/boards/{id}` (0000031).
 
 ## Out of scope
 
-- Sign-in pages, a token page, and board routes for agents.
+- Sign-in pages and a token page.
+- Presence for REST agents, and note resize and colour changes over HTTP.
 - Audio relay, STUN, and TURN.
 - Storing presence or signals.
 - Note deletion.

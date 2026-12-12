@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000030-agent-tokens"
-version: "0.12.0"
+feature: "0000031-agent-api"
+version: "0.13.0"
 status: "active"
 type: "microservice"
 domain: "board"
@@ -17,6 +17,7 @@ responsibilities:
   - "Store each board in PostgreSQL and apply its migrations"
   - "Check the access token of each connection"
   - "Issue, list, and revoke scoped agent tokens, and check them on each connection"
+  - "Serve the agent note routes and event stream under /api/v1/boards"
   - "Stamp each awareness state with the connection user and drop bad states"
   - "Relay voice signals between voice peers on one board"
   - "Cap the awareness and signal rate of each connection"
@@ -60,6 +61,12 @@ contract:
     - name: "/api/v1/agent-tokens"
       type: "http"
       description: "Issue, list, and revoke agent tokens with a Keycloak bearer token (ADR-0022)"
+    - name: "/api/v1/boards/{id}/notes"
+      type: "http"
+      description: "Agents list, add, change, and delete notes with an agent token (ADR-0023)"
+    - name: "/api/v1/boards/{id}/events"
+      type: "websocket"
+      description: "Agents follow a board's notes. Sends the note list on open and after changes"
     - name: "AGENT_TOKEN_SECRET"
       type: "env"
       description: "Signs agent tokens, 32 to 512 characters. Unset turns agent tokens off"
@@ -99,11 +106,12 @@ scope:
   - "Relay voice signals between voice peers on one board"
   - "Cap the awareness and signal rate of each connection"
   - "Issue, list, and revoke scoped agent tokens"
+  - "Serve the agent note routes and event stream"
   outOfScope:
     - "Note deletion"
     - "Audio relay, STUN, and TURN"
     - "Storing presence or signals"
-    - "Roles, board permissions, and board routes for agents"
+    - "Roles, board permissions, and presence for REST agents"
     - "Backups and document history"
   deferred:
     - "A document size cap (S-005 of 0000001)"
@@ -115,7 +123,7 @@ risk:
 quality:
   testCoverage:
     unit: 0
-    integration: 54
+    integration: 63
     e2e: 0
   techDebt: []
   quirks:
@@ -128,6 +136,7 @@ quality:
     - "AUTH_DISABLED=true wins over OIDC_ISSUER."
     - "An HS256 token goes to the agent check and any other token to the Keycloak check (ADR-0022)."
     - "Without DATABASE_URL, agent token records live in memory, so a restart voids every agent token."
+    - "onUpgrade throws undefined after it takes an event stream socket. Hocuspocus then skips its own upgrade."
     - "Each connection binds the first awareness client id it sends. States for other ids get dropped."
     - "A connection with no bound awareness client id cannot send signals."
     - "Rate caps count fixed one-second windows, so a burst across a window edge passes up to twice the cap."
@@ -139,7 +148,7 @@ pipeline:
 
 metadata:
   createdAt: "2026-12-11T00:09:46Z"
-  updatedAt: "2026-12-12T02:58:00Z"
+  updatedAt: "2026-12-12T03:15:00Z"
   createdBy: "agent"
   lastModifiedBy: "agent"
   skill: "ravintio-plan"

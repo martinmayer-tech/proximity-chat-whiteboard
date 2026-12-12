@@ -21,6 +21,9 @@ Rows come from the risk registers of 0000001-shared-canvas-skeleton and later fe
 | P30-R-002 | security | A read token edits a board | low | high | `connectionConfig.readOnly`, checked by a test that sends an edit | mitigated |
 | P30-R-003 | security | A token outlives its owner's account | medium | medium | Every token expires within 90 days, and its owner can revoke it | open |
 | P30-R-004 | operational | An open agent connection stays past its token's expiry | medium | low | A revoke closes it | open |
+| P31-R-001 | security | A REST edit passes the size cap | low | high | The same `createSizeCap` check on a copy, and a test with a small cap | mitigated |
+| P31-R-002 | operational | Copies of a large board per edit load the server | low | medium | 20 requests per second per token, and the 4 MiB cap | open |
+| P31-R-003 | operational | Open streams keep boards in memory | medium | low | Revocation closes them. Each stream holds one board | open |
 | P3-R-005 | security | A token stays valid on an open socket after sign-out | medium | low | Tokens expire after 5 minutes. A new socket needs a new token | accepted |
 | P4-R-001 | security | A client claims another person's name on its cursor | medium | high | `beforeHandleAwareness` replaces `user` from the connection context | open |
 | P4-R-002 | security | A client floods peers with large or many awareness updates | medium | medium | The 1024-byte cap and a cap of 30 updates per second per connection | mitigated |

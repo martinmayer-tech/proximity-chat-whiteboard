@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 15 test files and 54 tests. Without `TEST_DATABASE_URL`, 47 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts` and the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts` skip.
+Result: 18 test files and 63 tests. Without `TEST_DATABASE_URL`, 56 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts` and the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts` skip.
 
 | Test | Covers |
 |------|--------|
@@ -45,6 +45,9 @@ Result: 15 test files and 54 tests. Without `TEST_DATABASE_URL`, 47 pass. The 4 
 | 0000030 REQ-002 | The memory store and the PostgreSQL store list by owner, revoke once by owner only, and count live tokens |
 | 0000030 REQ-003 | The routes issue and list tokens, refuse bad callers and requests with 401, 400, 413, 403, 405, 409, and 503, and revoke for the owner only |
 | 0000030 REQ-004 | An agent token edits only its board, a read token can't edit, and a revoke closes the connection within 1 second |
+| 0000031 REQ-001 | The route paths, the note request rules, and the rate cap per key |
+| 0000031 REQ-002 | An agent adds, lists, changes, and deletes notes, and a person sees each edit within 500 ms. The routes refuse callers out of scope or access, and an edit past the size cap gets 413 |
+| 0000031 REQ-003 | The stream sends the notes on open and each change within 500 ms. It refuses bad upgrades and closes on revoke |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 
