@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000007-proximity-range"
-version: "0.7.0"
+feature: "0000022-workspace-eslint"
+version: "0.8.0"
 status: "active"
 type: "microfrontend"
 domain: "board"

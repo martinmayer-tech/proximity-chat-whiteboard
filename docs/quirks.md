@@ -7,3 +7,6 @@
 - Local sign-in tests run Keycloak 26.4 from its release archive on Java 21. The session has no Docker daemon.
 - Compose needs `KEYCLOAK_ADMIN_PASSWORD` in the environment. It refuses to start without it, so the repo holds no admin password.
 - The CI compose job sets `AUTH_DISABLED=true`, because its storage smoke client has no token. The e2e job tests sign-in.
+- `pnpm run lint` runs ESLint from the root over every component, with zero warnings allowed (ADR-0013). Rules that need type information stay off. `tsc` checks types.
+- The baseline command installs dependencies first, because a clean clone has no `node_modules`.
+- The end-to-end suites read `PW_CHROMIUM_PATH` where the Chromium bundled with Playwright is absent. In the build session it is `/opt/pw-browsers/chromium`.
