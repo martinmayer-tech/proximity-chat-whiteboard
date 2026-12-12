@@ -62,8 +62,10 @@ People issue agent tokens through the routes above, with their Keycloak access t
 
 ## Configuration
 
-- `PORT` sets the listening port. The default is 1234.
-- A value outside 0 to 65535 stops startup.
+- A blank value counts as unset for every setting (ADR-0035).
+- `PORT` sets the listening port. The default is 1234. Port 0 asks for a free port.
+- A value outside 0 to 65535, or a value that isn't a whole number, stops startup.
+- A bad setting logs `settings refused` with the setting names and exits 1.
 - `HOST` sets the listening interface. The default is `127.0.0.1`. Compose sets `0.0.0.0` inside the container.
 - `ALLOWED_ORIGINS` is a comma-separated list of browser origins. The default is `http://127.0.0.1:5173` and `http://localhost:5173`.
 - `DATABASE_URL` is a `postgres:` or `postgresql:` URL of at most 2,048 characters. Any other value stops startup.
@@ -77,7 +79,9 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - The client sends an access token from realm `whiteboard` as the Hocuspocus `token`.
 - jose checks the RS256 signature against the realm JWKS, and the issuer, audience, and expiry.
 - The connection context keeps `user` as `{ userId, name }`. `userId` comes from `sub`.
-- `OIDC_ISSUER` sets the issuer. `OIDC_AUDIENCE` sets the audience, default `sync-server`.
+- `OIDC_ISSUER` sets the issuer. It must be an `http` or `https` URL. The server drops one trailing slash.
+- A token passes with its issuer written with or without the trailing slash.
+- `OIDC_AUDIENCE` sets the audience, default `sync-server`.
 - `OIDC_JWKS_URL` sets the key URL. The default is `{issuer}/protocol/openid-connect/certs`.
 - With no `OIDC_ISSUER`, the server needs `AUTH_DISABLED=true` or it exits 1.
 - `AUTH_DISABLED=true` wins over `OIDC_ISSUER`. The server then logs a warning and admits clients with no token.

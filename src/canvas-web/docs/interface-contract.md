@@ -15,11 +15,11 @@ A `hashchange` event remounts the board with the new name.
 
 ## Sync URL
 
-`VITE_SYNC_URL` sets the sync-server WebSocket URL. Vite reads it at build time. When it is unset, the URL defaults to `ws://{hostname}:1234`, where `hostname` is `location.hostname`.
+`VITE_SYNC_URL` sets the sync-server WebSocket URL. Vite reads it at build time. When it is unset or blank, the URL defaults to `ws://{hostname}:1234`, where `hostname` is `location.hostname`. The Dockerfile takes it as a build argument (ADR-0035).
 
 ## Sign-in
 
-`VITE_OIDC_AUTHORITY` sets the realm URL, and `VITE_OIDC_CLIENT_ID` sets the client, default `canvas-web`. Vite reads both at build time. With no authority, the page skips sign-in.
+`VITE_OIDC_AUTHORITY` sets the realm URL, and `VITE_OIDC_CLIENT_ID` sets the client, default `canvas-web`. Vite reads both at build time. A blank value counts as unset. With no authority, the page skips sign-in.
 
 - oidc-client-ts runs the code flow with PKCE. Its redirect and sign-out return URL is the page origin.
 - The sign-in state keeps the board hash, so the person returns to the same board.
