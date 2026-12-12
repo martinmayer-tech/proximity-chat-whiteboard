@@ -29,7 +29,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 15 | 0000029-bundle-split | Bundle split | The `canvas-web` bundle splits into smaller chunks that load on demand. | shipped | [#16](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/16) |
 | 16 | 0000030-agent-tokens | Agent tokens | People issue scoped agent tokens and revoke them, and `sync-server` checks them with jose. | shipped | [#17](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/17) |
 | 17 | 0000031-agent-api | Agent API | Agents read and edit boards through REST and WebSocket endpoints under `/api/v1`, within their token scope. | shipped | [#18](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/18) |
-| 18 | 0000032-agent-mcp | Agent MCP server | `agent-mcp` exposes board tools over MCP, so an agent client works on boards through the API. | planned | - |
+| 18 | 0000032-agent-mcp | Agent MCP server | `agent-mcp` exposes board tools over MCP, so an agent client works on boards through the API. | active | - |
 
 ## Change log
 
@@ -72,3 +72,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-12T03:07:42Z: 0000030-agent-tokens set to shipped (PR 17 squashed into main).
 - 2026-12-12T03:08:08Z: 0000031-agent-api set to active (first planned row).
 - 2026-12-12T03:25:01Z: 0000031-agent-api set to shipped (PR 18 squashed into main).
+- 2026-12-12T03:26:12Z: 0000032-agent-mcp set to active (first planned row).
