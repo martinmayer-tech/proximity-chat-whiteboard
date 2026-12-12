@@ -94,6 +94,23 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T02:38:30Z` |
+| End | `2026-12-12T02:40:29Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `119` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Clean clone: passed, 171 passed and 4 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/clean-29b.log. A first run without PW_CHROMIUM_PATH failed to start Chromium (2026-12-12T02:40:29Z)
+- Complete: P3 (2026-12-12T02:40:29Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T02:40:29Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
@@ -103,4 +120,3 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
-- Clean clone: passed, 171 passed and 4 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/clean-29b.log. A first run without PW_CHROMIUM_PATH failed to start Chromium (2026-12-12T02:40:29Z)
