@@ -1,0 +1,126 @@
+import type { Note } from "board-model";
+import { panBy, screenToWorld, worldToScreen } from "./camera.ts";
+import type { Camera, Point } from "./camera.ts";
+
+// Pure board view logic, apart from PixiJS and the DOM, so Vitest runs it in Node (ADR-0014).
+
+export const GRID_SPACING = 32;
+export const MIN_GRID_PIXELS = 12;
+export const NOTE_PADDING = 8;
+export const NOTE_FONT_SIZE = 14;
+const WHEEL_STEP_DELTA = 100;
+const MAX_WHEEL_STEPS = 3;
+const LINE_DELTA_PIXELS = 33;
+const DOM_DELTA_LINE = 1;
+
+export type Drag =
+  | { kind: "pan"; pointerId: number; last: Point }
+  | { kind: "note"; pointerId: number; id: string; offset: Point };
+
+export type DragMove =
+  | { kind: "pan"; camera: Camera; drag: Drag }
+  | { kind: "note"; id: string; x: number; y: number };
+
+export interface GridLayout {
+  spacing: number;
+  step: number;
+  radius: number;
+  first: Point;
+}
+
+export interface EditorBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  fontSize: number;
+  padding: number;
+}
+
+export interface NoteDiff {
+  added: string[];
+  changed: string[];
+  removed: string[];
+}
+
+/** The topmost note that holds the world point, edges included. Later notes draw on top. */
+export function noteAt(notes: readonly Note[], world: Point): Note | undefined {
+  for (let i = notes.length - 1; i >= 0; i--) {
+    const note = notes[i];
+    if (note && world.x >= note.x && world.x <= note.x + note.w && world.y >= note.y && world.y <= note.y + note.h) {
+      return note;
+    }
+  }
+  return undefined;
+}
+
+/** A note drag when the pointer lands on a note, otherwise a pan drag. */
+export function startDrag(notes: readonly Note[], camera: Camera, screen: Point, pointerId: number): Drag {
+  const world = screenToWorld(camera, screen);
+  const note = noteAt(notes, world);
+  return note
+    ? { kind: "note", pointerId, id: note.id, offset: { x: world.x - note.x, y: world.y - note.y } }
+    : { kind: "pan", pointerId, last: screen };
+}
+
+/** The camera after a pan step, or the note's new corner after a note step. */
+export function dragMove(drag: Drag, camera: Camera, screen: Point): DragMove {
+  if (drag.kind === "pan") {
+    return {
+      kind: "pan",
+      camera: panBy(camera, screen.x - drag.last.x, screen.y - drag.last.y),
+      drag: { ...drag, last: screen },
+    };
+  }
+  const world = screenToWorld(camera, screen);
+  return { kind: "note", id: drag.id, x: world.x - drag.offset.x, y: world.y - drag.offset.y };
+}
+
+/** Zoom steps for a wheel event: one step per 100 pixels up, clamped to 3 either way. */
+export function wheelSteps(deltaY: number, deltaMode: number): number {
+  const scale = deltaMode === DOM_DELTA_LINE ? LINE_DELTA_PIXELS : 1;
+  const steps = (-deltaY * scale) / WHEEL_STEP_DELTA;
+  return Math.max(-MAX_WHEEL_STEPS, Math.min(MAX_WHEEL_STEPS, steps));
+}
+
+/** Dot grid in screen space for the visible part only, so the grid has no edge. */
+export function gridLayout(camera: Camera): GridLayout {
+  let spacing = GRID_SPACING;
+  while (spacing * camera.zoom < MIN_GRID_PIXELS) spacing *= 2;
+  const first = worldToScreen(camera, {
+    x: Math.floor(camera.x / spacing) * spacing,
+    y: Math.floor(camera.y / spacing) * spacing,
+  });
+  return { spacing, step: spacing * camera.zoom, radius: Math.min(2, Math.max(0.75, camera.zoom)), first };
+}
+
+/** Screen box of the text editor over a note. */
+export function editorBox(camera: Camera, note: Pick<Note, "x" | "y" | "w" | "h">): EditorBox {
+  const origin = worldToScreen(camera, note);
+  return {
+    left: origin.x,
+    top: origin.y,
+    width: note.w * camera.zoom,
+    height: note.h * camera.zoom,
+    fontSize: NOTE_FONT_SIZE * camera.zoom,
+    padding: NOTE_PADDING * camera.zoom,
+  };
+}
+
+function sameNote(a: Note, b: Note): boolean {
+  return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h && a.text === b.text && a.colour === b.colour;
+}
+
+/** Ids added, changed, and removed between two note lists, in list order. */
+export function diffNotes(previous: readonly Note[], next: readonly Note[]): NoteDiff {
+  const before = new Map(previous.map((note) => [note.id, note]));
+  const after = new Set(next.map((note) => note.id));
+  const diff: NoteDiff = { added: [], changed: [], removed: [] };
+  for (const note of next) {
+    const old = before.get(note.id);
+    if (!old) diff.added.push(note.id);
+    else if (!sameNote(old, note)) diff.changed.push(note.id);
+  }
+  for (const note of previous) if (!after.has(note.id)) diff.removed.push(note.id);
+  return diff;
+}

@@ -13,11 +13,11 @@ describe("req-002-view-layout", () => {
   });
 
   it("AC-2: doubles the grid spacing until dots are at least 12 pixels apart", () => {
-    const far = gridLayout({ x: 0, y: 0, zoom: 0.1 }, 800, 600);
+    const far = gridLayout({ x: 0, y: 0, zoom: 0.1 });
     expect(far.step).toBeGreaterThanOrEqual(12);
     expect(far.spacing).toBe(128);
     expect(far.radius).toBe(0.75);
-    const near = gridLayout({ x: 40, y: -40, zoom: 4 }, 800, 600);
+    const near = gridLayout({ x: 40, y: -40, zoom: 4 });
     expect(near).toEqual({ spacing: 32, step: 128, radius: 2, first: { x: -32, y: -96 } });
   });
 

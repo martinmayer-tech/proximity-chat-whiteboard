@@ -16,7 +16,7 @@ As a maintainer, I want the board view's logic in tested pure functions, so that
 
 ## Functional Requirements
 - `wheelSteps(deltaY, deltaMode)` returns `-deltaY / 100`, with line mode scaled by 33, clamped to 3 either way.
-- `gridLayout(camera, width, height)` doubles the 32-unit spacing until a step is at least 12 pixels. It returns the first dot, the step, and a radius from 0.75 to 2.
+- `gridLayout(camera)` doubles the 32-unit spacing until a step is at least 12 pixels. It returns the first dot, the step, and a radius from 0.75 to 2.
 - `editorBox(camera, note)` returns the note's screen origin and its size, font size, and padding scaled by zoom.
 
 ## Acceptance Criteria

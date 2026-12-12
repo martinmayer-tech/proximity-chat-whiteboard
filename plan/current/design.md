@@ -19,7 +19,7 @@
 - `startDrag(notes, camera, screen, pointerId)`: a note drag with the grab offset, or a pan drag.
 - `dragMove(drag, camera, screen)`: for a pan, the new camera and drag. For a note, the note id and its new world point.
 - `wheelSteps(deltaY, deltaMode)`: the zoom steps, clamped to 3 either way. Line mode scales by 33.
-- `gridLayout(camera, width, height)`: spacing, first dot, step, and radius.
+- `gridLayout(camera)`: spacing, first dot, step, and radius.
 - `editorBox(camera, note)`: the editor's left, top, width, height, font size, and padding in pixels.
 - `diffNotes(previous, next)`: the ids added, changed, and removed. A note counts as changed when any field differs.
 - Redraw: `BoardView` keeps one container per note id. It destroys removed ones, redraws changed and added ones, and restores z-order from `listNotes` order.
