@@ -1,7 +1,7 @@
 ---
 title: "ADR 0034: MCP client answers"
 summary: "agent-mcp never follows a redirect, checks each success body, and answers every running call before it exits."
-status: "proposed"
+status: "accepted"
 component: "agent-mcp"
 version: "0.26.0"
 ---
