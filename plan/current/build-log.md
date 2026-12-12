@@ -65,9 +65,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T01:43:20Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T01:51:10Z` |
+| Wall clock | `7` |
+| Wall clock (s) | `470` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -86,3 +86,23 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: REQ-003 (content, inline, none, 2026-12-12T01:49:40Z)
 - Test fix: Vitest sets NODE_ENV to test, so a Vite build inside a test keeps DEV true. The bundle test builds with NODE_ENV production, as a deployment does. A run without the guard fails it. (2026-12-12T01:49:40Z)
 - Deviation: the policy drops data: and blob: from img-src and worker-src. The built page tests pass without them. design.md and the interface contract now match. (2026-12-12T01:51:02Z)
+- Tests run: REQ-001: test-req-001-csp-policy.test.ts 4 passed (2026-12-12T01:51:10Z)
+- Tests run: REQ-002: test-req-002-frame-rule.test.ts 1 passed, test-req-002-csp-board.spec.ts 2 passed (2026-12-12T01:51:10Z)
+- Tests run: REQ-003: test-req-003-bundle-hooks.test.ts 1 passed, test-req-003-no-test-hooks.spec.ts 2 passed (2026-12-12T01:51:10Z)
+- Tests run: full suite: lint clean, 116 unit passed, 4 skipped, 27 e2e passed (2026-12-12T01:51:10Z)
+- Complete: P2 (2026-12-12T01:51:10Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T01:51:10Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
