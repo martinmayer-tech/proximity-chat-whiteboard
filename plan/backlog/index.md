@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "8 backlog entries across 5 themes."
+summary: "7 backlog entries across 4 themes."
 ---
 # Backlog index
 
@@ -17,12 +17,6 @@ summary: "8 backlog entries across 5 themes."
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
 | 0000012 | Split the canvas-web bundle | low | open | 2026-12-11 |
-
-## quality
-
-| Id | Entry | Priority | Status | Filed |
-|----|-------|----------|--------|-------|
-| 0000013 | Unit tests for the board view | low | open | 2026-12-11 |
 
 ## security
 
