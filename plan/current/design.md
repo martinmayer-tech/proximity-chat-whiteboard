@@ -15,7 +15,7 @@
 
 ## Architecture Layer
 - Policy: `contentSecurityPolicy({ syncUrl, oidcAuthority })` in `csp.ts` returns the policy text. It is a pure function.
-- Directives: `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data: blob:`, `worker-src 'self' blob:`, `object-src 'none'`, and `base-uri 'self'`.
+- Directives: `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self'`, `worker-src 'self'`, `object-src 'none'`, and `base-uri 'self'`.
 - Connections: `connect-src 'self'` plus the sync URL origin and the OIDC authority origin. With no sync URL, it allows `ws://*:1234` and `wss://*:1234`, to match the page's fallback.
 - Sign-in: with an authority, `form-action` and `frame-src` also allow its origin. Without one, `frame-src 'none'`.
 - Delivery: a Vite plugin with `apply: "build"` writes the policy into `index.html` as a `<meta http-equiv>` tag. The build knows the sync URL and authority, and nginx does not (ADR-0017).

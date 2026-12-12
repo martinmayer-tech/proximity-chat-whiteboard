@@ -33,7 +33,7 @@ The build writes the policy into `index.html` as a `<meta http-equiv="Content-Se
 - `default-src`, `script-src`, and `style-src` allow `'self'` only. No source allows eval or inline script.
 - `connect-src` allows `'self'`, the sync URL origin, and the authority origin. With no sync URL, it allows `ws://*:1234` and `wss://*:1234`.
 - `frame-src` and `form-action` allow the authority origin. With no authority, `frame-src` is `'none'`.
-- `img-src` adds `data:` and `blob:`, and `worker-src` adds `blob:`, for PixiJS.
+- `img-src` and `worker-src` allow `'self'` only. PixiJS draws the board with no image or worker from another source.
 - `object-src` is `'none'`, and `base-uri` is `'self'`.
 - nginx sends `Content-Security-Policy: frame-ancestors 'none'` on every response, because a meta tag can't carry that directive.
 

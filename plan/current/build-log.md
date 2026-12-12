@@ -85,3 +85,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-12T01:49:40Z)
 - Done: REQ-003 (content, inline, none, 2026-12-12T01:49:40Z)
 - Test fix: Vitest sets NODE_ENV to test, so a Vite build inside a test keeps DEV true. The bundle test builds with NODE_ENV production, as a deployment does. A run without the guard fails it. (2026-12-12T01:49:40Z)
+- Deviation: the policy drops data: and blob: from img-src and worker-src. The built page tests pass without them. design.md and the interface contract now match. (2026-12-12T01:51:02Z)
