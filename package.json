@@ -11,6 +11,14 @@
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "e2e": "pnpm --filter canvas-web run e2e",
-    "e2e:auth": "pnpm --filter canvas-web run e2e:auth"
+    "e2e:auth": "pnpm --filter canvas-web run e2e:auth",
+    "lint": "eslint . --max-warnings 0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "typescript-eslint": "8.75.0"
   }
 }
