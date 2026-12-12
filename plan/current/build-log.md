@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-12T03:08:08Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-12T03:09:41Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `93` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -41,3 +41,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Backlog: 0000033 stays open for a later token page (2026-12-12T03:09:19Z)
 - Dependency: ws 8.23.2 moves to sync-server runtime dependencies (ADR-0023) (2026-12-12T03:09:19Z)
 - Baseline: clean clone passed with TEST_DATABASE_URL set, 190 passed and 0 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/baseline-31.log (2026-12-12T03:09:40Z)
+- Design confirmed: agent (2026-12-12T03:09:41Z)
+- Complete: P0 (2026-12-12T03:09:41Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-12T03:09:41Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
