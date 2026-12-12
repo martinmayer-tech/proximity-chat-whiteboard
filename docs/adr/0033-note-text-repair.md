@@ -1,7 +1,7 @@
 ---
 title: "ADR 0033: Note text repair"
 summary: "A note's text must be exactly a Y.Text, writers replace a text with embeds, and writers store only well-formed text."
-status: "proposed"
+status: "accepted"
 component: "board-model"
 version: "0.25.0"
 ---
