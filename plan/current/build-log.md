@@ -96,3 +96,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Clean clone: failed, PostgreSQL down after a worker restart, output at /tmp/claude-0/s/515714010846/scratchpad/cc-0000044.log (2026-12-12T14:39:49Z)
+- Clean clone: passed, 278 passed and 0 skipped with TEST_DATABASE_URL set, output at /tmp/claude-0/s/515714010846/scratchpad/cc-0000044b.log (2026-12-12T14:39:49Z)
