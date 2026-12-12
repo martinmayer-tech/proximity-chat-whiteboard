@@ -1,4 +1,3 @@
-import { WebSocketStatus } from "@hocuspocus/provider";
 import { listNotes, setNoteText } from "board-model";
 import type { Note } from "board-model";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -7,7 +6,8 @@ import { boardNameFromHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
 import { screenToWorld, type Camera } from "./camera.ts";
 import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
-import { createSync, useConnectionStatus } from "./sync.ts";
+import { connectionNotice } from "./notices.ts";
+import { createSync, useConnectionStatus, useRefusal } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
 import { VoiceMesh, type EarLevels, type PeerStats, type SpatialState, type VoiceStatus } from "./voice.ts";
 
@@ -69,6 +69,8 @@ function Board({ sync }: { sync: Sync }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const [noteCount, setNoteCount] = useState(() => listNotes(sync.doc).length);
   const status = useConnectionStatus(sync.provider);
+  const refusal = useRefusal(sync.refusal);
+  const notice = connectionNotice(status, refusal, location.origin);
   const mesh = useMemo(() => new VoiceMesh(sync.provider), [sync]);
 
   useEffect(() => {
@@ -142,9 +144,9 @@ function Board({ sync }: { sync: Sync }) {
           Double-click to add a note
         </div>
       )}
-      {status !== WebSocketStatus.Connected && (
-        <div className="connection-banner" data-testid="connection-banner">
-          Disconnected, retrying
+      {notice && (
+        <div className="connection-banner" data-testid="connection-banner" data-kind={notice.kind} role="alert">
+          {notice.text}
         </div>
       )}
     </div>

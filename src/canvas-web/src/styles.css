@@ -43,6 +43,8 @@ body,
   font-size: 0.9rem;
   border-radius: 0 0 8px 8px;
   pointer-events: none;
+  max-width: min(36rem, 90vw);
+  text-align: center;
 }
 
 .note-editor {
