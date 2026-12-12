@@ -40,6 +40,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Version: 0.20.0, next minor 0.21.0. sync-server 0.15.0 (2026-12-12T09:38:46Z)
 - Backlog: 0000040 stays open, since the revoke race needs its own probe (ADR-0028) (2026-12-12T09:38:46Z)
 - Baseline: the 0000035 P3 clean clone ran the code now on main, 229 passed and 0 skipped, output at /tmp/claude-0/s/515714010846/scratchpad/clean-0000035.log (2026-12-12T09:38:46Z)
+- Design confirmed: agent (2026-12-12T09:38:46Z)
 - Complete: P0 (2026-12-12T09:38:46Z)
 
 ### P1: Plan
