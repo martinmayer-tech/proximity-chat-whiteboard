@@ -27,6 +27,8 @@ declare global {
       peers: () => Promise<PeerStats[]>;
       spatial: () => SpatialState;
       levels: () => EarLevels;
+      setLinkCap: (cap: number) => void;
+      clientId: () => number | undefined;
     };
   }
 }
@@ -76,6 +78,8 @@ function Board({ sync }: { sync: Sync }) {
       peers: () => mesh.stats(),
       spatial: () => mesh.spatial(),
       levels: () => mesh.levels(),
+      setLinkCap: (cap) => mesh.setLinkCap(cap),
+      clientId: () => mesh.clientId,
     };
     return () => {
       mesh.destroy();
