@@ -7,8 +7,15 @@ export const AWARENESS_RATE_LIMIT = 30;
 
 export type DropReason = "malformed" | "other-client" | "too-large";
 
-export interface AwarenessCheck {
-  connection: object | undefined;
+/** The parts of a Hocuspocus document that the ownership check reads. */
+export interface AwarenessDocument<C extends object> {
+  getConnections(): C[];
+  getClients(connection: C): Set<number>;
+}
+
+export interface AwarenessCheck<C extends object = object> {
+  connection: C | undefined;
+  document: AwarenessDocument<C>;
   context: { user?: ConnectionUser } | undefined;
   documentName: string;
   states: Map<number, Record<string, unknown>>;
@@ -21,13 +28,13 @@ export interface AwarenessCheck {
  */
 const utf8 = new TextEncoder();
 
-export function createPresenceStamp(warnOnce: ReturnType<typeof createWarnOnce>): (check: AwarenessCheck) => void {
+export function createPresenceStamp(warnOnce: ReturnType<typeof createWarnOnce>) {
   const boundClient = new WeakMap<object, number>();
   const allow = createRateCap(AWARENESS_RATE_LIMIT);
   const drop = (connection: object, documentName: string, reason: DropReason) =>
     warnOnce(connection, "presence-dropped", { documentName, reason });
 
-  return ({ connection, context, documentName, states, removedClients }) => {
+  return <C extends object>({ connection, document, context, documentName, states, removedClients }: AwarenessCheck<C>) => {
     // Server-internal writes have no connection and stay as they are.
     if (!connection) return;
     // Over the cap, keep only removals, so a peer that leaves still disappears.
@@ -35,9 +42,14 @@ export function createPresenceStamp(warnOnce: ReturnType<typeof createWarnOnce>)
       states.clear();
       warnOnce(connection, "rate-limited", { documentName, kind: "awareness" });
     }
+    // A client id belongs to the first connection that holds it, until it leaves (ADR-0031).
+    const heldElsewhere = (clientId: number): boolean =>
+      document.getConnections().some((other) => other !== connection && document.getClients(other).has(clientId));
     for (const clientId of [...states.keys(), ...removedClients]) {
-      if (!boundClient.has(connection)) boundClient.set(connection, clientId);
-      if (boundClient.get(connection) === clientId) continue;
+      if (!heldElsewhere(clientId)) {
+        if (!boundClient.has(connection)) boundClient.set(connection, clientId);
+        if (boundClient.get(connection) === clientId) continue;
+      }
       states.delete(clientId);
       removedClients.delete(clientId);
       drop(connection, documentName, "other-client");

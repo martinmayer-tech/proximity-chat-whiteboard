@@ -252,8 +252,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         throw { reason: "unauthorised" };
       }
     },
-    async beforeHandleAwareness({ connection, context, documentName, states, removedClients }) {
-      stampPresence({ connection, context, documentName, states, removedClients });
+    async beforeHandleAwareness({ connection, document, context, documentName, states, removedClients }) {
+      stampPresence({ connection, document, context, documentName, states, removedClients });
     },
     async beforeSync({ connection, document, documentName, type, payload }) {
       if (type !== SYNC_STEP_2 && type !== SYNC_UPDATE) return;
