@@ -67,6 +67,10 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
     };
 
     let closed = false;
+    // A bad frame raises an error on this socket alone. Without a listener it would stop the process.
+    socket.on("error", (err) => {
+      options.logger.warn({ tokenId, documentName, reason: err.message }, "agent stream error");
+    });
     socket.on("message", () => undefined);
     socket.on("close", () => {
       closed = true;
