@@ -112,16 +112,16 @@ describe.skipIf(ADMIN_URL === undefined)("req-001-durable-boards: boards in Post
     expect(listNotes(reader.doc).map((note) => note.text).sort()).toEqual(["note 1", "note 2", "note 3"]);
   });
 
-  it("AC-2: two starts apply migration 0001 once", async () => {
+  it("AC-2: two starts apply each migration once", async () => {
     const url = await freshDatabase();
     await (await openBoardStore(url, silent)).close();
     await (await openBoardStore(url, silent)).close();
     const client = new pg.Client({ connectionString: url });
     await client.connect();
-    const applied = await client.query("SELECT id FROM schema_migrations");
+    const applied = await client.query("SELECT id FROM schema_migrations ORDER BY id");
     const table = await client.query("SELECT to_regclass('board_documents') AS name");
     await client.end();
-    expect(applied.rows).toEqual([{ id: "0001" }]);
+    expect(applied.rows).toEqual([{ id: "0001" }, { id: "0002" }]);
     expect(table.rows[0].name).toBe("board_documents");
   });
 
