@@ -27,8 +27,34 @@ function refused(code: string): ToolResult {
   return { content: [{ type: "text", text: `Error: ${code}` }], isError: true };
 }
 
+/** Counts running tool calls, so the process can wait for them before it exits (ADR-0034). */
+export interface CallTracker {
+  track<T>(call: Promise<T>): Promise<T>;
+  /** Resolves once no call runs. */
+  idle(): Promise<void>;
+}
+
+export function createCallTracker(): CallTracker {
+  let running = 0;
+  const waiting: Array<() => void> = [];
+  return {
+    async track(call) {
+      running++;
+      try {
+        return await call;
+      } finally {
+        running--;
+        if (running === 0) for (const resolve of waiting.splice(0)) resolve();
+      }
+    },
+    idle() {
+      return running === 0 ? Promise.resolve() : new Promise((resolve) => waiting.push(resolve));
+    },
+  };
+}
+
 /** Runs one call and turns an API refusal into a tool error with the server's code. */
-async function run(call: () => Promise<unknown>): Promise<ToolResult> {
+async function attempt(call: () => Promise<unknown>): Promise<ToolResult> {
   try {
     return ok(await call());
   } catch (error) {
@@ -38,8 +64,9 @@ async function run(call: () => Promise<unknown>): Promise<ToolResult> {
 }
 
 /** Builds the MCP server with the four note tools of ADR-0024. */
-export function createBoardMcpServer(client: BoardClient): McpServer {
+export function createBoardMcpServer(client: BoardClient, calls: CallTracker = createCallTracker()): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
+  const run = (call: () => Promise<unknown>) => calls.track(attempt(call));
 
   server.registerTool(
     "list_notes",
