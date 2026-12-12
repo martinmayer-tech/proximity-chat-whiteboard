@@ -82,3 +82,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-002 (2026-12-12T03:12:56Z)
 - Done: REQ-002 (content, inline, none, 2026-12-12T03:12:56Z)
 - Mutation check: without the size check REQ-002 AC-3 fails. Edits reached the person in 19, 15, and 12 ms (2026-12-12T03:12:56Z)
+- RED: REQ-003 (2026-12-12T03:13:26Z)
