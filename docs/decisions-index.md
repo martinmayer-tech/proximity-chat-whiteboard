@@ -45,6 +45,7 @@
 | [ADR-0037](adr/0037-third-hunt-pass-rows.md) | Third hunt pass rows | accepted |
 | [ADR-0038](adr/0038-store-retry.md) | Store retry | accepted |
 | [ADR-0039](adr/0039-measure-at-the-cap.md) | Measure at the cap | accepted |
+| [ADR-0040](adr/0040-timing-checks.md) | Timing checks | accepted |
 
 ## Status key
 
