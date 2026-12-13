@@ -231,7 +231,7 @@ components:
         y: { type: number, minimum: -1000000000, maximum: 1000000000 }
         w: { type: number, minimum: 40, maximum: 2000 }
         h: { type: number, minimum: 40, maximum: 2000 }
-        text: { type: string, maxLength: 2000 }
+        text: { type: string, maxLength: 2000, description: "At most 2,000 UTF-16 code units. An emoji counts as 2." }
         colour: { type: string, pattern: "^#[0-9a-f]{6}$" }
     NoteChange:
       type: object
@@ -239,7 +239,7 @@ components:
       description: Text, a position with both x and y, or both.
       minProperties: 1
       properties:
-        text: { type: string, maxLength: 2000 }
+        text: { type: string, maxLength: 2000, description: "At most 2,000 UTF-16 code units. An emoji counts as 2." }
         x: { type: number, minimum: -1000000000, maximum: 1000000000 }
         y: { type: number, minimum: -1000000000, maximum: 1000000000 }
       dependentRequired:
