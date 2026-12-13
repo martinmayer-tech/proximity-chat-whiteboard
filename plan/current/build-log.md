@@ -71,3 +71,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: REQ-001 (2026-12-13T03:47:08Z)
+- GREEN: REQ-001 (2026-12-13T03:47:37Z)
+- Done: REQ-001 (content, inline, none, 2026-12-13T03:47:37Z)
