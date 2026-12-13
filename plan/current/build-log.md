@@ -83,9 +83,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-13T03:37:36Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-13T03:39:27Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `111` |
 | Model tier | primary |
 | Skills loaded | ravintio-validate-and-accept |
 | Agents spawned | `0` |
@@ -93,3 +93,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Self-correction: the ship check refused an in-place edit to accepted ADR-0037. A Revision section now holds the row 37 note (2026-12-13T03:37:57Z)
+- Clean clone: passed, 296 passed and 0 skipped with TEST_DATABASE_URL set, output at /tmp/claude-0/s/515714010846/scratchpad/clean-58.log (2026-12-13T03:39:27Z)
+- Complete: P3 (2026-12-13T03:39:27Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-13T03:39:27Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
