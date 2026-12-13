@@ -42,7 +42,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 28 | 0000046-editor-input-fixes | Editor input fixes | Input method typing finishes words, Delete works after an edit, and a refusal other than `unauthorised` keeps the person signed in. | shipped | [#30](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/30) |
 | 29 | 0000057-durable-stores | Durable stores | An edit whose store fails during a database outage stores once the database returns, and a stop that can't store exits non-zero with a JSON log. | shipped | [#31](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/31) |
 | 30 | 0000058-size-check-cost | Size check cost | Typing on a board near the size cap costs little, so no board stalls the server. | shipped | [#32](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/32) |
-| 31 | 0000056-timing-checks | Timing checks | The `canvas-web` timing tests warm up and take the best of several rounds, so runner noise no longer fails CI. | planned | - |
+| 31 | 0000056-timing-checks | Timing checks | The `canvas-web` timing tests warm up and take the best of several rounds, so runner noise no longer fails CI. | active | - |
 | 32 | 0000059-outage-answers | Outage answers | A key server or database outage answers as an outage, not `unauthorised`, so people stay signed in and agents see the right error. | planned | - |
 | 33 | 0000060-token-checks | Token checks | A revoked token writes nothing once the revoke returns, person tokens need an expiry, a revoke closes with 4401, and the token path answers ids and methods as the spec says. | planned | - |
 | 34 | 0000061-note-edit-limits | Note edit limits | An over-limit merged note stays editable, the editor opens fast on long histories, repeat commits stay exact, and unchanged text writes nothing. | planned | - |
@@ -122,3 +122,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-13T03:34:59Z: 0000058-size-check-cost set to active (first planned row).
 - 2026-12-13T03:45:37Z: 0000058-size-check-cost set to shipped (PR 32 squashed into main).
 - 2026-12-13T03:45:39Z: 0000056-timing-checks moved to row 31, since the timing flake failed CI again on PR 32 (ADR-0037).
+- 2026-12-13T03:45:46Z: 0000056-timing-checks set to active (first planned row).
