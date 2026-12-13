@@ -62,9 +62,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-13T12:29:51Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-13T12:33:04Z` |
+| Wall clock | `3` |
+| Wall clock (s) | `193` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
@@ -81,3 +81,25 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-13T12:32:41Z)
 - GREEN: REQ-004 (2026-12-13T12:32:41Z)
 - GREEN: REQ-005 (2026-12-13T12:32:41Z)
+- Done: REQ-001 (content, inline, none, 2026-12-13T12:33:04Z)
+- Done: REQ-002 (content, inline, none, 2026-12-13T12:33:04Z)
+- Done: REQ-003 (content, inline, none, 2026-12-13T12:33:04Z)
+- Done: REQ-004 (content, inline, none, 2026-12-13T12:33:04Z)
+- Done: REQ-005 (content, inline, none, 2026-12-13T12:33:04Z)
+- REQ-002 AC-2 first assumed a replace by the remote side would keep the local edit apart. The agent rewrote it with pure inserts before the fix. (2026-12-13T12:33:04Z)
+- Complete: P2 (2026-12-13T12:33:04Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-13T12:33:04Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
