@@ -8,7 +8,7 @@ Counts from the run on 2026-12-12.
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit | `cd src/canvas-web && pnpm exec vitest run` | 74 passed in 23 files |
+| Unit | `cd src/canvas-web && pnpm exec vitest run` | 76 passed in 24 files |
 | End-to-end | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium timeout 300 pnpm exec playwright test` in `src/canvas-web` | 45 passed |
 | Sign-in | `KEYCLOAK_ADMIN_PASSWORD=... pnpm exec playwright test -c playwright.auth.config.ts` in `src/canvas-web`, with Keycloak on port 8080 | 3 passed |
 
@@ -37,6 +37,8 @@ For 0000029, `src/test-req-001-chunk-groups.test.ts` holds 3 tests. They check t
 The end-to-end run starts sync-server, Vite, and `vite preview` with a fresh build. Its logged sync p95 is 74 ms over 20 edits. The limit is 500 ms.
 
 For 0000034, `e2e/test-req-003-editor-keeps-edits.spec.ts` holds 3 tests with two browsers. They cover REQ-003 AC-1 to AC-3: an editor closed without typing, edits in two places, and an emoji swap.
+
+For 0000056, `src/timing.ts` runs a warm-up round, then keeps the best of five timed rounds (ADR-0040). The spatial mapping, range rules, and link cap rule tests use it. `src/test-req-001-best-of-rounds.test.ts` checks it with a fake clock.
 
 For 0000046, `src/test-req-001-refusal-sign-out.test.ts` checks that only `unauthorised` signs the person out. `e2e/test-req-002-composing-keys.spec.ts` sends composing keys through the Chrome DevTools Protocol. `e2e/test-req-003-delete-after-edit.spec.ts` deletes a note after an edit.
 
