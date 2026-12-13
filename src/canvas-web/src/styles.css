@@ -79,6 +79,12 @@ body,
   pointer-events: none;
 }
 
+.overlay .note-selection.compact .note-delete {
+  /* The button sits outside a small note, so a press on the note never deletes it (ADR-0045). */
+  top: -28px;
+  right: -28px;
+}
+
 .overlay .note-delete {
   position: absolute;
   top: -12px;

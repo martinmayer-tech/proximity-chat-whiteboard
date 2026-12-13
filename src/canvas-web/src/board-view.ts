@@ -7,6 +7,7 @@ import type { Camera, Point } from "./camera.ts";
 import {
   diffNotes,
   dragMove,
+  deleteButtonOutside,
   editorBox,
   gridLayout,
   NOTE_FONT_SIZE,
@@ -360,5 +361,6 @@ export class BoardView {
     style.top = `${box.top}px`;
     style.width = `${box.width}px`;
     style.height = `${box.height}px`;
+    this.selection.classList.toggle("compact", deleteButtonOutside(box));
   }
 }
