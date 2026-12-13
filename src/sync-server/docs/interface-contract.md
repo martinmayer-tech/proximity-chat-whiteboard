@@ -116,7 +116,9 @@ Voice peers send WebRTC signals as Hocuspocus stateless messages on the board co
 
 - The server loads a board from `board_documents` when the first client opens it.
 - It stores a board 2 s after the last edit, and at most 10 s after the first unstored edit.
+- A failed store logs `store failed` with the board name. The board stays loaded, and the server retries the store every 5 s until it works (ADR-0038).
 - A clean stop on `SIGINT` or `SIGTERM` stores every open board before exit.
+- If a stop can't store a board, it logs `boards not stored` with the board names and exits 1.
 
 ## Logs
 
