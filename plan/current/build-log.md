@@ -35,3 +35,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: light (store retry and stop result in sync-server, no new component and no schema change) (2026-12-13T03:21:47Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-13T03:21:47Z)
+- Version: 0.28.0, next minor 0.29.0. sync-server 0.19.0 (2026-12-13T03:21:47Z)
+- Design confirmed: agent (2026-12-13T03:21:47Z)
