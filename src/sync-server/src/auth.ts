@@ -72,6 +72,8 @@ export function createTokenCheck(settings: AuthSettings): TokenCheck {
         issuer: issuerForms(settings.issuer),
         audience: settings.audience,
         algorithms: ["RS256"],
+        // A token with no expiry would work for ever (ADR-0042).
+        requiredClaims: ["exp"],
       });
       if (typeof payload.sub !== "string" || payload.sub === "") throw new Unauthorised();
       const name =

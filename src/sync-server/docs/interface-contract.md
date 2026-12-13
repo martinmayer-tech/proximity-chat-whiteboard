@@ -25,6 +25,7 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - Any other path under `/api` gets a JSON 404 `not-found`.
 - The `Bearer` scheme and the `application/json` media type match in any letter case.
 - `POST`, `GET`, and `DELETE /api/v1/agent-tokens[/{id}]` issue, list, and revoke agent tokens. `openapi.yaml` describes each route, body, and status.
+- The token id path takes an id in any case. A method other than `DELETE` on it answers 405 (ADR-0042).
 - `GET` and `POST /api/v1/boards/{id}/notes`, and `PATCH` and `DELETE /api/v1/boards/{id}/notes/{noteId}`, let agents read and edit notes.
 - `GET /api/v1/boards/{id}/events` upgrades to the agent event stream.
 
@@ -60,7 +61,8 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - The agent check needs a valid signature and a live record. The board must be in the token's scope. Otherwise the reason is `unauthorised`. A token store error gives `auth-unavailable`.
 - A `read` token opens its boards read-only, so the server drops its document updates.
 - The connection user is `{ userId: "agent:{id}", name, agentTokenId }`.
-- A revoke closes each open connection of the token with code 4401 and reason `token-revoked`.
+- A revoke closes each open WebSocket of the token with code 4401 and reason `token-revoked` (ADR-0042).
+- A note write checks the token again after its body arrives. A revoke during the upload gets 401.
 
 ## Configuration
 
@@ -79,7 +81,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 ## Token checks
 
 - The client sends an access token from realm `whiteboard` as the Hocuspocus `token`.
-- jose checks the RS256 signature against the realm JWKS, and the issuer, audience, and expiry.
+- jose checks the RS256 signature against the realm JWKS, and the issuer, audience, and expiry. A token with no `exp` claim fails (ADR-0042).
 - The connection context keeps `user` as `{ userId, name }`. `userId` comes from `sub`.
 - `OIDC_ISSUER` sets the issuer. It must be an `http` or `https` URL. The server drops trailing slashes.
 - A token passes with its issuer written with or without the trailing slash.

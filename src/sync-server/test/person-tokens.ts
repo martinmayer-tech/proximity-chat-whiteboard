@@ -9,7 +9,8 @@ const AUDIENCE = "sync-server";
 /** A local key set server that stands in for Keycloak, and signs person tokens for tests. */
 export interface PersonIssuer {
   settings: OidcSettings;
-  token(subject: string, expires?: string | number): Promise<string>;
+  /** `null` signs a token with no `exp` claim. */
+  token(subject: string, expires?: string | number | null): Promise<string>;
   /** While down, the key set endpoint answers 500, as Keycloak does during a restart. */
   setDown(down: boolean): void;
   close(): Promise<void>;
@@ -35,15 +36,16 @@ export async function startPersonIssuer(): Promise<PersonIssuer> {
   return {
     settings: { issuer: ISSUER, audience: AUDIENCE, jwksUrl: `http://127.0.0.1:${address.port}/certs` },
     setDown: (value) => (down = value),
-    token: (subject, expires = "5m") =>
-      new SignJWT({ name: subject })
+    token: (subject, expires = "5m") => {
+      const jwt = new SignJWT({ name: subject })
         .setProtectedHeader({ alg: "RS256", kid: "test-key" })
         .setSubject(subject)
         .setIssuer(ISSUER)
         .setAudience(AUDIENCE)
-        .setIssuedAt()
-        .setExpirationTime(expires)
-        .sign(key),
+        .setIssuedAt();
+      if (expires !== null) jwt.setExpirationTime(expires);
+      return jwt.sign(key);
+    },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
 }

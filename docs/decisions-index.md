@@ -47,6 +47,7 @@
 | [ADR-0039](adr/0039-measure-at-the-cap.md) | Measure at the cap | accepted |
 | [ADR-0040](adr/0040-timing-checks.md) | Timing checks | accepted |
 | [ADR-0041](adr/0041-outage-answers.md) | Outage answers | accepted |
+| [ADR-0042](adr/0042-token-checks.md) | Token checks | accepted |
 
 ## Status key
 

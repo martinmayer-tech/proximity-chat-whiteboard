@@ -12,7 +12,7 @@ import type { TokenCheck } from "./auth.ts";
 import type { AgentTokenStore } from "./token-store.ts";
 
 const BASE_PATH = "/api/v1/agent-tokens";
-const ID_PATH = /^\/api\/v1\/agent-tokens\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const ID_PATH = /^\/api\/v1\/agent-tokens\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 export const MAX_BODY_BYTES = 4096;
 export const MAX_LIVE_TOKENS = 50;
 
@@ -67,12 +67,13 @@ export async function handleTokenRoute(
       options.logger.info({ userId: person.userId, tokenId: record.id }, "agent token issued");
       send(response, 201, { ...view(record), token: await signAgentToken(options.secret, record) });
     } else if (path.startsWith(`${BASE_PATH}/`) && request.method === "DELETE") {
-      const id = idMatch?.[1];
+      // Stored ids are lowercase, and a UUID ignores case (ADR-0042).
+      const id = idMatch?.[1]?.toLowerCase();
       if (!id || !(await options.store.revoke(person.userId, id))) throw new RouteError(404, "not-found");
       options.logger.info({ userId: person.userId, tokenId: id }, "agent token revoked");
       options.onRevoke(id);
       send(response, 204);
-    } else if (path === BASE_PATH || request.method === "DELETE") {
+    } else if (path === BASE_PATH || idMatch || request.method === "DELETE") {
       throw new RouteError(405, "method-not-allowed");
     } else {
       throw new RouteError(404, "not-found");

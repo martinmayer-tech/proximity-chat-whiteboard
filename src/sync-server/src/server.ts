@@ -181,7 +181,10 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     events.closeToken(tokenId, TOKEN_REVOKED.code, TOKEN_REVOKED.reason);
     for (const document of hocuspocus.hocuspocus.documents.values()) {
       for (const connection of document.getConnections()) {
-        if ((connection.context as { user?: ConnectionUser }).user?.agentTokenId === tokenId) connection.close(TOKEN_REVOKED);
+        if ((connection.context as { user?: ConnectionUser }).user?.agentTokenId !== tokenId) continue;
+        connection.close(TOKEN_REVOKED);
+        // The board close leaves the socket open, so the agent would not see the revoke (ADR-0042).
+        connection.webSocket.close(TOKEN_REVOKED.code, TOKEN_REVOKED.reason);
       }
     }
   }
