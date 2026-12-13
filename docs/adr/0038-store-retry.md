@@ -1,7 +1,7 @@
 ---
 title: "ADR 0038: Store retry"
 summary: "A board whose store failed stays loaded and retries every 5 seconds, and a stop that can't store exits 1."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.29.0"
 ---
