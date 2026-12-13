@@ -46,3 +46,10 @@ Pass 3 was the last pass under the cap of three. Six subagents probed each area,
 
 **Risks:**
 - A fix can surface a new fault. The clean clone and CI gate each row.
+
+## Revision
+
+**Date:** 2026-12-13T03:37:50Z
+**Decided by:** agent
+
+- 0000056 timing checks joins as row 37 from the backlog. A timing flake in `canvas-web` failed CI on PR 27 and again on PR 31.

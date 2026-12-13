@@ -6,7 +6,7 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
-Result: 34 test files and 104 tests. Without `TEST_DATABASE_URL`, 95 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts`, the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts`, and 2 tests in `test-req-004-token-cap-race.test.ts` skip.
+Result: 35 test files and 106 tests. Without `TEST_DATABASE_URL`, 97 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts`, the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts`, and 2 tests in `test-req-004-token-cap-race.test.ts` skip.
 
 | Test | Covers |
 |------|--------|
@@ -63,6 +63,7 @@ Result: 34 test files and 104 tests. Without `TEST_DATABASE_URL`, 95 pass. The 4
 | 0000045 REQ-001 | Blank settings use their defaults, and a non-numeric port exits 1 naming `PORT` |
 | 0000045 REQ-002 | An issuer with a trailing slash admits tokens in both forms, and a non-HTTP issuer stops startup |
 | 0000057 REQ-001 | A store that fails once keeps the board loaded, logs `store failed`, and stores the edit on retry after the person leaves |
+| 0000058 REQ-001 | Past 3/4 of a 100000-byte cap, 200 keystrokes cost at most 2 measures. Typing to the cap never passes it, and a delete on the full board passes |
 | 0000057 REQ-002 | A stop with a failing store returns the unstored board and exit code 1. A clean stop returns none |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
