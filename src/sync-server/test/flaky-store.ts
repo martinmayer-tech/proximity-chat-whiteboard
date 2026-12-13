@@ -1,11 +1,29 @@
 import type { BoardStore } from "../src/storage.ts";
-import { createMemoryTokenStore } from "../src/token-store.ts";
+import { createMemoryTokenStore, type AgentTokenStore } from "../src/token-store.ts";
 
 /** A board store that fails on demand, as PostgreSQL does in an outage. */
 export interface FlakyStore {
   store: BoardStore;
   states: Map<string, Uint8Array>;
   setFailing(failing: boolean): void;
+}
+
+/** Wraps each token store call so it throws while the store fails. */
+function flakyTokens(tokens: AgentTokenStore, failing: () => boolean): AgentTokenStore {
+  const guard =
+    <A extends unknown[], R>(call: (...args: A) => Promise<R>) =>
+    async (...args: A): Promise<R> => {
+      if (failing()) throw new Error("database down");
+      return call(...args);
+    };
+  return {
+    create: guard(tokens.create),
+    createUnderCap: guard(tokens.createUnderCap),
+    list: guard(tokens.list),
+    get: guard(tokens.get),
+    revoke: guard(tokens.revoke),
+    countLive: guard(tokens.countLive),
+  };
 }
 
 export function createFlakyStore(): FlakyStore {
@@ -23,7 +41,7 @@ export function createFlakyStore(): FlakyStore {
         if (failing) throw new Error("database down");
         states.set(name, state);
       },
-      agentTokens: createMemoryTokenStore(),
+      agentTokens: flakyTokens(createMemoryTokenStore(), () => failing),
       async close() {},
     },
   };
