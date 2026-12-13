@@ -37,7 +37,7 @@ describe("req-001-store-retry: a failed store retries until it works", () => {
   it("AC-2: a failed store logs JSON", async () => {
     const flaky = createFlakyStore();
     const log = logLines();
-    const harness = await startAgentHarness({ store: flaky.store, storeRetryMs: 200, logger: pino(log.stream) });
+    const harness = await startAgentHarness({ store: flaky.store, storeRetryMs: 200, logger: pino({}, log.stream) });
     harnesses.push(harness);
     const visit = await visitBoard(harness, "logged", await harness.issuer.token("ada"));
     flaky.setFailing(true);
