@@ -65,6 +65,8 @@ Result: 35 test files and 106 tests. Without `TEST_DATABASE_URL`, 97 pass. The 4
 | 0000057 REQ-001 | A store that fails once keeps the board loaded, logs `store failed`, and stores the edit on retry after the person leaves |
 | 0000058 REQ-001 | Past 3/4 of a 100000-byte cap, 200 keystrokes cost at most 2 measures. Typing to the cap never passes it, and a delete on the full board passes |
 | 0000057 REQ-002 | A stop with a failing store returns the unstored board and exit code 1. A clean stop returns none |
+| 0000059 REQ-001 | A key endpoint that answers 500 gives `auth-unavailable` on the WebSocket and 503 on the token routes. An expired token still gives `unauthorised` |
+| 0000059 REQ-002 | A failing token store gives 503 `auth-unavailable` on the note routes and `auth-unavailable` on the WebSocket |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
 
