@@ -109,6 +109,14 @@ export function gridLayout(camera: Camera): GridLayout {
   return { spacing, step: spacing * camera.zoom, radius: Math.min(2, Math.max(0.75, camera.zoom)), first };
 }
 
+/** Below this many screen pixels on a side, the delete button would cover too much of a note (ADR-0045). */
+export const COMPACT_NOTE_PIXELS = 48;
+
+/** True when the delete button belongs outside the note, so a press on the note never reaches it. */
+export function deleteButtonOutside(box: Pick<EditorBox, "width" | "height">): boolean {
+  return box.width < COMPACT_NOTE_PIXELS || box.height < COMPACT_NOTE_PIXELS;
+}
+
 /** Screen box of the text editor over a note. */
 export function editorBox(camera: Camera, note: Pick<Note, "x" | "y" | "w" | "h">): EditorBox {
   const origin = worldToScreen(camera, note);
