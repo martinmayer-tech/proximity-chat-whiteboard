@@ -1,7 +1,7 @@
 ---
 title: "ADR 0041: Outage answers"
 summary: "A token check that can't run answers `auth-unavailable` and 503, so the page keeps the sign-in and agents see an outage."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.32.0"
 ---
