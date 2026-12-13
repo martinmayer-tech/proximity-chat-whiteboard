@@ -96,6 +96,8 @@ export async function verifyAgentToken(secret: string, token: string): Promise<A
       issuer: AGENT_TOKEN_ISSUER,
       audience: AGENT_TOKEN_AUDIENCE,
       algorithms: ["HS256"],
+      // A token with no expiry would work for ever (ADR-0042).
+      requiredClaims: ["exp"],
     });
     const claims = grantClaims.parse(payload);
     return { tokenId: claims.jti, ownerId: claims.sub, boards: claims.boards, access: claims.access };
