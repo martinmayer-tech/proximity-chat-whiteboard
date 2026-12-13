@@ -62,9 +62,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-13T12:54:13Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-13T12:56:13Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `120` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
@@ -76,3 +76,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: REQ-002 (2026-12-13T12:55:37Z)
 - REQ-002 RED ran against the code before the REQ-001 change: the delete button sat at the note centre. GREEN ran against the change. (2026-12-13T12:55:37Z)
 - GREEN: REQ-002 (2026-12-13T12:55:40Z)
+- Done: REQ-001 (content, inline, none, 2026-12-13T12:56:11Z)
+- Done: REQ-002 (content, inline, none, 2026-12-13T12:56:12Z)
+- Complete: P2 (2026-12-13T12:56:13Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-13T12:56:13Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
