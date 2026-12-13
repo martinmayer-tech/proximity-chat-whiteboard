@@ -35,3 +35,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: light (note text rules in board-model, no new component and no schema change) (2026-12-13T12:29:42Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-13T12:29:42Z)
+- Version: 0.33.0, next minor 0.34.0. board-model 0.11.0 (2026-12-13T12:29:42Z)
+- Design confirmed: agent (2026-12-13T12:29:42Z)
