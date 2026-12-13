@@ -62,9 +62,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-13T03:56:49Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-13T03:59:28Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `159` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
@@ -78,3 +78,22 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - REQ-002 RED shown against the code before the REQ-001 change, which already mapped the board routes and agent check. 2 of 2 failed with unauthorised. (2026-12-13T03:58:19Z)
 - RED: REQ-003 (2026-12-13T03:58:50Z)
 - GREEN: REQ-003 (2026-12-13T03:58:56Z)
+- Done: REQ-001 (content, inline, none, 2026-12-13T03:59:28Z)
+- Done: REQ-002 (content, inline, none, 2026-12-13T03:59:28Z)
+- Done: REQ-003 (content, inline, none, 2026-12-13T03:59:28Z)
+- Complete: P2 (2026-12-13T03:59:28Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-13T03:59:28Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
