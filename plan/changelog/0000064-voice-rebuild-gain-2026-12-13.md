@@ -2,7 +2,7 @@
 
 **Feature:** Voice rebuild gain
 **Version:** 0.37.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#39](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/39). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 
