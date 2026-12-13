@@ -1,7 +1,7 @@
 ---
 title: "ADR 0042: Token checks"
 summary: "A write checks its agent token again after the body arrives, tokens need `exp`, a revoke closes the socket with 4401, and the id path follows its spec."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.33.0"
 ---
