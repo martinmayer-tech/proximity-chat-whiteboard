@@ -175,11 +175,10 @@ export function setNoteText(doc: Y.Doc, id: string, input: string): void {
     throw new BoardModelError(`note has no text field: ${id}`);
   }
   assertText(text, current.toString().length);
-  // An embed goes even when the visible text matches (ADR-0033, ADR-0043).
-  if (!isPlain(current)) return replaceAll(doc, current, text);
   // Apply only the changed middle part, so concurrent edits on other parts merge.
   const change = changedRange(current.toString(), text);
   if (!change) return;
+  if (!isPlain(current)) return replaceAll(doc, current, text);
   doc.transact(() => {
     if (change.oldEnd > change.start) current.delete(change.start, change.oldEnd - change.start);
     if (change.newEnd > change.start) current.insert(change.start, text.slice(change.start, change.newEnd));
@@ -271,26 +270,6 @@ export interface TextEdit {
   commit(next: string): boolean;
 }
 
-/**
- * The text with CR and CRLF as LF, as a textarea gives it back, and the start index in `text` of
- * each index in the result, plus its end (ADR-0043).
- */
-function textareaForm(text: string): { form: string; origin: number[] } {
-  let form = "";
-  const origin: number[] = [];
-  for (let index = 0; index < text.length; index++) {
-    origin.push(index);
-    if (text[index] === "\r") {
-      form += "\n";
-      if (text[index + 1] === "\n") index++;
-    } else {
-      form += text[index];
-    }
-  }
-  origin.push(text.length);
-  return { form, origin };
-}
-
 /** One run of visible characters in a text: its first index and the id of its first character. */
 interface ItemRun {
   index: number;
@@ -338,30 +317,22 @@ export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   // A range start anchors to the character on its right, and a range end to the one on its left.
   // Remote inserts at either edge then stay outside the range.
   const runs = plain ? itemRuns(ytext) : [];
-  const { form, origin } = textareaForm(text);
-  let used = false;
   return {
     text,
     commit(input) {
-      // A second commit would apply the same range again and double the text (ADR-0043).
-      if (used) return false;
-      used = true;
       const next = wellFormed(input);
       assertText(next, text.length);
       const note = notesRoot(doc).get(id);
       if (!(note instanceof Y.Map) || note.get("text") !== ytext) return false;
-      const change = changedRange(form, next);
+      const change = changedRange(text, next);
       if (!change) return true;
       // String offsets miss Yjs indexes past an embed, so a text with one takes a whole replace.
       if (!plain || !isPlain(ytext)) {
         replaceAll(doc, ytext, next);
         return true;
       }
-      // The range maps back onto the start text, so line ends outside it keep their CR.
-      const startAt = origin[change.start] as number;
-      const endAt = origin[change.oldEnd] as number;
-      const from = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, startAt, 0), doc);
-      const to = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, endAt, -1), doc);
+      const from = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, change.start, 0), doc);
+      const to = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, change.oldEnd, -1), doc);
       if (!from || !to || from.type !== ytext || to.type !== ytext) return false;
       const start = from.index;
       const end = Math.max(start, to.index);

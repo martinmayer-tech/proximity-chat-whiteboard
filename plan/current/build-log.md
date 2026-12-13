@@ -75,17 +75,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-13T12:30:16Z)
 - RED: REQ-002 (2026-12-13T12:31:39Z)
 - GREEN: REQ-002 (2026-12-13T12:31:48Z)
-- RED: REQ-003 (2026-12-13T12:32:24Z)
-- RED: REQ-004 (2026-12-13T12:32:24Z)
-- RED: REQ-005 (2026-12-13T12:32:24Z)
-- GREEN: REQ-003 (2026-12-13T12:32:41Z)
-- GREEN: REQ-004 (2026-12-13T12:32:41Z)
-- GREEN: REQ-005 (2026-12-13T12:32:41Z)
 - Done: REQ-001 (content, inline, none, 2026-12-13T12:33:04Z)
 - Done: REQ-002 (content, inline, none, 2026-12-13T12:33:04Z)
-- Done: REQ-003 (content, inline, none, 2026-12-13T12:33:04Z)
-- Done: REQ-004 (content, inline, none, 2026-12-13T12:33:04Z)
-- Done: REQ-005 (content, inline, none, 2026-12-13T12:33:04Z)
 - REQ-002 AC-2 first assumed a replace by the remote side would keep the local edit apart. The agent rewrote it with pure inserts before the fix. (2026-12-13T12:33:04Z)
 - Complete: P2 (2026-12-13T12:33:04Z)
 
@@ -121,6 +112,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Complete: P4 (2026-12-13T12:36:15Z)
+- Redo: the first RED and GREEN runs of REQ-003 to REQ-005 shared one test run and one fix at 12:32. The build log check flagged the batch, so the agent undid the fix and redid each cycle alone. (2026-12-13T12:36:48Z)
 
 ---
 
