@@ -2,7 +2,7 @@
 
 **Feature:** Zoomed-out controls
 **Version:** 0.36.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#38](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/38). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 

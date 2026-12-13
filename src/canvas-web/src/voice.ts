@@ -368,7 +368,7 @@ export class VoiceMesh {
   }
 
   private send(to: number, data: SignalData): void {
-    this.pacer.push(JSON.stringify({ t: "signal", to, data }));
+    this.pacer.push(JSON.stringify({ t: "signal", to, data }), to);
   }
 
   private syncPeers(): void {
@@ -488,6 +488,8 @@ export class VoiceMesh {
     const link = this.links.get(clientId);
     if (!link) return;
     this.links.delete(clientId);
+    // Signals still queued for the old link would reach the peer after a rebuild (ADR-0046).
+    this.pacer.drop(clientId);
     this.peerTargets.delete(clientId);
     this.peerDistances.delete(clientId);
     link.source?.disconnect();
@@ -519,7 +521,12 @@ export class VoiceMesh {
     // A fresh offer on an answered link means the peer rebuilt it, so this side starts afresh too (ADR-0032).
     const offer = "description" in signal.data && signal.data.description.type === "offer";
     if (offer && !isOfferer(own, signal.from) && this.links.get(signal.from)?.connection.remoteDescription) this.closeLink(signal.from);
-    const link = this.links.get(signal.from) ?? (isOfferer(own, signal.from) || !inRange() ? undefined : this.openLink(signal.from));
+    let link = this.links.get(signal.from);
+    if (!link && !isOfferer(own, signal.from) && inRange()) {
+      link = this.openLink(signal.from);
+      // A link opened here missed the sync's placement, so its gain would stay 0 (ADR-0046).
+      this.placeVoices();
+    }
     if (!link) return;
     const { connection } = link;
     try {

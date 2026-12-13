@@ -47,8 +47,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 33 | 0000060-token-checks | Token checks | A revoked token writes nothing once the revoke returns, person tokens need an expiry, a revoke closes with 4401, and the token path answers ids and methods as the spec says. | shipped | [#35](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/35) |
 | 34 | 0000061-note-edit-limits | Note edit limits | An over-limit merged note stays editable, the editor opens fast on long histories, repeat commits stay exact, and unchanged text writes nothing. | shipped | [#36](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/36) |
 | 35 | 0000062-http-body-limits | HTTP body limits | An oversized body always gets 413 and leaves the next request alone, and the spec and server count text the same way. | shipped | [#37](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/37) |
-| 36 | 0000063-zoomed-out-controls | Zoomed-out controls | At any zoom, a press on a note drags or selects it and never deletes it. | active | - |
-| 37 | 0000064-voice-rebuild-gain | Voice rebuild gain | A rebuilt voice link plays at once, and signals for a closed link never reach its successor. | planned | - |
+| 36 | 0000063-zoomed-out-controls | Zoomed-out controls | At any zoom, a press on a note drags or selects it and never deletes it. | shipped | [#38](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/38) |
+| 37 | 0000064-voice-rebuild-gain | Voice rebuild gain | A rebuilt voice link plays at once, and signals for a closed link never reach its successor. | active | - |
 
 ## Change log
 
@@ -133,3 +133,5 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-13T12:42:09Z: 0000062-http-body-limits set to active (first planned row).
 - 2026-12-13T12:53:49Z: 0000062-http-body-limits set to shipped (PR 37 squashed into main).
 - 2026-12-13T12:53:51Z: 0000063-zoomed-out-controls set to active (first planned row).
+- 2026-12-13T13:03:58Z: 0000063-zoomed-out-controls set to shipped (PR 38 squashed into main).
+- 2026-12-13T13:04:00Z: 0000064-voice-rebuild-gain set to active (first planned row).

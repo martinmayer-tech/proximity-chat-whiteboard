@@ -51,6 +51,7 @@
 | [ADR-0043](adr/0043-note-edit-limits.md) | Note edit limits | accepted |
 | [ADR-0044](adr/0044-http-body-limits.md) | HTTP body limits | accepted |
 | [ADR-0045](adr/0045-zoomed-out-controls.md) | Zoomed-out controls | accepted |
+| [ADR-0046](adr/0046-voice-rebuild-gain.md) | Voice rebuild gain | accepted |
 
 ## Status key
 
