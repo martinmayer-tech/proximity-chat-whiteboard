@@ -12,7 +12,8 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - The hook also refuses a browser `Origin` outside the allowlist, with reason `origin-not-allowed`. A client with no `Origin` header may connect.
 - The server drops a WebSocket message larger than the board cap plus 64 KiB, so one message can carry a full board (ADR-0030).
 - A board's encoded state stays within 4 MiB (ADR-0016). The server refuses an update that would grow it past that. It closes that document connection with reason `board-too-large`, and the client sees code 1000.
-- Below 3/4 of the cap, a running estimate adds each update's bytes plus 32 for each struct and delete range. Past it, the server measures the real size.
+- Below 3/4 of the cap, a running estimate adds each update's bytes plus 32 for each struct and delete range. Past it, the server measures the real size once.
+- After a measure, the estimate grows from the measured size. The server measures again only when the estimate would pass the cap (ADR-0039).
 - An update that does not grow a full board still applies, so people can remove content.
 - The hook refuses a missing or invalid access token with reason `unauthorised`, before the document loads.
 - A refused client lists no notes.
