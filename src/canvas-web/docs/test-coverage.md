@@ -40,6 +40,8 @@ For 0000034, `e2e/test-req-003-editor-keeps-edits.spec.ts` holds 3 tests with tw
 
 For 0000056, `src/timing.ts` runs a warm-up round, then keeps the best of five timed rounds (ADR-0040). The spatial mapping, range rules, and link cap rule tests use it. `src/test-req-001-best-of-rounds.test.ts` checks it with a fake clock.
 
+For 0000064, `src/test-req-001-rebuild-gain.test.ts` checks the gain of a link that an offer opens. `src/test-req-002-pacer-drop.test.ts` checks that a closed link's queued signals never go out.
+
 For 0000063, `src/test-req-001-delete-button-rule.test.ts` checks the 48 pixel rule. `e2e/test-req-002-zoomed-out-drag.spec.ts` drags a selected note at zoom 0.1.
 
 For 0000059, `src/test-req-003-outage-sentence.test.ts` checks the `auth-unavailable` banner and that it keeps the sign-in.
