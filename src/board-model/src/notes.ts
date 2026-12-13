@@ -317,9 +317,13 @@ export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   // A range start anchors to the character on its right, and a range end to the one on its left.
   // Remote inserts at either edge then stay outside the range.
   const runs = plain ? itemRuns(ytext) : [];
+  let used = false;
   return {
     text,
     commit(input) {
+      // A second commit would apply the same range again and double the text (ADR-0043).
+      if (used) return false;
+      used = true;
       const next = wellFormed(input);
       assertText(next, text.length);
       const note = notesRoot(doc).get(id);
