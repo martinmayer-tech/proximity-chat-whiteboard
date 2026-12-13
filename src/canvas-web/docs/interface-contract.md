@@ -24,7 +24,7 @@ A `hashchange` event remounts the board with the new name.
 - oidc-client-ts runs the code flow with PKCE. Its redirect and sign-out return URL is the page origin.
 - The sign-in state keeps the board hash, so the person returns to the same board.
 - The session lives in session storage. oidc-client-ts renews the token in the background.
-- If sync-server refuses the token with `unauthorised`, the page drops the session and offers sign-in. Other refusals keep the session and show the banner (ADR-0036).
+- If sync-server refuses the token with `unauthorised`, the page drops the session and offers sign-in. Other refusals keep the session and show the banner (ADR-0036). For `auth-unavailable`, the banner says the server can't check sign-ins right now (ADR-0041).
 
 ## Content-Security-Policy
 
