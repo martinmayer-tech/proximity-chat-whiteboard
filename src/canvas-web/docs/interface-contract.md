@@ -120,6 +120,7 @@ At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIce
 - Enter commits and closes the editor. Shift+Enter adds a line, and Escape closes without a commit.
 - During an input method composition, the editor ignores Enter and Escape (ADR-0036).
 - When the editor closes by a key, the canvas takes focus, so Delete and Backspace reach the selected note.
+- If the selected note is under 48 pixels on a side on screen, the delete button sits outside its top-right corner (ADR-0045).
 
 ## Test identifiers
 
