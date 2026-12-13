@@ -24,7 +24,7 @@ A bad setting stops the process with exit code 1 and one stderr line that names 
 | `update_note` | `boardId`, `noteId`, and `text`, `x` with `y`, or both | `PATCH /api/v1/boards/{id}/notes/{noteId}` | `{ "note": {...} }` |
 | `delete_note` | `boardId`, `noteId` | `DELETE /api/v1/boards/{id}/notes/{noteId}` | `{ "deleted": "{noteId}" }` |
 
-Each result is one text block that holds JSON. The input shapes follow the limits in `src/sync-server/docs/openapi.yaml`.
+Each result is one text block that holds JSON. The input shapes follow the limits in `src/sync-server/docs/openapi.yaml`. `text` counts UTF-16 code units, as the server does (ADR-0044).
 
 ## Errors
 

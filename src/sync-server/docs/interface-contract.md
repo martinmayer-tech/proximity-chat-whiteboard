@@ -36,6 +36,8 @@ Agents read and edit notes with an agent token as a bearer token (ADR-0023). A p
 - The board must be in the token's scope, or the route answers 403 `out-of-scope`.
 - `POST`, `PATCH`, and `DELETE` need `write` access, or the route answers 403 `read-only`.
 - A note body holds `x` and `y`, and may hold `w`, `h`, `text`, and `colour`. A change holds `text`, a position with `x` and `y`, or both.
+- `text` holds at most 2,000 UTF-16 code units, so an emoji counts as 2 (ADR-0044).
+- A body past its cap gets 413 `body-too-large` once the server has read and dropped the rest. Past 1 MiB, the server closes the connection (ADR-0044).
 - The server applies each edit to a copy of the board through `board-model`. The size cap checks the update first, and an edit past it gets 413 `board-too-large`.
 - A direct connection applies the update, so people on the board see it at once.
 - A list reads a loaded board from memory, and an unloaded board from its stored state.
