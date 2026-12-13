@@ -73,3 +73,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - RED: REQ-001 (2026-12-13T12:54:33Z)
 - GREEN: REQ-001 (2026-12-13T12:54:47Z)
+- RED: REQ-002 (2026-12-13T12:55:37Z)
+- REQ-002 RED ran against the code before the REQ-001 change: the delete button sat at the note centre. GREEN ran against the change. (2026-12-13T12:55:37Z)
