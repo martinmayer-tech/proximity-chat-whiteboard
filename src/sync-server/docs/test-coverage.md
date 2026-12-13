@@ -66,6 +66,8 @@ Result: 35 test files and 106 tests. Without `TEST_DATABASE_URL`, 97 pass. The 4
 | 0000058 REQ-001 | Past 3/4 of a 100000-byte cap, 200 keystrokes cost at most 2 measures. Typing to the cap never passes it, and a delete on the full board passes |
 | 0000057 REQ-002 | A stop with a failing store returns the unstored board and exit code 1. A clean stop returns none |
 | 0000059 REQ-001 | A key endpoint that answers 500 gives `auth-unavailable` on the WebSocket and 503 on the token routes. An expired token still gives `unauthorised` |
+| 0000062 REQ-001 | 20 bodies of 20 KB and 20 of 1,000,000 bytes each get 413, and the keep-alive connection takes the next call |
+| 0000062 REQ-002 | `openapi.yaml` names UTF-16 code units on note text, and the server takes 1,000 emoji but refuses 1,001 |
 | 0000060 REQ-001 | A write whose body arrives after a revoke gets 401, and the board stays unchanged |
 | 0000060 REQ-002 | A person token or agent token with no `exp` claim fails |
 | 0000060 REQ-003 | A revoke closes the agent WebSocket with 4401 `token-revoked` within 1 s |
