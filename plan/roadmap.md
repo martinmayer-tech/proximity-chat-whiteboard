@@ -41,7 +41,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 27 | 0000045-startup-settings | Startup settings | Empty or malformed settings stop startup or fall back to the documented default, in `sync-server` and the `canvas-web` build. | shipped | [#29](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/29) |
 | 28 | 0000046-editor-input-fixes | Editor input fixes | Input method typing finishes words, Delete works after an edit, and a refusal other than `unauthorised` keeps the person signed in. | shipped | [#30](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/30) |
 | 29 | 0000057-durable-stores | Durable stores | An edit whose store fails during a database outage stores once the database returns, and a stop that can't store exits non-zero with a JSON log. | shipped | [#31](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/31) |
-| 30 | 0000058-size-check-cost | Size check cost | Typing on a board near the size cap costs little, so no board stalls the server. | active | - |
+| 30 | 0000058-size-check-cost | Size check cost | Typing on a board near the size cap costs little, so no board stalls the server. | shipped | [#32](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/32) |
 | 31 | 0000059-outage-answers | Outage answers | A key server or database outage answers as an outage, not `unauthorised`, so people stay signed in and agents see the right error. | planned | - |
 | 32 | 0000060-token-checks | Token checks | A revoked token writes nothing once the revoke returns, person tokens need an expiry, a revoke closes with 4401, and the token path answers ids and methods as the spec says. | planned | - |
 | 33 | 0000061-note-edit-limits | Note edit limits | An over-limit merged note stays editable, the editor opens fast on long histories, repeat commits stay exact, and unchanged text writes nothing. | planned | - |
@@ -120,3 +120,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-13T03:34:35Z: 0000057-durable-stores set to shipped (PR 31 squashed into main).
 - 2026-12-13T03:34:59Z: backlog 0000056 promoted to row 37, since a timing flake failed CI on PR 27 and PR 31 (ADR-0037).
 - 2026-12-13T03:34:59Z: 0000058-size-check-cost set to active (first planned row).
+- 2026-12-13T03:45:37Z: 0000058-size-check-cost set to shipped (PR 32 squashed into main).
