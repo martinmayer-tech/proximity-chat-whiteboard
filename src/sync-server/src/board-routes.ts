@@ -60,6 +60,13 @@ async function parse<T>(request: IncomingMessage, schema: { safeParse(value: unk
   return parsed.data;
 }
 
+/** Checks the token again once a body has arrived, so a revoke during the upload stops the write (ADR-0042). */
+async function recheckAgent(request: IncomingMessage, options: BoardRouteOptions): Promise<void> {
+  const token = bearer(request);
+  if (!token) throw new RouteError(401, "unauthorised");
+  await options.identify(token).catch(refuseCheck);
+}
+
 function noteIn(doc: Y.Doc, id: string): Note {
   const note = listNotes(doc).find((item) => item.id === id);
   if (!note) throw new RouteError(404, "not-found");
@@ -86,12 +93,14 @@ export async function handleBoardRoute(
     } else if (route.kind === "notes" && request.method === "POST") {
       needsWrite(agent);
       const input = await parse(request, newNoteRequest);
+      await recheckAgent(request, options);
       const note = await options.boards.edit(documentName, agent, (doc) => noteIn(doc, createNote(doc, input)));
       log("create");
       send(response, 201, { note });
     } else if (route.kind === "note" && request.method === "PATCH") {
       needsWrite(agent);
       const change = await parse(request, noteChange);
+      await recheckAgent(request, options);
       const note = await options.boards.edit(documentName, agent, (doc) => {
         noteIn(doc, route.noteId);
         if (change.x !== undefined && change.y !== undefined) moveNote(doc, route.noteId, change.x, change.y);
