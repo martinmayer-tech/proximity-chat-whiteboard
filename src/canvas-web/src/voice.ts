@@ -368,7 +368,7 @@ export class VoiceMesh {
   }
 
   private send(to: number, data: SignalData): void {
-    this.pacer.push(JSON.stringify({ t: "signal", to, data }));
+    this.pacer.push(JSON.stringify({ t: "signal", to, data }), to);
   }
 
   private syncPeers(): void {
@@ -488,6 +488,8 @@ export class VoiceMesh {
     const link = this.links.get(clientId);
     if (!link) return;
     this.links.delete(clientId);
+    // Signals still queued for the old link would reach the peer after a rebuild (ADR-0046).
+    this.pacer.drop(clientId);
     this.peerTargets.delete(clientId);
     this.peerDistances.delete(clientId);
     link.source?.disconnect();
