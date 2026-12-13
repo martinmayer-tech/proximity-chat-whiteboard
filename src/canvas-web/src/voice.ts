@@ -519,7 +519,12 @@ export class VoiceMesh {
     // A fresh offer on an answered link means the peer rebuilt it, so this side starts afresh too (ADR-0032).
     const offer = "description" in signal.data && signal.data.description.type === "offer";
     if (offer && !isOfferer(own, signal.from) && this.links.get(signal.from)?.connection.remoteDescription) this.closeLink(signal.from);
-    const link = this.links.get(signal.from) ?? (isOfferer(own, signal.from) || !inRange() ? undefined : this.openLink(signal.from));
+    let link = this.links.get(signal.from);
+    if (!link && !isOfferer(own, signal.from) && inRange()) {
+      link = this.openLink(signal.from);
+      // A link opened here missed the sync's placement, so its gain would stay 0 (ADR-0046).
+      this.placeVoices();
+    }
     if (!link) return;
     const { connection } = link;
     try {
