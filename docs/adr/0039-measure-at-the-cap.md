@@ -1,7 +1,7 @@
 ---
 title: "ADR 0039: Measure at the cap"
 summary: "Past 3/4 of the cap, the size check measures only when the weighted estimate would pass the cap, and restarts the estimate from each measure."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.30.0"
 ---

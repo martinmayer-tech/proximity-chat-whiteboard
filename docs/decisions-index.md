@@ -44,7 +44,7 @@
 | [ADR-0036](adr/0036-editor-input-rules.md) | Editor input rules | accepted |
 | [ADR-0037](adr/0037-third-hunt-pass-rows.md) | Third hunt pass rows | accepted |
 | [ADR-0038](adr/0038-store-retry.md) | Store retry | accepted |
-| [ADR-0039](adr/0039-measure-at-the-cap.md) | Measure at the cap | proposed |
+| [ADR-0039](adr/0039-measure-at-the-cap.md) | Measure at the cap | accepted |
 
 ## Status key
 
