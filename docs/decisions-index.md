@@ -49,7 +49,7 @@
 | [ADR-0041](adr/0041-outage-answers.md) | Outage answers | accepted |
 | [ADR-0042](adr/0042-token-checks.md) | Token checks | accepted |
 | [ADR-0043](adr/0043-note-edit-limits.md) | Note edit limits | accepted |
-| [ADR-0044](adr/0044-http-body-limits.md) | HTTP body limits | proposed |
+| [ADR-0044](adr/0044-http-body-limits.md) | HTTP body limits | accepted |
 
 ## Status key
 

@@ -1,7 +1,7 @@
 ---
 title: "ADR 0044: HTTP body limits"
 summary: "An oversized body gets 413 after a bounded drain, and note text counts UTF-16 code units in every spec."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.35.0"
 ---
