@@ -48,6 +48,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 34 | 0000062-http-body-limits | HTTP body limits | An oversized body always gets 413 and leaves the next request alone, and the spec and server count text the same way. | planned | - |
 | 35 | 0000063-zoomed-out-controls | Zoomed-out controls | At any zoom, a press on a note drags or selects it and never deletes it. | planned | - |
 | 36 | 0000064-voice-rebuild-gain | Voice rebuild gain | A rebuilt voice link plays at once, and signals for a closed link never reach its successor. | planned | - |
+| 37 | 0000056-timing-checks | Timing checks | The `canvas-web` timing tests warm up and take the best of several rounds, so runner noise no longer fails CI. | planned | - |
 
 ## Change log
 
@@ -117,3 +118,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-13T03:18:53Z: rows 29 to 36 added for the third bug hunt pass, at the human's request to fix every finding (ADR-0037).
 - 2026-12-13T03:20:22Z: 0000057-durable-stores set to active (first planned row).
 - 2026-12-13T03:34:35Z: 0000057-durable-stores set to shipped (PR 31 squashed into main).
+- 2026-12-13T03:34:59Z: backlog 0000056 promoted to row 37, since a timing flake failed CI on PR 27 and PR 31 (ADR-0037).

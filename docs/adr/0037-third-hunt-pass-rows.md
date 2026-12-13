@@ -26,6 +26,7 @@ Pass 3 was the last pass under the cap of three. Six subagents probed each area,
 - 0000062 HTTP body limits: resets in place of 413, and how the spec counts text.
 - 0000063 zoomed-out controls: the delete button covers a small note.
 - 0000064 voice rebuild gain: a rebuilt link is silent, and stale queued signals. The plausible finding joins this row, since its fix is small and its risk is a silent pair.
+- 0000056 timing checks joins as row 37 from the backlog. A timing flake in `canvas-web` failed CI on PR 27 and again on PR 31.
 - The bug hunt loop stays closed. These rows fix known findings and start no fourth pass.
 
 ## Alternatives Considered
