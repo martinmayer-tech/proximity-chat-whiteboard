@@ -175,10 +175,11 @@ export function setNoteText(doc: Y.Doc, id: string, input: string): void {
     throw new BoardModelError(`note has no text field: ${id}`);
   }
   assertText(text, current.toString().length);
+  // An embed goes even when the visible text matches (ADR-0033, ADR-0043).
+  if (!isPlain(current)) return replaceAll(doc, current, text);
   // Apply only the changed middle part, so concurrent edits on other parts merge.
   const change = changedRange(current.toString(), text);
   if (!change) return;
-  if (!isPlain(current)) return replaceAll(doc, current, text);
   doc.transact(() => {
     if (change.oldEnd > change.start) current.delete(change.start, change.oldEnd - change.start);
     if (change.newEnd > change.start) current.insert(change.start, text.slice(change.start, change.newEnd));
