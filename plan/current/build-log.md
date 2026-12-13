@@ -62,9 +62,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-13T03:36:06Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-13T03:37:36Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `90` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
@@ -75,3 +75,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-13T03:37:27Z)
 - Self-correction: the first AC-1 test passed against the old code, because the old code ignored the measure callback. AC-1 now also checks that the callback fires at the cap (2026-12-13T03:37:27Z)
 - Done: REQ-001 (content, inline, none, 2026-12-13T03:37:27Z)
+- Docs: the sync-server contract, test coverage, manifest, and the shared docs record the measure rule. docs-check ship and consistency-check are clean (2026-12-13T03:37:36Z)
+- Complete: P2 (2026-12-13T03:37:36Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-13T03:37:36Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
