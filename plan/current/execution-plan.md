@@ -71,10 +71,10 @@ flowchart LR
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U1 revoke mid-request | none | src/sync-server/src/board-routes.ts, src/sync-server/test/test-req-001-revoke-mid-request.test.ts | 1 | none | none |
-| U2 required expiry | U1 revoke mid-request | src/sync-server/src/auth.ts, src/sync-server/src/agent-tokens.ts, src/sync-server/test/person-tokens.ts, src/sync-server/test/test-req-002-required-expiry.test.ts | 2 | none | none |
-| U3 revoke close | U2 required expiry | src/sync-server/src/server.ts, src/sync-server/test/test-req-003-revoke-close.test.ts | 3 | none | none |
-| U4 token id path | U3 revoke close | src/sync-server/src/token-routes.ts, src/sync-server/docs/openapi.yaml, src/sync-server/test/test-req-004-token-id-path.test.ts | 4 | none | none |
+| U1 revoke mid-request | none | src/sync-server/src/board-routes.ts, src/sync-server/test/test-req-001-revoke-mid-request.test.ts | 1 | Units share the harness in `test/`, so they run in order | `src/sync-server/test/` |
+| U2 required expiry | U1 revoke mid-request | src/sync-server/src/auth.ts, src/sync-server/src/agent-tokens.ts, src/sync-server/test/person-tokens.ts, src/sync-server/test/test-req-002-required-expiry.test.ts | 2 | Units share the harness in `test/`, so they run in order | `src/sync-server/test/` |
+| U3 revoke close | U2 required expiry | src/sync-server/src/server.ts, src/sync-server/test/test-req-003-revoke-close.test.ts | 3 | Units share the harness in `test/`, so they run in order | `src/sync-server/test/` |
+| U4 token id path | U3 revoke close | src/sync-server/src/token-routes.ts, src/sync-server/docs/openapi.yaml, src/sync-server/test/test-req-004-token-id-path.test.ts | 4 | Units share the harness in `test/`, so they run in order | `src/sync-server/test/` |
 | U5 living docs | U4 token id path | src/sync-server/docs/, src/sync-server/component.yml, docs/, product.yml | 5 | It describes what the units built | none |
 
 ## Assumptions
