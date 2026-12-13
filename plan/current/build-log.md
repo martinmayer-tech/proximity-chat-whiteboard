@@ -71,3 +71,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: REQ-001 (2026-12-13T03:36:44Z)
+- GREEN: REQ-001 (2026-12-13T03:37:27Z)
+- Self-correction: the first AC-1 test passed against the old code, because the old code ignored the measure callback. AC-1 now also checks that the callback fires at the cap (2026-12-13T03:37:27Z)
+- Done: REQ-001 (content, inline, none, 2026-12-13T03:37:27Z)

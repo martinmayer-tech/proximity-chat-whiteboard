@@ -58,11 +58,14 @@ function stateSizes(document: Y.Doc, update: Uint8Array): { before: number; afte
 
 /**
  * Allows an update unless it grows a board past `maxBytes` (ADR-0016). A running estimate per
- * document keeps small boards cheap, and weighs each struct and delete range (ADR-0030). Past 3/4
- * of the cap, the check measures the real size.
+ * document keeps small boards cheap, and weighs each struct and delete range (ADR-0030). The
+ * weighted estimate is an upper bound, so after a measure the check measures again only when the
+ * estimate would pass the cap (ADR-0039). `onMeasure` lets tests count measures.
  */
-export function createSizeCap(maxBytes: number): (document: Y.Doc, update: Uint8Array) => boolean {
+export function createSizeCap(maxBytes: number, onMeasure?: () => void): (document: Y.Doc, update: Uint8Array) => boolean {
   const estimates = new WeakMap<Y.Doc, number>();
+  // Boards that a measure has corrected. Their estimate rests on a real size, not on drift.
+  const measured = new WeakSet<Y.Doc>();
   const threshold = Math.floor((maxBytes * 3) / 4);
   return (document, update) => {
     let estimate = estimates.get(document);
@@ -76,18 +79,20 @@ export function createSizeCap(maxBytes: number): (document: Y.Doc, update: Uint8
     } catch {
       return false;
     }
-    if (estimate + weighted <= threshold) {
+    if (estimate + weighted <= (measured.has(document) ? maxBytes : threshold)) {
       estimates.set(document, estimate + weighted);
       return true;
     }
     let sizes: { before: number; after: number };
     try {
+      onMeasure?.();
       sizes = stateSizes(document, update);
     } catch {
       return false;
     }
     const allowed = sizes.after <= maxBytes || sizes.after <= sizes.before;
     estimates.set(document, allowed ? sizes.after : sizes.before);
+    measured.add(document);
     return allowed;
   };
 }
