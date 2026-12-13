@@ -137,5 +137,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Phases using parallelism | `0` |
 | Primary tier agent calls | `0` |
 | Cheaper tier agent calls | `0` |
-| Self-corrections | `1` |
+| Self-corrections | `2` |
 | Phases skipped | `none` |
