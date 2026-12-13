@@ -21,9 +21,10 @@
 
 ## Self-corrections
 
-Self-corrections: 1.
+Self-corrections: 2.
 
 - REQ-002 AC-2 first used a remote replace that overlaps the local edit. The agent rewrote it with pure inserts.
+- The agent redid the REQ-003 to REQ-005 cycles one at a time after the build log check flagged a batch.
 
 ## Stops and rework
 
