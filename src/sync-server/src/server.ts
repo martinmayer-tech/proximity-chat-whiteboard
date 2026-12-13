@@ -9,7 +9,7 @@ import { createKeyRateCap } from "./board-api.ts";
 import { createEventStreams } from "./board-events.ts";
 import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
 import { pathOf, RouteError, sendError } from "./http.ts";
-import { createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
+import { AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
 import { createSignalRelay } from "./signals.ts";
@@ -115,7 +115,9 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   async function identifyAgent(token: string): Promise<AgentIdentity> {
     if (!options.agentTokenSecret) throw new Unauthorised();
     const grant = await verifyAgentToken(options.agentTokenSecret, token);
-    const record = await agentTokens.get(grant.tokenId);
+    const record = await agentTokens.get(grant.tokenId).catch(() => {
+      throw new AuthUnavailable();
+    });
     const live = record !== null && record.revokedAt === null && record.expiresAt > new Date();
     if (!live || record.ownerId !== grant.ownerId) throw new Unauthorised();
     return { record };
@@ -269,9 +271,10 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         // Hocuspocus drops every document update from a read-only connection.
         if (agent.readOnly) connectionConfig.readOnly = true;
         return { user: agent.user };
-      } catch {
-        logger.warn({ reason: "unauthorised" }, "refused");
-        throw { reason: "unauthorised" };
+      } catch (err) {
+        const reason = err instanceof AuthUnavailable ? "auth-unavailable" : "unauthorised";
+        logger.warn({ reason }, "refused");
+        throw { reason };
       }
     },
     async beforeHandleAwareness({ connection, document, context, documentName, states, removedClients }) {

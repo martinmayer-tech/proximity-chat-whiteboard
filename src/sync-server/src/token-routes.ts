@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { bearer, pathOf, readJson, RouteError, send, sendError } from "./http.ts";
+import { bearer, pathOf, readJson, refuseCheck, RouteError, send, sendError } from "./http.ts";
 import type { Logger } from "pino";
 import {
   isAgentToken,
@@ -55,9 +55,7 @@ export async function handleTokenRoute(
     const token = bearer(request);
     // An agent token can't manage tokens. Only a person can.
     if (isAgentToken(token)) throw new RouteError(401, "unauthorised");
-    const person = await options.checkPerson(token).catch(() => {
-      throw new RouteError(401, "unauthorised");
-    });
+    const person = await options.checkPerson(token).catch(refuseCheck);
 
     if (path === BASE_PATH && request.method === "GET") {
       send(response, 200, { tokens: (await options.store.list(person.userId)).map(view) });

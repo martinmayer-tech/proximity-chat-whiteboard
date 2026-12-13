@@ -1,4 +1,4 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 
 /** The user that one connection belongs to. */
 export interface ConnectionUser {
@@ -24,6 +24,29 @@ const MAX_TOKEN_LENGTH = 8192;
 const COMPACT_JWS = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 
 export class Unauthorised extends Error {}
+
+/** The check couldn't run, as when the key server or the token store is down (ADR-0041). */
+export class AuthUnavailable extends Error {}
+
+/** jose errors that speak to the token itself. Every other error means the check couldn't run. */
+const TOKEN_FAULTS = [
+  errors.JWTExpired,
+  errors.JWTClaimValidationFailed,
+  errors.JWTInvalid,
+  errors.JWSInvalid,
+  errors.JWSSignatureVerificationFailed,
+  errors.JOSEAlgNotAllowed,
+  errors.JOSENotSupported,
+  errors.JWKSNoMatchingKey,
+  errors.JWKSMultipleMatchingKeys,
+];
+
+/** Sorts a failed check into a token fault or an outage. */
+export function checkFailure(err: unknown): Unauthorised | AuthUnavailable {
+  if (err instanceof Unauthorised || err instanceof AuthUnavailable) return err;
+  if (TOKEN_FAULTS.some((fault) => err instanceof fault)) return new Unauthorised();
+  return new AuthUnavailable();
+}
 
 export const ANONYMOUS: ConnectionUser = { userId: "anonymous", name: "Anonymous" };
 
@@ -56,8 +79,8 @@ export function createTokenCheck(settings: AuthSettings): TokenCheck {
         (typeof payload.preferred_username === "string" && payload.preferred_username) ||
         payload.sub;
       return { userId: payload.sub, name };
-    } catch {
-      throw new Unauthorised();
+    } catch (err) {
+      throw checkFailure(err);
     }
   };
 }
