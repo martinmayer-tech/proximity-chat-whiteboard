@@ -40,7 +40,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 26 | 0000044-mcp-client-hardening | MCP client hardening | `agent-mcp` refuses redirects, maps slow and odd bodies to clear errors, and answers every call before it exits. | shipped | [#28](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/28) |
 | 27 | 0000045-startup-settings | Startup settings | Empty or malformed settings stop startup or fall back to the documented default, in `sync-server` and the `canvas-web` build. | shipped | [#29](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/29) |
 | 28 | 0000046-editor-input-fixes | Editor input fixes | Input method typing finishes words, Delete works after an edit, and a refusal other than `unauthorised` keeps the person signed in. | shipped | [#30](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/30) |
-| 29 | 0000057-durable-stores | Durable stores | An edit whose store fails during a database outage stores once the database returns, and a stop that can't store exits non-zero with a JSON log. | planned | - |
+| 29 | 0000057-durable-stores | Durable stores | An edit whose store fails during a database outage stores once the database returns, and a stop that can't store exits non-zero with a JSON log. | active | - |
 | 30 | 0000058-size-check-cost | Size check cost | Typing on a board near the size cap costs little, so no board stalls the server. | planned | - |
 | 31 | 0000059-outage-answers | Outage answers | A key server or database outage answers as an outage, not `unauthorised`, so people stay signed in and agents see the right error. | planned | - |
 | 32 | 0000060-token-checks | Token checks | A revoked token writes nothing once the revoke returns, person tokens need an expiry, a revoke closes with 4401, and the token path answers ids and methods as the spec says. | planned | - |
@@ -115,3 +115,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-12T15:00:55Z: 0000046-editor-input-fixes set to active (first planned row).
 - 2026-12-12T15:14:53Z: 0000046-editor-input-fixes set to shipped (PR 30 squashed into main).
 - 2026-12-13T03:18:53Z: rows 29 to 36 added for the third bug hunt pass, at the human's request to fix every finding (ADR-0037).
+- 2026-12-13T03:20:22Z: 0000057-durable-stores set to active (first planned row).
