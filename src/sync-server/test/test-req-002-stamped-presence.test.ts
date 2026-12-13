@@ -57,7 +57,9 @@ async function startServer(disabled = false): Promise<SyncServer> {
     auth: disabled ? { disabled: true } : { issuer: ISSUER, audience: AUDIENCE, jwksUrl },
   });
   await server.listen();
-  cleanups.push(() => server.destroy());
+  cleanups.push(async () => {
+    await server.destroy();
+  });
   return server;
 }
 

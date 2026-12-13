@@ -3,6 +3,7 @@ import { createSyncServer } from "./server.ts";
 import { oidcJwksUrl, type AuthSettings } from "./auth.ts";
 import { readSettings, type Settings } from "./settings.ts";
 import { openBoardStore, type BoardStore } from "./storage.ts";
+import { exitCodeAfterStop } from "./stop.ts";
 
 const logger = pino();
 const env = loadSettings();
@@ -24,9 +25,9 @@ let server: ReturnType<typeof createSyncServer> | undefined;
 async function stop(signal: string): Promise<void> {
   logger.info({ signal }, "stopping");
   // Destroy stores every open board before the pool closes.
-  await server?.destroy();
+  const unstored = (await server?.destroy()) ?? [];
   await store?.close();
-  process.exit(0);
+  process.exit(exitCodeAfterStop(unstored, logger));
 }
 
 function fail(err: unknown): never {

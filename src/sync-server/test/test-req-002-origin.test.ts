@@ -27,7 +27,9 @@ async function outcome(origin: string | undefined): Promise<"synced" | "refused"
     logger: pino({ level: "silent" }),
   });
   await server.listen();
-  cleanups.push(() => server.destroy());
+  cleanups.push(async () => {
+    await server.destroy();
+  });
   const websocket = new HocuspocusProviderWebsocket({
     url: `ws://127.0.0.1:${server.port}`,
     WebSocketPolyfill: socketWithOrigin(origin),
