@@ -63,6 +63,8 @@ function refusalText(reason: string, origin: string): string {
       return `The sync server does not accept this board name. ${STAYS_LOCAL}`;
     case "unauthorised":
       return `The sync server did not accept your sign-in. ${STAYS_LOCAL}`;
+    case "auth-unavailable":
+      return `The sync server can't check sign-ins right now. Reload the page to try again. ${STAYS_LOCAL}`;
     case BOARD_TOO_LARGE:
       return "This board is full, so the server stopped saving changes. Delete notes, then reload the page.";
     default:
