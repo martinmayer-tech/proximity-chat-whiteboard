@@ -48,6 +48,7 @@
 | [ADR-0040](adr/0040-timing-checks.md) | Timing checks | accepted |
 | [ADR-0041](adr/0041-outage-answers.md) | Outage answers | accepted |
 | [ADR-0042](adr/0042-token-checks.md) | Token checks | accepted |
+| [ADR-0043](adr/0043-note-edit-limits.md) | Note edit limits | accepted |
 
 ## Status key
 

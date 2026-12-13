@@ -32,13 +32,13 @@ Sets `x` and `y`. Throws `BoardModelError` when either is not finite, or the not
 
 ## setNoteText(doc: Y.Doc, id: string, text: string): void
 
-Replaces the text. Writes nothing when the text matches. The written range never splits a surrogate pair (ADR-0026). If the text holds an embed, it replaces the whole text, which drops the embed (ADR-0033). Throws `BoardModelError` when `text` is over 2,000 characters, the note is missing, or the note has no text field.
+Replaces the text. Writes nothing when the text matches and holds no embed. The written range never splits a surrogate pair (ADR-0026). If the text holds an embed, it replaces the whole text, which drops the embed (ADR-0033). Throws `BoardModelError` when `text` is over 2,000 characters and longer than the current text, the note is missing, or the note has no text field.
 
 ## beginTextEdit(doc: Y.Doc, id: string): TextEdit
 
-Starts an editor session on a note's text (ADR-0026). `TextEdit.text` holds the text at the start. `TextEdit.commit(next)` writes only the range where `next` differs from that text, mapped onto the current text. Edits that others made outside that range survive. An unchanged text writes nothing. If the text held an embed at the start or holds one now, `commit` replaces the whole text.
+Starts an editor session on a note's text (ADR-0026). `TextEdit.text` holds the text at the start. `TextEdit.commit(next)` writes only the range where `next` differs from that text, mapped onto the current text. Edits that others made outside that range survive. `commit` reads CR and CRLF in the start text as LF, as a textarea does, and keeps them outside the range (ADR-0043). An unchanged text writes nothing. If the text held an embed at the start or holds one now, `commit` replaces the whole text.
 
-`commit` returns `false` when the note or its text is gone. It throws `BoardModelError` when `next` is over 2,000 characters. `beginTextEdit` throws it when the note is missing.
+`commit` writes once. It returns `false` on a later call, or when the note or its text is gone. It throws `BoardModelError` when `next` is over 2,000 characters and longer than the start text. `beginTextEdit` records the text items in one walk (ADR-0043). `beginTextEdit` throws it when the note is missing.
 
 ## deleteNote(doc: Y.Doc, id: string): boolean
 

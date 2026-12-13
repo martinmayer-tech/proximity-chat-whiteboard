@@ -68,9 +68,14 @@ function assertPosition(x: number, y: number): void {
   }
 }
 
-function assertText(text: string): void {
-  if (text.length > MAX_TEXT_LENGTH) {
-    throw new BoardModelError(`text exceeds ${MAX_TEXT_LENGTH} characters`);
+/**
+ * Throws for text past the limit. Concurrent edits can merge a note past it, so `allowed` lets an
+ * edit keep that length without growing it (ADR-0043).
+ */
+function assertText(text: string, allowed = MAX_TEXT_LENGTH): void {
+  const limit = Math.max(MAX_TEXT_LENGTH, allowed);
+  if (text.length > limit) {
+    throw new BoardModelError(`text exceeds ${limit} characters`);
   }
 }
 
@@ -164,16 +169,17 @@ export function moveNote(doc: Y.Doc, id: string, x: number, y: number): void {
 
 export function setNoteText(doc: Y.Doc, id: string, input: string): void {
   const text = wellFormed(input);
-  assertText(text);
   const note = getNote(doc, id);
   const current = note.get("text");
   if (!isNoteText(current)) {
     throw new BoardModelError(`note has no text field: ${id}`);
   }
+  assertText(text, current.toString().length);
+  // An embed goes even when the visible text matches (ADR-0033, ADR-0043).
+  if (!isPlain(current)) return replaceAll(doc, current, text);
   // Apply only the changed middle part, so concurrent edits on other parts merge.
   const change = changedRange(current.toString(), text);
   if (!change) return;
-  if (!isPlain(current)) return replaceAll(doc, current, text);
   doc.transact(() => {
     if (change.oldEnd > change.start) current.delete(change.start, change.oldEnd - change.start);
     if (change.newEnd > change.start) current.insert(change.start, text.slice(change.start, change.newEnd));
@@ -265,35 +271,97 @@ export interface TextEdit {
   commit(next: string): boolean;
 }
 
+/**
+ * The text with CR and CRLF as LF, as a textarea gives it back, and the start index in `text` of
+ * each index in the result, plus its end (ADR-0043).
+ */
+function textareaForm(text: string): { form: string; origin: number[] } {
+  let form = "";
+  const origin: number[] = [];
+  for (let index = 0; index < text.length; index++) {
+    origin.push(index);
+    if (text[index] === "\r") {
+      form += "\n";
+      if (text[index + 1] === "\n") index++;
+    } else {
+      form += text[index];
+    }
+  }
+  origin.push(text.length);
+  return { form, origin };
+}
+
+/** One run of visible characters in a text: its first index and the id of its first character. */
+interface ItemRun {
+  index: number;
+  client: number;
+  clock: number;
+  length: number;
+}
+
+/**
+ * Records the text's runs in one walk, so an edit start costs one pass over the items (ADR-0043).
+ * `Y.createRelativePositionFromTypeIndex` walks from the start on each call.
+ */
+function itemRuns(ytext: Y.Text): ItemRun[] {
+  const runs: ItemRun[] = [];
+  let index = 0;
+  for (let item = ytext._start; item !== null; item = item.right) {
+    if (item.deleted || !item.countable) continue;
+    runs.push({ index, client: item.id.client, clock: item.id.clock, length: item.length });
+    index += item.length;
+  }
+  return runs;
+}
+
+/** The anchor at `index`, as `Y.createRelativePositionFromTypeIndex` would make it when the runs were recorded. */
+function anchorAt(ytext: Y.Text, runs: ItemRun[], index: number, assoc: 0 | -1): Y.RelativePosition {
+  const typeAnchor = Y.createRelativePositionFromTypeIndex(ytext, 0, -1);
+  const at = assoc < 0 ? index - 1 : index;
+  let low = 0;
+  let high = runs.length - 1;
+  while (at >= 0 && low <= high) {
+    const middle = (low + high) >> 1;
+    const run = runs[middle] as ItemRun;
+    if (at < run.index) high = middle - 1;
+    else if (at >= run.index + run.length) low = middle + 1;
+    else return new Y.RelativePosition(typeAnchor.type, typeAnchor.tname, Y.createID(run.client, run.clock + at - run.index), assoc);
+  }
+  return new Y.RelativePosition(typeAnchor.type, typeAnchor.tname, null, assoc);
+}
+
 export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   const ytext = getNote(doc, id).get("text");
   if (!isNoteText(ytext)) throw new BoardModelError(`note has no text field: ${id}`);
   const text = ytext.toString();
   const plain = isPlain(ytext);
-  // Each index keeps two anchors: the character to its right for a range start, and the one to
-  // its left for a range end. Remote inserts at either edge then stay outside the range.
-  const starts: Y.RelativePosition[] = [];
-  const ends: Y.RelativePosition[] = [];
-  for (let index = 0; index <= text.length; index++) {
-    starts.push(Y.createRelativePositionFromTypeIndex(ytext, index, 0));
-    ends.push(Y.createRelativePositionFromTypeIndex(ytext, index, -1));
-  }
+  // A range start anchors to the character on its right, and a range end to the one on its left.
+  // Remote inserts at either edge then stay outside the range.
+  const runs = plain ? itemRuns(ytext) : [];
+  const { form, origin } = textareaForm(text);
+  let used = false;
   return {
     text,
     commit(input) {
+      // A second commit would apply the same range again and double the text (ADR-0043).
+      if (used) return false;
+      used = true;
       const next = wellFormed(input);
-      assertText(next);
+      assertText(next, text.length);
       const note = notesRoot(doc).get(id);
       if (!(note instanceof Y.Map) || note.get("text") !== ytext) return false;
-      const change = changedRange(text, next);
+      const change = changedRange(form, next);
       if (!change) return true;
       // String offsets miss Yjs indexes past an embed, so a text with one takes a whole replace.
       if (!plain || !isPlain(ytext)) {
         replaceAll(doc, ytext, next);
         return true;
       }
-      const from = Y.createAbsolutePositionFromRelativePosition(starts[change.start] as Y.RelativePosition, doc);
-      const to = Y.createAbsolutePositionFromRelativePosition(ends[change.oldEnd] as Y.RelativePosition, doc);
+      // The range maps back onto the start text, so line ends outside it keep their CR.
+      const startAt = origin[change.start] as number;
+      const endAt = origin[change.oldEnd] as number;
+      const from = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, startAt, 0), doc);
+      const to = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, endAt, -1), doc);
       if (!from || !to || from.type !== ytext || to.type !== ytext) return false;
       const start = from.index;
       const end = Math.max(start, to.index);

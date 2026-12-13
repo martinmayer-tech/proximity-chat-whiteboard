@@ -17,5 +17,6 @@ The suite has 54 unit tests in 11 files. Run it with `pnpm exec vitest run` from
 - `test/test-req-001-embed-repair.test.ts` holds 3 tests. They cover REQ-001 AC-1 to AC-3 of 0000043: a set and a commit on a text with an embed, and replicas that agree.
 - `test/test-req-002-exact-text-type.test.ts` holds 2 tests. They cover REQ-002 AC-1 and AC-2 of 0000043: a `Y.XmlText` note leaves the list, and edits to it throw.
 - `test/test-req-003-well-formed-text.test.ts` holds 3 tests. They cover REQ-003 AC-1 to AC-3 of 0000043: lone surrogates read as U+FFFD on both replicas.
+- `test/test-req-001-overlong-note.test.ts` to `test/test-req-005-line-ends.test.ts` cover 0000061 (ADR-0043). They hold 8 tests. The tests cover a merged note, an edit start on 64,000 items, edge inserts, a second commit, an embed, and line ends.
 
 No integration or end-to-end tests exist for this component.
