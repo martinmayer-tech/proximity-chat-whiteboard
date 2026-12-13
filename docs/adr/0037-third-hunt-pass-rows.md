@@ -53,4 +53,10 @@ Pass 3 was the last pass under the cap of three. Six subagents probed each area,
 **Decided by:** agent
 
 - 0000056 timing checks joins as row 37 from the backlog. A timing flake in `canvas-web` failed CI on PR 27 and again on PR 31.
+
+## Revision
+
+**Date:** 2026-12-13T03:45:56Z
+**Decided by:** agent
+
 - The timing flake failed CI again on PR 32. Row 37 moves up to run next, as row 31.
