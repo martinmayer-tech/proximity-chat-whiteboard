@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { AuthUnavailable } from "./auth.ts";
 
 /** An HTTP refusal with a fixed error code. Routes never send other text. */
 // Node strips types without transforms, so the class uses no constructor parameter properties.
@@ -10,6 +11,12 @@ export class RouteError extends Error {
     this.status = status;
     this.code = code;
   }
+}
+
+/** Turns a failed token check into 503 when it couldn't run, else 401 (ADR-0041). */
+export function refuseCheck(err: unknown): never {
+  if (err instanceof AuthUnavailable) throw new RouteError(503, "auth-unavailable");
+  throw new RouteError(401, "unauthorised");
 }
 
 /** Sends JSON, or no body, and never lets a cache keep the reply. */

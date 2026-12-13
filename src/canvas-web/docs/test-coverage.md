@@ -40,6 +40,8 @@ For 0000034, `e2e/test-req-003-editor-keeps-edits.spec.ts` holds 3 tests with tw
 
 For 0000056, `src/timing.ts` runs a warm-up round, then keeps the best of five timed rounds (ADR-0040). The spatial mapping, range rules, and link cap rule tests use it. `src/test-req-001-best-of-rounds.test.ts` checks it with a fake clock.
 
+For 0000059, `src/test-req-003-outage-sentence.test.ts` checks the `auth-unavailable` banner and that it keeps the sign-in.
+
 For 0000046, `src/test-req-001-refusal-sign-out.test.ts` checks that only `unauthorised` signs the person out. `e2e/test-req-002-composing-keys.spec.ts` sends composing keys through the Chrome DevTools Protocol. `e2e/test-req-003-delete-after-edit.spec.ts` deletes a note after an edit.
 
 For 0000045, `src/test-req-003-build-settings.test.ts` checks that a blank sync URL and a blank client id fall back to their defaults.

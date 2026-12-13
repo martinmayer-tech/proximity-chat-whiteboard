@@ -16,6 +16,7 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - After a measure, the estimate grows from the measured size. The server measures again only when the estimate would pass the cap (ADR-0039).
 - An update that does not grow a full board still applies, so people can remove content.
 - The hook refuses a missing or invalid access token with reason `unauthorised`, before the document loads.
+- If the check can't run, the reason is `auth-unavailable` (ADR-0041). A key server error or a token store error causes it.
 - A refused client lists no notes.
 
 ## HTTP
@@ -56,7 +57,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - An agent token, a missing token, or a bad token gets 401 on every route. A disallowed `Origin` gets 403.
 - Without `AGENT_TOKEN_SECRET`, every route answers 503.
 - On the WebSocket, an HS256 token goes to the agent check and any other token to the Keycloak check.
-- The agent check needs a valid signature and a live record. The board must be in the token's scope. Otherwise the reason is `unauthorised`.
+- The agent check needs a valid signature and a live record. The board must be in the token's scope. Otherwise the reason is `unauthorised`. A token store error gives `auth-unavailable`.
 - A `read` token opens its boards read-only, so the server drops its document updates.
 - The connection user is `{ userId: "agent:{id}", name, agentTokenId }`.
 - A revoke closes each open connection of the token with code 4401 and reason `token-revoked`.
@@ -127,7 +128,7 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 
 - `connect`: `documentName`, `socketId`, `userId`. The log never holds the token or the name.
 - `disconnect`: `documentName`, `socketId`, `clientsCount`.
-- `refused`: `documentName`, cut to 70 characters, or `reason` `unauthorised`. A size refusal logs `documentName` and `reason` `board-too-large`, once per connection. Level `warn`.
+- `refused`: `documentName`, cut to 70 characters, or `reason` `unauthorised` or `auth-unavailable`. A size refusal logs `documentName` and `reason` `board-too-large`, once per connection. Level `warn`.
 - `listening`: `port`.
 - `stopping`: `signal`.
 - `migrated`: `migration`, the id of each migration applied.

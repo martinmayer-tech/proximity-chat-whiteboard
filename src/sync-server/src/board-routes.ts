@@ -5,7 +5,7 @@ import type * as Y from "yjs";
 import type { AgentTokenRecord } from "./agent-tokens.ts";
 import { allowsBoard, isAgentToken } from "./agent-tokens.ts";
 import { matchBoardRoute, newNoteRequest, noteChange } from "./board-api.ts";
-import { bearer, pathOf, readJson, RouteError, send, sendError } from "./http.ts";
+import { bearer, pathOf, readJson, refuseCheck, RouteError, send, sendError } from "./http.ts";
 
 export const MAX_NOTE_BODY_BYTES = 16 * 1024;
 
@@ -44,9 +44,7 @@ export async function authoriseAgent(
   if (!options.secret) throw new RouteError(503, "agent-tokens-off");
   const token = bearer(request);
   if (!token || !isAgentToken(token)) throw new RouteError(401, "unauthorised");
-  const agent = await options.identify(token).catch(() => {
-    throw new RouteError(401, "unauthorised");
-  });
+  const agent = await options.identify(token).catch(refuseCheck);
   if (!allowsBoard(agent.record, `board:${boardId}`)) throw new RouteError(403, "out-of-scope");
   if (!options.allowRequest(agent.record.id)) throw new RouteError(429, "too-many-requests");
   return agent;
