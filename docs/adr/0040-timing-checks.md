@@ -1,7 +1,7 @@
 ---
 title: "ADR 0040: Timing checks"
 summary: "Timing tests run one warm-up round and keep the best average of five timed rounds, with their current limits."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.31.0"
 ---
