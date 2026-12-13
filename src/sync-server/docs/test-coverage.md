@@ -66,6 +66,10 @@ Result: 35 test files and 106 tests. Without `TEST_DATABASE_URL`, 97 pass. The 4
 | 0000058 REQ-001 | Past 3/4 of a 100000-byte cap, 200 keystrokes cost at most 2 measures. Typing to the cap never passes it, and a delete on the full board passes |
 | 0000057 REQ-002 | A stop with a failing store returns the unstored board and exit code 1. A clean stop returns none |
 | 0000059 REQ-001 | A key endpoint that answers 500 gives `auth-unavailable` on the WebSocket and 503 on the token routes. An expired token still gives `unauthorised` |
+| 0000060 REQ-001 | A write whose body arrives after a revoke gets 401, and the board stays unchanged |
+| 0000060 REQ-002 | A person token or agent token with no `exp` claim fails |
+| 0000060 REQ-003 | A revoke closes the agent WebSocket with 4401 `token-revoked` within 1 s |
+| 0000060 REQ-004 | An uppercase id revokes, and GET or PATCH on the token id path answers 405 |
 | 0000059 REQ-002 | A failing token store gives 503 `auth-unavailable` on the note routes and `auth-unavailable` on the WebSocket |
 
 `scripts/board-smoke.ts` writes and reads a note across a restart. The CI compose job runs it.
