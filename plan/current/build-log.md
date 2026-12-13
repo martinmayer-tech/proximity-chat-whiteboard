@@ -92,3 +92,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Self-correction: the ship check refused an in-place edit to accepted ADR-0037. A Revision section now holds the row 37 note (2026-12-13T03:37:57Z)
