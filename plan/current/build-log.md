@@ -75,3 +75,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-001 (2026-12-13T03:23:58Z)
 - Self-correction: the REQ-001 AC-2 test passed its stream to pino as options, so it captured no lines. The test now passes it as the destination (2026-12-13T03:23:58Z)
 - Done: REQ-001 (content, inline, none, 2026-12-13T03:23:58Z)
+- RED: REQ-002 (2026-12-13T03:24:23Z)
+- GREEN: REQ-002 (2026-12-13T03:25:47Z)
+- Self-correction: PostgreSQL had stopped after a worker restart. A cluster start restored the storage tests (2026-12-13T03:25:47Z)
+- Done: REQ-002 (content, inline, none, 2026-12-13T03:25:47Z)
