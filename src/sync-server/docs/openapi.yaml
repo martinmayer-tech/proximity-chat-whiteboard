@@ -130,6 +130,7 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "413": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
   /api/v1/boards/{id}/notes/{noteId}:
     parameters:
       - $ref: "#/components/parameters/BoardId"
@@ -154,6 +155,7 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "413": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
     delete:
       summary: Delete a note. Needs write access
       operationId: deleteNote
@@ -164,6 +166,7 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     personToken:
@@ -186,7 +189,8 @@ components:
       description: >-
         An error code. 400 invalid-request, 401 unauthorised, 403 origin-not-allowed, 404 not-found,
         405 method-not-allowed, 409 too-many-tokens, 413 body-too-large or board-too-large,
-        415 unsupported-media-type, 426 upgrade-required, 429 too-many-requests or too-many-streams, 503 agent-tokens-off.
+        415 unsupported-media-type, 426 upgrade-required, 429 too-many-requests or too-many-streams,
+        503 agent-tokens-off or auth-unavailable.
         A note route also answers 403 out-of-scope or read-only.
         Any other path under /api answers 404 not-found. Media types and the bearer scheme match in any letter case.
       content:
