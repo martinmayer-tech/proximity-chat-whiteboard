@@ -73,3 +73,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - RED: REQ-001 (2026-12-13T03:57:18Z)
 - GREEN: REQ-001 (2026-12-13T03:57:48Z)
+- RED: REQ-002 (2026-12-13T03:58:18Z)
+- GREEN: REQ-002 (2026-12-13T03:58:19Z)
+- REQ-002 RED shown against the code before the REQ-001 change, which already mapped the board routes and agent check. 2 of 2 failed with unauthorised. (2026-12-13T03:58:19Z)
