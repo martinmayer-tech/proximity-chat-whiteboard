@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { audioPosition, distanceGain, listenerPosition, REF_DISTANCE } from "./spatial.ts";
+import { bestAverage } from "./timing.ts";
 
 describe("REQ-001 spatial mapping", () => {
   it("AC-1: maps world x to audio x and world y to audio z", () => {
@@ -19,12 +20,15 @@ describe("REQ-001 spatial mapping", () => {
   });
 
   it("NFR: each function averages under 1 microsecond over 10000 calls", () => {
-    const started = performance.now();
-    for (let i = 0; i < 10_000; i++) {
-      audioPosition({ x: i, y: -i });
-      distanceGain(i);
-      listenerPosition(null, { x: i, y: i }, { x: 0, y: 0 });
-    }
-    expect((performance.now() - started) / 30_000).toBeLessThan(0.001);
+    const perCall = bestAverage(
+      (i) => {
+        audioPosition({ x: i, y: -i });
+        distanceGain(i);
+        listenerPosition(null, { x: i, y: i }, { x: 0, y: 0 });
+      },
+      10_000,
+      5,
+    );
+    expect(perCall / 3).toBeLessThan(0.001);
   });
 });

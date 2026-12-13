@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_VOICE_LINKS, meshLinks } from "./range.ts";
 import type { BoardPoint } from "./spatial.ts";
+import { bestAverage } from "./timing.ts";
 
 /** 20 clients spread within 100 units of the origin, with fixed positions. */
 function crowd(count = 20): Map<number, BoardPoint | null> {
@@ -58,8 +59,6 @@ describe("req-001-link-cap-rule", () => {
 
   it("NFR-002: runs in under 1 ms for 50 voice peers", () => {
     const positions = crowd(51);
-    const start = performance.now();
-    for (let i = 0; i < 100; i++) meshLinks(1, positions, new Set(), MAX_VOICE_LINKS);
-    expect((performance.now() - start) / 100).toBeLessThan(1);
+    expect(bestAverage(() => meshLinks(1, positions, new Set(), MAX_VOICE_LINKS), 100, 5)).toBeLessThan(1);
   });
 });

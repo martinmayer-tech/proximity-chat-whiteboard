@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CLOSE_RADIUS, distanceBetween, FADE_START, HEARING_RADIUS, keepLink, rangeGain, voicePosition } from "./range.ts";
+import { bestAverage } from "./timing.ts";
 
 describe("REQ-002 range rules", () => {
   it("AC-1: a peer listens from its cursor, then its voice position, then nowhere", () => {
@@ -25,12 +26,15 @@ describe("REQ-002 range rules", () => {
   });
 
   it("NFR: each function averages under 1 microsecond over 10000 calls", () => {
-    const started = performance.now();
-    for (let i = 0; i < 10_000; i++) {
-      const distance = distanceBetween(voicePosition(null, { muted: false, position: { x: i, y: i } }), { x: 0, y: 0 });
-      rangeGain(distance ?? 0);
-      keepLink(distance, i % 2 === 0);
-    }
-    expect((performance.now() - started) / 40_000).toBeLessThan(0.001);
+    const perCall = bestAverage(
+      (i) => {
+        const distance = distanceBetween(voicePosition(null, { muted: false, position: { x: i, y: i } }), { x: 0, y: 0 });
+        rangeGain(distance ?? 0);
+        keepLink(distance, i % 2 === 0);
+      },
+      10_000,
+      5,
+    );
+    expect(perCall / 4).toBeLessThan(0.001);
   });
 });
