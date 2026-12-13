@@ -67,7 +67,9 @@ async function startServer(): Promise<SyncServer> {
     auth: { issuer: ISSUER, audience: AUDIENCE, jwksUrl },
   });
   await server.listen();
-  cleanups.push(() => server.destroy());
+  cleanups.push(async () => {
+    await server.destroy();
+  });
   return server;
 }
 

@@ -25,7 +25,9 @@ afterEach(async () => {
 async function startServer(): Promise<void> {
   server = createSyncServer({ port: 0, logger: silent, auth: issuer.settings, agentTokenSecret: testSecret() });
   await server.listen();
-  cleanups.push(() => server.destroy());
+  cleanups.push(async () => {
+    await server.destroy();
+  });
 }
 
 function routes(): string {
