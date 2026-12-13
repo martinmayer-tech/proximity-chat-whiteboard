@@ -1,7 +1,7 @@
 ---
 title: "ADR 0045: Zoomed-out controls"
 summary: "The delete button moves outside a note box under 48 pixels on a side, so it never covers a small note."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.36.0"
 ---
