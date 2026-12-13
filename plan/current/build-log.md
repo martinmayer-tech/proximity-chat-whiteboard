@@ -62,9 +62,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-13T03:46:47Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-13T03:48:27Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `100` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
@@ -74,3 +74,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: REQ-001 (2026-12-13T03:47:08Z)
 - GREEN: REQ-001 (2026-12-13T03:47:37Z)
 - Done: REQ-001 (content, inline, none, 2026-12-13T03:47:37Z)
+- Docs: the canvas-web test coverage, manifest, and the shared docs record the timing helper. docs-check ship and consistency-check are clean (2026-12-13T03:48:27Z)
+- Self-correction: the shared docs passed their word limits. Trims to longer sentences freed room (2026-12-13T03:48:27Z)
+- Complete: P2 (2026-12-13T03:48:27Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-13T03:48:27Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
