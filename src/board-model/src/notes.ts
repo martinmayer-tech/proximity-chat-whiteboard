@@ -68,9 +68,14 @@ function assertPosition(x: number, y: number): void {
   }
 }
 
-function assertText(text: string): void {
-  if (text.length > MAX_TEXT_LENGTH) {
-    throw new BoardModelError(`text exceeds ${MAX_TEXT_LENGTH} characters`);
+/**
+ * Throws for text past the limit. Concurrent edits can merge a note past it, so `allowed` lets an
+ * edit keep that length without growing it (ADR-0043).
+ */
+function assertText(text: string, allowed = MAX_TEXT_LENGTH): void {
+  const limit = Math.max(MAX_TEXT_LENGTH, allowed);
+  if (text.length > limit) {
+    throw new BoardModelError(`text exceeds ${limit} characters`);
   }
 }
 
@@ -164,12 +169,12 @@ export function moveNote(doc: Y.Doc, id: string, x: number, y: number): void {
 
 export function setNoteText(doc: Y.Doc, id: string, input: string): void {
   const text = wellFormed(input);
-  assertText(text);
   const note = getNote(doc, id);
   const current = note.get("text");
   if (!isNoteText(current)) {
     throw new BoardModelError(`note has no text field: ${id}`);
   }
+  assertText(text, current.toString().length);
   // Apply only the changed middle part, so concurrent edits on other parts merge.
   const change = changedRange(current.toString(), text);
   if (!change) return;
@@ -282,7 +287,7 @@ export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
     text,
     commit(input) {
       const next = wellFormed(input);
-      assertText(next);
+      assertText(next, text.length);
       const note = notesRoot(doc).get(id);
       if (!(note instanceof Y.Map) || note.get("text") !== ytext) return false;
       const change = changedRange(text, next);
