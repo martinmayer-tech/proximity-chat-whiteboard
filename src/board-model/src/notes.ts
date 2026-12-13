@@ -270,19 +270,53 @@ export interface TextEdit {
   commit(next: string): boolean;
 }
 
+/** One run of visible characters in a text: its first index and the id of its first character. */
+interface ItemRun {
+  index: number;
+  client: number;
+  clock: number;
+  length: number;
+}
+
+/**
+ * Records the text's runs in one walk, so an edit start costs one pass over the items (ADR-0043).
+ * `Y.createRelativePositionFromTypeIndex` walks from the start on each call.
+ */
+function itemRuns(ytext: Y.Text): ItemRun[] {
+  const runs: ItemRun[] = [];
+  let index = 0;
+  for (let item = ytext._start; item !== null; item = item.right) {
+    if (item.deleted || !item.countable) continue;
+    runs.push({ index, client: item.id.client, clock: item.id.clock, length: item.length });
+    index += item.length;
+  }
+  return runs;
+}
+
+/** The anchor at `index`, as `Y.createRelativePositionFromTypeIndex` would make it when the runs were recorded. */
+function anchorAt(ytext: Y.Text, runs: ItemRun[], index: number, assoc: 0 | -1): Y.RelativePosition {
+  const typeAnchor = Y.createRelativePositionFromTypeIndex(ytext, 0, -1);
+  const at = assoc < 0 ? index - 1 : index;
+  let low = 0;
+  let high = runs.length - 1;
+  while (at >= 0 && low <= high) {
+    const middle = (low + high) >> 1;
+    const run = runs[middle] as ItemRun;
+    if (at < run.index) high = middle - 1;
+    else if (at >= run.index + run.length) low = middle + 1;
+    else return new Y.RelativePosition(typeAnchor.type, typeAnchor.tname, Y.createID(run.client, run.clock + at - run.index), assoc);
+  }
+  return new Y.RelativePosition(typeAnchor.type, typeAnchor.tname, null, assoc);
+}
+
 export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   const ytext = getNote(doc, id).get("text");
   if (!isNoteText(ytext)) throw new BoardModelError(`note has no text field: ${id}`);
   const text = ytext.toString();
   const plain = isPlain(ytext);
-  // Each index keeps two anchors: the character to its right for a range start, and the one to
-  // its left for a range end. Remote inserts at either edge then stay outside the range.
-  const starts: Y.RelativePosition[] = [];
-  const ends: Y.RelativePosition[] = [];
-  for (let index = 0; index <= text.length; index++) {
-    starts.push(Y.createRelativePositionFromTypeIndex(ytext, index, 0));
-    ends.push(Y.createRelativePositionFromTypeIndex(ytext, index, -1));
-  }
+  // A range start anchors to the character on its right, and a range end to the one on its left.
+  // Remote inserts at either edge then stay outside the range.
+  const runs = plain ? itemRuns(ytext) : [];
   return {
     text,
     commit(input) {
@@ -297,8 +331,8 @@ export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
         replaceAll(doc, ytext, next);
         return true;
       }
-      const from = Y.createAbsolutePositionFromRelativePosition(starts[change.start] as Y.RelativePosition, doc);
-      const to = Y.createAbsolutePositionFromRelativePosition(ends[change.oldEnd] as Y.RelativePosition, doc);
+      const from = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, change.start, 0), doc);
+      const to = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, change.oldEnd, -1), doc);
       if (!from || !to || from.type !== ytext || to.type !== ytext) return false;
       const start = from.index;
       const end = Math.max(start, to.index);
