@@ -45,8 +45,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 31 | 0000056-timing-checks | Timing checks | The `canvas-web` timing tests warm up and take the best of several rounds, so runner noise no longer fails CI. | shipped | [#33](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/33) |
 | 32 | 0000059-outage-answers | Outage answers | A key server or database outage answers as an outage, not `unauthorised`, so people stay signed in and agents see the right error. | shipped | [#34](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/34) |
 | 33 | 0000060-token-checks | Token checks | A revoked token writes nothing once the revoke returns, person tokens need an expiry, a revoke closes with 4401, and the token path answers ids and methods as the spec says. | shipped | [#35](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/35) |
-| 34 | 0000061-note-edit-limits | Note edit limits | An over-limit merged note stays editable, the editor opens fast on long histories, repeat commits stay exact, and unchanged text writes nothing. | active | - |
-| 35 | 0000062-http-body-limits | HTTP body limits | An oversized body always gets 413 and leaves the next request alone, and the spec and server count text the same way. | planned | - |
+| 34 | 0000061-note-edit-limits | Note edit limits | An over-limit merged note stays editable, the editor opens fast on long histories, repeat commits stay exact, and unchanged text writes nothing. | shipped | [#36](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/36) |
+| 35 | 0000062-http-body-limits | HTTP body limits | An oversized body always gets 413 and leaves the next request alone, and the spec and server count text the same way. | active | - |
 | 36 | 0000063-zoomed-out-controls | Zoomed-out controls | At any zoom, a press on a note drags or selects it and never deletes it. | planned | - |
 | 37 | 0000064-voice-rebuild-gain | Voice rebuild gain | A rebuilt voice link plays at once, and signals for a closed link never reach its successor. | planned | - |
 
@@ -129,3 +129,5 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-13T12:18:33Z: 0000060-token-checks set to active (first planned row).
 - 2026-12-13T12:29:34Z: 0000060-token-checks set to shipped (PR 35 squashed into main).
 - 2026-12-13T12:29:37Z: 0000061-note-edit-limits set to active (first planned row).
+- 2026-12-13T12:42:07Z: 0000061-note-edit-limits set to shipped (PR 36 squashed into main).
+- 2026-12-13T12:42:09Z: 0000062-http-body-limits set to active (first planned row).

@@ -10,7 +10,8 @@ const boardId = z.string().regex(/^[a-z0-9-]{1,64}$/).describe("Board id, for ex
 const noteId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).describe("Note id from list_notes");
 const position = z.number().min(-1_000_000_000).max(1_000_000_000);
 const size = z.number().min(40).max(2000);
-const text = z.string().max(2000);
+// The server counts UTF-16 code units, as `max` does (ADR-0044).
+const text = z.string().max(2000).describe("Note text, at most 2,000 UTF-16 code units. An emoji counts as 2");
 const colour = z.string().regex(/^#[0-9a-f]{6}$/);
 
 interface ToolResult {

@@ -44,20 +44,39 @@ export function pathOf(request: IncomingMessage): string {
   return (request.url ?? "").split("?")[0] ?? "";
 }
 
-/** Reads a JSON body of at most `maxBytes`. */
+/** Past this many bytes, an oversized body closes the connection instead of draining (ADR-0044). */
+export const DRAIN_LIMIT_BYTES = 1024 * 1024;
+
+/**
+ * Reads a JSON body of at most `maxBytes`. An oversized body is read to its end without storing,
+ * so the client gets 413 instead of a reset (ADR-0044). Past `DRAIN_LIMIT_BYTES` the request closes.
+ */
 export async function readJson(request: IncomingMessage, maxBytes: number): Promise<unknown> {
   if (!/^application\/json(;|$)/i.test(request.headers["content-type"] ?? "")) {
     throw new RouteError(415, "unsupported-media-type");
   }
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of request as AsyncIterable<Buffer>) {
-    size += chunk.length;
-    if (size > maxBytes) throw new RouteError(413, "body-too-large");
-    chunks.push(chunk);
-  }
+  const body = await new Promise<Buffer>((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    const tooLarge = new RouteError(413, "body-too-large");
+    request.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > DRAIN_LIMIT_BYTES) {
+        request.destroy();
+        reject(tooLarge);
+      } else if (size <= maxBytes) {
+        chunks.push(chunk);
+      }
+    });
+    request.on("end", () => (size > maxBytes ? reject(tooLarge) : resolve(Buffer.concat(chunks))));
+    request.on("error", reject);
+    // A client that leaves mid-body never sends `end`, so the read settles here.
+    request.on("close", () => {
+      if (!request.complete) reject(new RouteError(400, "invalid-request"));
+    });
+  });
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return JSON.parse(body.toString("utf8"));
   } catch {
     throw new RouteError(400, "invalid-request");
   }
