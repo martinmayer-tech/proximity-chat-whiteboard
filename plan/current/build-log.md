@@ -71,3 +71,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: REQ-001 (2026-12-13T03:23:00Z)
+- GREEN: REQ-001 (2026-12-13T03:23:58Z)
+- Self-correction: the REQ-001 AC-2 test passed its stream to pino as options, so it captured no lines. The test now passes it as the destination (2026-12-13T03:23:58Z)
+- Done: REQ-001 (content, inline, none, 2026-12-13T03:23:58Z)
