@@ -37,8 +37,12 @@ export interface SyncServerOptions {
   maxBoardBytes?: number;
   /** Signs and checks agent tokens (ADR-0022). Without it, agent tokens are off. */
   agentTokenSecret?: string | undefined;
+  /** Gap between retries of failed board stores. Defaults to STORE_RETRY_MS. Tests set a short gap. */
+  storeRetryMs?: number;
 }
 
+// A board whose store failed retries this often until a store works (ADR-0038).
+const STORE_RETRY_MS = 5000;
 const DEFAULT_ALLOWED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"];
 // One message may carry a board at its cap, plus room for the sync framing (ADR-0030).
 const PAYLOAD_MARGIN_BYTES = 64 * 1024;
@@ -73,7 +77,8 @@ function createMemoryBoardStates(): BoardStates {
 export interface SyncServer {
   readonly port: number;
   listen(): Promise<void>;
-  destroy(): Promise<void>;
+  /** Stores and closes every board. Returns the boards it could not store (ADR-0038). */
+  destroy(): Promise<string[]>;
 }
 
 export function createSyncServer(options: SyncServerOptions): SyncServer {
@@ -90,6 +95,19 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const agentTokens = store?.agentTokens ?? createMemoryTokenStore();
   // Without PostgreSQL, board states live in a map until the process ends (ADR-0027).
   const boards: BoardStates = store ?? createMemoryBoardStates();
+  // Boards whose last store failed. They stay loaded until a store works (ADR-0038).
+  const unstored = new Set<string>();
+  let stopping = false;
+  const storeBoard = async (documentName: string, state: Uint8Array): Promise<void> => {
+    try {
+      await boards.store(documentName, state);
+      unstored.delete(documentName);
+    } catch (err) {
+      unstored.add(documentName);
+      logger.error({ documentName, reason: err instanceof Error ? err.message : "unknown" }, "store failed");
+      throw err;
+    }
+  };
 
   const allowAgentRequest = createKeyRateCap(AGENT_REQUESTS_PER_SECOND);
 
@@ -194,9 +212,13 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     extensions: [
       new Database({
         fetch: ({ documentName }) => boards.fetch(documentName),
-        store: ({ documentName, state }) => boards.store(documentName, state),
+        store: ({ documentName, state }) => storeBoard(documentName, state),
       }),
     ],
+    async beforeUnloadDocument({ documentName }) {
+      // Hocuspocus drops a failed store on unload, so an unstored board stays until a retry works.
+      if (!stopping && unstored.has(documentName)) throw new Error("board not stored");
+    },
     stopOnSignals: false,
     async onRequest({ request, response }) {
       const path = pathOf(request);
@@ -274,6 +296,9 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     },
   });
 
+  const retry = setInterval(() => hocuspocus.hocuspocus.retryFailedStores(), options.storeRetryMs ?? STORE_RETRY_MS);
+  retry.unref();
+
   return {
     get port() {
       return hocuspocus.address.port;
@@ -282,8 +307,11 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       await hocuspocus.listen();
     },
     async destroy() {
+      stopping = true;
+      clearInterval(retry);
       events.closeAll();
       await hocuspocus.destroy();
+      return [...unstored];
     },
   };
 }
