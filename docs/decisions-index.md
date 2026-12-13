@@ -43,6 +43,7 @@
 | [ADR-0035](adr/0035-blank-settings.md) | Blank settings | accepted |
 | [ADR-0036](adr/0036-editor-input-rules.md) | Editor input rules | accepted |
 | [ADR-0037](adr/0037-third-hunt-pass-rows.md) | Third hunt pass rows | accepted |
+| [ADR-0038](adr/0038-store-retry.md) | Store retry | proposed |
 
 ## Status key
 
