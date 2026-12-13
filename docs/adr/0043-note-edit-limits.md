@@ -1,7 +1,7 @@
 ---
 title: "ADR 0043: Note edit limits"
 summary: "Note edits keep a merged note's length, begin in one walk, commit once, drop embeds, and keep line ends."
-status: "proposed"
+status: "accepted"
 component: "board-model"
 version: "0.34.0"
 ---
