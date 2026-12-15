@@ -62,7 +62,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 48 | 0000039-page-mode-wheel-zoom | Page-mode wheel zoom | Page-mode wheel events zoom the board by a full step. | shipped | [#51](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/51) |
 | 49 | 0000049-note-text-overflow | Note text overflow | Long note text stays inside its note. | shipped | [#52](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/52) |
 | 50 | 0000050-pixel-ratio-and-text-zoom | Pixel ratio and text zoom | The board follows the device pixel ratio, and note text stays sharp at high zoom. | shipped | [#53](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/53) |
-| 51 | 0000033-agent-token-page | Agent token page | People issue and revoke agent tokens from a page in `canvas-web`. | active | - |
+| 51 | 0000033-agent-token-page | Agent token page | People issue and revoke agent tokens from a page in `canvas-web`. | shipped | [#54](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/54) |
 
 ## Change log
 
@@ -178,3 +178,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-15T05:07:31Z: 0000050-pixel-ratio-and-text-zoom set to active (first planned row).
 - 2026-12-15T05:16:30Z: 0000050-pixel-ratio-and-text-zoom set to shipped (PR 53 squashed into main).
 - 2026-12-15T05:16:32Z: 0000033-agent-token-page set to active (first planned row).
+- 2026-12-15T05:27:00Z: 0000033-agent-token-page set to shipped (PR 54 squashed into main).
