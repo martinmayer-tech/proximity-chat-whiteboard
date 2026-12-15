@@ -1,7 +1,7 @@
 ---
 title: "ADR 0057: Cursor over overlays"
 summary: "The board view reads cursor moves and leaves on the board host, not the canvas."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.47.0"
 ---
