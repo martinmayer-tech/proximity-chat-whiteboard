@@ -2,7 +2,7 @@
 
 **Feature:** Offline copy per account
 **Version:** 0.39.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#42](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/42). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 
