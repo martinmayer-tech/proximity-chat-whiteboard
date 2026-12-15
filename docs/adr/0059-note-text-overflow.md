@@ -1,7 +1,7 @@
 ---
 title: "ADR 0059: Note text overflow"
 summary: "The board view masks each note's text with the note shape."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.49.0"
 ---
