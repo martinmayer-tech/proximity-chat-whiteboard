@@ -55,7 +55,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 41 | 0000053-presence-colour-check | Presence colour check | Presence accepts only real colour values, so no one can inject style text through a colour. | shipped | [#44](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/44) |
 | 42 | 0000047-token-name-format-chars | Token name format characters | Agent token names refuse bidi controls, zero-width characters, and lone surrogates, so no agent name can mislead people. | shipped | [#45](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/45) |
 | 43 | 0000040-stream-revoke-race | Stream revoke race | A revoke closes every event stream of its token, even one that opens during the revoke. | shipped | [#46](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/46) |
-| 44 | 0000048-http-edge-answers | HTTP edge answers | The agent API answers upgrades, absolute-form requests, and cache headers as the spec says. | active | - |
+| 44 | 0000048-http-edge-answers | HTTP edge answers | The agent API answers upgrades, absolute-form requests, and cache headers as the spec says. | shipped | [#47](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/47) |
 | 45 | 0000038-editor-text-on-board-switch | Editor text on board switch | A board switch keeps the text typed in the note editor. | planned | - |
 | 46 | 0000054-voice-same-user-tabs | Voice same user tabs | One person in two tabs never links voice to themselves. | planned | - |
 | 47 | 0000051-cursor-over-overlays | Cursor over overlays | A cursor over the note editor or delete button stays visible to others, and the voice listener stays put. | planned | - |
@@ -164,3 +164,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-15T04:04:42Z: 0000040-stream-revoke-race set to active (first planned row).
 - 2026-12-15T04:13:34Z: 0000040-stream-revoke-race set to shipped (PR 46 squashed into main).
 - 2026-12-15T04:13:37Z: 0000048-http-edge-answers set to active (first planned row).
+- 2026-12-15T04:23:27Z: 0000048-http-edge-answers set to shipped (PR 47 squashed into main).
