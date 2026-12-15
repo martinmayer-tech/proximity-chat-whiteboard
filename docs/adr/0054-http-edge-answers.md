@@ -1,7 +1,7 @@
 ---
 title: "ADR 0054: HTTP edge answers"
 summary: "Edge requests under `/api/` get the documented JSON answers, and health and refusal answers aren't cached."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.44.0"
 ---
