@@ -1,7 +1,7 @@
 ---
 title: "ADR 0050: Frame source self"
 summary: "With sign-in on, the policy allows frames from the page's own origin and the sign-in origin."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.40.0"
 ---
