@@ -60,3 +60,4 @@ For 0000036, four unit files cover REQ-001 to REQ-004 with fake peer connections
 - `src/test-req-001-copy-name.test.ts` and `src/test-req-002-sign-out-clear.test.ts`: copy names per account, and the sign-out clear with and without a database list.
 - `src/test-req-001-frame-self.test.ts`: `frame-src` with and without sign-in.
 - `src/test-req-001-flush-before-destroy.test.ts` and `e2e/test-req-001-switch-keeps-text.spec.ts`: a flush runs before the document closes, and typed text survives a board switch.
+For 0000039, `src/test-req-001-page-wheel-zoom.test.ts` holds 2 tests for page-mode and other wheel steps.
