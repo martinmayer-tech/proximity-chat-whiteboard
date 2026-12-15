@@ -56,6 +56,7 @@
 | [ADR-0048](adr/0048-voice-test-limits.md) | Voice test limits | accepted |
 | [ADR-0049](adr/0049-offline-copy-per-account.md) | Offline copy per account | accepted |
 | [ADR-0050](adr/0050-frame-src-self.md) | Frame source self | accepted |
+| [ADR-0051](adr/0051-presence-colour-check.md) | Presence colour check | proposed |
 
 ## Status key
 
