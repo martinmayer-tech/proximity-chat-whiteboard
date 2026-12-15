@@ -82,11 +82,28 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-15T04:06:46Z` |
+| End | `2026-12-15T04:09:13Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `147` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Clean clone: 344 passed (64 board-model, 92 canvas-web, 17 agent-mcp, 125 sync-server, 46 e2e) (2026-12-15T04:09:13Z)
+- Complete: P3 (2026-12-15T04:09:13Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-15T04:09:13Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-validate-and-accept |
+| Skills loaded | ravintio-ship |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
