@@ -63,4 +63,10 @@ For 0000036, four unit files cover REQ-001 to REQ-004 with fake peer connections
 For 0000039, `src/test-req-001-page-wheel-zoom.test.ts` holds 2 tests for page-mode and other wheel steps.
 For 0000049, `e2e/test-req-001-text-inside-note.spec.ts` holds 2 pixel tests for long and short note text.
 For 0000050, `src/test-req-001-pixel-ratio-watch.test.ts` and `src/test-req-002-text-zoom-resolution.test.ts` hold 2 tests each.
-For 0000033, `src/test-req-002-token-client.test.ts` holds 2 tests for the token client and the policy. The panel has no browser test, since the end-to-end runs have sign-in off.
+For 0000033, `src/test-req-002-token-client.test.ts` holds 2 tests for the token client and the policy. `e2e-auth/test-req-001-token-panel.spec.ts` covers the panel against Keycloak (0000066).
+
+For 0000066, the sign-in suite runs against a real Keycloak with seven users. Each test file signs in with its own users through `e2e-auth/sign-in.ts`.
+
+- `e2e-auth/test-req-001-token-panel.spec.ts` issues a token in the panel, reads the board with it, and revokes it.
+- `e2e-auth/test-req-002-offline-copy.spec.ts` checks the offline copy name holds the subject, and that sign-out deletes it.
+- `e2e-auth/test-req-003-signed-in-voice.spec.ts` checks that two people link voice and that one person's two tabs don't.
