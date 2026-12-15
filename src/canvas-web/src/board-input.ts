@@ -12,6 +12,7 @@ const WHEEL_STEP_DELTA = 100;
 const MAX_WHEEL_STEPS = 3;
 const LINE_DELTA_PIXELS = 33;
 const DOM_DELTA_LINE = 1;
+const DOM_DELTA_PAGE = 2;
 
 export type Drag =
   | { kind: "pan"; pointerId: number; last: Point }
@@ -91,9 +92,9 @@ export function dragMove(drag: Drag, camera: Camera, screen: Point): DragMove {
   return { kind: "note", id: drag.id, x: world.x - drag.offset.x, y: world.y - drag.offset.y };
 }
 
-/** Zoom steps for a wheel event: one step per 100 pixels up, clamped to 3 either way. */
-export function wheelSteps(deltaY: number, deltaMode: number): number {
-  const scale = deltaMode === DOM_DELTA_LINE ? LINE_DELTA_PIXELS : 1;
+/** Zoom steps for a wheel event: one step per 100 pixels up, clamped to 3 either way. A page counts as the view height (ADR-0058). */
+export function wheelSteps(deltaY: number, deltaMode: number, pageHeight = 800): number {
+  const scale = deltaMode === DOM_DELTA_LINE ? LINE_DELTA_PIXELS : deltaMode === DOM_DELTA_PAGE ? pageHeight : 1;
   const steps = (-deltaY * scale) / WHEEL_STEP_DELTA;
   return Math.max(-MAX_WHEEL_STEPS, Math.min(MAX_WHEEL_STEPS, steps));
 }
