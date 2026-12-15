@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "7 backlog entries across 3 themes."
+summary: "6 backlog entries across 3 themes."
 ---
 # Backlog index
 
@@ -16,7 +16,6 @@ summary: "7 backlog entries across 3 themes."
 
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
-| 0000038 | Editor text on board switch | low | open | 2026-12-12 |
 | 0000039 | Page-mode wheel zoom | low | open | 2026-12-12 |
 | 0000049 | Note text overflow | low | open | 2026-12-12 |
 | 0000050 | Pixel ratio and text zoom | low | open | 2026-12-12 |
