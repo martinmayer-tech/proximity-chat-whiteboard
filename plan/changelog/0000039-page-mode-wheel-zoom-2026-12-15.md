@@ -2,7 +2,7 @@
 
 **Feature:** Page-mode wheel zoom
 **Version:** 0.48.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#51](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/51). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 

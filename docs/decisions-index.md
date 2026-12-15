@@ -64,6 +64,7 @@
 | [ADR-0056](adr/0056-voice-same-user-tabs.md) | Voice same user tabs | accepted |
 | [ADR-0057](adr/0057-cursor-over-overlays.md) | Cursor over overlays | accepted |
 | [ADR-0058](adr/0058-page-mode-wheel-zoom.md) | Page-mode wheel zoom | accepted |
+| [ADR-0059](adr/0059-note-text-overflow.md) | Note text overflow | accepted |
 
 ## Status key
 

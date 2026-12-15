@@ -297,7 +297,10 @@ export class BoardView {
       x: NOTE_PADDING,
       y: NOTE_PADDING,
     });
-    container.addChild(body, text);
+    // The mask keeps long text inside the note (ADR-0059). The editor shows the full text.
+    const mask = new Graphics().roundRect(0, 0, note.w, note.h, NOTE_RADIUS).fill(0xffffff);
+    text.mask = mask;
+    container.addChild(body, text, mask);
     return container;
   }
 
