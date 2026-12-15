@@ -229,7 +229,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       const path = pathOf(request);
       if (path === HEALTH_PATH) {
         if (request.method === "GET" || request.method === "HEAD") {
-          response.writeHead(200, { "Content-Type": "text/plain" });
+          response.writeHead(200, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
           response.end(request.method === "GET" ? "ok" : undefined);
         } else {
           sendError(response, new RouteError(405, "method-not-allowed"));
