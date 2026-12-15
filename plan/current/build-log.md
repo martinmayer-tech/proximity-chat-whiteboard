@@ -35,3 +35,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: standard (2026-12-15T05:17:11Z)
+- Adoption mode: brownfield (2026-12-15T05:17:11Z)
+- Version: 0.51.0 (2026-12-15T05:17:11Z)
+- Design confirmed: agent (2026-12-15T05:17:11Z)
