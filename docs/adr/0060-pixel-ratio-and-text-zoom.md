@@ -1,7 +1,7 @@
 ---
 title: "ADR 0060: Pixel ratio and text zoom"
 summary: "The board view follows pixel ratio changes and scales note text resolution with zoom."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.50.0"
 ---
