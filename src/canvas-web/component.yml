@@ -2,7 +2,7 @@
 id: "canvas-web"
 name: "Canvas Web"
 feature: "0000056-timing-checks"
-version: "0.31.0"
+version: "0.32.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -21,6 +21,7 @@ responsibilities:
   - "Link and play only voices within the hearing radius"
   - "Send a Content-Security-Policy with the built page"
   - "Say when the board can't start or loses its drawing surface"
+  - "Issue, list, and revoke the person's agent tokens through the sync-server token routes"
 
 exceptions:
     - "Own board data"

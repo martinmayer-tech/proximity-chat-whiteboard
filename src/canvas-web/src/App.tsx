@@ -9,6 +9,7 @@ import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
 import { BOARD_START_FAILED, BOARD_START_LIMIT_MS, BOARD_STOPPED, connectionNotice, startWithin } from "./notices.ts";
 import { createSync, useConnectionStatus, useRefusal } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
+import { TokenPanel } from "./TokenPanel.tsx";
 import { VoiceMesh, type EarLevels, type PeerStats, type SpatialState, type VoiceStatus } from "./voice.ts";
 
 declare global {
@@ -206,6 +207,7 @@ function SignedInApp({ config }: { config: AuthConfig }) {
   const auth = useAuth(manager);
   const boardName = useBoardName();
   const signedIn = auth.status === "signed-in" ? auth : null;
+  const [tokensOpen, setTokensOpen] = useState(false);
   const syncAuth = useMemo<SyncAuth | undefined>(
     () => (signedIn ? { token: signedIn.accessToken, onRefused: signedIn.expire, subject: signedIn.user.profile.sub } : undefined),
     // A new user object after silent renewal keeps the same socket.
@@ -229,10 +231,14 @@ function SignedInApp({ config }: { config: AuthConfig }) {
       <BoardPage key={boardName} boardName={boardName} auth={syncAuth} />
       <div className="account-bar">
         <span data-testid="user-name">{displayName(auth.user)}</span>
+        <button type="button" data-testid="token-toggle" aria-expanded={tokensOpen} onClick={() => setTokensOpen(!tokensOpen)}>
+          Agent tokens
+        </button>
         <button type="button" data-testid="sign-out" onClick={auth.signOut}>
           Sign out
         </button>
       </div>
+      {tokensOpen && <TokenPanel accessToken={auth.accessToken} boardName={boardName} />}
     </>
   );
 }

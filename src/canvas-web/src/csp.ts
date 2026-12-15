@@ -1,3 +1,5 @@
+import { apiBaseFrom } from "./agent-tokens.ts";
+
 /** Build-time settings the policy depends on (ADR-0017). */
 export interface PolicyInput {
   /** `VITE_SYNC_URL`. Without it, the page connects to port 1234 on its own host. */
@@ -6,15 +8,15 @@ export interface PolicyInput {
   oidcAuthority?: string;
 }
 
-/** The sync fallback in `sync.ts` is `ws://{host}:1234`, so any host on that port. */
-const SYNC_FALLBACK = ["ws://*:1234", "wss://*:1234"];
+/** The sync fallback in `sync.ts` is `ws://{host}:1234`, so any host on that port. The token panel calls it over HTTP (ADR-0061). */
+const SYNC_FALLBACK = ["ws://*:1234", "wss://*:1234", "http://*:1234", "https://*:1234"];
 
 /**
  * Returns the Content-Security-Policy for the built page.
  * Scripts and styles come from the page's own origin only, and no source may use eval.
  */
 export function contentSecurityPolicy({ syncUrl, oidcAuthority }: PolicyInput): string {
-  const sync = syncUrl ? [new URL(syncUrl).origin] : SYNC_FALLBACK;
+  const sync = syncUrl ? [new URL(syncUrl).origin, apiBaseFrom(syncUrl)] : SYNC_FALLBACK;
   const signIn = oidcAuthority ? [new URL(oidcAuthority).origin] : [];
   const policy: [string, string[]][] = [
     ["default-src", ["'self'"]],
