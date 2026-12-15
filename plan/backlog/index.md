@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "10 backlog entries across 3 themes."
+summary: "9 backlog entries across 3 themes."
 ---
 # Backlog index
 
@@ -12,7 +12,6 @@ summary: "10 backlog entries across 3 themes."
 |----|-------|----------|--------|-------|
 | 0000033 | Agent token page | low | open | 2026-12-12 |
 | 0000040 | Stream revoke race | low | open | 2026-12-12 |
-| 0000047 | Token name format characters | low | open | 2026-12-12 |
 | 0000048 | HTTP edge answers | low | open | 2026-12-12 |
 
 ## polish
