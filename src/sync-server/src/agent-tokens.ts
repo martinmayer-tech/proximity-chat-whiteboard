@@ -13,8 +13,9 @@ export const MAX_TOKEN_DAYS = 90;
 const DAY_MS = 86_400_000;
 const MAX_TOKEN_LENGTH = 8192;
 const BOARD_ID = /^[a-z0-9-]{1,64}$/;
-// Printable text only: no control characters such as line breaks.
-const PRINTABLE = /^[^\p{Cc}]+$/u;
+// Visible text only: no control, format, surrogate, or line and paragraph separator
+// characters, so a name can't reorder or hide its letters (ADR-0052).
+const PRINTABLE = /^[^\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]+$/u;
 
 export const tokenRequest = z
   .object({
