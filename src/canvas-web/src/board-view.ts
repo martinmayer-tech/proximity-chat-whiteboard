@@ -114,6 +114,11 @@ export class BoardView {
     return this.camera;
   }
 
+  /** Commits the open editor's text while the document is still open (ADR-0055). */
+  flush(): void {
+    this.closeEditor(true);
+  }
+
   destroy(): void {
     this.closeEditor(false);
     this.selection.remove();

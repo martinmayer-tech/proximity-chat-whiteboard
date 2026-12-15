@@ -121,6 +121,8 @@ function Board({ sync }: { sync: Sync }) {
       created.onCameraChange = drawCursors;
       awareness?.on("change", drawCursors);
       stopCursors = () => awareness?.off("change", drawCursors);
+      // A board switch destroys the document first, so the open editor commits in the sync's flush (ADR-0055).
+      stopFlush = sync.beforeDestroy(() => created.flush());
       if (import.meta.env.DEV) {
         window.__board = {
           listNotes: () => listNotes(sync.doc),
@@ -137,10 +139,12 @@ function Board({ sync }: { sync: Sync }) {
     const layer = new CursorLayer(overlay);
     const throttle = createCursorThrottle((cursor) => sync.provider.awareness?.setLocalStateField("cursor", cursor));
     let stopCursors = () => {};
+    let stopFlush = () => {};
     return () => {
       cancelled = true;
       throttle.cancel();
       stopCursors();
+      stopFlush();
       layer.destroy();
       view?.destroy();
       if (import.meta.env.DEV) delete window.__board;
