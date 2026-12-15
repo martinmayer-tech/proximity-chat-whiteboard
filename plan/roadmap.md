@@ -49,7 +49,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 35 | 0000062-http-body-limits | HTTP body limits | An oversized body always gets 413 and leaves the next request alone, and the spec and server count text the same way. | shipped | [#37](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/37) |
 | 36 | 0000063-zoomed-out-controls | Zoomed-out controls | At any zoom, a press on a note drags or selects it and never deletes it. | shipped | [#38](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/38) |
 | 37 | 0000064-voice-rebuild-gain | Voice rebuild gain | A rebuilt voice link plays at once, and signals for a closed link never reach its successor. | shipped | [#39](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/39) |
-| 38 | 0000065-voice-test-limits | Voice test limits | The voice end-to-end tests read levels and link times with margins that runner noise can't break, so CI stays green. | active | - |
+| 38 | 0000065-voice-test-limits | Voice test limits | The voice end-to-end tests read levels and link times with margins that runner noise can't break, so CI stays green. | shipped | [#41](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/41) |
 | 39 | 0000037-offline-copy-per-account | Offline copy per account | Each account keeps its own offline copy of a board, so the next person on a browser never sees or sends another person's notes. | planned | - |
 | 40 | 0000052-frame-src-self | Frame source self | The Content-Security-Policy allows the page's own frames, so silent sign-in renewal works. | planned | - |
 | 41 | 0000053-presence-colour-check | Presence colour check | Presence accepts only real colour values, so no one can inject style text through a colour. | planned | - |
@@ -152,3 +152,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-13T13:14:02Z: 0000064-voice-rebuild-gain set to shipped (PR 39 squashed into main).
 - 2026-12-15T03:19:27Z: rows 38 to 51 added from the open backlog at the human's request (ADR-0047).
 - 2026-12-15T03:19:33Z: 0000065-voice-test-limits set to active (first planned row).
+- 2026-12-15T03:30:29Z: 0000065-voice-test-limits set to shipped (PR 41 squashed into main).
