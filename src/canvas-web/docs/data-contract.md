@@ -15,9 +15,9 @@ version: "0.2.0"
 
 ## Tables
 
-### IndexedDB database `{board name}`
+### IndexedDB database `offline:{subject}:{board name}`
 
-`y-indexeddb` 9.0.12 creates one database per board name, such as `board:lobby`.
+`y-indexeddb` 9.0.12 creates one database per account and board, such as `offline:4f2a:board:lobby` (ADR-0049). The subject is URI-encoded. With sign-in off, the name is the board name alone.
 
 | Column | Type | Nullable | Default | Constraints |
 |--------|------|----------|---------|------------|
@@ -34,10 +34,12 @@ version: "0.2.0"
 
 - Only `y-indexeddb` writes the database.
 - The copy merges with the server board through Yjs on reconnect.
-- No code deletes an old copy.
+- Sign-out deletes the account's copies and unprefixed copies from earlier versions (ADR-0049).
+- A page never opens another account's copy.
 
 ## Migration History
 
 | ID | Version | Description | Status | Destructive |
 |----|---------|------------|--------|------------|
 | M-001 | 0.2.0 | Offline copy per board name | applied | no |
+| M-002 | 0.24.0 | Offline copy per account and board, cleared at sign-out (ADR-0049) | applied | no |

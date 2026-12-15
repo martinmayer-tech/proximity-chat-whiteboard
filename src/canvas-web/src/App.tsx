@@ -199,7 +199,7 @@ function SignedInApp({ config }: { config: AuthConfig }) {
   const boardName = useBoardName();
   const signedIn = auth.status === "signed-in" ? auth : null;
   const syncAuth = useMemo<SyncAuth | undefined>(
-    () => (signedIn ? { token: signedIn.accessToken, onRefused: signedIn.expire } : undefined),
+    () => (signedIn ? { token: signedIn.accessToken, onRefused: signedIn.expire, subject: signedIn.user.profile.sub } : undefined),
     // A new user object after silent renewal keeps the same socket.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the user id on purpose
     [signedIn?.user.profile.sub],

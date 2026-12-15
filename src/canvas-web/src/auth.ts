@@ -1,6 +1,8 @@
 import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
 import { useEffect, useState } from "react";
 import { clientIdFrom } from "./settings.ts";
+import { boardNameFromHash } from "./board-name.ts";
+import { clearOfflineCopies } from "./offline-copy.ts";
 
 /** OIDC settings from the build. With no authority, the page skips sign-in (ADR-0007). */
 export interface AuthConfig {
@@ -94,7 +96,8 @@ export function useAuth(manager: UserManager): AuthState {
   return {
     status: "signed-in",
     user,
-    signOut: () => void manager.signoutRedirect(),
+    // Sign-out deletes this account's offline copies before it leaves the page (ADR-0049).
+    signOut: () => void clearOfflineCopies(user.profile.sub, boardNameFromHash(location.hash), indexedDB).finally(() => void manager.signoutRedirect()),
     accessToken: async () => (await manager.getUser())?.access_token ?? "",
     expire: () => void manager.removeUser(),
   };

@@ -1,6 +1,7 @@
 import { HocuspocusProvider, WebSocketStatus } from "@hocuspocus/provider";
 import { useSyncExternalStore } from "react";
 import { IndexeddbPersistence } from "y-indexeddb";
+import { offlineCopyName } from "./offline-copy.ts";
 import * as Y from "yjs";
 import { createRefusal, signsOut, type Refusal } from "./notices.ts";
 import { restorePresenceOnReturn } from "./presence-return.ts";
@@ -27,11 +28,13 @@ export interface SyncAuth {
   token: () => Promise<string>;
   /** Runs when sync-server refuses the token. */
   onRefused: () => void;
+  /** The signed-in account's subject, which names its offline copy (ADR-0049). */
+  subject: string;
 }
 
 export function createSync(boardName: string, auth?: SyncAuth): Sync {
   const doc = new Y.Doc();
-  const offlineCopy = new IndexeddbPersistence(boardName, doc);
+  const offlineCopy = new IndexeddbPersistence(offlineCopyName(boardName, auth?.subject), doc);
   const refusal = createRefusal();
   const provider = new HocuspocusProvider({
     url: syncUrl(),

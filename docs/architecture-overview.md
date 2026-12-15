@@ -13,7 +13,7 @@ The system is an infinite whiteboard in the browser. People on one board share o
 | `board-model` | component-pack | Defines the `notes` root, presence and signal schemas, and user colours. Merges and repairs edits (ADR-0026, ADR-0033, ADR-0043) | active |
 | `sync-server` | microservice | Hosts and stores each board over a Hocuspocus WebSocket (ADR-0038). Checks tokens, outages, and settings (ADR-0035, ADR-0041), serves agents (ADR-0022, ADR-0023, ADR-0029, ADR-0042), stamps presence (ADR-0031), and relays voice | active |
 | `agent-mcp` | microservice | Gives MCP clients four stdio note tools over `sync-server` routes (ADR-0024, ADR-0034, ADR-0044) | active |
-| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes (ADR-0036, ADR-0045), draws cursors, and keeps an offline copy. Runs voice with each voice at its cursor, linking at most 8 voices in hearing range. Rebuilds failed links (ADR-0032, ADR-0046). Redraws only touched notes (ADR-0014). Splits its bundle (ADR-0021) | active |
+| `canvas-web` | microfrontend | Signs people in, renders the board with PixiJS, edits notes (ADR-0036, ADR-0045), draws cursors, and keeps an offline copy per account (ADR-0049). Runs voice with each voice at its cursor, linking at most 8 voices in hearing range. Rebuilds failed links (ADR-0032, ADR-0046). Redraws only touched notes (ADR-0014). Splits its bundle (ADR-0021) | active |
 
 ## Communication patterns
 
@@ -39,7 +39,7 @@ flowchart LR
 |------------|-------|-----------|
 | Board Yjs documents, in memory while open, or until restart without PostgreSQL | `sync-server` | `canvas-web` holds a replica and writes through `board-model` |
 | PostgreSQL tables `board_documents`, `agent_tokens`, and `schema_migrations` | `sync-server` | none |
-| IndexedDB offline copy per board name | `canvas-web` | none, browser-local |
+| IndexedDB offline copy per account and board (ADR-0049) | `canvas-web` | none, browser-local |
 | Awareness state of each board, in memory only (ADR-0008) | `sync-server` | `canvas-web` sends its own cursor and voice state, and draws and places the others |
 | User accounts in realm `whiteboard` | Keycloak, external | `canvas-web` signs in, `sync-server` reads token claims |
 
