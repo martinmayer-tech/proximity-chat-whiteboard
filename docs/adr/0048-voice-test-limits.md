@@ -1,7 +1,7 @@
 ---
 title: "ADR 0048: Voice test limits"
 summary: "The zoom level and range link checks take up to three reads and keep their limits."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.38.0"
 ---
