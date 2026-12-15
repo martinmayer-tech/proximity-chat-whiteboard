@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-15T04:23:29Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-15T04:24:02Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `33` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -39,3 +39,35 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-15T04:24:01Z)
 - Version: 0.44.0, next minor 0.45.0. canvas-web 0.26.0 (2026-12-15T04:24:01Z)
 - Design confirmed: agent (2026-12-15T04:24:01Z)
+- Complete: P0 (2026-12-15T04:24:02Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-15T04:24:02Z` |
+| End | `2026-12-15T04:24:03Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `1` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Complete: P1 (2026-12-15T04:24:03Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-15T04:24:03Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-implement |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
