@@ -63,6 +63,7 @@
 | [ADR-0055](adr/0055-editor-text-on-board-switch.md) | Editor text on board switch | accepted |
 | [ADR-0056](adr/0056-voice-same-user-tabs.md) | Voice same user tabs | accepted |
 | [ADR-0057](adr/0057-cursor-over-overlays.md) | Cursor over overlays | accepted |
+| [ADR-0058](adr/0058-page-mode-wheel-zoom.md) | Page-mode wheel zoom | proposed |
 
 ## Status key
 
