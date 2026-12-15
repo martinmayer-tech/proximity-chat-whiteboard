@@ -60,7 +60,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 46 | 0000054-voice-same-user-tabs | Voice same user tabs | One person in two tabs never links voice to themselves. | shipped | [#49](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/49) |
 | 47 | 0000051-cursor-over-overlays | Cursor over overlays | A cursor over the note editor or delete button stays visible to others, and the voice listener stays put. | shipped | [#50](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/50) |
 | 48 | 0000039-page-mode-wheel-zoom | Page-mode wheel zoom | Page-mode wheel events zoom the board by a full step. | shipped | [#51](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/51) |
-| 49 | 0000049-note-text-overflow | Note text overflow | Long note text stays inside its note. | active | - |
+| 49 | 0000049-note-text-overflow | Note text overflow | Long note text stays inside its note. | shipped | [#52](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/52) |
 | 50 | 0000050-pixel-ratio-and-text-zoom | Pixel ratio and text zoom | The board follows the device pixel ratio, and note text stays sharp at high zoom. | planned | - |
 | 51 | 0000033-agent-token-page | Agent token page | People issue and revoke agent tokens from a page in `canvas-web`. | planned | - |
 
@@ -174,3 +174,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-15T04:51:24Z: 0000039-page-mode-wheel-zoom set to active (first planned row).
 - 2026-12-15T04:59:06Z: 0000039-page-mode-wheel-zoom set to shipped (PR 51 squashed into main).
 - 2026-12-15T04:59:08Z: 0000049-note-text-overflow set to active (first planned row).
+- 2026-12-15T05:07:28Z: 0000049-note-text-overflow set to shipped (PR 52 squashed into main).
