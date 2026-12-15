@@ -28,6 +28,12 @@ paths:
               schema: { type: string, enum: [ok] }
         "405": { $ref: "#/components/responses/Error" }
   /api/v1/agent-tokens:
+    options:
+      summary: Answer a browser preflight from an allowed origin (ADR-0061)
+      operationId: preflightAgentTokens
+      responses:
+        "204": { $ref: "#/components/responses/Preflight" }
+        "403": { $ref: "#/components/responses/Error" }
     get:
       summary: List the caller's agent token records
       operationId: listAgentTokens
@@ -79,6 +85,17 @@ paths:
         "415": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/agent-tokens/{id}:
+    options:
+      summary: Answer a browser preflight from an allowed origin (ADR-0061)
+      operationId: preflightAgentToken
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { $ref: "#/components/responses/Preflight" }
+        "403": { $ref: "#/components/responses/Error" }
     delete:
       summary: Revoke one of the caller's agent tokens and close its connections
       operationId: revokeAgentToken
@@ -191,6 +208,13 @@ components:
       required: true
       schema: { type: string, pattern: "^[a-z0-9-]{1,64}$" }
   responses:
+    Preflight:
+      description: The browser may call this route from the origin it named. Each token answer to an allowed origin echoes it.
+      headers:
+        Access-Control-Allow-Origin: { schema: { type: string } }
+        Access-Control-Allow-Methods: { schema: { type: string, const: "GET, POST, DELETE" } }
+        Access-Control-Allow-Headers: { schema: { type: string, const: "authorization, content-type" } }
+        Access-Control-Max-Age: { schema: { type: string, const: "600" } }
     Error:
       description: >-
         An error code. 400 invalid-request, 401 unauthorised, 403 origin-not-allowed, 404 not-found,

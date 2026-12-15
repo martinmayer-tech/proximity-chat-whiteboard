@@ -15,6 +15,12 @@ const BASE_PATH = "/api/v1/agent-tokens";
 const ID_PATH = /^\/api\/v1\/agent-tokens\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 export const MAX_BODY_BYTES = 4096;
 export const MAX_LIVE_TOKENS = 50;
+const PREFLIGHT_HEADERS = {
+  "Access-Control-Allow-Methods": "GET, POST, DELETE",
+  "Access-Control-Allow-Headers": "authorization, content-type",
+  "Access-Control-Max-Age": "600",
+  "Cache-Control": "no-store",
+};
 
 export interface TokenRouteOptions {
   /** Without a secret, agent tokens are off and every route answers 503. */
@@ -51,6 +57,16 @@ export async function handleTokenRoute(
   try {
     const origin = request.headers.origin;
     if (origin !== undefined && !options.allowedOrigins.has(origin)) throw new RouteError(403, "origin-not-allowed");
+    // The board page lives on another origin, so an allowed origin may read the answers (ADR-0061).
+    if (origin !== undefined) {
+      response.setHeader("Access-Control-Allow-Origin", origin);
+      response.setHeader("Vary", "Origin");
+    }
+    if (request.method === "OPTIONS" && (path === BASE_PATH || idMatch)) {
+      response.writeHead(204, PREFLIGHT_HEADERS);
+      response.end();
+      return true;
+    }
     if (!options.secret) throw new RouteError(503, "agent-tokens-off");
     const token = bearer(request);
     // An agent token can't manage tokens. Only a person can.
