@@ -42,7 +42,13 @@ export function bearer(request: IncomingMessage): string | undefined {
 }
 
 export function pathOf(request: IncomingMessage): string {
-  return (request.url ?? "").split("?")[0] ?? "";
+  const target = request.url ?? "";
+  // A proxy can send an absolute-form request line, which names the scheme and host (ADR-0054).
+  if (/^https?:\/\//i.test(target)) {
+    const rest = target.replace(/^https?:\/\/[^/?#]*/i, "");
+    return (rest.startsWith("/") ? rest : `/${rest}`).split("?")[0] ?? "";
+  }
+  return target.split("?")[0] ?? "";
 }
 
 /** Past this many bytes, an oversized body closes the connection instead of draining (ADR-0044). */
