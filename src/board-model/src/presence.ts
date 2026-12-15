@@ -95,13 +95,15 @@ export function stampPresence(input: unknown, user: { id: string; name: string }
   return { user: { id: user.id, name: user.name, colour: colourForUser(user.id) }, cursor, voice };
 }
 
-/** Reads a relayed presence state. Returns `undefined` when it lacks a user or a valid cursor. */
+/** Reads a relayed presence state. Returns `undefined` when it lacks a user, a listed colour, or a valid cursor. */
 export function readPresence(state: unknown): Presence | undefined {
   if (typeof state !== "object" || state === null) return undefined;
   const { user, cursor, voice } = state as Record<string, unknown>;
   if (typeof user !== "object" || user === null) return undefined;
   const { id, name, colour } = user as Record<string, unknown>;
   if (typeof id !== "string" || typeof name !== "string" || typeof colour !== "string") return undefined;
+  // Only listed colours reach drawing code (ADR-0051).
+  if (!USER_COLOURS.includes(colour)) return undefined;
   const parsed = parseCursor(cursor ?? null);
   const parsedVoice = parseVoice(voice);
   if (parsed === undefined || parsedVoice === undefined) return undefined;
