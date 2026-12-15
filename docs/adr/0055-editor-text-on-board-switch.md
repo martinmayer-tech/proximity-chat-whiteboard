@@ -1,7 +1,7 @@
 ---
 title: "ADR 0055: Editor text on board switch"
 summary: "`createSync` runs registered flushes before it destroys the document, and the board view commits the open editor in one."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.45.0"
 ---
