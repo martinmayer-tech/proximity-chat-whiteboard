@@ -26,7 +26,7 @@ As a person who revokes a token, I want every stream of it closed, so that the a
 - [ ] AC-2: A live token keeps its stream
   - Given a live token
   - When the stream opens
-  - Then it stays open and sends the board snapshot
+  - Then it stays open and sends the board notes
 
 ## Non-Functional Requirements
 - None.
