@@ -58,3 +58,4 @@ For 0000036, four unit files cover REQ-001 to REQ-004 with fake peer connections
 - `src/test-req-004-cache-return.test.ts`: the presence and voice after a cache return, and a normal show.
 - `src/test-req-001-first-within.test.ts`: a slow read before one within the limit, no read within it, and the voice tests keep their limits.
 - `src/test-req-001-copy-name.test.ts` and `src/test-req-002-sign-out-clear.test.ts`: copy names per account, and the sign-out clear with and without a database list.
+- `src/test-req-001-frame-self.test.ts`: `frame-src` with and without sign-in.
