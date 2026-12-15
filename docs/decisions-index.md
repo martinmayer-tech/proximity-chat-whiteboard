@@ -57,6 +57,7 @@
 | [ADR-0049](adr/0049-offline-copy-per-account.md) | Offline copy per account | accepted |
 | [ADR-0050](adr/0050-frame-src-self.md) | Frame source self | accepted |
 | [ADR-0051](adr/0051-presence-colour-check.md) | Presence colour check | accepted |
+| [ADR-0052](adr/0052-token-name-format-chars.md) | Token name format characters | proposed |
 
 ## Status key
 
