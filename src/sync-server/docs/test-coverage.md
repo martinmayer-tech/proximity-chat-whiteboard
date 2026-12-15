@@ -85,3 +85,4 @@ Not covered:
 - A crash between stores.
 - Two servers that start at once on one database.
 - A burst across a rate cap window edge.
+- `test/test-req-001-visible-name.test.ts`: hidden characters in token names fail, and visible names in any script pass.

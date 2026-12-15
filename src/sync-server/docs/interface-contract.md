@@ -51,7 +51,7 @@ Agents read and edit notes with an agent token as a bearer token (ADR-0023). A p
 
 ## Agent tokens
 
-People issue agent tokens through the routes above, with their Keycloak access token as a bearer token (ADR-0022).
+People issue agent tokens through the routes above, with their Keycloak access token as a bearer token (ADR-0022). A token name holds visible text only (ADR-0052).
 
 - A token is an HS256 JWT signed with `AGENT_TOKEN_SECRET`. Its claims are `iss` `sync-server`, `aud` `agent`, `sub` the owner, `jti` the token id, `boards`, `access`, and `exp`.
 - A request names 1 to 20 unique board ids, access `read` or `write`, and an expiry of 1 to 90 days. The default expiry is 30 days.
