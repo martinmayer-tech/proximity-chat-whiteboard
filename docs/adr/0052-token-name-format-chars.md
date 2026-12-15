@@ -1,7 +1,7 @@
 ---
 title: "ADR 0052: Token name format characters"
 summary: "Token names refuse control, format, surrogate, and separator characters."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.42.0"
 ---
