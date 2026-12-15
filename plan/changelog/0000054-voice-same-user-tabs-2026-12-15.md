@@ -2,7 +2,7 @@
 
 **Feature:** Voice same user tabs
 **Version:** 0.46.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#49](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/49). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 
