@@ -63,7 +63,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 49 | 0000049-note-text-overflow | Note text overflow | Long note text stays inside its note. | shipped | [#52](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/52) |
 | 50 | 0000050-pixel-ratio-and-text-zoom | Pixel ratio and text zoom | The board follows the device pixel ratio, and note text stays sharp at high zoom. | shipped | [#53](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/53) |
 | 51 | 0000033-agent-token-page | Agent token page | People issue and revoke agent tokens from a page in `canvas-web`. | shipped | [#54](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/54) |
-| 52 | 0000066-keycloak-feature-tests | Keycloak feature tests | The token panel, offline copy, own-tab voice skip, and signed-in voice each pass a test against a real Keycloak. | active | - |
+| 52 | 0000066-keycloak-feature-tests | Keycloak feature tests | The token panel, offline copy, own-tab voice skip, and signed-in voice each pass a test against a real Keycloak. | shipped | [#56](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/56) |
 
 ## Change log
 
@@ -182,3 +182,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-15T05:27:00Z: 0000033-agent-token-page set to shipped (PR 54 squashed into main).
 - 2026-12-15T22:40:47Z: 0000066-keycloak-feature-tests added as planned (the human asked for real Keycloak tests, ADR-0062).
 - 2026-12-15T22:40:51Z: 0000066-keycloak-feature-tests set to active (first planned row).
+- 2026-12-15T22:55:45Z: 0000066-keycloak-feature-tests set to shipped (PR 56 squashed into main).
