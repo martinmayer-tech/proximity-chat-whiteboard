@@ -1,7 +1,7 @@
 ---
 title: "ADR 0056: Voice same user tabs"
 summary: "`voicePeers` skips peers that share the own user id."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.46.0"
 ---

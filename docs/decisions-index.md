@@ -61,7 +61,7 @@
 | [ADR-0053](adr/0053-stream-revoke-race.md) | Stream revoke race | accepted |
 | [ADR-0054](adr/0054-http-edge-answers.md) | HTTP edge answers | accepted |
 | [ADR-0055](adr/0055-editor-text-on-board-switch.md) | Editor text on board switch | accepted |
-| [ADR-0056](adr/0056-voice-same-user-tabs.md) | Voice same user tabs | proposed |
+| [ADR-0056](adr/0056-voice-same-user-tabs.md) | Voice same user tabs | accepted |
 
 ## Status key
 
