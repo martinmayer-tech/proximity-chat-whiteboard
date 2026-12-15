@@ -1,7 +1,7 @@
 ---
 title: "ADR 0063: Keycloak feature tests"
 summary: "The sign-in suite gains four users, an agent token secret, and tests for the token panel, offline copy, and signed-in voice."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.52.0"
 ---
