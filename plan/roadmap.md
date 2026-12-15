@@ -58,7 +58,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 44 | 0000048-http-edge-answers | HTTP edge answers | The agent API answers upgrades, absolute-form requests, and cache headers as the spec says. | shipped | [#47](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/47) |
 | 45 | 0000038-editor-text-on-board-switch | Editor text on board switch | A board switch keeps the text typed in the note editor. | shipped | [#48](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/48) |
 | 46 | 0000054-voice-same-user-tabs | Voice same user tabs | One person in two tabs never links voice to themselves. | shipped | [#49](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/49) |
-| 47 | 0000051-cursor-over-overlays | Cursor over overlays | A cursor over the note editor or delete button stays visible to others, and the voice listener stays put. | planned | - |
+| 47 | 0000051-cursor-over-overlays | Cursor over overlays | A cursor over the note editor or delete button stays visible to others, and the voice listener stays put. | active | - |
 | 48 | 0000039-page-mode-wheel-zoom | Page-mode wheel zoom | Page-mode wheel events zoom the board by a full step. | planned | - |
 | 49 | 0000049-note-text-overflow | Note text overflow | Long note text stays inside its note. | planned | - |
 | 50 | 0000050-pixel-ratio-and-text-zoom | Pixel ratio and text zoom | The board follows the device pixel ratio, and note text stays sharp at high zoom. | planned | - |
@@ -169,3 +169,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-15T04:33:37Z: 0000038-editor-text-on-board-switch set to shipped (PR 48 squashed into main).
 - 2026-12-15T04:33:39Z: 0000054-voice-same-user-tabs set to active (first planned row).
 - 2026-12-15T04:42:51Z: 0000054-voice-same-user-tabs set to shipped (PR 49 squashed into main).
+- 2026-12-15T04:43:00Z: 0000051-cursor-over-overlays set to active (first planned row).
