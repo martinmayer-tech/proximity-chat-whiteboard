@@ -72,3 +72,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `none` |
 - RED: REQ-001 (2026-12-15T22:42:26Z)
+- RED: REQ-002 (2026-12-15T22:42:28Z)
