@@ -1,7 +1,7 @@
 ---
 title: "ADR 0061: Agent token page"
 summary: "The token routes answer cross-origin calls from allowed origins, and `canvas-web` gains a token panel."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.51.0"
 ---

@@ -66,7 +66,7 @@
 | [ADR-0058](adr/0058-page-mode-wheel-zoom.md) | Page-mode wheel zoom | accepted |
 | [ADR-0059](adr/0059-note-text-overflow.md) | Note text overflow | accepted |
 | [ADR-0060](adr/0060-pixel-ratio-and-text-zoom.md) | Pixel ratio and text zoom | accepted |
-| [ADR-0061](adr/0061-agent-token-page.md) | Agent token page | proposed |
+| [ADR-0061](adr/0061-agent-token-page.md) | Agent token page | accepted |
 
 ## Status key
 
