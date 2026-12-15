@@ -39,3 +39,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-15T03:31:24Z)
 - Version: 0.38.0, next minor 0.39.0. canvas-web 0.24.0 (2026-12-15T03:31:25Z)
 - Design confirmed: agent (2026-12-15T03:31:25Z)
+- Track: light (offline copy naming in canvas-web, no new component and no schema change) (2026-12-15T03:31:31Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-15T03:31:31Z)
+- Version: 0.38.0, next minor 0.39.0. canvas-web 0.24.0 (2026-12-15T03:31:31Z)
+- Design confirmed: agent (2026-12-15T03:31:31Z)

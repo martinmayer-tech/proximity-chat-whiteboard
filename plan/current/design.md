@@ -1,7 +1,7 @@
 # Design - 0000037-offline-copy-per-account
 
 ## Feature
-- Problem: the offline copy of a board is shared by every account on one browser.
+- Problem: every account on one browser shares the offline copy of a board.
 - Adoption mode: standard-iterative (signal: `src/` holds four components and thirty-eight archived runs)
 - Feature ID: 0000037-offline-copy-per-account
 - Discovery: see `plan/current/discovery.md`
@@ -42,7 +42,7 @@
 - Deferred: nothing.
 
 ## Assumptions
-- The subject claim is stable for one account - impact if wrong: a new subject would start an empty copy, and the server still holds the notes
+- The subject claim stays the same for one account - impact if wrong: a new subject starts an empty copy. The server keeps the notes
 
 ## Risks
 - Sign-out deletes edits that never reached the server. Likelihood medium, impact low. Mitigation: the person chose to sign out, and the account's data must not stay on a shared browser.
