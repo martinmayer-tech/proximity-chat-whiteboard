@@ -2,7 +2,7 @@
 
 **Feature:** Presence colour check
 **Version:** 0.41.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#44](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/44). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 

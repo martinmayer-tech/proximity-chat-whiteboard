@@ -52,7 +52,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 38 | 0000065-voice-test-limits | Voice test limits | The voice end-to-end tests read levels and link times with margins that runner noise can't break, so CI stays green. | shipped | [#41](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/41) |
 | 39 | 0000037-offline-copy-per-account | Offline copy per account | Each account keeps its own offline copy of a board, so the next person on a browser never sees or sends another person's notes. | shipped | [#42](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/42) |
 | 40 | 0000052-frame-src-self | Frame source self | The Content-Security-Policy allows the page's own frames, so silent sign-in renewal works. | shipped | [#43](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/43) |
-| 41 | 0000053-presence-colour-check | Presence colour check | Presence accepts only real colour values, so no one can inject style text through a colour. | active | - |
+| 41 | 0000053-presence-colour-check | Presence colour check | Presence accepts only real colour values, so no one can inject style text through a colour. | shipped | [#44](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/44) |
 | 42 | 0000047-token-name-format-chars | Token name format characters | Agent token names refuse bidi controls, zero-width characters, and lone surrogates, so no agent name can mislead people. | planned | - |
 | 43 | 0000040-stream-revoke-race | Stream revoke race | A revoke closes every event stream of its token, even one that opens during the revoke. | planned | - |
 | 44 | 0000048-http-edge-answers | HTTP edge answers | The agent API answers upgrades, absolute-form requests, and cache headers as the spec says. | planned | - |
@@ -158,3 +158,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-15T03:40:07Z: 0000052-frame-src-self set to active (first planned row).
 - 2026-12-15T03:47:58Z: 0000052-frame-src-self set to shipped (PR 43 squashed into main).
 - 2026-12-15T03:48:00Z: 0000053-presence-colour-check set to active (first planned row).
+- 2026-12-15T03:57:18Z: 0000053-presence-colour-check set to shipped (PR 44 squashed into main).
