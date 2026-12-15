@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 // Sign-in suite (0000003 REQ-002). It needs Keycloak with realm `whiteboard` at KEYCLOAK_URL,
@@ -5,6 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
 const executablePath = process.env.PW_CHROMIUM_PATH;
 const keycloak = process.env.KEYCLOAK_URL ?? "http://localhost:8080";
 const issuer = `${keycloak}/realms/whiteboard`;
+// A random secret per run turns agent tokens on for the token panel test, with no secret in the repo (ADR-0063).
+const agentTokenSecret = randomBytes(32).toString("hex");
 
 export default defineConfig({
   testDir: "./e2e-auth",
@@ -27,7 +30,7 @@ export default defineConfig({
       command: "node --experimental-strip-types src/main.ts",
       cwd: "../sync-server",
       url: "http://127.0.0.1:1235/healthz",
-      env: { PORT: "1235", OIDC_ISSUER: issuer, ALLOWED_ORIGINS: "http://localhost:5174" },
+      env: { PORT: "1235", OIDC_ISSUER: issuer, ALLOWED_ORIGINS: "http://localhost:5174", AGENT_TOKEN_SECRET: agentTokenSecret },
       reuseExistingServer: false,
     },
     {

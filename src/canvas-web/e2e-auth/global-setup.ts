@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 
-// Creates three test users in realm `whiteboard` with a random password. The realm file holds no users,
+// Creates seven test users in realm `whiteboard` with a random password. The realm file holds no users,
 // so no password lives in the repo (ADR-0007). Workers read the values from the environment.
 export default async function globalSetup(): Promise<void> {
   const keycloak = process.env.KEYCLOAK_URL ?? "http://localhost:8080";
@@ -37,10 +37,16 @@ export default async function globalSetup(): Promise<void> {
   const first = await createUser("Ada");
   const second = await createUser("Grace");
   const third = await createUser("Alan");
+  // Each later test file signs in with its own users, so no account signs in from two workers (ADR-0063).
+  const extra = [await createUser("Dana"), await createUser("Edsger"), await createUser("Barbara"), await createUser("Ken")];
   process.env.E2E_USERNAME = first.username;
   process.env.E2E_PASSWORD = first.password;
   process.env.E2E_USERNAME_2 = second.username;
   process.env.E2E_PASSWORD_2 = second.password;
   process.env.E2E_USERNAME_3 = third.username;
   process.env.E2E_PASSWORD_3 = third.password;
+  extra.forEach((made, index) => {
+    process.env[`E2E_USERNAME_${index + 4}`] = made.username;
+    process.env[`E2E_PASSWORD_${index + 4}`] = made.password;
+  });
 }

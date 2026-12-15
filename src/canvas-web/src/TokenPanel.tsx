@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { apiBaseFrom, createTokenClient, TokenApiError, type AgentTokenRecord } from "./agent-tokens.ts";
+import { boardIdOf } from "./board-name.ts";
 import { syncUrlFrom } from "./settings.ts";
 
 /** The sentence the panel shows for each server refusal. */
@@ -30,7 +31,7 @@ export function TokenPanel({ accessToken, boardName }: { accessToken: () => Prom
   const [issued, setIssued] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
-  const [boards, setBoards] = useState(boardName);
+  const [boards, setBoards] = useState(() => boardIdOf(boardName));
   const [access, setAccess] = useState<"read" | "write">("read");
   const [days, setDays] = useState(30);
 

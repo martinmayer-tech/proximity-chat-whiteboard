@@ -67,6 +67,8 @@
 | [ADR-0059](adr/0059-note-text-overflow.md) | Note text overflow | accepted |
 | [ADR-0060](adr/0060-pixel-ratio-and-text-zoom.md) | Pixel ratio and text zoom | accepted |
 | [ADR-0061](adr/0061-agent-token-page.md) | Agent token page | accepted |
+| [ADR-0062](adr/0062-keycloak-feature-tests-row.md) | Keycloak feature tests row | accepted |
+| [ADR-0063](adr/0063-keycloak-feature-tests.md) | Keycloak feature tests | accepted |
 
 ## Status key
 

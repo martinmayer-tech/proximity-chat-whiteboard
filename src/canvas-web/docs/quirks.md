@@ -19,7 +19,7 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - Without WebGL, PixiJS falls back to its 2D canvas renderer, and the board still works. Only a page with no canvas context at all shows the start message.
 - The context loss test keeps the `WEBGL_lose_context` extension on `window`, because a lost context returns no extensions.
 - Vite bakes the OIDC settings into the build. The Compose image targets `http://localhost:8080`, so open the page from the same machine.
-- The sign-in suite runs from its own config, `playwright.auth.config.ts`, on ports 1235 and 5174. It needs a running Keycloak and `KEYCLOAK_ADMIN_PASSWORD`.
+- The sign-in suite runs from its own config, `playwright.auth.config.ts`, on ports 1235 and 5174. It needs a running Keycloak and `KEYCLOAK_ADMIN_PASSWORD`. Without Docker, the Keycloak release archive runs with `bin/kc.sh start-dev --import-realm` (ADR-0063).
 - Remote cursors render as DOM elements in the overlay, not in PixiJS. The label sets each name as text content, so the browser never parses it as HTML.
 - Two people can share a cursor colour, because `colourForUser` maps every id onto 12 colours.
 - The "(muted)" label comes from CSS on `data-voice="muted"`. The label text content stays the name.
