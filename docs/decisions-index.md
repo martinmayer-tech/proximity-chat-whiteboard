@@ -58,6 +58,7 @@
 | [ADR-0050](adr/0050-frame-src-self.md) | Frame source self | accepted |
 | [ADR-0051](adr/0051-presence-colour-check.md) | Presence colour check | accepted |
 | [ADR-0052](adr/0052-token-name-format-chars.md) | Token name format characters | accepted |
+| [ADR-0053](adr/0053-stream-revoke-race.md) | Stream revoke race | proposed |
 
 ## Status key
 
