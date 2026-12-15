@@ -120,12 +120,16 @@ export class BoardView {
   }
 
   destroy(): void {
+    this.hostListeners.abort();
     this.closeEditor(false);
     this.selection.remove();
     this.doc.off("update", this.onDocUpdate);
     this.app.renderer.off("resize", this.onResize);
     this.app.destroy(true, { children: true });
   }
+
+  /** Removes the host listeners, since the host outlives the view. */
+  private readonly hostListeners = new AbortController();
 
   private mount(host: HTMLElement): void {
     const canvas = this.app.canvas;
@@ -141,7 +145,10 @@ export class BoardView {
     canvas.addEventListener("pointermove", (e) => this.onPointerMove(e));
     canvas.addEventListener("pointerup", (e) => this.onPointerUp(e));
     canvas.addEventListener("pointercancel", (e) => this.onPointerUp(e));
-    canvas.addEventListener("pointerleave", () => this.onPointerWorld?.(null));
+    // The host holds the overlays, so the cursor stays while the pointer is over the editor (ADR-0057).
+    const signal = this.hostListeners.signal;
+    host.addEventListener("pointermove", (e) => this.onPointerWorld?.(screenToWorld(this.camera, this.screenPoint(e))), { signal });
+    host.addEventListener("pointerleave", () => this.onPointerWorld?.(null), { signal });
     canvas.addEventListener("dblclick", (e) => this.onDoubleClick(e));
     canvas.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
     canvas.addEventListener("keydown", (e) => this.onKeyDown(e));
@@ -171,7 +178,6 @@ export class BoardView {
 
   private onPointerMove(e: PointerEvent): void {
     const screen = this.screenPoint(e);
-    this.onPointerWorld?.(screenToWorld(this.camera, screen));
     if (!this.drag || this.drag.pointerId !== e.pointerId) return;
     const move = dragMove(this.drag, this.camera, screen);
     if (move.kind === "pan") {
