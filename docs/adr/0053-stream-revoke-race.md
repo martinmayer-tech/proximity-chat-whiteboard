@@ -1,7 +1,7 @@
 ---
 title: "ADR 0053: Stream revoke race"
 summary: "The event stream checks its token again once it registers, and closes with 4401 if the token is gone."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.43.0"
 ---
