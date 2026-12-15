@@ -229,7 +229,7 @@ export class BoardView {
 
   private onWheel(e: WheelEvent): void {
     e.preventDefault();
-    this.camera = zoomAt(this.camera, this.screenPoint(e), wheelSteps(e.deltaY, e.deltaMode));
+    this.camera = zoomAt(this.camera, this.screenPoint(e), wheelSteps(e.deltaY, e.deltaMode, this.app.canvas.clientHeight));
     this.applyCamera();
   }
 
