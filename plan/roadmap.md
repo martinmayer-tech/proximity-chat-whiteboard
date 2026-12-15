@@ -51,7 +51,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 37 | 0000064-voice-rebuild-gain | Voice rebuild gain | A rebuilt voice link plays at once, and signals for a closed link never reach its successor. | shipped | [#39](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/39) |
 | 38 | 0000065-voice-test-limits | Voice test limits | The voice end-to-end tests read levels and link times with margins that runner noise can't break, so CI stays green. | shipped | [#41](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/41) |
 | 39 | 0000037-offline-copy-per-account | Offline copy per account | Each account keeps its own offline copy of a board, so the next person on a browser never sees or sends another person's notes. | shipped | [#42](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/42) |
-| 40 | 0000052-frame-src-self | Frame source self | The Content-Security-Policy allows the page's own frames, so silent sign-in renewal works. | planned | - |
+| 40 | 0000052-frame-src-self | Frame source self | The Content-Security-Policy allows the page's own frames, so silent sign-in renewal works. | active | - |
 | 41 | 0000053-presence-colour-check | Presence colour check | Presence accepts only real colour values, so no one can inject style text through a colour. | planned | - |
 | 42 | 0000047-token-name-format-chars | Token name format characters | Agent token names refuse bidi controls, zero-width characters, and lone surrogates, so no agent name can mislead people. | planned | - |
 | 43 | 0000040-stream-revoke-race | Stream revoke race | A revoke closes every event stream of its token, even one that opens during the revoke. | planned | - |
@@ -155,3 +155,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-15T03:30:29Z: 0000065-voice-test-limits set to shipped (PR 41 squashed into main).
 - 2026-12-15T03:30:38Z: 0000037-offline-copy-per-account set to active (first planned row).
 - 2026-12-15T03:39:59Z: 0000037-offline-copy-per-account set to shipped (PR 42 squashed into main).
+- 2026-12-15T03:40:07Z: 0000052-frame-src-self set to active (first planned row).
