@@ -62,9 +62,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-15T04:14:18Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-15T04:16:06Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `108` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
@@ -79,3 +79,23 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: REQ-003 (2026-12-15T04:15:29Z)
 - RED: REQ-004 (2026-12-15T04:15:42Z)
 - GREEN: REQ-004 (2026-12-15T04:15:49Z)
+- Done: REQ-001 (content, inline, none, 2026-12-15T04:16:02Z)
+- Done: REQ-002 (content, inline, none, 2026-12-15T04:16:03Z)
+- Done: REQ-003 (content, inline, none, 2026-12-15T04:16:04Z)
+- Done: REQ-004 (content, inline, none, 2026-12-15T04:16:05Z)
+- Complete: P2 (2026-12-15T04:16:06Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-15T04:16:06Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
