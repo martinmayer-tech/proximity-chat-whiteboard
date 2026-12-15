@@ -12,6 +12,8 @@ export interface Sync {
   provider: HocuspocusProvider;
   /** The server's refusal of this board, if any (ADR-0020). */
   refusal: Refusal;
+  /** Runs `flush` before the document closes, so pending local edits land first (ADR-0055). Returns a remover. */
+  beforeDestroy: (flush: () => void) => () => void;
   destroy: () => void;
 }
 
@@ -49,11 +51,24 @@ export function createSync(boardName: string, auth?: SyncAuth): Sync {
   });
   // The provider's pagehide removes the own presence, so a return from the cache restores it (ADR-0032).
   const stopReturn = provider.awareness && typeof window !== "undefined" ? restorePresenceOnReturn(provider.awareness, window) : () => {};
+  const flushes = new Set<() => void>();
   return {
     doc,
     provider,
     refusal,
+    beforeDestroy: (flush) => {
+      flushes.add(flush);
+      return () => flushes.delete(flush);
+    },
     destroy: () => {
+      for (const flush of flushes) {
+        try {
+          flush();
+        } catch {
+          // One failing flush must not keep the board open.
+        }
+      }
+      flushes.clear();
       stopReturn();
       provider.destroy();
       void offlineCopy.destroy();
