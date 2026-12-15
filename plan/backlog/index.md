@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "5 backlog entries across 2 themes."
+summary: "4 backlog entries across 2 themes."
 ---
 # Backlog index
 
@@ -19,4 +19,3 @@ summary: "5 backlog entries across 2 themes."
 | 0000039 | Page-mode wheel zoom | low | open | 2026-12-12 |
 | 0000049 | Note text overflow | low | open | 2026-12-12 |
 | 0000050 | Pixel ratio and text zoom | low | open | 2026-12-12 |
-| 0000051 | Cursor over overlays | low | open | 2026-12-12 |
