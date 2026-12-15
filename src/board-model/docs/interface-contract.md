@@ -67,7 +67,7 @@ Presence holds the short-lived state of one person on a board. It travels as Yjs
 - `parseVoice(value)` returns a `Voice`, `null` for `null` or a missing value, or `undefined` for a malformed value. It keeps a `position` that passes `parseCursor`. A malformed `position` makes the whole voice malformed, so `stampPresence` and `readPresence` drop the presence. It drops extra fields.
 - `colourForUser(id)` picks a stable colour from `USER_COLOURS` with a 32-bit FNV-1a hash.
 - `stampPresence(state, user)` returns the given user with its colour, plus the cursor and voice. A missing cursor or voice becomes `null`. It takes any value, and returns `undefined` for a value that isn't a plain object, or for a malformed cursor or voice.
-- `readPresence(state)` returns a relayed `Presence`, or `undefined` when the user, cursor, or voice fails the checks.
+- `readPresence(state)` returns a relayed `Presence`, or `undefined` when the user, cursor, or voice fails the checks. The colour must come from `USER_COLOURS` (ADR-0051).
 
 The presence functions never throw.
 

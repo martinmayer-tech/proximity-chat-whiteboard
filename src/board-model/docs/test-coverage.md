@@ -20,3 +20,4 @@ The suite has 54 unit tests in 11 files. Run it with `pnpm exec vitest run` from
 - `test/test-req-001-overlong-note.test.ts` to `test/test-req-005-line-ends.test.ts` cover 0000061 (ADR-0043). They hold 8 tests. The tests cover a merged note, an edit start on 64,000 items, edge inserts, a second commit, an embed, and line ends.
 
 No integration or end-to-end tests exist for this component.
+- `test/test-req-001-listed-colour.test.ts`: a stamped colour reads, and free-form colours drop.
