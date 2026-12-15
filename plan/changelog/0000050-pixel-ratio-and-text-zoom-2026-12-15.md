@@ -2,7 +2,7 @@
 
 **Feature:** Pixel ratio and text zoom
 **Version:** 0.50.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#53](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/53). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 
