@@ -4,7 +4,7 @@ summary: "What the agent built towards the north star, and what remains open."
 ---
 # North Star Report
 
-**Achieved:** 2026-12-15T05:27:15Z (first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
+**Achieved:** 2026-12-15T22:55:51Z (first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
 **North star:** `plan/north-star.md`
 
 ## Summary
@@ -16,6 +16,8 @@ The next goal is met as well. `sync-server` caps each board at 4 MiB, and each b
 Three bug hunt passes followed the next goal. They added 19 fix rows to the roadmap, and all 19 shipped. The fixes harden note text, tokens, outages, stores, body limits, zoomed-out controls, and voice link rebuilds.
 
 A backlog clearance followed (ADR-0047). It ran all 14 open backlog entries as roadmap rows 38 to 51, and all 14 shipped. They add an agent token panel, an offline copy per account, and sharper, clipped note text. They also fix several edge cases in voice, cursors, tokens, and HTTP answers.
+
+The human then asked for real Keycloak tests (ADR-0062). Row 52 added tests for the token panel, offline copy, and signed-in voice. The token test found that the panel pre-filled the document name, and the row fixed it.
 
 ## Shipped features
 
@@ -72,6 +74,7 @@ A backlog clearance followed (ADR-0047). It ran all 14 open backlog entries as r
 | 49 | 0000049-note-text-overflow | Note text overflow | [#52](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/52) | 0.49.0 |
 | 50 | 0000050-pixel-ratio-and-text-zoom | Pixel ratio and text zoom | [#53](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/53) | 0.50.0 |
 | 51 | 0000033-agent-token-page | Agent token page | [#54](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/54) | 0.51.0 |
+| 52 | 0000066-keycloak-feature-tests | Keycloak feature tests | [#56](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/56) | 0.52.0 |
 
 ## Decisions
 
@@ -138,6 +141,8 @@ A backlog clearance followed (ADR-0047). It ran all 14 open backlog entries as r
 | ADR-0059 | Note text overflow | agent |
 | ADR-0060 | Pixel ratio and text zoom | agent |
 | ADR-0061 | Agent token page | agent |
+| ADR-0062 | Keycloak feature tests row | agent |
+| ADR-0063 | Keycloak feature tests | agent |
 
 ## Stops
 
