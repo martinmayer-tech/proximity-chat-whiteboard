@@ -56,3 +56,4 @@ For 0000036, four unit files cover REQ-001 to REQ-004 with fake peer connections
 - `src/test-req-002-link-rebuild.test.ts`: a failed link, a fresh offer, and a rejected offer step.
 - `src/test-req-003-signal-pacing.test.ts`: 96 signals stay at 50 or fewer a second, in order, and a leave clears the queue.
 - `src/test-req-004-cache-return.test.ts`: the presence and voice after a cache return, and a normal show.
+- `src/test-req-001-first-within.test.ts`: a slow read before one within the limit, no read within it, and the voice tests keep their limits.
