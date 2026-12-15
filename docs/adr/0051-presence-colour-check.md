@@ -1,7 +1,7 @@
 ---
 title: "ADR 0051: Presence colour check"
 summary: "`readPresence` drops a state whose colour is not in `USER_COLOURS`."
-status: "proposed"
+status: "accepted"
 component: "board-model"
 version: "0.41.0"
 ---
