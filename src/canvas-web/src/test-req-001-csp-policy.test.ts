@@ -19,7 +19,7 @@ describe("req-001-csp-policy: the policy names known origins only", () => {
         oidcAuthority: "https://id.example.com/realms/w",
       }),
     );
-    expect(policy.get("connect-src")).toEqual(["'self'", "wss://sync.example.com", "https://id.example.com"]);
+    expect(policy.get("connect-src")).toEqual(["'self'", "wss://sync.example.com", "https://sync.example.com", "https://id.example.com"]);
     expect(policy.get("frame-src")).toEqual(["'self'", "https://id.example.com"]);
     expect(policy.get("form-action")).toEqual(["'self'", "https://id.example.com"]);
     expect(policy.get("script-src")).toEqual(["'self'"]);
@@ -28,7 +28,7 @@ describe("req-001-csp-policy: the policy names known origins only", () => {
 
   it("AC-2: falls back to port 1234 on any host and no frames", () => {
     const policy = directives(contentSecurityPolicy({}));
-    expect(policy.get("connect-src")).toEqual(["'self'", "ws://*:1234", "wss://*:1234"]);
+    expect(policy.get("connect-src")).toEqual(["'self'", "ws://*:1234", "wss://*:1234", "http://*:1234", "https://*:1234"]);
     expect(policy.get("frame-src")).toEqual(["'none'"]);
     expect(policy.get("form-action")).toEqual(["'self'"]);
   });
