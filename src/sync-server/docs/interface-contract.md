@@ -21,8 +21,8 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 
 ## HTTP
 
-- `GET /healthz` returns status 200 with the body `ok`, as `text/plain`. `HEAD` gets 200 with no body, and any other method gets 405.
-- Any other path under `/api` gets a JSON 404 `not-found`.
+- `GET /healthz` returns status 200 with the body `ok`, as `text/plain`. `HEAD` gets 200 with no body, and any other method gets 405. It sends `Cache-Control: no-store`.
+- Any other path under `/api`, or an upgrade there that the event stream does not take, gets a JSON 404 `not-found`. An absolute-form request line routes by its path (ADR-0054).
 - The `Bearer` scheme and the `application/json` media type match in any letter case.
 - `POST`, `GET`, and `DELETE /api/v1/agent-tokens[/{id}]` issue, list, and revoke agent tokens. `openapi.yaml` describes each route, body, and status.
 - The token id path takes an id in any case. A method other than `DELETE` on it answers 405 (ADR-0042).

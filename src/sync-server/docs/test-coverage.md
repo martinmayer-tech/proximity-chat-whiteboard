@@ -87,3 +87,7 @@ Not covered:
 - A burst across a rate cap window edge.
 - `test/test-req-001-visible-name.test.ts`: hidden characters in token names fail, and visible names in any script pass.
 - `test/test-req-001-stream-recheck.test.ts`: a revoke during a stream upgrade closes the stream with 4401, and a live token keeps its stream.
+- `test/test-req-001-api-upgrade.test.ts`: an upgrade on the notes path gets 404 JSON, and board sync still upgrades.
+- `test/test-req-002-absolute-form.test.ts`: absolute-form note list and health requests route by path.
+- `test/test-req-003-no-store-edges.test.ts`: health answers and upgrade refusals carry `no-store`.
+- `test/test-req-004-spec-415.test.ts`: the spec lists 415 on note writes, and a text body gets 415.
