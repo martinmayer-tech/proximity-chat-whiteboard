@@ -35,3 +35,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: light (editor flush in canvas-web, no new component and no schema change) (2026-12-15T04:24:01Z)
+- Adoption mode: standard iterative (src/ beside plan/_archive/) (2026-12-15T04:24:01Z)
+- Version: 0.44.0, next minor 0.45.0. canvas-web 0.26.0 (2026-12-15T04:24:01Z)
+- Design confirmed: agent (2026-12-15T04:24:01Z)
