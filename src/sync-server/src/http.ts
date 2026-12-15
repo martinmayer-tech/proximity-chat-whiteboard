@@ -1,4 +1,5 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
+import { STATUS_CODES, type IncomingMessage, type ServerResponse } from "node:http";
+import type { Duplex } from "node:stream";
 import { AuthUnavailable } from "./auth.ts";
 
 /** An HTTP refusal with a fixed error code. Routes never send other text. */
@@ -80,4 +81,13 @@ export async function readJson(request: IncomingMessage, maxBytes: number): Prom
   } catch {
     throw new RouteError(400, "invalid-request");
   }
+}
+
+/** Answers a refused WebSocket upgrade with an HTTP error and a JSON code, then closes the socket. */
+export function refuseUpgrade(socket: Duplex, err: RouteError): void {
+  const body = JSON.stringify({ error: err.code });
+  socket.end(
+    `HTTP/1.1 ${err.status} ${STATUS_CODES[err.status] ?? "Error"}\r\n` +
+      `Content-Type: application/json\r\nContent-Length: ${Buffer.byteLength(body)}\r\nConnection: close\r\n\r\n${body}`,
+  );
 }
