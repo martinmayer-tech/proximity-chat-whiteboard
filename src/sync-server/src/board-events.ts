@@ -1,5 +1,4 @@
 import type { IncomingMessage } from "node:http";
-import { STATUS_CODES } from "node:http";
 import type { Duplex } from "node:stream";
 import { listNotes } from "board-model";
 import type { Logger } from "pino";
@@ -7,7 +6,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import type * as Y from "yjs";
 import { matchBoardRoute } from "./board-api.ts";
 import { authoriseAgent, type AgentIdentity, type BoardRouteOptions } from "./board-routes.ts";
-import { bearer, pathOf, RouteError } from "./http.ts";
+import { bearer, pathOf, refuseUpgrade, RouteError } from "./http.ts";
 
 /** At most 10 stream messages per second. The last change in a window always goes out (ADR-0023). */
 export const STREAM_INTERVAL_MS = 100;
@@ -33,14 +32,6 @@ export interface EventStreams {
   upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): Promise<boolean>;
   closeToken(tokenId: string, code: number, reason: string): void;
   closeAll(): void;
-}
-
-function refuse(socket: Duplex, err: RouteError): void {
-  const body = JSON.stringify({ error: err.code });
-  socket.end(
-    `HTTP/1.1 ${err.status} ${STATUS_CODES[err.status] ?? "Error"}\r\n` +
-      `Content-Type: application/json\r\nContent-Length: ${Buffer.byteLength(body)}\r\nConnection: close\r\n\r\n${body}`,
-  );
 }
 
 /** Serves `/api/v1/boards/{id}/events` for agent tokens (ADR-0023). */
@@ -109,13 +100,13 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
       try {
         agent = await authoriseAgent(request, route.boardId, options.routes);
       } catch (err) {
-        refuse(socket, err instanceof RouteError ? err : new RouteError(500, "internal"));
+        refuseUpgrade(socket, err instanceof RouteError ? err : new RouteError(500, "internal"));
         return true;
       }
       const tokenId = agent.record.id;
       const held = (byToken.get(tokenId)?.size ?? 0) + (pending.get(tokenId) ?? 0);
       if (held >= MAX_STREAMS_PER_TOKEN) {
-        refuse(socket, new RouteError(429, "too-many-streams"));
+        refuseUpgrade(socket, new RouteError(429, "too-many-streams"));
         return true;
       }
       pending.set(tokenId, (pending.get(tokenId) ?? 0) + 1);

@@ -8,7 +8,7 @@ import { allowsBoard, isAgentToken, verifyAgentToken } from "./agent-tokens.ts";
 import { createKeyRateCap } from "./board-api.ts";
 import { createEventStreams } from "./board-events.ts";
 import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
-import { pathOf, RouteError, sendError } from "./http.ts";
+import { pathOf, refuseUpgrade, RouteError, sendError } from "./http.ts";
 import { AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
@@ -229,7 +229,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       const path = pathOf(request);
       if (path === HEALTH_PATH) {
         if (request.method === "GET" || request.method === "HEAD") {
-          response.writeHead(200, { "Content-Type": "text/plain" });
+          response.writeHead(200, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
           response.end(request.method === "GET" ? "ok" : undefined);
         } else {
           sendError(response, new RouteError(405, "method-not-allowed"));
@@ -256,6 +256,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     async onUpgrade({ request, socket, head }) {
       // Hocuspocus skips its own upgrade on a falsy rejection, so the stream keeps the socket.
       if (await events.upgrade(request, socket, head)) throw undefined;
+      // Board sync uses the root path. The API prefix belongs to the agent routes (ADR-0054).
+      const path = pathOf(request);
+      if (path === API_PREFIX.slice(0, -1) || path.startsWith(API_PREFIX)) {
+        refuseUpgrade(socket, new RouteError(404, "not-found"));
+        throw undefined;
+      }
     },
     async onAuthenticate({ documentName, requestHeaders, token, connectionConfig }): Promise<{ user: ConnectionUser }> {
       const origin = requestHeaders.get("origin");

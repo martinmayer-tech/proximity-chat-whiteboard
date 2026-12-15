@@ -20,6 +20,9 @@ paths:
       responses:
         "200":
           description: The server runs. HEAD gets the same status with no body.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
           content:
             text/plain:
               schema: { type: string, enum: [ok] }
@@ -130,6 +133,7 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/boards/{id}/notes/{noteId}:
@@ -155,6 +159,7 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
     delete:

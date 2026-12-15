@@ -1,4 +1,5 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
+import { STATUS_CODES, type IncomingMessage, type ServerResponse } from "node:http";
+import type { Duplex } from "node:stream";
 import { AuthUnavailable } from "./auth.ts";
 
 /** An HTTP refusal with a fixed error code. Routes never send other text. */
@@ -41,7 +42,13 @@ export function bearer(request: IncomingMessage): string | undefined {
 }
 
 export function pathOf(request: IncomingMessage): string {
-  return (request.url ?? "").split("?")[0] ?? "";
+  const target = request.url ?? "";
+  // A proxy can send an absolute-form request line, which names the scheme and host (ADR-0054).
+  if (/^https?:\/\//i.test(target)) {
+    const rest = target.replace(/^https?:\/\/[^/?#]*/i, "");
+    return (rest.startsWith("/") ? rest : `/${rest}`).split("?")[0] ?? "";
+  }
+  return target.split("?")[0] ?? "";
 }
 
 /** Past this many bytes, an oversized body closes the connection instead of draining (ADR-0044). */
@@ -80,4 +87,13 @@ export async function readJson(request: IncomingMessage, maxBytes: number): Prom
   } catch {
     throw new RouteError(400, "invalid-request");
   }
+}
+
+/** Answers a refused WebSocket upgrade with an HTTP error and a JSON code, then closes the socket. */
+export function refuseUpgrade(socket: Duplex, err: RouteError): void {
+  const body = JSON.stringify({ error: err.code });
+  socket.end(
+    `HTTP/1.1 ${err.status} ${STATUS_CODES[err.status] ?? "Error"}\r\n` +
+      `Content-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: ${Buffer.byteLength(body)}\r\nConnection: close\r\n\r\n${body}`,
+  );
 }

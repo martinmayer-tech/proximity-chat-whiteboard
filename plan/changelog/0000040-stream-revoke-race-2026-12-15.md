@@ -2,7 +2,7 @@
 
 **Feature:** Stream revoke race
 **Version:** 0.43.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#46](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/46). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 
