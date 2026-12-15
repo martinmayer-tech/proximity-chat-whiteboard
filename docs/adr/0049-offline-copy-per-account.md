@@ -1,7 +1,7 @@
 ---
 title: "ADR 0049: Offline copy per account"
 summary: "Each account's offline copy carries its subject in the name, and sign-out deletes that account's copies."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.39.0"
 ---
@@ -19,6 +19,8 @@ The bug hunt found that every account on one browser shares a board's offline co
 
 - The copy name is `offline:{subject}:{board}`, with the subject URI-encoded.
 - Sign-out deletes the subject's copies and unprefixed copies from earlier versions before the redirect.
+
+- The agent counts the new name as additive. No store or field drops or renames, and `sync-server` holds every board (`src/canvas-web/docs/migrations/proposed-offline-copy-per-account.md`).
 
 ## Alternatives Considered
 

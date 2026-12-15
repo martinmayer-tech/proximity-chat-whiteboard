@@ -1,6 +1,6 @@
 id: "proximity-chat-whiteboard"
 name: "Proximity Chat Whiteboard"
-version: "0.38.0"
+version: "0.39.0"
 feature: "0000034-note-text-integrity"
 versionPolicy: "max-component-version"
 releaseSize: "large"

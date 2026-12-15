@@ -54,7 +54,7 @@
 | [ADR-0046](adr/0046-voice-rebuild-gain.md) | Voice rebuild gain | accepted |
 | [ADR-0047](adr/0047-backlog-clearance-rows.md) | Backlog clearance rows | accepted |
 | [ADR-0048](adr/0048-voice-test-limits.md) | Voice test limits | accepted |
-| [ADR-0049](adr/0049-offline-copy-per-account.md) | Offline copy per account | proposed |
+| [ADR-0049](adr/0049-offline-copy-per-account.md) | Offline copy per account | accepted |
 
 ## Status key
 
