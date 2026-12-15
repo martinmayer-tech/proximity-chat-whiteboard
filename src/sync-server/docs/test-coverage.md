@@ -86,3 +86,4 @@ Not covered:
 - Two servers that start at once on one database.
 - A burst across a rate cap window edge.
 - `test/test-req-001-visible-name.test.ts`: hidden characters in token names fail, and visible names in any script pass.
+- `test/test-req-001-stream-recheck.test.ts`: a revoke during a stream upgrade closes the stream with 4401, and a live token keeps its stream.

@@ -43,7 +43,7 @@ Agents read and edit notes with an agent token as a bearer token (ADR-0023). A p
 - A list reads a loaded board from memory, and an unloaded board from its stored state.
 - Each token may make 20 requests per second on these routes and stream upgrades. The next gets 429.
 - Bodies may hold 16 KiB.
-- The event stream needs the same checks on its upgrade, and refuses with an HTTP error and a JSON code.
+- The event stream needs the same checks on its upgrade, and refuses with an HTTP error and a JSON code. Once it registers, it checks the token again and closes with 4401 if a revoke landed meanwhile (ADR-0053).
 - It sends `{ "type": "notes", "notes": [...] }` on open and after changes, at most 10 times per second. It takes no messages. Any data frame closes it with 1008 `no-messages`, and a frame over 1 KiB with 1009.
 - A token holds at most 5 open streams (ADR-0029). The next upgrade gets 429 `too-many-streams`.
 - A socket error closes only its own stream and logs `agent stream error` at `warn`.
