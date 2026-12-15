@@ -16,15 +16,19 @@ test("req-002-offline-copy AC-1 and AC-2: the copy carries the subject, and sign
   let copy = "";
   await expect
     .poll(async () => {
-      copy = (await databases(page)).find((name) => name.startsWith("offline:") && name.endsWith(`:${board}`)) ?? "";
+      copy = (await databases(page)).find((name) => name.startsWith("offline:") && name.endsWith(`:board:${board}`)) ?? "";
       return copy;
     })
     .not.toBe("");
-  const subject = decodeURIComponent(copy.slice("offline:".length, -`:${board}`.length));
+  const subject = decodeURIComponent(copy.slice("offline:".length, -`:board:${board}`.length));
   expect(subject).toMatch(/^[0-9a-f-]{36}$/);
-  expect(await databases(page)).not.toContain(board);
+  expect(await databases(page)).not.toContain(`board:${board}`);
 
   await page.getByTestId("sign-out").click();
   await expect(page.getByTestId("sign-in")).toBeVisible({ timeout: 15_000 });
-  expect((await databases(page)).filter((name) => name.includes(encodeURIComponent(subject)))).toEqual([]);
+  // Sign-out goes through Keycloak and back, so the check waits for the page to settle.
+  await page.waitForLoadState("load");
+  await expect
+    .poll(async () => (await databases(page).catch(() => ["navigating"])).filter((name) => name === "navigating" || name.includes(encodeURIComponent(subject))))
+    .toEqual([]);
 });
