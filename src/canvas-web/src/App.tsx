@@ -72,7 +72,11 @@ function Board({ sync }: { sync: Sync }) {
   const refusal = useRefusal(sync.refusal);
   const notice = connectionNotice(status, refusal, location.origin);
   const [boardError, setBoardError] = useState<string | null>(null);
-  const mesh = useMemo(() => new VoiceMesh(sync.provider), [sync]);
+  const mesh = useMemo(() => {
+    const created = new VoiceMesh(sync.provider);
+    created.ownUserId = sync.userId;
+    return created;
+  }, [sync]);
 
   useEffect(() => {
     // Test hooks exist in dev builds only, so the bundler drops them from production (ADR-0018).
