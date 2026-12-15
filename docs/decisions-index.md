@@ -62,6 +62,7 @@
 | [ADR-0054](adr/0054-http-edge-answers.md) | HTTP edge answers | accepted |
 | [ADR-0055](adr/0055-editor-text-on-board-switch.md) | Editor text on board switch | accepted |
 | [ADR-0056](adr/0056-voice-same-user-tabs.md) | Voice same user tabs | accepted |
+| [ADR-0057](adr/0057-cursor-over-overlays.md) | Cursor over overlays | proposed |
 
 ## Status key
 
