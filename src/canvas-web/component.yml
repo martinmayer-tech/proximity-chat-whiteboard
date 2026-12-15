@@ -2,7 +2,7 @@
 id: "canvas-web"
 name: "Canvas Web"
 feature: "0000056-timing-checks"
-version: "0.26.0"
+version: "0.27.0"
 status: "active"
 type: "microfrontend"
 domain: "board"

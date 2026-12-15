@@ -12,6 +12,8 @@ export interface Sync {
   provider: HocuspocusProvider;
   /** The server's refusal of this board, if any (ADR-0020). */
   refusal: Refusal;
+  /** The signed-in subject, or `undefined` with sign-in off. Voice skips this user's other tabs (ADR-0056). */
+  userId: string | undefined;
   /** Runs `flush` before the document closes, so pending local edits land first (ADR-0055). Returns a remover. */
   beforeDestroy: (flush: () => void) => () => void;
   destroy: () => void;
@@ -56,6 +58,7 @@ export function createSync(boardName: string, auth?: SyncAuth): Sync {
     doc,
     provider,
     refusal,
+    userId: auth?.subject,
     beforeDestroy: (flush) => {
       flushes.add(flush);
       return () => flushes.delete(flush);

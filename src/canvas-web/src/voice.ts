@@ -11,13 +11,14 @@ export interface VoicePeer {
   muted: boolean;
 }
 
-/** Lists the other people on the board whose presence is in voice. */
-export function voicePeers(states: Map<number, unknown>, ownClientId: number): VoicePeer[] {
+/** Lists the other people on the board whose presence is in voice. It skips the own user's other tabs (ADR-0056). */
+export function voicePeers(states: Map<number, unknown>, ownClientId: number, ownUserId?: string): VoicePeer[] {
   const peers: VoicePeer[] = [];
   for (const [clientId, state] of states) {
     if (clientId === ownClientId) continue;
     const presence = readPresence(state);
     if (!presence?.voice) continue;
+    if (ownUserId !== undefined && presence.user.id === ownUserId) continue;
     peers.push({ clientId, name: presence.user.name, muted: presence.voice.muted });
   }
   return peers;
@@ -181,6 +182,9 @@ export class VoiceMesh {
 
   /** The world point under the view centre. The page sets it, and the listener stands there before any own cursor. */
   viewCentre: () => BoardPoint = () => ({ x: 0, y: 0 });
+
+  /** The signed-in user id. The mesh never calls this user's other tabs. */
+  ownUserId: string | undefined;
 
   constructor(
     private readonly provider: HocuspocusProvider,
@@ -352,7 +356,7 @@ export class VoiceMesh {
   /** The own voice position and each voice peer's, keyed by awareness client id. */
   private voicePositions(own: number, states: Map<number, unknown>): Map<number, BoardPoint | null> {
     const positions = new Map<number, BoardPoint | null>([[own, this.ownPosition]]);
-    for (const peer of voicePeers(states, own)) {
+    for (const peer of voicePeers(states, own, this.ownUserId)) {
       const presence = readPresence(states.get(peer.clientId));
       positions.set(peer.clientId, presence ? voicePosition(presence.cursor, presence.voice) : null);
     }
