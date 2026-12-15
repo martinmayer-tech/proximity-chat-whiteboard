@@ -4,7 +4,7 @@ summary: "What the agent built towards the north star, and what remains open."
 ---
 # North Star Report
 
-**Achieved:** 2026-12-13T13:14:22Z (first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
+**Achieved:** 2026-12-15T05:27:15Z (first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
 **North star:** `plan/north-star.md`
 
 ## Summary
@@ -14,6 +14,8 @@ People share an infinite whiteboard, sign in through OpenID Connect, and see eac
 The next goal is met as well. `sync-server` caps each board at 4 MiB, and each browser links at most 8 voices. The page sends a CSP, carries no test hooks in production, deletes notes, and explains refusals. CI lints the workspace, and the bundle loads in chunks. Agents work on boards through scoped tokens, the `/api/v1` API, and the `agent-mcp` tools.
 
 Three bug hunt passes followed the next goal. They added 19 fix rows to the roadmap, and all 19 shipped. The fixes harden note text, tokens, outages, stores, body limits, zoomed-out controls, and voice link rebuilds.
+
+A backlog clearance followed (ADR-0047). It ran all 14 open backlog entries as roadmap rows 38 to 51, and all 14 shipped. They add an agent token panel, an offline copy per account, and sharper, clipped note text. They also fix several edge cases in voice, cursors, tokens, and HTTP answers.
 
 ## Shipped features
 
@@ -56,6 +58,20 @@ Three bug hunt passes followed the next goal. They added 19 fix rows to the road
 | 35 | 0000062-http-body-limits | HTTP body limits | [#37](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/37) | 0.35.0 |
 | 36 | 0000063-zoomed-out-controls | Zoomed-out controls | [#38](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/38) | 0.36.0 |
 | 37 | 0000064-voice-rebuild-gain | Voice rebuild gain | [#39](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/39) | 0.37.0 |
+| 38 | 0000065-voice-test-limits | Voice test limits | [#41](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/41) | 0.38.0 |
+| 39 | 0000037-offline-copy-per-account | Offline copy per account | [#42](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/42) | 0.39.0 |
+| 40 | 0000052-frame-src-self | Frame source self | [#43](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/43) | 0.40.0 |
+| 41 | 0000053-presence-colour-check | Presence colour check | [#44](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/44) | 0.41.0 |
+| 42 | 0000047-token-name-format-chars | Token name format characters | [#45](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/45) | 0.42.0 |
+| 43 | 0000040-stream-revoke-race | Stream revoke race | [#46](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/46) | 0.43.0 |
+| 44 | 0000048-http-edge-answers | HTTP edge answers | [#47](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/47) | 0.44.0 |
+| 45 | 0000038-editor-text-on-board-switch | Editor text on board switch | [#48](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/48) | 0.45.0 |
+| 46 | 0000054-voice-same-user-tabs | Voice same user tabs | [#49](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/49) | 0.46.0 |
+| 47 | 0000051-cursor-over-overlays | Cursor over overlays | [#50](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/50) | 0.47.0 |
+| 48 | 0000039-page-mode-wheel-zoom | Page-mode wheel zoom | [#51](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/51) | 0.48.0 |
+| 49 | 0000049-note-text-overflow | Note text overflow | [#52](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/52) | 0.49.0 |
+| 50 | 0000050-pixel-ratio-and-text-zoom | Pixel ratio and text zoom | [#53](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/53) | 0.50.0 |
+| 51 | 0000033-agent-token-page | Agent token page | [#54](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/54) | 0.51.0 |
 
 ## Decisions
 
@@ -107,6 +123,21 @@ Three bug hunt passes followed the next goal. They added 19 fix rows to the road
 | ADR-0044 | HTTP body limits | agent |
 | ADR-0045 | Zoomed-out controls | agent |
 | ADR-0046 | Voice rebuild gain | agent |
+| ADR-0047 | Backlog clearance rows | agent |
+| ADR-0048 | Voice test limits | agent |
+| ADR-0049 | Offline copy per account | agent |
+| ADR-0050 | Frame source self | agent |
+| ADR-0051 | Presence colour check | agent |
+| ADR-0052 | Token name format characters | agent |
+| ADR-0053 | Stream revoke race | agent |
+| ADR-0054 | HTTP edge answers | agent |
+| ADR-0055 | Editor text on board switch | agent |
+| ADR-0056 | Voice same user tabs | agent |
+| ADR-0057 | Cursor over overlays | agent |
+| ADR-0058 | Page-mode wheel zoom | agent |
+| ADR-0059 | Note text overflow | agent |
+| ADR-0060 | Pixel ratio and text zoom | agent |
+| ADR-0061 | Agent token page | agent |
 
 ## Stops
 
@@ -116,16 +147,4 @@ Three bug hunt passes followed the next goal. They added 19 fix rows to the road
 
 ## Open items
 
-- 0000033: `canvas-web` has no page to issue or revoke agent tokens (low).
-- 0000037: The IndexedDB copy keys on board name only, so a second account on one browser sees cached notes (medium).
-- 0000038: A board switch throws away text typed in the note editor (low).
-- 0000039: Page-mode wheel events barely zoom the board (low).
-- 0000040: A revoke between the stream token check and socket registration leaves that stream open (low).
-- 0000047: Agent token names accept bidi controls, zero-width characters, and lone surrogates (low).
-- 0000048: Some HTTP edge requests get the wrong answer or no Cache-Control header (low).
-- 0000049: Long note text runs past the note's edges (low).
-- 0000050: The board keeps its first device pixel ratio, and note text blurs at high zoom (low).
-- 0000051: A cursor over the note editor or delete button disappears for others (low).
-- 0000052: The CSP `frame-src` leaves out `'self'` (low).
-- 0000053: `readPresence` accepts any colour string (low).
-- 0000054: One person in two tabs links voice to themselves (low).
+None. The backlog holds no entries.
