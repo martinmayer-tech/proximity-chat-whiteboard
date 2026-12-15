@@ -1,7 +1,7 @@
 ---
 title: "ADR 0058: Page-mode wheel zoom"
 summary: "`wheelSteps` scales page-mode wheel deltas by the view height."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.48.0"
 ---
