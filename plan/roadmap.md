@@ -49,6 +49,20 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 35 | 0000062-http-body-limits | HTTP body limits | An oversized body always gets 413 and leaves the next request alone, and the spec and server count text the same way. | shipped | [#37](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/37) |
 | 36 | 0000063-zoomed-out-controls | Zoomed-out controls | At any zoom, a press on a note drags or selects it and never deletes it. | shipped | [#38](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/38) |
 | 37 | 0000064-voice-rebuild-gain | Voice rebuild gain | A rebuilt voice link plays at once, and signals for a closed link never reach its successor. | shipped | [#39](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/39) |
+| 38 | 0000065-voice-test-limits | Voice test limits | The voice end-to-end tests read levels and link times with margins that runner noise can't break, so CI stays green. | planned | - |
+| 39 | 0000037-offline-copy-per-account | Offline copy per account | Each account keeps its own offline copy of a board, so the next person on a browser never sees or sends another person's notes. | planned | - |
+| 40 | 0000052-frame-src-self | Frame source self | The Content-Security-Policy allows the page's own frames, so silent sign-in renewal works. | planned | - |
+| 41 | 0000053-presence-colour-check | Presence colour check | Presence accepts only real colour values, so no one can inject style text through a colour. | planned | - |
+| 42 | 0000047-token-name-format-chars | Token name format characters | Agent token names refuse bidi controls, zero-width characters, and lone surrogates, so no agent name can mislead people. | planned | - |
+| 43 | 0000040-stream-revoke-race | Stream revoke race | A revoke closes every event stream of its token, even one that opens during the revoke. | planned | - |
+| 44 | 0000048-http-edge-answers | HTTP edge answers | The agent API answers upgrades, absolute-form requests, and cache headers as the spec says. | planned | - |
+| 45 | 0000038-editor-text-on-board-switch | Editor text on board switch | A board switch keeps the text typed in the note editor. | planned | - |
+| 46 | 0000054-voice-same-user-tabs | Voice same user tabs | One person in two tabs never links voice to themselves. | planned | - |
+| 47 | 0000051-cursor-over-overlays | Cursor over overlays | A cursor over the note editor or delete button stays visible to others, and the voice listener stays put. | planned | - |
+| 48 | 0000039-page-mode-wheel-zoom | Page-mode wheel zoom | Page-mode wheel events zoom the board by a full step. | planned | - |
+| 49 | 0000049-note-text-overflow | Note text overflow | Long note text stays inside its note. | planned | - |
+| 50 | 0000050-pixel-ratio-and-text-zoom | Pixel ratio and text zoom | The board follows the device pixel ratio, and note text stays sharp at high zoom. | planned | - |
+| 51 | 0000033-agent-token-page | Agent token page | People issue and revoke agent tokens from a page in `canvas-web`. | planned | - |
 
 ## Change log
 
@@ -136,3 +150,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-13T13:03:58Z: 0000063-zoomed-out-controls set to shipped (PR 38 squashed into main).
 - 2026-12-13T13:04:00Z: 0000064-voice-rebuild-gain set to active (first planned row).
 - 2026-12-13T13:14:02Z: 0000064-voice-rebuild-gain set to shipped (PR 39 squashed into main).
+- 2026-12-15T03:19:27Z: rows 38 to 51 added from the open backlog at the human's request (ADR-0047).
