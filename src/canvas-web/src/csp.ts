@@ -23,7 +23,8 @@ export function contentSecurityPolicy({ syncUrl, oidcAuthority }: PolicyInput): 
     ["img-src", ["'self'"]],
     ["worker-src", ["'self'"]],
     ["connect-src", ["'self'", ...sync, ...signIn]],
-    ["frame-src", signIn.length ? signIn : ["'none'"]],
+    // Silent renewal ends its iframe on the page's own origin (ADR-0050).
+    ["frame-src", signIn.length ? ["'self'", ...signIn] : ["'none'"]],
     ["form-action", ["'self'", ...signIn]],
     ["object-src", ["'none'"]],
     ["base-uri", ["'self'"]],

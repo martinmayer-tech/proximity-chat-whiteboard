@@ -20,7 +20,7 @@ describe("req-001-csp-policy: the policy names known origins only", () => {
       }),
     );
     expect(policy.get("connect-src")).toEqual(["'self'", "wss://sync.example.com", "https://id.example.com"]);
-    expect(policy.get("frame-src")).toEqual(["https://id.example.com"]);
+    expect(policy.get("frame-src")).toEqual(["'self'", "https://id.example.com"]);
     expect(policy.get("form-action")).toEqual(["'self'", "https://id.example.com"]);
     expect(policy.get("script-src")).toEqual(["'self'"]);
     expect(policy.get("default-src")).toEqual(["'self'"]);
