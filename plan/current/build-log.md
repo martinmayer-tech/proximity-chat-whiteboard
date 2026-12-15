@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-15T04:51:24Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-15T04:51:44Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `20` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -39,3 +39,35 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Adoption mode: brownfield (2026-12-15T04:51:43Z)
 - Version: 0.48.0 (2026-12-15T04:51:43Z)
 - Design confirmed: agent (2026-12-15T04:51:43Z)
+- Complete: P0 (2026-12-15T04:51:44Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-15T04:51:44Z` |
+| End | `2026-12-15T04:51:48Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `4` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Complete: P1 (2026-12-15T04:51:48Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-15T04:51:48Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-implement |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
