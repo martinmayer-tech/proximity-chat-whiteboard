@@ -65,6 +65,7 @@
 | [ADR-0057](adr/0057-cursor-over-overlays.md) | Cursor over overlays | accepted |
 | [ADR-0058](adr/0058-page-mode-wheel-zoom.md) | Page-mode wheel zoom | accepted |
 | [ADR-0059](adr/0059-note-text-overflow.md) | Note text overflow | accepted |
+| [ADR-0060](adr/0060-pixel-ratio-and-text-zoom.md) | Pixel ratio and text zoom | accepted |
 
 ## Status key
 

@@ -13,6 +13,7 @@ const MAX_WHEEL_STEPS = 3;
 const LINE_DELTA_PIXELS = 33;
 const DOM_DELTA_LINE = 1;
 const DOM_DELTA_PAGE = 2;
+const MAX_TEXT_RESOLUTION = 8;
 
 export type Drag =
   | { kind: "pan"; pointerId: number; last: Point }
@@ -90,6 +91,13 @@ export function dragMove(drag: Drag, camera: Camera, screen: Point): DragMove {
   }
   const world = screenToWorld(camera, screen);
   return { kind: "note", id: drag.id, x: world.x - drag.offset.x, y: world.y - drag.offset.y };
+}
+
+/** Note text resolution: the pixel ratio times the zoom, rounded up to a power of two, between the ratio and 8 (ADR-0060). */
+export function textResolution(pixelRatio: number, zoom: number): number {
+  const wanted = pixelRatio * Math.max(1, zoom);
+  const stepped = 2 ** Math.ceil(Math.log2(wanted) - 1e-9);
+  return Math.max(pixelRatio, Math.min(MAX_TEXT_RESOLUTION, stepped));
 }
 
 /** Zoom steps for a wheel event: one step per 100 pixels up, clamped to 3 either way. A page counts as the view height (ADR-0058). */
