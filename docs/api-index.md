@@ -14,7 +14,7 @@
 | MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools over the note routes (ADR-0024, ADR-0034) | Agent token |
 | SQL | `board_documents` table | `sync-server` | Stored board state (ADR-0038). Only `sync-server` uses it | private network only |
 
-`canvas-web` has no network endpoint. Its board view reads notes through `listNotes` and redraws only touched notes (ADR-0014). Its editor commits through `beginTextEdit` (ADR-0026, ADR-0036, ADR-0043). It deletes the selected note through `deleteNote` (ADR-0019, ADR-0045). It shows a fixed sentence for each refusal reason (ADR-0020). A peer's cursor or `voice.position` places its voice (ADR-0010). It plays only voices within the hearing radius (ADR-0011), and links to at most 8 mutual nearest peers (ADR-0015, ADR-0046). Its nginx sends `frame-ancestors 'none'`, and a meta tag carries the rest (ADR-0017). Its build caps chunks at 500 kB (ADR-0021). Timing tests keep their best round (ADR-0040).
+`canvas-web` has no network endpoint. Its board view reads notes through `listNotes` and redraws only touched notes (ADR-0014). Its editor commits through `beginTextEdit` (ADR-0026, ADR-0036, ADR-0043). It deletes the selected note through `deleteNote` (ADR-0019, ADR-0045). It shows a fixed sentence for each refusal reason (ADR-0020). A peer's cursor or `voice.position` places its voice (ADR-0010). It plays only voices within the hearing radius (ADR-0011), and links to at most 8 mutual nearest peers (ADR-0015, ADR-0046). Its nginx sends `frame-ancestors 'none'`, and a meta tag carries the rest (ADR-0017). Timing and voice tests skip one slow read (ADR-0040, ADR-0048).
 
 ## Versioning strategy
 

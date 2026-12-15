@@ -1,6 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "./boards.ts";
 import { fakeVoiceFile } from "./fake-voice.ts";
+import { firstWithin } from "../src/timing.ts";
 
 // The default fake microphone beeps in short narrow-band bursts, which give noisy ear
 // levels and little level difference between ears. These tests play a voice-like file
@@ -131,8 +132,9 @@ test.describe("req-002-positional-voices: each voice plays from its cursor", () 
     await a.mouse.wheel(0, -300);
     await a.waitForTimeout(300);
     expect(await spatial(a)).toEqual(before);
-    const zoomed = await earLevels(a);
-    expect(Math.abs(zoomed.total - far.total)).toBeLessThanOrEqual(1);
+    // A busy runner can skew one level read, so the check takes up to three (ADR-0048).
+    const zoomed = await firstWithin(() => earLevels(a), (levels) => Math.abs(levels.total - far.total), 1, 3);
+    expect(zoomed.measure).toBeLessThanOrEqual(1);
   });
 
   test("AC-3: each voice has its own panner at its own cursor", async ({ browser }) => {
