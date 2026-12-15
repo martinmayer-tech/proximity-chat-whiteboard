@@ -16,9 +16,11 @@ import {
   selectAt,
   selectionKey,
   startDrag,
+  textResolution,
   wheelSteps,
 } from "./board-input.ts";
 import type { Drag } from "./board-input.ts";
+import { watchPixelRatio } from "./pixel-ratio.ts";
 
 const NOTE_RADIUS = 8;
 const MAX_NOTE_TEXT = 2000;
@@ -121,12 +123,18 @@ export class BoardView {
 
   destroy(): void {
     this.hostListeners.abort();
+    this.stopRatio();
     this.closeEditor(false);
     this.selection.remove();
     this.doc.off("update", this.onDocUpdate);
     this.app.renderer.off("resize", this.onResize);
     this.app.destroy(true, { children: true });
   }
+
+  /** Stops the pixel ratio watcher (ADR-0060). */
+  private stopRatio = () => {};
+  /** The resolution that note text draws at, which grows with zoom (ADR-0060). */
+  private textRes = 1;
 
   /** Removes the host listeners, since the host outlives the view. */
   private readonly hostListeners = new AbortController();
@@ -158,6 +166,11 @@ export class BoardView {
     // The renderer fires resize after it applies the new size, so the grid reads the new screen.
     this.app.renderer.on("resize", this.onResize);
     this.doc.on("update", this.onDocUpdate);
+    // A browser zoom or a move to another monitor changes the ratio, so the renderer follows it (ADR-0060).
+    this.stopRatio = watchPixelRatio(window, (ratio) => {
+      this.app.renderer.resize(this.app.screen.width, this.app.screen.height, ratio);
+      this.applyCamera();
+    });
 
     this.applyCamera();
     this.refreshNotes();
@@ -236,10 +249,22 @@ export class BoardView {
   private applyCamera(): void {
     this.world.scale.set(this.camera.zoom);
     this.world.position.set(-this.camera.x * this.camera.zoom, -this.camera.y * this.camera.zoom);
+    this.applyTextResolution();
     this.drawGrid();
     this.positionEditor();
     this.positionSelection();
     this.onCameraChange?.();
+  }
+
+  /** Redraws note text only when its power of two resolution changes, so most wheel ticks cost nothing. */
+  private applyTextResolution(): void {
+    const next = textResolution(this.app.renderer.resolution, this.camera.zoom);
+    if (next === this.textRes) return;
+    this.textRes = next;
+    for (const view of this.noteViews.values()) {
+      const text = view.children[1];
+      if (text instanceof Text) text.resolution = next;
+    }
   }
 
   /** Draws dots in screen space for the visible part only, so the grid has no edge. */
@@ -296,6 +321,7 @@ export class BoardView {
       },
       x: NOTE_PADDING,
       y: NOTE_PADDING,
+      resolution: this.textRes,
     });
     // The mask keeps long text inside the note (ADR-0059). The editor shows the full text.
     const mask = new Graphics().roundRect(0, 0, note.w, note.h, NOTE_RADIUS).fill(0xffffff);
