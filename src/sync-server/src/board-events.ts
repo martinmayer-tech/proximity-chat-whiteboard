@@ -7,7 +7,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import type * as Y from "yjs";
 import { matchBoardRoute } from "./board-api.ts";
 import { authoriseAgent, type AgentIdentity, type BoardRouteOptions } from "./board-routes.ts";
-import { pathOf, RouteError } from "./http.ts";
+import { bearer, pathOf, RouteError } from "./http.ts";
 
 /** At most 10 stream messages per second. The last change in a window always goes out (ADR-0023). */
 export const STREAM_INTERVAL_MS = 100;
@@ -132,6 +132,14 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
       server.handleUpgrade(request, socket, head, (ws) => {
         release();
         start(ws, agent, `board:${route.boardId}`);
+        // A revoke between the first check and the registration closed nothing, so check again (ADR-0053).
+        void options.routes
+          .identify(bearer(request) ?? "")
+          .then(() => true)
+          .catch(() => false)
+          .then((live) => {
+            if (!live && ws.readyState === ws.OPEN) ws.close(4401, "token-revoked");
+          });
       });
       return true;
     },
