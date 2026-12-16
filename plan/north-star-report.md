@@ -25,6 +25,8 @@ The third goal covered networks, browsers, and load (ADR-0064). It added rows 53
 - Row 54 runs the voice and sign-in tests in Firefox and WebKit (ADR-0066). It fixed Firefox voice, which never joined because Firefox lacks the `AudioListener` params.
 - Row 55 runs 20 people on one board, and their notes converge within 5 seconds (ADR-0067). It fixed the voice cap, which left 11 of 20 people at one spot with no link.
 
+The report PR also fixed a Firefox test flake. Firefox's `getStats` could hang on a closing link, so the stats hook now gives up after a second.
+
 ## Shipped features
 
 | Order | Feature id | Title | PR | Version |
@@ -168,4 +170,3 @@ The third goal covered networks, browsers, and load (ADR-0064). It added rows 53
 | Entry | Priority | Item |
 |-------|----------|------|
 | 0000070 | medium | Short-lived TURN credentials. The page carries a static TURN password, so it suits test and private hosts only |
-| 0000071 | low | Firefox closed-page link drop. One CI run in 3 kept the link for over 2 seconds |
