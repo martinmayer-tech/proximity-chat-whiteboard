@@ -65,7 +65,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 51 | 0000033-agent-token-page | Agent token page | People issue and revoke agent tokens from a page in `canvas-web`. | shipped | [#54](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/54) |
 | 52 | 0000066-keycloak-feature-tests | Keycloak feature tests | The token panel, offline copy, own-tab voice skip, and signed-in voice each pass a test against a real Keycloak. | shipped | [#56](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/56) |
 | 53 | 0000067-turn-relay | TURN relay | Compose runs an optional TURN server, and a test proves calls connect through the relay alone. | shipped | [#58](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/58) |
-| 54 | 0000068-cross-browser-suites | Cross-browser suites | The voice and sign-in suites run in Firefox and WebKit in CI. | planned | - |
+| 54 | 0000068-cross-browser-suites | Cross-browser suites | The voice and sign-in suites run in Firefox and WebKit in CI. | active | - |
 | 55 | 0000069-board-load-check | Board load check | A load test with about 20 people checks sync and the voice link cap. | planned | - |
 
 ## Change log
@@ -189,3 +189,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-16T21:14:51Z: rows 53 to 55 added as planned (third goal, ADR-0064).
 - 2026-12-16T21:14:52Z: 0000067-turn-relay set to active (first planned row).
 - 2026-12-16T21:28:42Z: 0000067-turn-relay set to shipped (PR 58 squashed into main).
+- 2026-12-16T21:28:44Z: 0000068-cross-browser-suites set to active (first planned row).
