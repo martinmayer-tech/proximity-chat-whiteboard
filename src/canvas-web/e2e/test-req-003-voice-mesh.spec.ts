@@ -101,7 +101,7 @@ test.describe("req-003-voice-mesh: voice between browsers", () => {
     const id = boardId();
     const context = await browser.newContext();
     await context.addInitScript(() => {
-      navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
+      MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
     });
     const a = await context.newPage();
     await a.goto(`/#${id}`);

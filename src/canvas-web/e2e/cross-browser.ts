@@ -31,7 +31,7 @@ export function crossProjects(testMatch: string[]): Project[] {
         ...devices["Desktop Firefox"],
         browserName: "firefox",
         launchOptions: {
-          firefoxUserPrefs: { "media.navigator.streams.fake": true, "media.navigator.permission.disabled": true },
+          firefoxUserPrefs: { "media.navigator.streams.fake": true, "media.navigator.permission.disabled": true, "permissions.default.microphone": 1 },
         },
       },
     },
