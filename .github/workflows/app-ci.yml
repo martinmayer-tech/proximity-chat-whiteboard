@@ -125,11 +125,13 @@ jobs:
         env:
           PW_CROSS: "1"
       - name: Random Keycloak admin password
+        if: ${{ !cancelled() }}
         run: |
           password="$(openssl rand -hex 24)"
           echo "::add-mask::$password"
           echo "KEYCLOAK_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
       - name: Start Keycloak
+        if: ${{ !cancelled() }}
         run: |
           docker run --detach --name keycloak -p 127.0.0.1:8080:8080 \
             -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD \
@@ -144,9 +146,13 @@ jobs:
         env:
           KC_BOOTSTRAP_ADMIN_PASSWORD: ${{ env.KEYCLOAK_ADMIN_PASSWORD }}
       - name: Sign-in tests
+        if: ${{ !cancelled() }}
         run: pnpm --filter canvas-web exec playwright test -c playwright.auth.config.ts --project=firefox --project=webkit
         env:
           PW_CROSS: "1"
+      - name: Print the failure snapshots
+        if: failure()
+        run: find src/canvas-web/test-results -name error-context.md -print -exec head -60 {} \;
       - name: Keep the Playwright reports
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
