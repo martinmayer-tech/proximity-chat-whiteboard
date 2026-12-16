@@ -20,6 +20,7 @@ No test showed a busy board (ADR-0064).
 - A sync test runs 20 providers on one memory server.
 - Each adds 5 notes, and all must converge within 5 seconds.
 - A unit test checks `meshLinks` for 20 people in range.
+- `meshLinks` now pairs everyone in range, nearest pairs first, while both ends sit under the cap. It replaces the mutual nearest rule of ADR-0015, which left 11 of 20 people at one spot with no link.
 
 ## Alternatives Considered
 

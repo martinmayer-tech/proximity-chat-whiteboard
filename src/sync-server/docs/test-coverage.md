@@ -92,3 +92,5 @@ Not covered:
 - `test/test-req-003-no-store-edges.test.ts`: health answers and upgrade refusals carry `no-store`.
 - `test/test-req-004-spec-415.test.ts`: the spec lists 415 on note writes, and a text body gets 415.
 For 0000033, `test/test-req-001-token-cors.test.ts` holds 3 tests for the preflight, the allow-origin header, and the spec.
+
+For 0000069, `test/test-req-001-board-load.test.ts` runs 20 people on one board. Their 100 notes converge within 5 seconds, and presence shows everyone.

@@ -107,8 +107,8 @@ canvas-web links and plays only voices within range (ADR-0011). `src/range.ts` h
 - `FADE_START` is 1500 and `HEARING_RADIUS` is 2000. `rangeGain(d)` returns 1 up to 1500, then falls linearly to 0 at 2000.
 - `CLOSE_RADIUS` is 2400. `keepLink(d, linked)` opens a link within 2000 and keeps an open one within 2400. An unknown distance gives no link.
 - Each end measures from its own voice position to the peer's. Both ends therefore reach the same decision.
-- `MAX_VOICE_LINKS` is 8 (ADR-0015). A client's nearest set holds up to 8 voice peers within 2400 units, nearest first. Ties fall to the lower client id.
-- `meshLinks(own, positions, linked, cap)` returns the peers to link. A peer needs `keepLink` to hold, and each end in the other's nearest set.
+- `MAX_VOICE_LINKS` is 8 (ADR-0015). Clients within 2400 units pair up, nearest pair first, while both ends have fewer than 8 links (ADR-0067). Ties fall to the lower client ids.
+- `meshLinks(own, positions, linked, cap)` returns the peers to link. A peer needs `keepLink` to hold and a place in the capped pairing.
 - The offerer opens a link only when `meshLinks` includes the peer. An answerer takes an offer only when `meshLinks` includes the offerer, counted as linked.
 - Each voice runs from its source through the HRTF panner and a range `GainNode` to the master gain. The range gain glides to each new value, as the panner does.
 - A browser without `AudioContext` sets each audio element's volume to the range gain.

@@ -42,3 +42,5 @@ The hearing radius closes links to distant peers (ADR-0011). A crowd in one plac
 
 **Risks:**
 - A link can flap when two peers swap rank at the edge of a nearest set. Ties fall to the client id to keep the order stable.
+
+**Amended by ADR-0067:** a capped pairing, nearest pairs first, replaces the mutual nearest rule.
