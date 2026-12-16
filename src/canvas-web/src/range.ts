@@ -38,30 +38,45 @@ export function keepLink(distance: number | null, linked: boolean): boolean {
 /** The most voice links one browser holds (ADR-0015). A group of up to 9 links fully. */
 export const MAX_VOICE_LINKS = 8;
 
+/** Each index takes 12 bits of a sort key, so a pairing reads at most 4096 clients. */
+const INDEX_BITS = 4096;
+
 /**
- * Pairs every client within the close radius, nearest pair first, while both ends have room
- * under the cap. Ties fall to the lower ids. Every browser reads the same positions, so each
- * one builds the same pairing, and no client with a free peer in range stays unlinked.
+ * The partners of `own` when every client within the close radius pairs up, nearest pair first,
+ * while both ends have room under the cap. Ties fall to the lower ids. Every browser reads the
+ * same positions, so each one builds the same pairing, and no client with a free peer in range
+ * stays unlinked.
  */
-function capPairs(positions: ReadonlyMap<number, BoardPoint | null>, cap: number): Map<number, Set<number>> {
-  const ids = [...positions.keys()].sort((a, b) => a - b);
-  const pairs: Array<{ a: number; b: number; distance: number }> = [];
+function capPartners(own: number, positions: ReadonlyMap<number, BoardPoint | null>, cap: number): Set<number> {
+  const ids = [...positions.keys()].sort((a, b) => a - b).slice(0, INDEX_BITS);
+  const points = ids.map((id) => positions.get(id) ?? null);
+  const limit = CLOSE_RADIUS * CLOSE_RADIUS;
+  // Key: the squared distance in whole units, then the lower index, then the higher index.
+  const keys: number[] = [];
   for (let i = 0; i < ids.length; i++) {
+    const a = points[i];
+    if (!a) continue;
     for (let j = i + 1; j < ids.length; j++) {
-      const distance = distanceBetween(positions.get(ids[i]!) ?? null, positions.get(ids[j]!) ?? null);
-      if (distance !== null && distance <= CLOSE_RADIUS) pairs.push({ a: ids[i]!, b: ids[j]!, distance });
+      const b = points[j];
+      if (!b) continue;
+      const square = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+      if (square <= limit) keys.push(Math.round(square) * INDEX_BITS * INDEX_BITS + i * INDEX_BITS + j);
     }
   }
-  pairs.sort((x, y) => x.distance - y.distance || x.a - y.a || x.b - y.b);
-  const chosen = new Map<number, Set<number>>(ids.map((id) => [id, new Set<number>()]));
-  for (const { a, b } of pairs) {
-    const fromA = chosen.get(a)!;
-    const fromB = chosen.get(b)!;
-    if (fromA.size >= cap || fromB.size >= cap) continue;
-    fromA.add(b);
-    fromB.add(a);
+  const sorted = Float64Array.from(keys).sort();
+  const counts = new Uint16Array(ids.length);
+  const ownIndex = ids.indexOf(own);
+  const partners = new Set<number>();
+  for (const key of sorted) {
+    const j = key % INDEX_BITS;
+    const i = Math.floor(key / INDEX_BITS) % INDEX_BITS;
+    if (counts[i]! >= cap || counts[j]! >= cap) continue;
+    counts[i]! += 1;
+    counts[j]! += 1;
+    if (i === ownIndex) partners.add(ids[j]!);
+    else if (j === ownIndex) partners.add(ids[i]!);
   }
-  return chosen;
+  return partners;
 }
 
 /**
@@ -76,7 +91,7 @@ export function meshLinks(
 ): Set<number> {
   const ownPosition = positions.get(own) ?? null;
   const links = new Set<number>();
-  for (const peer of capPairs(positions, cap).get(own) ?? []) {
+  for (const peer of capPartners(own, positions, cap)) {
     if (keepLink(distanceBetween(ownPosition, positions.get(peer) ?? null), linked.has(peer))) links.add(peer);
   }
   return links;
