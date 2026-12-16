@@ -64,7 +64,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 50 | 0000050-pixel-ratio-and-text-zoom | Pixel ratio and text zoom | The board follows the device pixel ratio, and note text stays sharp at high zoom. | shipped | [#53](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/53) |
 | 51 | 0000033-agent-token-page | Agent token page | People issue and revoke agent tokens from a page in `canvas-web`. | shipped | [#54](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/54) |
 | 52 | 0000066-keycloak-feature-tests | Keycloak feature tests | The token panel, offline copy, own-tab voice skip, and signed-in voice each pass a test against a real Keycloak. | shipped | [#56](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/56) |
-| 53 | 0000067-turn-relay | TURN relay | Compose runs an optional TURN server, and a test proves calls connect through the relay alone. | planned | - |
+| 53 | 0000067-turn-relay | TURN relay | Compose runs an optional TURN server, and a test proves calls connect through the relay alone. | active | - |
 | 54 | 0000068-cross-browser-suites | Cross-browser suites | The voice and sign-in suites run in Firefox and WebKit in CI. | planned | - |
 | 55 | 0000069-board-load-check | Board load check | A load test with about 20 people checks sync and the voice link cap. | planned | - |
 
@@ -187,3 +187,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-15T22:40:51Z: 0000066-keycloak-feature-tests set to active (first planned row).
 - 2026-12-15T22:55:45Z: 0000066-keycloak-feature-tests set to shipped (PR 56 squashed into main).
 - 2026-12-16T21:14:51Z: rows 53 to 55 added as planned (third goal, ADR-0064).
+- 2026-12-16T21:14:52Z: 0000067-turn-relay set to active (first planned row).
