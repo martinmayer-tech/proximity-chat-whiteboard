@@ -21,3 +21,4 @@ coverage/
 test-results/
 playwright-report/
 playwright-report-auth/
+playwright-report-turn/
