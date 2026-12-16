@@ -72,3 +72,5 @@ For 0000066, the sign-in suite runs against a real Keycloak with seven users. Ea
 - `e2e-auth/test-req-003-signed-in-voice.spec.ts` checks that two people link voice and that one person's two tabs don't.
 
 For 0000067, `src/test-req-001-relay-policy.test.ts` holds 2 tests for the ICE policy. `e2e-turn/test-req-002-relay-call.spec.ts` runs a relay-only call through coturn and checks each chosen path reads `relay`.
+
+For 0000068, `src/test-req-001-cross-browser-projects.test.ts` checks the Firefox and WebKit projects and the CI job. The `cross-browser` CI job runs the voice mesh, live cursor, and sign-in specs in both engines.

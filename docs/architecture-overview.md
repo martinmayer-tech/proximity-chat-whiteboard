@@ -4,7 +4,7 @@
 
 ## System summary
 
-The system is an infinite whiteboard in the browser. People on one board share one live Yjs document. They pan, zoom, and add, edit, move, or delete notes together. PostgreSQL stores each board up to 4 MiB (ADR-0030, ADR-0039), and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a voice mesh on a board. Audio flows peer to peer over WebRTC, and `sync-server` relays only the call set-up signals. Each voice plays from its speaker's cursor and fades with distance. A voice beyond 2000 world units falls silent, and its link closes beyond 2400. Each browser links to at most 8 mutual nearest voices. The built page carries a Content-Security-Policy (ADR-0017, ADR-0050). Agents edit notes through `/api/v1` or the `agent-mcp` tools (ADR-0024). A page panel issues agent tokens (ADR-0061, ADR-0063). The page names the cause when `sync-server` refuses a board, and says so when the board can't draw (ADR-0020).
+The system is an infinite whiteboard in the browser. People on one board share one live Yjs document. They pan, zoom, and add, edit, move, or delete notes together. PostgreSQL stores each board up to 4 MiB (ADR-0030, ADR-0039), and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a voice mesh on a board. Audio flows peer to peer over WebRTC, and `sync-server` relays only the call set-up signals. Each voice plays from its speaker's cursor and fades with distance. A voice beyond 2000 world units falls silent, and its link closes beyond 2400. Each browser links to at most 8 mutual nearest voices. The built page carries a Content-Security-Policy (ADR-0017, ADR-0050). Agents edit notes through `/api/v1` or the `agent-mcp` tools (ADR-0024). A page panel issues agent tokens (ADR-0061, ADR-0063). The page names refusals and drawing failures (ADR-0020).
 
 ## Components
 
@@ -47,5 +47,5 @@ flowchart LR
 
 - Keycloak 26.4. Compose runs it on 127.0.0.1:8080 with `deploy/keycloak/whiteboard-realm.json` (ADR-0007).
 - PostgreSQL 16. Compose runs it as service `postgres` with volume `pgdata`, `trust` auth, and no host port (ADR-0005).
-- STUN and TURN servers are optional. The `VITE_ICE_SERVERS` build arg adds them (ADR-0009). Compose runs a coturn relay under the `turn` profile (ADR-0065).
+- STUN and TURN servers are optional. The `VITE_ICE_SERVERS` build arg adds them (ADR-0009). Compose runs a coturn relay under the `turn` profile (ADR-0065). CI tests voice in three engines (ADR-0066).
 - Docker Compose publishes `sync-server` on port 1234 and `canvas-web` on port 5173, both bound to 127.0.0.1.
