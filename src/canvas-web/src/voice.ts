@@ -104,14 +104,31 @@ function makeGraph(): AudioGraph | null {
   // The first HRTF panner starts loading the browser's HRTF data. Making one now, on the
   // join click, lets the data load before the first remote voice arrives.
   new PannerNode(context, { panningModel: "HRTF" });
-  const { listener } = context;
+  aimListener(context.listener);
+  return { context, master, ears };
+}
+
+/** Faces the listener down -z with +y up. Firefox lacks the orientation AudioParams, so it uses `setOrientation`. */
+export function aimListener(listener: AudioListener): void {
+  if (!listener.forwardX) {
+    listener.setOrientation(0, 0, -1, 0, 1, 0);
+    return;
+  }
   listener.forwardX.value = 0;
   listener.forwardY.value = 0;
   listener.forwardZ.value = -1;
   listener.upX.value = 0;
   listener.upY.value = 1;
   listener.upZ.value = 0;
-  return { context, master, ears };
+}
+
+/** Glides the listener to a point. Firefox lacks the position AudioParams, so it jumps with `setPosition`. */
+export function placeListener(listener: AudioListener, point: AudioPoint, time: number): void {
+  if (!listener.positionX) {
+    listener.setPosition(point.x, point.y, point.z);
+    return;
+  }
+  moveTo([listener.positionX, listener.positionY, listener.positionZ], [point.x, point.y, point.z], time);
 }
 
 /** The last target each param set moved to, so an unchanged target schedules nothing. */
@@ -455,10 +472,9 @@ export class VoiceMesh {
     }
     if (!this.graph) return;
     const { context } = this.graph;
-    const { listener } = context;
     const time = context.currentTime;
     const at = (point: AudioPoint) => [point.x, point.y, point.z];
-    moveTo([listener.positionX, listener.positionY, listener.positionZ], at(this.listenerTarget), time);
+    placeListener(context.listener, this.listenerTarget, time);
     for (const [clientId, link] of this.links) {
       const target = this.peerTargets.get(clientId);
       if (link.panner && target) moveTo([link.panner.positionX, link.panner.positionY, link.panner.positionZ], at(target), time);

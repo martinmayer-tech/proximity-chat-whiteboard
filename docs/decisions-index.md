@@ -71,6 +71,7 @@
 | [ADR-0063](adr/0063-keycloak-feature-tests.md) | Keycloak feature tests | accepted |
 | [ADR-0064](adr/0064-third-goal-rows.md) | Third goal rows | accepted |
 | [ADR-0065](adr/0065-turn-relay.md) | TURN relay | accepted |
+| [ADR-0066](adr/0066-cross-browser-suites.md) | Cross-browser suites | accepted |
 
 ## Status key
 

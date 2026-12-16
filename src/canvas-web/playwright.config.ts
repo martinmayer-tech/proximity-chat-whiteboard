@@ -1,7 +1,5 @@
-import { defineConfig, devices } from "@playwright/test";
-
-// PW_CHROMIUM_PATH points at a preinstalled Chromium where the bundled one is absent.
-const executablePath = process.env.PW_CHROMIUM_PATH;
+import { defineConfig } from "@playwright/test";
+import { chromiumProject, crossProjects } from "./e2e/cross-browser.ts";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -11,13 +9,9 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:5173",
     trace: "off",
-    ...devices["Desktop Chrome"],
-    // A fake microphone lets voice tests run headless with no permission prompt.
-    launchOptions: {
-      ...(executablePath ? { executablePath } : {}),
-      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
-    },
   },
+  // The positional voice specs need Chromium's fake audio file, so other engines run the core voice and cursor specs.
+  projects: [chromiumProject(), ...crossProjects(["**/test-req-003-voice-mesh.spec.ts", "**/test-req-003-live-cursors.spec.ts"])],
   webServer: [
     {
       command: "node --experimental-strip-types src/main.ts",
