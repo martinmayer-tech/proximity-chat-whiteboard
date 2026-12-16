@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
+import { chromiumProject, crossProjects } from "./e2e/cross-browser.ts";
 
 // Sign-in suite (0000003 REQ-002). It needs Keycloak with realm `whiteboard` at KEYCLOAK_URL,
 // and KEYCLOAK_ADMIN_PASSWORD so global setup can create a test user.
-const executablePath = process.env.PW_CHROMIUM_PATH;
 const keycloak = process.env.KEYCLOAK_URL ?? "http://localhost:8080";
 const issuer = `${keycloak}/realms/whiteboard`;
 // A random secret per run turns agent tokens on for the token panel test, with no secret in the repo (ADR-0063).
@@ -18,13 +18,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:5174",
     trace: "off",
-    ...devices["Desktop Chrome"],
-    // A fake microphone lets voice tests run headless with no permission prompt.
-    launchOptions: {
-      ...(executablePath ? { executablePath } : {}),
-      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
-    },
   },
+  projects: [chromiumProject(), ...crossProjects(["**/test-req-002-browser-sign-in.spec.ts", "**/test-req-003-signed-in-voice.spec.ts"])],
   webServer: [
     {
       command: "node --experimental-strip-types src/main.ts",
