@@ -36,6 +36,11 @@ function isIceServer(value: unknown): value is RTCIceServer {
   return urlsOk && (username === undefined || typeof username === "string") && (credential === undefined || typeof credential === "string");
 }
 
+/** Reads `VITE_ICE_POLICY`. `relay` limits voice to TURN relay paths. Anything else keeps all paths (ADR-0065). */
+export function parseIcePolicy(text: string | undefined): RTCIceTransportPolicy {
+  return text?.trim().toLowerCase() === "relay" ? "relay" : "all";
+}
+
 /** Reads `VITE_ICE_SERVERS`. A missing or bad value gives no ICE servers. */
 export function parseIceServers(text: string | undefined): RTCIceServer[] {
   if (!text) return [];
@@ -143,6 +148,20 @@ function earLevel(analyser: AnalyserNode, sampleRate: number): { band: number; t
   return { band: toDb(band), total: toDb(total) };
 }
 
+/** The `getStats` fields the mesh reads. */
+interface StatsEntry {
+  type: string;
+  id?: string;
+  kind?: string;
+  bytesReceived?: number;
+  bytesSent?: number;
+  totalAudioEnergy?: number;
+  state?: string;
+  nominated?: boolean;
+  localCandidateId?: string;
+  candidateType?: string;
+}
+
 export interface PeerStats {
   clientId: number;
   connectionState: RTCPeerConnectionState;
@@ -150,6 +169,8 @@ export interface PeerStats {
   bytesSent: number;
   /** Total energy of the received audio, which stays flat while the peer is muted. */
   audioEnergy: number;
+  /** The local candidate type of the chosen path, such as `host` or `relay`, once one exists (ADR-0065). */
+  pathType: string | null;
 }
 
 /**
@@ -191,6 +212,7 @@ export class VoiceMesh {
     private readonly iceServers: RTCIceServer[] = parseIceServers(import.meta.env.VITE_ICE_SERVERS),
     /** The target of `pageshow` events. Tests pass their own. */
     private readonly page: EventTarget | undefined = typeof window === "undefined" ? undefined : window,
+    private readonly icePolicy: RTCIceTransportPolicy = parseIcePolicy(import.meta.env.VITE_ICE_POLICY),
   ) {}
 
   private snapshot: { status: VoiceStatus; muted: boolean } = { status: "off", muted: false };
@@ -297,15 +319,20 @@ export class VoiceMesh {
       let bytesReceived = 0;
       let bytesSent = 0;
       let audioEnergy = 0;
+      let pairLocal: string | undefined;
+      const candidateTypes = new Map<string, string>();
       const report = await link.connection.getStats();
-      report.forEach((entry: { type: string; kind?: string; bytesReceived?: number; bytesSent?: number; totalAudioEnergy?: number }) => {
+      report.forEach((entry: StatsEntry) => {
+        if (entry.type === "candidate-pair" && entry.state === "succeeded" && entry.nominated) pairLocal = entry.localCandidateId;
+        if (entry.type === "local-candidate" && entry.id && entry.candidateType) candidateTypes.set(entry.id, entry.candidateType);
         if (entry.type === "inbound-rtp" && entry.kind === "audio") {
           bytesReceived += entry.bytesReceived ?? 0;
           audioEnergy += entry.totalAudioEnergy ?? 0;
         }
         if (entry.type === "outbound-rtp" && entry.kind === "audio") bytesSent += entry.bytesSent ?? 0;
       });
-      list.push({ clientId, connectionState: link.connection.connectionState, bytesReceived, bytesSent, audioEnergy });
+      const pathType = pairLocal ? (candidateTypes.get(pairLocal) ?? null) : null;
+      list.push({ clientId, connectionState: link.connection.connectionState, bytesReceived, bytesSent, audioEnergy, pathType });
     }
     return list;
   }
@@ -441,7 +468,7 @@ export class VoiceMesh {
   }
 
   private openLink(clientId: number): PeerLink {
-    const connection = new RTCPeerConnection({ iceServers: this.iceServers });
+    const connection = new RTCPeerConnection({ iceServers: this.iceServers, iceTransportPolicy: this.icePolicy });
     const audio = document.createElement("audio");
     audio.autoplay = true;
     audio.dataset["voicePeer"] = String(clientId);

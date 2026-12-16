@@ -94,7 +94,7 @@ export class FakePeerConnection {
   onicecandidate: ((event: unknown) => void) | null = null;
   onconnectionstatechange: (() => void) | null = null;
 
-  constructor() {
+  constructor(readonly config: RTCConfiguration = {}) {
     FakePeerConnection.all.push(this);
   }
 

@@ -1,4 +1,22 @@
 services:
+  # An optional TURN relay for voice when direct paths fail. Start it with `--profile turn` (ADR-0065).
+  # Page users can read the password, so use it on test and private hosts only.
+  turn:
+    image: coturn/coturn:4.6
+    profiles: ["turn"]
+    network_mode: host
+    environment:
+      # Compose reads this for every profile, so the container checks it instead of `:?`.
+      TURN_PASSWORD: ${TURN_PASSWORD:-}
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        test -n "$$TURN_PASSWORD" || { echo "set TURN_PASSWORD" >&2; exit 1; };
+        exec turnserver -n --listening-port=3478 --realm=whiteboard --lt-cred-mech
+        --user="whiteboard:$$TURN_PASSWORD" --fingerprint --no-tls --no-dtls --no-cli
+        --min-port=49160 --max-port=49200
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine
     environment:
@@ -73,7 +91,9 @@ services:
       args:
         VITE_OIDC_AUTHORITY: http://localhost:8080/realms/whiteboard
         VITE_OIDC_CLIENT_ID: canvas-web
-        VITE_ICE_SERVERS: ""
+        # Set both to use the turn profile below, for example a turn: URL on this host (ADR-0065).
+        VITE_ICE_SERVERS: ${VITE_ICE_SERVERS:-}
+        VITE_ICE_POLICY: ${VITE_ICE_POLICY:-}
     ports:
       - "127.0.0.1:5173:5173"
     depends_on:
