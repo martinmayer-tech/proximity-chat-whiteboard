@@ -11,7 +11,7 @@ export default defineConfig({
     trace: "off",
   },
   // The positional voice specs need Chromium's fake audio file, so other engines run the core voice and cursor specs.
-  projects: [chromiumProject(), ...crossProjects(["**/test-req-003-voice-mesh.spec.ts", "**/test-req-003-live-cursors.spec.ts"])],
+  projects: [chromiumProject(), ...crossProjects(["**/diag-mic.spec.ts", "**/test-req-003-voice-mesh.spec.ts", "**/test-req-003-live-cursors.spec.ts"])],
   webServer: [
     {
       command: "node --experimental-strip-types src/main.ts",
