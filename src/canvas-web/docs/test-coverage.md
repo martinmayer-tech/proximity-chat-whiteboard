@@ -70,3 +70,5 @@ For 0000066, the sign-in suite runs against a real Keycloak with seven users. Ea
 - `e2e-auth/test-req-001-token-panel.spec.ts` issues a token in the panel, reads the board with it, and revokes it.
 - `e2e-auth/test-req-002-offline-copy.spec.ts` checks the offline copy name holds the subject, and that sign-out deletes it.
 - `e2e-auth/test-req-003-signed-in-voice.spec.ts` checks that two people link voice and that one person's two tabs don't.
+
+For 0000067, `src/test-req-001-relay-policy.test.ts` holds 2 tests for the ICE policy. `e2e-turn/test-req-002-relay-call.spec.ts` runs a relay-only call through coturn and checks each chosen path reads `relay`.
