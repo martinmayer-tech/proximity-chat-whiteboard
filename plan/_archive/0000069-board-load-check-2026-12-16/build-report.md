@@ -37,9 +37,10 @@
 
 ## Self-corrections
 
-Self-corrections: 1.
+Self-corrections: 2.
 
 - Agent tokens covered only the `alpha` board, so the load test used person tokens.
+- The first pairing took 2.3 ms in CI against a 1 ms limit. Packed numeric sort keys cut it to 0.07 ms.
 
 ## Stops and rework
 
