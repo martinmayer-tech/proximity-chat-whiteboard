@@ -4,7 +4,7 @@ summary: "What the agent built towards the north star, and what remains open."
 ---
 # North Star Report
 
-**Achieved:** 2026-12-15T22:55:51Z (first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
+**Achieved:** 2026-12-16T22:58:36Z (third goal. Earlier: 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
 **North star:** `plan/north-star.md`
 
 ## Summary
@@ -18,6 +18,14 @@ Three bug hunt passes followed the next goal. They added 19 fix rows to the road
 A backlog clearance followed (ADR-0047). It ran all 14 open backlog entries as roadmap rows 38 to 51, and all 14 shipped. They add an agent token panel, an offline copy per account, and sharper, clipped note text. They also fix several edge cases in voice, cursors, tokens, and HTTP answers.
 
 The human then asked for real Keycloak tests (ADR-0062). Row 52 added tests for the token panel, offline copy, and signed-in voice. The token test found that the panel pre-filled the document name, and the row fixed it.
+
+The third goal covered networks, browsers, and load (ADR-0064). It added rows 53 to 55, and all 3 shipped:
+
+- Row 53 adds a relay-only voice mode and a coturn Compose profile. CI runs a call through coturn (ADR-0065).
+- Row 54 runs the voice and sign-in tests in Firefox and WebKit (ADR-0066). It fixed Firefox voice, which never joined because Firefox lacks the `AudioListener` params.
+- Row 55 runs 20 people on one board, and their notes converge within 5 seconds (ADR-0067). It fixed the voice cap, which left 11 of 20 people at one spot with no link.
+
+The report PR also fixed a Firefox test flake. Firefox's `getStats` could hang on a closing link, so the stats hook now gives up after a second.
 
 ## Shipped features
 
@@ -75,6 +83,9 @@ The human then asked for real Keycloak tests (ADR-0062). Row 52 added tests for 
 | 50 | 0000050-pixel-ratio-and-text-zoom | Pixel ratio and text zoom | [#53](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/53) | 0.50.0 |
 | 51 | 0000033-agent-token-page | Agent token page | [#54](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/54) | 0.51.0 |
 | 52 | 0000066-keycloak-feature-tests | Keycloak feature tests | [#56](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/56) | 0.52.0 |
+| 53 | 0000067-turn-relay | TURN relay | [#58](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/58) | 0.53.0 |
+| 54 | 0000068-cross-browser-suites | Cross-browser suites | [#59](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/59) | 0.54.0 |
+| 55 | 0000069-board-load-check | Board load check | [#60](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/60) | 0.55.0 |
 
 ## Decisions
 
@@ -143,6 +154,10 @@ The human then asked for real Keycloak tests (ADR-0062). Row 52 added tests for 
 | ADR-0061 | Agent token page | agent |
 | ADR-0062 | Keycloak feature tests row | agent |
 | ADR-0063 | Keycloak feature tests | agent |
+| ADR-0064 | Third goal rows | agent |
+| ADR-0065 | TURN relay | agent |
+| ADR-0066 | Cross-browser suites | agent |
+| ADR-0067 | Board load check | agent |
 
 ## Stops
 
@@ -152,4 +167,6 @@ The human then asked for real Keycloak tests (ADR-0062). Row 52 added tests for 
 
 ## Open items
 
-None. The backlog holds no entries.
+| Entry | Priority | Item |
+|-------|----------|------|
+| 0000070 | medium | Short-lived TURN credentials. The page carries a static TURN password, so it suits test and private hosts only |
