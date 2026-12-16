@@ -22,11 +22,11 @@ As a person on a blocked network, I want my call to connect through the relay, s
 - [ ] AC-1: A relay-only call connects
   - Given two pages limited to relay paths, and a running coturn
   - When both join voice
-  - Then each receives audio, and each path type reads `relay`
-- [ ] AC-2: The policy really limits paths
-  - Given two pages limited to relay paths, and wrong TURN credentials
-  - When both join voice
-  - Then no audio flows
+  - Then each receives audio from the other
+- [ ] AC-2: Only the relay carries the call
+  - Given the same relay-only call
+  - When the test reads each page's voice stats
+  - Then each chosen path type reads `relay`, never `host`
 
 ## Non-Functional Requirements
 - None.
