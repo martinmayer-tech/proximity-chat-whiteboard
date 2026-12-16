@@ -76,3 +76,5 @@ For 0000067, `src/test-req-001-relay-policy.test.ts` holds 2 tests for the ICE p
 For 0000068, `src/test-req-001-cross-browser-projects.test.ts` checks the Firefox and WebKit projects and the CI job. The `cross-browser` CI job runs the voice mesh, live cursor, and sign-in specs in both engines.
 
 `src/test-req-001-firefox-listener.test.ts` checks the listener fallback for Firefox, which lacks the `AudioListener` params.
+
+For 0000069, `src/test-req-002-voice-cap-load.test.ts` checks the voice cap for 20 people across 54 layouts. Links stay mutual, within the cap, and reach everyone.

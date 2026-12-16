@@ -38,22 +38,50 @@ export function keepLink(distance: number | null, linked: boolean): boolean {
 /** The most voice links one browser holds (ADR-0015). A group of up to 9 links fully. */
 export const MAX_VOICE_LINKS = 8;
 
-/** Up to `cap` other clients within the close radius, nearest first. Ties fall to the lower id. */
-function nearestSet(client: number, positions: ReadonlyMap<number, BoardPoint | null>, cap: number): Set<number> {
-  const from = positions.get(client) ?? null;
-  const ranked: Array<{ id: number; distance: number }> = [];
-  for (const [id, position] of positions) {
-    if (id === client) continue;
-    const distance = distanceBetween(from, position);
-    if (distance !== null && distance <= CLOSE_RADIUS) ranked.push({ id, distance });
+/** Each index takes 12 bits of a sort key, so a pairing reads at most 4096 clients. */
+const INDEX_BITS = 4096;
+
+/**
+ * The partners of `own` when every client within the close radius pairs up, nearest pair first,
+ * while both ends have room under the cap. Ties fall to the lower ids. Every browser reads the
+ * same positions, so each one builds the same pairing, and no client with a free peer in range
+ * stays unlinked.
+ */
+function capPartners(own: number, positions: ReadonlyMap<number, BoardPoint | null>, cap: number): Set<number> {
+  const ids = [...positions.keys()].sort((a, b) => a - b).slice(0, INDEX_BITS);
+  const points = ids.map((id) => positions.get(id) ?? null);
+  const limit = CLOSE_RADIUS * CLOSE_RADIUS;
+  // Key: the squared distance in whole units, then the lower index, then the higher index.
+  const keys: number[] = [];
+  for (let i = 0; i < ids.length; i++) {
+    const a = points[i];
+    if (!a) continue;
+    for (let j = i + 1; j < ids.length; j++) {
+      const b = points[j];
+      if (!b) continue;
+      const square = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+      if (square <= limit) keys.push(Math.round(square) * INDEX_BITS * INDEX_BITS + i * INDEX_BITS + j);
+    }
   }
-  ranked.sort((a, b) => a.distance - b.distance || a.id - b.id);
-  return new Set(ranked.slice(0, cap).map((entry) => entry.id));
+  const sorted = Float64Array.from(keys).sort();
+  const counts = new Uint16Array(ids.length);
+  const ownIndex = ids.indexOf(own);
+  const partners = new Set<number>();
+  for (const key of sorted) {
+    const j = key % INDEX_BITS;
+    const i = Math.floor(key / INDEX_BITS) % INDEX_BITS;
+    if (counts[i]! >= cap || counts[j]! >= cap) continue;
+    counts[i]! += 1;
+    counts[j]! += 1;
+    if (i === ownIndex) partners.add(ids[j]!);
+    else if (j === ownIndex) partners.add(ids[i]!);
+  }
+  return partners;
 }
 
 /**
- * The peers to link: within range, and each end in the other's nearest set. Every browser
- * reads the same positions, so both ends of a pair reach the same answer (ADR-0015).
+ * The peers to link: a capped pairing of everyone in range, nearest pairs first. Every browser
+ * reads the same positions, so both ends of a pair reach the same answer (ADR-0015, ADR-0067).
  */
 export function meshLinks(
   own: number,
@@ -61,12 +89,10 @@ export function meshLinks(
   linked: ReadonlySet<number>,
   cap: number = MAX_VOICE_LINKS,
 ): Set<number> {
-  const mine = nearestSet(own, positions, cap);
   const ownPosition = positions.get(own) ?? null;
   const links = new Set<number>();
-  for (const peer of mine) {
-    if (!keepLink(distanceBetween(ownPosition, positions.get(peer) ?? null), linked.has(peer))) continue;
-    if (nearestSet(peer, positions, cap).has(own)) links.add(peer);
+  for (const peer of capPartners(own, positions, cap)) {
+    if (keepLink(distanceBetween(ownPosition, positions.get(peer) ?? null), linked.has(peer))) links.add(peer);
   }
   return links;
 }
