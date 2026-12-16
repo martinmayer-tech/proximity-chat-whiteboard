@@ -1,6 +1,6 @@
 ---
 title: "North Star"
-status: "achieved"
+status: "active"
 speed: "standard"
 ---
 # North Star
@@ -23,6 +23,14 @@ Make the whiteboard ready for a hosted deployment, polish it, keep it maintainab
 - **Polish:** people can delete notes. A refused connection shows a banner. A board that can't start WebGL says why.
 - **Upkeep:** the workspace runs ESLint in CI. The board view has unit tests. The `canvas-web` bundle splits into smaller chunks.
 - **Agent access:** agents work on boards through the access layer in the Limits table. That means scoped tokens that can be revoked, an API under `/api/v1`, and `agent-mcp`.
+
+### Third goal (2026-12-16)
+
+Make voice dependable for real people on real networks and browsers. The human approved this goal on 2026-12-16.
+
+- **Networks:** calls connect through a TURN relay when a direct path fails.
+- **Browsers:** the voice and sign-in suites pass in Firefox and WebKit as well as Chromium.
+- **Load:** a board with about 20 people keeps sync and the voice link cap within their limits.
 
 ## Limits
 
