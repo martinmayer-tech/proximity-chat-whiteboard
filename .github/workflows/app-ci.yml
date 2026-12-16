@@ -120,6 +120,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Install Firefox and WebKit
         run: pnpm --filter canvas-web exec playwright install --with-deps firefox webkit
+      - name: Start a null audio sink for Firefox
+        run: |
+          sudo apt-get install -y pulseaudio
+          pulseaudio -D --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=ci_null
+          pactl set-default-sink ci_null
       - name: Voice and cursor tests
         run: pnpm --filter canvas-web exec playwright test --project=firefox --project=webkit
         env:
