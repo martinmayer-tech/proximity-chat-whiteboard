@@ -338,8 +338,13 @@ export class VoiceMesh {
       let audioEnergy = 0;
       let pairLocal: string | undefined;
       const candidateTypes = new Map<string, string>();
-      const report = await link.connection.getStats();
-      report.forEach((entry: StatsEntry) => {
+      // Firefox can leave `getStats` unsettled on a link that closes meanwhile, so the read gives up after a second.
+      const report = await Promise.race([
+        link.connection.getStats(),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 1000)),
+      ]);
+      if (this.links.get(clientId) !== link) continue;
+      report?.forEach((entry: StatsEntry) => {
         if (entry.type === "candidate-pair" && entry.state === "succeeded" && entry.nominated) pairLocal = entry.localCandidateId;
         if (entry.type === "local-candidate" && entry.id && entry.candidateType) candidateTypes.set(entry.id, entry.candidateType);
         if (entry.type === "inbound-rtp" && entry.kind === "audio") {
