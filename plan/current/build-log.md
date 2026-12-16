@@ -71,3 +71,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- REQ-001 passed on its first run. A mutation that dropped one client's notes made it fail. (2026-12-16T22:40:06Z)
+- RED: REQ-001 (2026-12-16T22:40:06Z)
+- GREEN: REQ-001 (2026-12-16T22:40:07Z)
