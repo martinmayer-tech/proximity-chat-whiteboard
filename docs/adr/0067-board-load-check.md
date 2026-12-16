@@ -1,7 +1,7 @@
 ---
 title: "ADR 0067: Board load check"
 summary: "A test runs 20 clients on one board, and a unit test checks the voice cap for 20 people."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.55.0"
 ---
