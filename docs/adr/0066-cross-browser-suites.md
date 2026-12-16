@@ -1,7 +1,7 @@
 ---
 title: "ADR 0066: Cross-browser suites"
 summary: "`PW_CROSS=1` adds Firefox and WebKit projects for the voice and sign-in specs, and a CI job runs them."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.54.0"
 ---
