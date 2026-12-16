@@ -37,9 +37,11 @@
 
 ## Self-corrections
 
-Self-corrections: 1.
+Self-corrections: 3.
 
 - Device presets lack `browserName`, so the agent set it in each project.
+- A stubbed mic override missed WebKit, so the agent moved it to `MediaDevices.prototype`.
+- Firefox audio stayed silent on the runner, so the agent added a null audio sink.
 
 ## Stops and rework
 
