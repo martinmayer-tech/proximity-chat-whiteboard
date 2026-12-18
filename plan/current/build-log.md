@@ -40,3 +40,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Self-check (light) behaviour: 60 clients edit one board for 3 minutes against PostgreSQL. Notes converge, heap stays steady, and stores land in every window. (2026-12-18T02:39:03Z)
 - Self-check (light) acceptance: a soak suite in its own Vitest config checks convergence, heap growth, store cadence, and the stored state. CI runs it in the unit job. (2026-12-18T02:39:03Z)
 - Self-check (light) version: minor bump. Product 0.57.0, sync-server 0.30.0. (2026-12-18T02:39:03Z)
+- Design confirmed: agent (2026-12-18T02:39:22Z)
