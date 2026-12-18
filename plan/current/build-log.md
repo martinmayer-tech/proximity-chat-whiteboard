@@ -63,9 +63,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-18T02:21:12Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-18T02:28:03Z` |
+| Wall clock | `6` |
+| Wall clock (s) | `411` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -90,3 +90,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-002: test-req-002-turn-fetch 4 passed (2026-12-18T02:28:01Z)
 - Tests run: REQ-003: test-req-003-relay-secret 2 passed, relay suite 1 passed (2026-12-18T02:28:01Z)
 - Tests run: full suite: 382 passed, 0 failed, 9 skipped (2026-12-18T02:28:01Z)
+- Complete: P2 (2026-12-18T02:28:03Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-18T02:28:03Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
