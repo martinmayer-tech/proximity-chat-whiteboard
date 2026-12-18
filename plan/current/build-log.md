@@ -75,3 +75,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U1 (2026-12-18T03:07:20Z)
 - Baseline: 331 unit passed, 9 skipped, 51 e2e passed. Output at /tmp/claude-0/s/883155233754/scratchpad/baseline-73.txt (2026-12-18T03:08:41Z)
 - Requirement change: additive: the voice load spec moves to its own project after the chromium project. A 2-worker run failed to show a canvas (2026-12-18T03:16:09Z)
+- GREEN: U1 (2026-12-18T03:19:43Z)
+- Done: U1 (content, inline, none, 2026-12-18T03:19:43Z)
+- Tests run: REQ-001: voice load AC-1 and AC-2 passed alone, 4 of 4 with 1 worker, and in the full e2e run of 53 (2026-12-18T03:19:45Z)

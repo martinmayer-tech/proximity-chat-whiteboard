@@ -3,18 +3,28 @@ import { devices, type Project } from "@playwright/test";
 // PW_CHROMIUM_PATH points at a preinstalled Chromium where the bundled one is absent.
 const executablePath = process.env.PW_CHROMIUM_PATH;
 
+/** The 8-page voice load spec. It runs alone after the other Chromium specs (ADR-0071). */
+const VOICE_LOAD = "**/test-req-001-browser-voice-load.spec.ts";
+
+const chromiumUse = (): Project["use"] => ({
+  ...devices["Desktop Chrome"],
+  launchOptions: {
+    ...(executablePath ? { executablePath } : {}),
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  },
+});
+
 /** Chromium with a fake microphone, so voice tests run headless with no permission prompt. */
 export function chromiumProject(): Project {
-  return {
-    name: "chromium",
-    use: {
-      ...devices["Desktop Chrome"],
-      launchOptions: {
-        ...(executablePath ? { executablePath } : {}),
-        args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
-      },
-    },
-  };
+  return { name: "chromium", testIgnore: VOICE_LOAD, use: chromiumUse() };
+}
+
+/**
+ * The voice load spec in its own Chromium project. It starts once the `chromium` project ends,
+ * so its 8 software-drawn pages never share the runner with other specs (ADR-0071).
+ */
+export function voiceLoadProject(): Project {
+  return { name: "chromium-voice-load", testMatch: VOICE_LOAD, dependencies: ["chromium"], use: chromiumUse() };
 }
 
 /**
