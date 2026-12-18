@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node --experimental-strip-types src/main.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "soak": "vitest run --config vitest.soak.config.ts"
   },
   "dependencies": {
     "@hocuspocus/extension-database": "4.10.0",

@@ -75,3 +75,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - RED: U1 (2026-12-18T02:40:21Z)
 - Requirement change: contradictory: the soak clients move to a child process, since in-process client documents hid the server heap. Design, ADR-0070, and the plan changed in P2 (2026-12-18T02:45:39Z)
+- GREEN: U1 (2026-12-18T02:51:57Z)
+- Done: U1 (content, inline, none, 2026-12-18T02:51:57Z)
+- Tests run: REQ-001: soak 60 clients for 180 s passed. Server heap 21.8 to 24.9 MiB, 18 stores, 0 failures. 100 clients for 60 s also passed. (2026-12-18T02:51:57Z)
