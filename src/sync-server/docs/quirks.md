@@ -20,6 +20,14 @@ With `DATABASE_URL` unset, boards live in a map inside the process. They outlive
 
 The PostgreSQL tests skip unless `TEST_DATABASE_URL` names an admin connection. Each test creates and drops its own database. CI sets the variable.
 
+## Board history grows with edits
+
+A Yjs document keeps a small struct for each overwritten edit, so a busy board grows while it stays open. In the soak, 60 clients made about 5,400 edits in 3 minutes. The server heap grew 3.1 MiB and the stored state reached 124 KiB (ADR-0070).
+
+## Soak needs TEST_DATABASE_URL
+
+`pnpm --filter sync-server run soak` skips without `TEST_DATABASE_URL`. `SOAK_CLIENTS` takes 50 to 100 and `SOAK_SECONDS` takes 30 to 1800. A child process runs the clients, so the heap samples cover the server alone.
+
 ## Store timing
 
 A store runs 2 s after the last edit and at most 10 s after the first unstored edit. A crash loses edits since the last store.

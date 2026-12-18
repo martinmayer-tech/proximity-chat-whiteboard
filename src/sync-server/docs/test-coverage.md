@@ -96,3 +96,5 @@ For 0000033, `test/test-req-001-token-cors.test.ts` holds 3 tests for the prefli
 For 0000069, `test/test-req-001-board-load.test.ts` runs 20 people on one board. Their 100 notes converge within 5 seconds, and presence shows everyone.
 
 For 0000070, `test/test-req-001-turn-credentials.test.ts` holds 5 tests for the credential, the route refusals, the settings, and the spec.
+
+For 0000072, `soak/board-soak.test.ts` runs 60 clients on one board for 180 seconds against PostgreSQL. It checks convergence, server heap growth, a store in each 30-second window, and the stored state. `test/test-req-001-soak-settings.test.ts` holds 6 tests for its settings, checks, and CI step.

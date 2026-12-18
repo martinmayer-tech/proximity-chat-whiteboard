@@ -75,6 +75,7 @@
 | [ADR-0067](adr/0067-board-load-check.md) | Board load check | accepted |
 | [ADR-0068](adr/0068-fourth-goal-rows.md) | Fourth goal rows | accepted |
 | [ADR-0069](adr/0069-short-lived-turn-credentials.md) | Short-lived TURN credentials | accepted |
+| [ADR-0070](adr/0070-board-soak-test.md) | Board soak test | accepted |
 
 ## Status key
 

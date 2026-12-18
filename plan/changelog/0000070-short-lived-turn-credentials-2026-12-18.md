@@ -2,7 +2,7 @@
 
 **Feature:** Short-lived TURN credentials
 **Version:** 0.56.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#62](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/62). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 
