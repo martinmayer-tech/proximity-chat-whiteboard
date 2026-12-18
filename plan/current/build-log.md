@@ -72,3 +72,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: U1 (2026-12-18T03:07:20Z)
+- Baseline: 331 unit passed, 9 skipped, 51 e2e passed. Output at /tmp/claude-0/s/883155233754/scratchpad/baseline-73.txt (2026-12-18T03:08:41Z)
