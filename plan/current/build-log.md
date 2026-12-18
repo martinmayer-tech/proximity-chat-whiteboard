@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-18T03:05:46Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-18T03:06:28Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `42` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -40,3 +40,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Self-check (light) acceptance: a Playwright spec samples link states and received bytes on every page. (2026-12-18T03:06:11Z)
 - Self-check (light) version: minor bump. Product 0.58.0, canvas-web 0.38.0. (2026-12-18T03:06:11Z)
 - Design confirmed: agent (2026-12-18T03:06:24Z)
+- Complete: P0 (2026-12-18T03:06:28Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-18T03:06:28Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
