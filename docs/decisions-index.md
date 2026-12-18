@@ -73,6 +73,7 @@
 | [ADR-0065](adr/0065-turn-relay.md) | TURN relay | accepted |
 | [ADR-0066](adr/0066-cross-browser-suites.md) | Cross-browser suites | accepted |
 | [ADR-0067](adr/0067-board-load-check.md) | Board load check | accepted |
+| [ADR-0068](adr/0068-fourth-goal-rows.md) | Fourth goal rows | accepted |
 
 ## Status key
 
