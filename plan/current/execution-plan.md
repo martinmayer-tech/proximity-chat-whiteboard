@@ -63,7 +63,7 @@ flowchart LR
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U1 soak suite | none | src/sync-server/soak/, src/sync-server/vitest.soak.config.ts, src/sync-server/package.json | 1 | One unit | none |
+| U1 soak suite | none | src/sync-server/soak/ (suite and client process), src/sync-server/vitest.soak.config.ts, src/sync-server/package.json, src/sync-server/tsconfig.json | 1 | One unit | none |
 | U2 CI step | U1 soak suite | .github/workflows/app-ci.yml | 2 | It runs the suite | none |
 | U3 living docs | U2 CI step | src/sync-server/docs/, src/sync-server/component.yml, docs/, product.yml | 3 | It describes what the units built | none |
 

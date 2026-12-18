@@ -20,7 +20,7 @@ The board load check runs 20 clients for seconds (ADR-0067). The north star limi
 - A soak suite under `src/sync-server/soak/` runs with its own Vitest config, so `pnpm run test` stays fast.
 - It runs 60 clients for 180 seconds by default. `SOAK_CLIENTS` and `SOAK_SECONDS` change both.
 - It needs PostgreSQL from `TEST_DATABASE_URL` and skips without it.
-- The server and clients share one process. The suite samples `heapUsed` after a forced collection every 15 seconds.
+- The server runs in the test process. A child process runs the clients. The suite samples the server's `heapUsed` after a forced collection every 15 seconds.
 - Allowed heap growth from the 60-second sample to the end is 25% or 32 MiB, whichever is larger.
 - A wrapper store counts each store, its time, and each failure. Every 30-second window needs a store.
 - CI runs the soak as a step in the `unit` job, which already runs PostgreSQL.
@@ -29,7 +29,8 @@ The board load check runs 20 clients for seconds (ADR-0067). The north star limi
 
 | Alternative | Pros | Cons | Why Rejected |
 |-------------|------|------|-------------|
-| Run the server as a child process and read its memory | Separates server memory from clients | RSS is noisy, and a heap read needs an inspector | The clients' documents also stay bounded, so one heap covers both |
+| Run the server and clients in one process | Simplest harness | Each of 60 client documents keeps a struct per overwritten edit. A first run grew 1 MiB per second, almost all client-side | It hides the server's share |
+| Run the server as a child process and read its memory | Separates server memory from clients | RSS is noisy, and a heap read needs an inspector | Moving the clients out gives the same split with a plain heap read |
 | A nightly workflow | Keeps PR CI short | A regression lands before anyone sees it | 4 minutes per PR is affordable |
 | 100 clients by default | Matches the top of the range | One runner may become the limit, not the server | 60 sits inside the range with margin |
 

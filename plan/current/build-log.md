@@ -73,3 +73,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: U1 (2026-12-18T02:40:21Z)
+- Requirement change: contradictory: the soak clients move to a child process, since in-process client documents hid the server heap. Design, ADR-0070, and the plan changed in P2 (2026-12-18T02:45:39Z)

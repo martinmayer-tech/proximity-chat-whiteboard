@@ -14,7 +14,8 @@
 - Integrations: none.
 
 ## Architecture Layer
-- The soak runs one sync server and `SOAK_CLIENTS` providers in one process, against PostgreSQL from `TEST_DATABASE_URL`. Without it the suite skips.
+- The soak runs one sync server in the test process, against PostgreSQL from `TEST_DATABASE_URL`. Without it the suite skips.
+- A child process runs the `SOAK_CLIENTS` providers, so the heap sample covers the server alone. Changed in P2: each client document keeps a struct per overwritten edit, so 60 in-process clients hid the server's share.
 - Each client owns 2 notes. Every 2 seconds, with jitter, it moves one. Every fifth edit also sets short text.
 - A wrapper around the PostgreSQL store counts stores and failures with times.
 - Every 15 seconds the suite forces a collection and samples `heapUsed`.
@@ -24,7 +25,7 @@
 
 ## Engineering Layer
 - Stack: unchanged.
-- Components: `src/sync-server/soak/board-soak.test.ts`, `src/sync-server/vitest.soak.config.ts`, `src/sync-server/package.json`, `.github/workflows/app-ci.yml`.
+- Components: `src/sync-server/soak/board-soak.test.ts`, `src/sync-server/soak/soak-clients.ts`, `src/sync-server/vitest.soak.config.ts`, `src/sync-server/package.json`, `.github/workflows/app-ci.yml`.
 - Data ownership: unchanged.
 - Configuration: `SOAK_CLIENTS`, `SOAK_SECONDS`.
 - Dependency order: the suite, then the CI step.
