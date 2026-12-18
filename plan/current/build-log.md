@@ -78,3 +78,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U1 (2026-12-18T03:19:43Z)
 - Done: U1 (content, inline, none, 2026-12-18T03:19:43Z)
 - Tests run: REQ-001: voice load AC-1 and AC-2 passed alone, 4 of 4 with 1 worker, and in the full e2e run of 53 (2026-12-18T03:19:45Z)
+- RED: U2 (2026-12-18T03:20:06Z)
+- GREEN: U2 (2026-12-18T03:20:07Z)
+- Done: U2 (content, inline, none, 2026-12-18T03:20:07Z)
+- Tests run: full suite: 391 passed, 0 failed, 9 skipped (2026-12-18T03:24:07Z)
