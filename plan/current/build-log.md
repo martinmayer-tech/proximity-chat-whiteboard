@@ -75,3 +75,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U1 (2026-12-18T02:21:33Z)
 - GREEN: U1 (2026-12-18T02:22:42Z)
 - Done: U1 (content, inline, none, 2026-12-18T02:22:43Z)
+- RED: U2 (2026-12-18T02:23:02Z)
+- Baseline: 371 unit passed, 9 skipped, 51 e2e passed. Output at /tmp/claude-0/s/883155233754/scratchpad/baseline3.txt. Two earlier runs failed on host setup: no PW_CHROMIUM_PATH, then a wrong path. (2026-12-18T02:23:25Z)
