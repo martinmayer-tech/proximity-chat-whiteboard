@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-18T02:17:51Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-18T02:19:35Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `104` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -40,3 +40,35 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Self-check (light) acceptance: Vitest covers the credential, the route refusals, and the page fetch with fallback. The relay suite connects with minted credentials only. (2026-12-18T02:19:00Z)
 - Self-check (light) version: minor bump. Product 0.56.0, sync-server 0.29.0, canvas-web 0.37.0. (2026-12-18T02:19:00Z)
 - Design confirmed: agent (2026-12-18T02:19:21Z)
+- Complete: P0 (2026-12-18T02:19:35Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-18T02:19:35Z` |
+| End | `2026-12-18T02:21:12Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `97` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Complete: P1 (2026-12-18T02:21:12Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-18T02:21:12Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
