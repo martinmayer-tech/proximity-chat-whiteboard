@@ -33,3 +33,14 @@ describe("REQ-001 cross-browser projects", () => {
     expect(job).toContain("playwright.auth.config.ts");
   });
 });
+
+describe("req-001-browser-voice-load: the voice load spec runs alone", () => {
+  it("runs in its own project after the chromium project, which skips it", async () => {
+    const projects = (await projectsOf("../playwright.config.ts")) as Array<Project & { testIgnore?: string; dependencies?: string[] }>;
+    const chromium = projects.find((p) => p.name === "chromium");
+    const load = projects.find((p) => p.name === "chromium-voice-load");
+    expect(chromium?.testIgnore).toMatch(/browser-voice-load/);
+    expect(load?.testMatch).toMatch(/browser-voice-load/);
+    expect(load?.dependencies).toEqual(["chromium"]);
+  });
+});

@@ -76,6 +76,7 @@
 | [ADR-0068](adr/0068-fourth-goal-rows.md) | Fourth goal rows | accepted |
 | [ADR-0069](adr/0069-short-lived-turn-credentials.md) | Short-lived TURN credentials | accepted |
 | [ADR-0070](adr/0070-board-soak-test.md) | Board soak test | accepted |
+| [ADR-0071](adr/0071-browser-voice-load.md) | Browser voice load | accepted |
 
 ## Status key
 
