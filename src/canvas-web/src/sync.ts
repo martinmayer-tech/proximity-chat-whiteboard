@@ -14,6 +14,8 @@ export interface Sync {
   refusal: Refusal;
   /** The signed-in subject, or `undefined` with sign-in off. Voice skips this user's other tabs (ADR-0056). */
   userId: string | undefined;
+  /** Returns the current access token, or `undefined` with sign-in off. The TURN fetch sends it (ADR-0069). */
+  token: (() => Promise<string>) | undefined;
   /** Runs `flush` before the document closes, so pending local edits land first (ADR-0055). Returns a remover. */
   beforeDestroy: (flush: () => void) => () => void;
   destroy: () => void;
@@ -59,6 +61,7 @@ export function createSync(boardName: string, auth?: SyncAuth): Sync {
     provider,
     refusal,
     userId: auth?.subject,
+    token: auth?.token,
     beforeDestroy: (flush) => {
       flushes.add(flush);
       return () => flushes.delete(flush);
