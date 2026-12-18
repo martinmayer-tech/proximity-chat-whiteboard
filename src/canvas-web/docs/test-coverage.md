@@ -78,3 +78,5 @@ For 0000068, `src/test-req-001-cross-browser-projects.test.ts` checks the Firefo
 `src/test-req-001-firefox-listener.test.ts` checks the listener fallback for Firefox, which lacks the `AudioListener` params.
 
 For 0000069, `src/test-req-002-voice-cap-load.test.ts` checks the voice cap for 20 people across 54 layouts. Links stay mutual, within the cap, and reach everyone.
+
+For 0000070, `src/test-req-002-turn-fetch.test.ts` holds 4 tests for the fetch and its fallback. `src/test-req-003-relay-secret.test.ts` holds 2 tests that keep the relay on the shared secret. The relay suite now runs on minted credentials.

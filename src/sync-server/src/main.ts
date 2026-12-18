@@ -77,8 +77,10 @@ try {
     ...(allowedOrigins ? { allowedOrigins } : {}),
     ...(store ? { store } : {}),
     agentTokenSecret: env.AGENT_TOKEN_SECRET,
+    turn: env.TURN_SECRET && env.TURN_URLS ? { secret: env.TURN_SECRET, urls: env.TURN_URLS, ttlSeconds: env.TURN_TTL_SECONDS } : undefined,
   });
   logger.info({ agentTokens: env.AGENT_TOKEN_SECRET ? "on" : "off" }, "agent tokens");
+  logger.info({ turnCredentials: env.TURN_SECRET ? "on" : "off" }, "turn credentials");
   await server.listen();
   logger.info({ port: server.port }, "listening");
 } catch (err) {

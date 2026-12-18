@@ -20,7 +20,7 @@ summary: "Runtime packages, the sync-server connection, and build and test tools
 
 canvas-web connects to sync-server over WebSocket. The default URL is `ws://{hostname}:1234`. See `interface-contract.md` for the override.
 
-canvas-web sends voice signals to sync-server as stateless messages on the same connection. Audio flows to each voice peer over WebRTC, with no media server. `VITE_ICE_SERVERS` can add optional STUN and TURN servers.
+canvas-web sends voice signals to sync-server as stateless messages on the same connection. Audio flows to each voice peer over WebRTC, with no media server. `VITE_ICE_SERVERS` can add optional STUN and TURN servers. sync-server can supply short-lived TURN servers on each join (ADR-0069).
 
 The token panel calls the sync-server token routes over HTTP on the same host and port (ADR-0061).
 

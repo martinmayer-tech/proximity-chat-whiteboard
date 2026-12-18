@@ -1,6 +1,6 @@
 ---
 title: "North Star"
-status: "achieved"
+status: "active"
 speed: "standard"
 ---
 # North Star
@@ -31,6 +31,14 @@ Make voice dependable for real people on real networks and browsers. The human a
 - **Networks:** calls connect through a TURN relay when a direct path fails.
 - **Browsers:** the voice and sign-in suites pass in Firefox and WebKit as well as Chromium.
 - **Load:** a board with about 20 people keeps sync and the voice link cap within their limits.
+
+### Fourth goal (2026-12-18)
+
+Make the relay safe for a public host, and prove the board under longer and heavier load. The human approved this goal on 2026-12-18.
+
+- **Relay security:** the page gets short-lived TURN credentials, not a static password.
+- **Soak:** 50 to 100 clients edit one board for several minutes, with steady memory and stores.
+- **Browser load:** 6 to 8 real Chromium pages hold voice at once within the link cap.
 
 ## Limits
 

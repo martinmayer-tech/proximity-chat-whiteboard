@@ -15,6 +15,7 @@ import { createPresenceStamp } from "./presence.ts";
 import { createSignalRelay } from "./signals.ts";
 import type { BoardStore } from "./storage.ts";
 import { handleTokenRoute } from "./token-routes.ts";
+import { handleTurnRoute, type TurnSettings } from "./turn-credentials.ts";
 import { createMemoryTokenStore } from "./token-store.ts";
 
 const BOARD_NAME_PATTERN = /^board:[a-z0-9-]{1,64}$/;
@@ -37,6 +38,8 @@ export interface SyncServerOptions {
   maxBoardBytes?: number;
   /** Signs and checks agent tokens (ADR-0022). Without it, agent tokens are off. */
   agentTokenSecret?: string | undefined;
+  /** Mints short-lived TURN credentials (ADR-0069). Unset turns the route off. */
+  turn?: TurnSettings | undefined;
   /** Gap between retries of failed board stores. Defaults to STORE_RETRY_MS. Tests set a short gap. */
   storeRetryMs?: number;
 }
@@ -246,6 +249,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         onRevoke: closeAgentConnections,
       });
       if (handled) throw undefined;
+      if (await handleTurnRoute(request, response, { turn: options.turn, checkPerson: checkToken, allowedOrigins, logger })) throw undefined;
       if (await handleBoardRoute(request, response, boardRoutes)) throw undefined;
       // No route took the path. Under /api/, a client gets JSON, not the Hocuspocus welcome text.
       if (path === API_PREFIX.slice(0, -1) || path.startsWith(API_PREFIX)) {

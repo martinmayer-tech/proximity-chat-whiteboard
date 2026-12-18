@@ -25,7 +25,17 @@ const schema = z.object({
   AUTH_DISABLED: blank(z.enum(["true", "false"]).default("false")),
   // Signs agent tokens (ADR-0022). Unset turns agent tokens off.
   AGENT_TOKEN_SECRET: blank(z.string().min(MIN_SECRET_LENGTH).max(512).optional()),
-});
+  // Signs short-lived TURN credentials, shared with coturn `use-auth-secret` (ADR-0069). Unset turns the route off.
+  TURN_SECRET: blank(z.string().min(MIN_SECRET_LENGTH).max(512).optional()),
+  TURN_URLS: blank(
+    z
+      .string()
+      .transform((value) => value.split(",").map((url) => url.trim()).filter(Boolean))
+      .pipe(z.array(z.string().max(512).regex(/^turns?:/)).min(1))
+      .optional(),
+  ),
+  TURN_TTL_SECONDS: blank(z.coerce.number().int().min(60).max(86400).default(3600)),
+}).refine((value) => !value.TURN_SECRET || value.TURN_URLS, { message: "TURN_SECRET needs TURN_URLS", path: ["TURN_URLS"] });
 
 export type Settings = z.infer<typeof schema>;
 

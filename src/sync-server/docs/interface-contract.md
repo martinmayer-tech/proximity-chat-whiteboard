@@ -66,6 +66,16 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - A revoke closes each open WebSocket of the token with code 4401 and reason `token-revoked` (ADR-0042).
 - A note write checks the token again after its body arrives. A revoke during the upload gets 401.
 
+## TURN credentials
+
+`GET /api/v1/turn-credentials` mints a short-lived coturn credential for a signed-in person (ADR-0069).
+
+- The username is `{unix expiry}:{userId}`. The credential is the base64 HMAC-SHA1 of the username under `TURN_SECRET`.
+- The answer is `{ iceServers: [{ urls, username, credential }], expiresAt }` with `Cache-Control: no-store`. `urls` comes from `TURN_URLS`.
+- Each credential lasts `TURN_TTL_SECONDS`, from 60 to 86400, default 3600.
+- An agent token, a missing token, or a bad token gets 401. A disallowed `Origin` gets 403. Any method but `GET` and `OPTIONS` gets 405.
+- Without `TURN_SECRET`, the route answers 503 `turn-off`. `TURN_SECRET` without `TURN_URLS` stops startup.
+
 ## Configuration
 
 - A blank value counts as unset for every setting (ADR-0035).

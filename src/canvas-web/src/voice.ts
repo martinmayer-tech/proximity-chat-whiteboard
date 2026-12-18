@@ -224,6 +224,12 @@ export class VoiceMesh {
   /** The signed-in user id. The mesh never calls this user's other tabs. */
   ownUserId: string | undefined;
 
+  /** Fetches short-lived TURN servers on each join. Null or a failure keeps the static servers (ADR-0069). */
+  iceSource: (() => Promise<RTCIceServer[] | null>) | undefined;
+
+  /** The servers this join fetched. Null means the static servers. */
+  private fetchedIceServers: RTCIceServer[] | null = null;
+
   constructor(
     private readonly provider: HocuspocusProvider,
     private readonly iceServers: RTCIceServer[] = parseIceServers(import.meta.env.VITE_ICE_SERVERS),
@@ -248,6 +254,8 @@ export class VoiceMesh {
     if (this.status === "on" || this.status === "joining") return;
     this.setStatus("joining");
     const attempt = ++this.joinAttempt;
+    // The fetch runs while the person answers the microphone prompt.
+    const fetched = this.iceSource ? this.iceSource().catch(() => null) : Promise.resolve(null);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -255,6 +263,8 @@ export class VoiceMesh {
       if (attempt === this.joinAttempt) this.setStatus("blocked");
       return;
     }
+    const servers = await fetched;
+    this.fetchedIceServers = servers && servers.length > 0 ? servers : null;
     if (attempt !== this.joinAttempt) {
       for (const track of stream.getTracks()) track.stop();
       return;
@@ -489,7 +499,7 @@ export class VoiceMesh {
   }
 
   private openLink(clientId: number): PeerLink {
-    const connection = new RTCPeerConnection({ iceServers: this.iceServers, iceTransportPolicy: this.icePolicy });
+    const connection = new RTCPeerConnection({ iceServers: this.fetchedIceServers ?? this.iceServers, iceTransportPolicy: this.icePolicy });
     const audio = document.createElement("audio");
     audio.autoplay = true;
     audio.dataset["voicePeer"] = String(clientId);

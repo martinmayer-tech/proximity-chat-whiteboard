@@ -1,15 +1,18 @@
 import { listNotes, setNoteText } from "board-model";
 import type { Note } from "board-model";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { apiBaseFrom } from "./agent-tokens.ts";
 import { authConfig, createUserManager, displayName, useAuth, type AuthConfig } from "./auth.ts";
 import { boardNameFromHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
 import { screenToWorld, type Camera } from "./camera.ts";
 import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
 import { BOARD_START_FAILED, BOARD_START_LIMIT_MS, BOARD_STOPPED, connectionNotice, startWithin } from "./notices.ts";
+import { syncUrlFrom } from "./settings.ts";
 import { createSync, useConnectionStatus, useRefusal } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
 import { TokenPanel } from "./TokenPanel.tsx";
+import { turnSource } from "./turn-credentials.ts";
 import { VoiceMesh, type EarLevels, type PeerStats, type SpatialState, type VoiceStatus } from "./voice.ts";
 
 declare global {
@@ -76,6 +79,7 @@ function Board({ sync }: { sync: Sync }) {
   const mesh = useMemo(() => {
     const created = new VoiceMesh(sync.provider);
     created.ownUserId = sync.userId;
+    created.iceSource = turnSource(apiBaseFrom(syncUrlFrom(import.meta.env.VITE_SYNC_URL, location.hostname)), sync.token);
     return created;
   }, [sync]);
 
