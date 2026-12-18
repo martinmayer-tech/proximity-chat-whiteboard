@@ -56,7 +56,7 @@ flowchart LR
 | File | Commit read | Unit |
 |------|-------------|------|
 | src/canvas-web/e2e/test-req-001-browser-voice-load.spec.ts | new | U1 |
-| src/canvas-web/docs/test-coverage.md | 113f8a6 | U2 |
+| src/canvas-web/docs/test-coverage.md | 5d956bb | U2 |
 
 ## Concurrency plan
 
