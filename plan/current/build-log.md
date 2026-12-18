@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-18T02:36:00Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-18T02:39:45Z` |
+| Wall clock | `3` |
+| Wall clock (s) | `225` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -41,3 +41,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Self-check (light) acceptance: a soak suite in its own Vitest config checks convergence, heap growth, store cadence, and the stored state. CI runs it in the unit job. (2026-12-18T02:39:03Z)
 - Self-check (light) version: minor bump. Product 0.57.0, sync-server 0.30.0. (2026-12-18T02:39:03Z)
 - Design confirmed: agent (2026-12-18T02:39:22Z)
+- Complete: P0 (2026-12-18T02:39:45Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-18T02:39:45Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
