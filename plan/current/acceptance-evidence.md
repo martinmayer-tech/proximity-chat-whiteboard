@@ -23,7 +23,7 @@ summary: "Checks, security findings, execution evidence, and the docs edit resul
 
 | Requirement | Tests |
 |-------------|-------|
-| REQ-001 | `src/canvas-web/e2e/test-req-001-browser-voice-load.spec.ts`: AC-1 at line 91, AC-2 at line 103. `src/canvas-web/src/test-req-001-cross-browser-projects.test.ts`: line 39 |
+| REQ-001 | `src/canvas-web/e2e/test-req-001-browser-voice-load.spec.ts`: AC-1 at line 91, AC-2 at line 103. `src/canvas-web/src/test-req-001-cross-browser-projects.test.ts`: line 38 |
 
 ## Security
 
