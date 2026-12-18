@@ -2,7 +2,7 @@
 
 **Feature:** Browser voice load
 **Version:** 0.58.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#64](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/64). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 
