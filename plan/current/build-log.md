@@ -79,3 +79,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Baseline: 371 unit passed, 9 skipped, 51 e2e passed. Output at /tmp/claude-0/s/883155233754/scratchpad/baseline3.txt. Two earlier runs failed on host setup: no PW_CHROMIUM_PATH, then a wrong path. (2026-12-18T02:23:25Z)
 - GREEN: U2 (2026-12-18T02:23:48Z)
 - Done: U2 (content, inline, none, 2026-12-18T02:23:48Z)
+- RED: U3 (2026-12-18T02:24:00Z)
+- GREEN: U3 (2026-12-18T02:24:52Z)
+- Done: U3 (content, inline, none, 2026-12-18T02:24:52Z)
+- Tests run: REQ-003: relay suite passed against local coturn in use-auth-secret mode. A coturn with another secret made it fail. (2026-12-18T02:24:53Z)

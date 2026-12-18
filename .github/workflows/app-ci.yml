@@ -81,16 +81,16 @@ jobs:
           KC_BOOTSTRAP_ADMIN_PASSWORD: ${{ env.KEYCLOAK_ADMIN_PASSWORD }}
       - name: Sign-in end-to-end tests
         run: pnpm run e2e:auth
-      - name: Random TURN password
+      - name: Random TURN secret
         run: |
-          password="$(openssl rand -hex 24)"
-          echo "::add-mask::$password"
-          echo "TURN_PASSWORD=$password" >> "$GITHUB_ENV"
+          secret="$(openssl rand -hex 24)"
+          echo "::add-mask::$secret"
+          echo "TURN_SECRET=$secret" >> "$GITHUB_ENV"
       - name: Start the TURN relay
         run: |
           docker run --detach --name turn --network host coturn/coturn:4.6 \
             -n --listening-ip=127.0.0.1 --listening-port=3478 --relay-ip=127.0.0.1 --realm=whiteboard \
-            --lt-cred-mech --user="whiteboard:$TURN_PASSWORD" --fingerprint --no-tls --no-dtls --no-cli \
+            --use-auth-secret --static-auth-secret="$TURN_SECRET" --fingerprint --no-tls --no-dtls --no-cli \
             --min-port=49160 --max-port=49200 --allow-loopback-peers
       - name: Relay end-to-end tests
         run: pnpm --filter canvas-web run e2e:turn

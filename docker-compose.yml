@@ -1,19 +1,19 @@
 services:
   # An optional TURN relay for voice when direct paths fail. Start it with `--profile turn` (ADR-0065).
-  # Page users can read the password, so use it on test and private hosts only.
+  # It checks short-lived credentials that sync-server signs with the same TURN_SECRET (ADR-0069).
   turn:
     image: coturn/coturn:4.6
     profiles: ["turn"]
     network_mode: host
     environment:
       # Compose reads this for every profile, so the container checks it instead of `:?`.
-      TURN_PASSWORD: ${TURN_PASSWORD:-}
+      TURN_SECRET: ${TURN_SECRET:-}
     entrypoint: ["sh", "-c"]
     command:
       - >-
-        test -n "$$TURN_PASSWORD" || { echo "set TURN_PASSWORD" >&2; exit 1; };
-        exec turnserver -n --listening-port=3478 --realm=whiteboard --lt-cred-mech
-        --user="whiteboard:$$TURN_PASSWORD" --fingerprint --no-tls --no-dtls --no-cli
+        test -n "$$TURN_SECRET" || { echo "set TURN_SECRET" >&2; exit 1; };
+        exec turnserver -n --listening-port=3478 --realm=whiteboard --use-auth-secret
+        --static-auth-secret="$$TURN_SECRET" --fingerprint --no-tls --no-dtls --no-cli
         --min-port=49160 --max-port=49200
     restart: unless-stopped
 
@@ -70,6 +70,9 @@ services:
       AUTH_DISABLED: ${AUTH_DISABLED:-false}
       # Signs agent tokens (ADR-0022). Empty turns them off. Set it in the host environment, never in this file.
       AGENT_TOKEN_SECRET: ${AGENT_TOKEN_SECRET:-}
+      # Signs short-lived TURN credentials for the `turn` profile (ADR-0069). Empty turns the route off.
+      TURN_SECRET: ${TURN_SECRET:-}
+      TURN_URLS: ${TURN_URLS:-}
     ports:
       - "127.0.0.1:1234:1234"
     healthcheck:
