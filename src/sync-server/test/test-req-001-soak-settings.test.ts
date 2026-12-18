@@ -31,3 +31,13 @@ describe("req-001-board-soak: soak settings and checks", () => {
     expect(pkg.scripts["soak"]).toBe("vitest run --config vitest.soak.config.ts");
   });
 });
+
+describe("req-001-board-soak: CI runs the soak", () => {
+  it("the unit job runs the soak after the unit tests", () => {
+    const ci = readFileSync(new URL("../../../.github/workflows/app-ci.yml", import.meta.url), "utf8");
+    const unit = ci.indexOf("Unit and integration tests");
+    const soak = ci.indexOf("pnpm --filter sync-server run soak");
+    expect(unit).toBeGreaterThan(-1);
+    expect(soak).toBeGreaterThan(unit);
+  });
+});

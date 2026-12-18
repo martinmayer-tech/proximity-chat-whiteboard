@@ -78,3 +78,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U1 (2026-12-18T02:51:57Z)
 - Done: U1 (content, inline, none, 2026-12-18T02:51:57Z)
 - Tests run: REQ-001: soak 60 clients for 180 s passed. Server heap 21.8 to 24.9 MiB, 18 stores, 0 failures. 100 clients for 60 s also passed. (2026-12-18T02:51:57Z)
+- RED: U2 (2026-12-18T02:52:02Z)
+- GREEN: U2 (2026-12-18T02:52:07Z)
+- Done: U2 (content, inline, none, 2026-12-18T02:52:07Z)

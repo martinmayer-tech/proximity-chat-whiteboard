@@ -43,6 +43,9 @@ jobs:
         run: pnpm run typecheck
       - name: Unit and integration tests
         run: pnpm run test
+      # 60 clients edit one board for 3 minutes against PostgreSQL (ADR-0070).
+      - name: Board soak
+        run: pnpm --filter sync-server run soak
 
   e2e:
     runs-on: ubuntu-latest
