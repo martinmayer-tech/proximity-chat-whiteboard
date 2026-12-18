@@ -106,3 +106,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Clean clone: passed, 331 unit passed, 9 skipped, 51 e2e passed. Output at /tmp/claude-0/s/883155233754/scratchpad/p3-clean.txt (2026-12-18T02:30:34Z)
