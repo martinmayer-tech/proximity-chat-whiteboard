@@ -35,3 +35,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Backlog pickup: no open entries. Track: light (one end-to-end spec, no new component, no schema change). (2026-12-18T03:06:11Z)
+- Self-check (light) behaviour: 8 real Chromium pages join voice in range. Each holds 7 live links for 20 seconds, and with a cap of 4 each holds at most 4. (2026-12-18T03:06:11Z)
+- Self-check (light) acceptance: a Playwright spec samples link states and received bytes on every page. (2026-12-18T03:06:11Z)
+- Self-check (light) version: minor bump. Product 0.58.0, canvas-web 0.38.0. (2026-12-18T03:06:11Z)
