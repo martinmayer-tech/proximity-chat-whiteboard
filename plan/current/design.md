@@ -17,13 +17,14 @@
 - The spec opens 8 pages in separate contexts of one Chromium, with the fake voice file as the microphone.
 - The pages stand 60 world units apart on one row, inside the hearing radius.
 - Every 2 seconds for 20 seconds, the spec reads `__voice.peers()` on each page.
+- The spec runs in its own Playwright project after the `chromium` project, so no other spec shares the runner. Changed in P2 after a 2-worker run failed.
 - Latency, availability, and scalability targets: unchanged.
 - Security: data class internal. Test only.
 - Cost boundary: about 1 minute more CI time.
 
 ## Engineering Layer
 - Stack: unchanged.
-- Components: `src/canvas-web/e2e/test-req-001-browser-voice-load.spec.ts`.
+- Components: `src/canvas-web/e2e/test-req-001-browser-voice-load.spec.ts`, `src/canvas-web/e2e/cross-browser.ts`, `src/canvas-web/playwright.config.ts`.
 - Data ownership: unchanged.
 - Configuration: none.
 - Dependency order: one unit, then docs.

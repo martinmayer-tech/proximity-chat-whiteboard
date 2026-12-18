@@ -62,7 +62,7 @@ flowchart LR
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U1 voice load spec | none | src/canvas-web/e2e/test-req-001-browser-voice-load.spec.ts | 1 | One unit | none |
+| U1 voice load spec | none | src/canvas-web/e2e/test-req-001-browser-voice-load.spec.ts, src/canvas-web/e2e/cross-browser.ts, src/canvas-web/playwright.config.ts | 1 | One unit | none |
 | U2 living docs | U1 voice load spec | src/canvas-web/docs/, src/canvas-web/component.yml, docs/, product.yml | 2 | It describes what U1 built | none |
 
 ## Assumptions
