@@ -69,7 +69,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 55 | 0000069-board-load-check | Board load check | A load test with about 20 people checks sync and the voice link cap. | shipped | [#60](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/60) |
 | 56 | 0000070-short-lived-turn-credentials | Short-lived TURN credentials | `sync-server` issues expiring TURN credentials, and the page fetches them before it joins voice. | shipped | [#62](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/62) |
 | 57 | 0000072-board-soak-test | Board soak test | 50 to 100 clients edit one board for several minutes, with steady memory and stores. | shipped | [#63](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/63) |
-| 58 | 0000073-browser-voice-load | Browser voice load | 6 to 8 real Chromium pages hold voice at once within the link cap. | planned | - |
+| 58 | 0000073-browser-voice-load | Browser voice load | 6 to 8 real Chromium pages hold voice at once within the link cap. | active | - |
 
 ## Change log
 
@@ -201,3 +201,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-18T02:35:51Z: 0000070-short-lived-turn-credentials set to shipped (PR 62 squashed into main).
 - 2026-12-18T02:36:00Z: 0000072-board-soak-test set to active (first planned row).
 - 2026-12-18T03:05:44Z: 0000072-board-soak-test set to shipped (PR 63 squashed into main).
+- 2026-12-18T03:05:46Z: 0000073-browser-voice-load set to active (first planned row).
