@@ -23,7 +23,7 @@ summary: "Defines what sync-server includes, excludes, and defers."
 
 - Sign-in pages and a token page.
 - Presence for REST agents, and note resize and colour changes over HTTP.
-- Audio relay, STUN, and TURN.
+- Audio relay, STUN, and running a TURN server. sync-server only mints TURN credentials (ADR-0069).
 - Storing presence or signals.
 - Note deletion.
 - Rendering the board.

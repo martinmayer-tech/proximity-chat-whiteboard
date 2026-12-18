@@ -94,3 +94,5 @@ Not covered:
 For 0000033, `test/test-req-001-token-cors.test.ts` holds 3 tests for the preflight, the allow-origin header, and the spec.
 
 For 0000069, `test/test-req-001-board-load.test.ts` runs 20 people on one board. Their 100 notes converge within 5 seconds, and presence shows everyone.
+
+For 0000070, `test/test-req-001-turn-credentials.test.ts` holds 5 tests for the credential, the route refusals, the settings, and the spec.

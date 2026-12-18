@@ -115,6 +115,8 @@ canvas-web links and plays only voices within range (ADR-0011). `src/range.ts` h
 
 At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIceServer` objects. ICE servers are the STUN and TURN servers that help peers find a network path. A missing or invalid value gives no ICE servers. Voice then tries only each browser's own addresses, called host candidates.
 
+On each voice join, the page fetches `GET /api/v1/turn-credentials` from the sync origin with the sign-in token. Fetched servers replace `VITE_ICE_SERVERS` for that join. A refusal, a bad answer, or no answer within 5 seconds keeps `VITE_ICE_SERVERS` (ADR-0069).
+
 `VITE_ICE_POLICY=relay` limits voice to TURN relay paths. Any other value keeps all paths. Voice stats report each chosen path's type as `pathType` (ADR-0065).
 
 ## Note editor

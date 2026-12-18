@@ -74,6 +74,7 @@
 | [ADR-0066](adr/0066-cross-browser-suites.md) | Cross-browser suites | accepted |
 | [ADR-0067](adr/0067-board-load-check.md) | Board load check | accepted |
 | [ADR-0068](adr/0068-fourth-goal-rows.md) | Fourth goal rows | accepted |
+| [ADR-0069](adr/0069-short-lived-turn-credentials.md) | Short-lived TURN credentials | accepted |
 
 ## Status key
 

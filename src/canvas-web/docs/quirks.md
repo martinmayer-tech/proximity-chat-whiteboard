@@ -22,7 +22,7 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - `PW_CROSS=1` adds Firefox and WebKit projects for the voice mesh, live cursor, and sign-in specs (ADR-0066). The positional specs need Chromium's fake audio file.
 - Firefox has no `AudioListener` position or orientation params. `aimListener` and `placeListener` fall back to `setOrientation` and `setPosition`, so the listener jumps instead of gliding.
 - Firefox can leave `getStats` unsettled on a link that closes during the read. The `__voice.peers()` hook gives up after a second and skips closed links.
-- The relay suite runs from `playwright.turn.config.ts` on ports 1236 and 5175. It needs a TURN server and `TURN_PASSWORD`. A wrong-password case would need a second dev server, which Vite 8 refuses.
+- The relay suite runs from `playwright.turn.config.ts` on ports 1236 and 5175. It needs coturn in `use-auth-secret` mode and its `TURN_SECRET`. The page holds no TURN credential (ADR-0069). A wrong-secret case would need a second coturn, so the suite has none.
 - The sign-in suite runs from its own config, `playwright.auth.config.ts`, on ports 1235 and 5174. It needs a running Keycloak and `KEYCLOAK_ADMIN_PASSWORD`. Without Docker, the Keycloak release archive runs with `bin/kc.sh start-dev --import-realm` (ADR-0063).
 - Remote cursors render as DOM elements in the overlay, not in PixiJS. The label sets each name as text content, so the browser never parses it as HTML.
 - Two people can share a cursor colour, because `colourForUser` maps every id onto 12 colours.
