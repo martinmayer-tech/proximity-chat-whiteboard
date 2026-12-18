@@ -101,3 +101,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Clean clone: passed with PostgreSQL. 346 unit passed, soak passed, 51 e2e passed. Output at /tmp/claude-0/s/883155233754/scratchpad/p3-72.txt (2026-12-18T03:00:32Z)
