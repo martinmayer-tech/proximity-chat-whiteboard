@@ -36,3 +36,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Baseline: 331 unit passed, 9 skipped, 51 e2e passed. Output at /tmp/claude-0/s/883155233754/scratchpad/baseline-72.txt (2026-12-18T02:38:25Z)
+- Backlog pickup: no open entries. Track: light (a test suite and a CI step, no new component, no schema change). (2026-12-18T02:39:03Z)
+- Self-check (light) behaviour: 60 clients edit one board for 3 minutes against PostgreSQL. Notes converge, heap stays steady, and stores land in every window. (2026-12-18T02:39:03Z)
+- Self-check (light) acceptance: a soak suite in its own Vitest config checks convergence, heap growth, store cadence, and the stored state. CI runs it in the unit job. (2026-12-18T02:39:03Z)
+- Self-check (light) version: minor bump. Product 0.57.0, sync-server 0.30.0. (2026-12-18T02:39:03Z)
