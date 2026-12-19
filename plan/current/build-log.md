@@ -75,3 +75,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U1 (2026-12-19T05:30:38Z)
 - GREEN: U1 (2026-12-19T05:31:02Z)
 - Done: U1 (content, inline, none, 2026-12-19T05:31:02Z)
+- RED: U2 (2026-12-19T05:31:15Z)
+- Baseline: 334 unit passed, 9 skipped, 53 e2e passed. Output at /tmp/claude-0/s/515714010846/scratchpad/baseline-74.txt (2026-12-19T05:33:32Z)
