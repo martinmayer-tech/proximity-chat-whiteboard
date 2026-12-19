@@ -95,6 +95,8 @@ export class FakePeerConnection {
   onconnectionstatechange: (() => void) | null = null;
   /** The report `getStats` returns. Tests fill it. */
   report = new Map<string, unknown>();
+  /** Each configuration `setConfiguration` received, in order. */
+  configured: RTCConfiguration[] = [];
 
   constructor(readonly config: RTCConfiguration = {}) {
     FakePeerConnection.all.push(this);
@@ -123,6 +125,10 @@ export class FakePeerConnection {
 
   async getStats(): Promise<Map<string, unknown>> {
     return this.report;
+  }
+
+  setConfiguration(config: RTCConfiguration): void {
+    this.configured.push(config);
   }
 
   close(): void {

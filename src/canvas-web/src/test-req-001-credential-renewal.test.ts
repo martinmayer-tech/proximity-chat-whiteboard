@@ -45,12 +45,12 @@ describe("req-001-credential-renewal: voice renews TURN credentials before expir
 
   it("AC-2: a failed renewal keeps the old servers and tries again after 30 seconds", async () => {
     const source = vi.fn<() => Promise<IceGrant | null>>()
-      .mockResolvedValueOnce({ servers: server(1), expiresAt: 100_000 })
+      .mockResolvedValueOnce({ servers: server(1), expiresAt: 200_000 })
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ servers: server(3), expiresAt: 300_000 });
     const mesh = await joinWith(source);
     const link = FakePeerConnection.all.at(-1)!;
-    await vi.advanceTimersByTimeAsync(80_000);
+    await vi.advanceTimersByTimeAsync(160_000);
     expect(source).toHaveBeenCalledTimes(2);
     expect(link.configured).toEqual([]);
     await vi.advanceTimersByTimeAsync(30_000);

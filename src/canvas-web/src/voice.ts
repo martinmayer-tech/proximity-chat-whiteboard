@@ -4,6 +4,7 @@ import { isCacheReturn, restoreEmptyPresence } from "./presence-return.ts";
 import { createSignalPacer } from "./signal-pacer.ts";
 import { distanceBetween, MAX_VOICE_LINKS, meshLinks, rangeGain, voicePosition } from "./range.ts";
 import { audioPosition, listenerPosition, REF_DISTANCE, type AudioPoint, type BoardPoint } from "./spatial.ts";
+import type { IceGrant } from "./turn-credentials.ts";
 
 export interface VoicePeer {
   clientId: number;
@@ -73,6 +74,10 @@ interface AudioGraph {
 
 /** The time constant, in seconds, of each panner and listener move. */
 const MOVE_TIME_CONSTANT = 0.05;
+/** Voice renews TURN credentials at this share of their remaining lifetime (ADR-0074). */
+const RENEW_AT = 0.8;
+/** A failed renewal tries again after this long. */
+const RENEW_RETRY_MS = 30_000;
 
 export interface EarLevels {
   left: number;
@@ -227,8 +232,11 @@ export class VoiceMesh {
   /** The signed-in user id. The mesh never calls this user's other tabs. */
   ownUserId: string | undefined;
 
-  /** Fetches short-lived TURN servers on each join. Null or a failure keeps the static servers (ADR-0069). */
-  iceSource: (() => Promise<RTCIceServer[] | null>) | undefined;
+  /** Fetches short-lived TURN servers on each join and before they expire. Null or a failure keeps the current servers (ADR-0069, ADR-0074). */
+  iceSource: (() => Promise<IceGrant | null>) | undefined;
+
+  /** The pending credential renewal (ADR-0074). */
+  private renewal: ReturnType<typeof setTimeout> | null = null;
 
   /** The servers this join fetched. Null means the static servers. */
   private fetchedIceServers: RTCIceServer[] | null = null;
@@ -266,8 +274,8 @@ export class VoiceMesh {
       if (attempt === this.joinAttempt) this.setStatus("blocked");
       return;
     }
-    const servers = await fetched;
-    this.fetchedIceServers = servers && servers.length > 0 ? servers : null;
+    const grant = await fetched;
+    this.fetchedIceServers = grant && grant.servers.length > 0 ? grant.servers : null;
     if (attempt !== this.joinAttempt) {
       for (const track of stream.getTracks()) track.stop();
       return;
@@ -282,6 +290,38 @@ export class VoiceMesh {
     this.publishVoice();
     this.setStatus("on");
     this.syncPeers();
+    this.scheduleRenewal(grant?.expiresAt ?? null);
+  }
+
+  /** Renews at 80 per cent of the remaining lifetime, at least 1 second ahead (ADR-0074). */
+  private scheduleRenewal(expiresAt: number | null): void {
+    if (expiresAt === null || !this.iceSource) return;
+    const remaining = expiresAt - Date.now();
+    this.armRenewal(Math.max(1000, remaining * RENEW_AT), expiresAt);
+  }
+
+  private armRenewal(delay: number, expiresAt: number): void {
+    if (this.renewal) clearTimeout(this.renewal);
+    const attempt = this.joinAttempt;
+    this.renewal = setTimeout(() => {
+      this.renewal = null;
+      void this.renew(attempt, expiresAt);
+    }, delay);
+  }
+
+  private async renew(attempt: number, expiresAt: number): Promise<void> {
+    const grant = await (this.iceSource?.() ?? Promise.resolve(null)).catch(() => null);
+    if (attempt !== this.joinAttempt || this.status !== "on") return;
+    if (!grant || grant.servers.length === 0) {
+      // The old credential still works until it expires, so the links keep it.
+      if (Date.now() + RENEW_RETRY_MS < expiresAt) this.armRenewal(RENEW_RETRY_MS, expiresAt);
+      return;
+    }
+    this.fetchedIceServers = grant.servers;
+    for (const link of this.links.values()) {
+      link.connection.setConfiguration({ iceServers: grant.servers, iceTransportPolicy: this.icePolicy });
+    }
+    this.scheduleRenewal(grant.expiresAt);
   }
 
   setMuted(muted: boolean): void {
@@ -298,6 +338,8 @@ export class VoiceMesh {
       this.setStatus("off");
       return;
     }
+    if (this.renewal) clearTimeout(this.renewal);
+    this.renewal = null;
     this.provider.off("stateless", this.onStateless);
     this.page?.removeEventListener("pageshow", this.onPageShow);
     this.pacer.clear();

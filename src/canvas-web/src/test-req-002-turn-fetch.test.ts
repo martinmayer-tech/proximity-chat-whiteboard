@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
-import { turnSource } from "./turn-credentials.ts";
+import { turnSource, type IceGrant } from "./turn-credentials.ts";
 import { VoiceMesh } from "./voice.ts";
 import { FakeAwareness, FakePeerConnection, FakeProvider, fakeStream, installVoiceGlobals, peerState, settle } from "./voice-fakes.ts";
 
@@ -9,7 +9,7 @@ afterEach(() => vi.unstubAllGlobals());
 const STATIC: RTCIceServer[] = [{ urls: "stun:static.example:3478" }];
 const MINTED: RTCIceServer[] = [{ urls: ["turn:relay.example:3478"], username: "1:ada", credential: "c2VjcmV0" }];
 
-async function linkWith(source: (() => Promise<RTCIceServer[] | null>) | undefined): Promise<RTCConfiguration> {
+async function linkWith(source: (() => Promise<IceGrant | null>) | undefined): Promise<RTCConfiguration> {
   const { microphone } = installVoiceGlobals();
   const awareness = new FakeAwareness(1);
   awareness.setLocalState({ cursor: { x: 0, y: 0 } });
@@ -31,7 +31,7 @@ function answer(status: number, body: unknown): Response {
 
 describe("req-002-turn-fetch: the page fetches TURN credentials on voice join", () => {
   it("AC-1: fetched servers reach each peer connection", async () => {
-    expect((await linkWith(async () => MINTED)).iceServers).toEqual(MINTED);
+    expect((await linkWith(async () => ({ servers: MINTED, expiresAt: null }))).iceServers).toEqual(MINTED);
   });
 
   it("AC-2: a failed or empty source keeps the static servers", async () => {
@@ -43,7 +43,7 @@ describe("req-002-turn-fetch: the page fetches TURN credentials on voice join", 
   it("AC-1: the source calls the route with the sign-in token and checks the answer", async () => {
     const fetchFn = vi.fn(async () => answer(200, { iceServers: MINTED, expiresAt: "2026-12-18T01:00:00Z" }));
     const source = turnSource("https://sync.example", async () => "person-token", fetchFn);
-    expect(await source()).toEqual(MINTED);
+    expect(await source()).toEqual({ servers: MINTED, expiresAt: Date.parse("2026-12-18T01:00:00Z") });
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://sync.example/api/v1/turn-credentials");
     expect(init.headers).toEqual({ Authorization: "Bearer person-token" });
