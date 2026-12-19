@@ -60,9 +60,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-19T05:52:00Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-19T06:04:18Z` |
+| Wall clock | `12` |
+| Wall clock (s) | `738` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -78,3 +78,23 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U2 (2026-12-19T05:59:48Z)
 - Done: U2 (content, inline, none, 2026-12-19T05:59:48Z)
 - Tests run: REQ-002: the relay suite passed 2 of 2 against local coturn. With renewal off, the long spec failed with 1 link of 2. (2026-12-19T05:59:48Z)
+- RED: U3 (2026-12-19T05:59:53Z)
+- GREEN: U3 (2026-12-19T06:04:18Z)
+- Done: U3 (content, inline, none, 2026-12-19T06:04:18Z)
+- Tests run: full suite, 348 unit passed, 9 skipped, 53 e2e passed. (2026-12-19T06:04:18Z)
+- Complete: P2 (2026-12-19T06:04:18Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-19T06:04:18Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
