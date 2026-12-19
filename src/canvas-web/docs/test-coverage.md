@@ -82,3 +82,5 @@ For 0000069, `src/test-req-002-voice-cap-load.test.ts` checks the voice cap for 
 For 0000070, `src/test-req-002-turn-fetch.test.ts` holds 4 tests for the fetch and its fallback. `src/test-req-003-relay-secret.test.ts` holds 2 tests that keep the relay on the shared secret. The relay suite now runs on minted credentials.
 
 For 0000073, `e2e/test-req-001-browser-voice-load.spec.ts` runs 8 real Chromium pages in one voice group. Under the default cap each page holds 7 live links for 20 seconds. With a cap of 4 each page holds 1 to 4 links at both ends. It runs in the `chromium-voice-load` project after the `chromium` project.
+
+For 0000074, `src/test-req-001-relay-protocol.test.ts` holds 2 tests for the relay protocol stat. `src/test-req-002-tls-relay.test.ts` holds 3 tests for the TLS relay setup. CI runs the relay suite a second time over TLS.
