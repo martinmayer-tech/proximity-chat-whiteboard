@@ -21,6 +21,7 @@ coturn runs with `--no-tls` (ADR-0065). TLS-only networks block the relay, and a
 - Without them, coturn keeps `--no-tls`, so a stack with no certificate starts as before.
 - CI makes a self-signed certificate for 127.0.0.1 at run time, and runs the relay suite twice: plain and `TURN_TRANSPORT=tls`.
 - Voice stats add `relayProtocol`, so a test can prove the TLS path.
+- Chromium checks the TURN server certificate and drops a self-signed one. The TLS run alone launches Chromium with `--ignore-certificate-errors`. A real host needs a certificate that browsers trust.
 - DTLS stays off. Browsers use TURN over TLS on TCP, not DTLS.
 
 ## Alternatives Considered
@@ -40,4 +41,4 @@ coturn runs with `--no-tls` (ADR-0065). TLS-only networks block the relay, and a
 - CI runs the relay suite twice.
 
 **Risks:**
-- A browser that checks TURN certificates needs a trusted one.
+- The TLS run skips the certificate check, so it proves the TLS transport, not the certificate chain.

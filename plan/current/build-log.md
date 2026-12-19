@@ -77,3 +77,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U1 (content, inline, none, 2026-12-19T05:31:02Z)
 - RED: U2 (2026-12-19T05:31:15Z)
 - Baseline: 338 unit passed, 9 skipped, 53 e2e passed. Output at /tmp/claude-0/s/515714010846/scratchpad/baseline-74.txt (2026-12-19T05:33:32Z)
+- Requirement change: cosmetic: assumption A-001 failed. Chromium drops a self-signed TURN certificate, so the TLS run skips the check (2026-12-19T05:34:01Z)

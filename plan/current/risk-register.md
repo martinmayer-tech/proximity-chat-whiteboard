@@ -14,5 +14,5 @@ version: "0.59.0"
 
 | ID | Category | Description | Likelihood | Impact | Mitigation | Status |
 |----|----------|------------|------------|--------|-----------|--------|
-| R-001 | reliability | A Chromium update starts to check TURN certificates | low | medium | The TLS run fails loudly. The fix is a trusted test certificate | open |
+| R-001 | reliability | Chromium checks TURN certificates and drops a self-signed one | high | medium | The TLS run launches Chromium with `--ignore-certificate-errors`. A real host needs a trusted certificate | mitigated |
 | R-002 | security | A private key lands in the repo | low | high | CI makes the key at run time. `.gitignore` lists the Compose certificate folder | open |

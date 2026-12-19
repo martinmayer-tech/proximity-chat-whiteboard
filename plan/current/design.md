@@ -46,7 +46,7 @@
 - Deferred: nothing.
 
 ## Assumptions
-- Chromium accepts a self-signed certificate on a TURN TLS server - impact if wrong: the suite needs the certificate in a trust store for Chromium
+- Chromium accepts a self-signed certificate on a TURN TLS server - impact if wrong: the suite needs the certificate in a trust store for Chromium. Proved wrong in P2: Chromium drops the TLS connection. The TLS run launches Chromium with `--ignore-certificate-errors`. A real host needs a certificate that browsers trust.
 
 ## Risks
 - A Chromium update may start to check TURN certificates. Likelihood low, impact medium. Mitigation: the TLS run fails loudly, and the fix is a trusted test certificate.
