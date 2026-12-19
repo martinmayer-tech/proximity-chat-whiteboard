@@ -70,7 +70,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 56 | 0000070-short-lived-turn-credentials | Short-lived TURN credentials | `sync-server` issues expiring TURN credentials, and the page fetches them before it joins voice. | shipped | [#62](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/62) |
 | 57 | 0000072-board-soak-test | Board soak test | 50 to 100 clients edit one board for several minutes, with steady memory and stores. | shipped | [#63](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/63) |
 | 58 | 0000073-browser-voice-load | Browser voice load | 6 to 8 real Chromium pages hold voice at once within the link cap. | shipped | [#64](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/64) |
-| 59 | 0000074-relay-tls | Relay TLS | coturn also serves TURN over TLS, and the relay suite connects through a `turns:` URL. | planned | - |
+| 59 | 0000074-relay-tls | Relay TLS | coturn also serves TURN over TLS, and the relay suite connects through a `turns:` URL. | active | - |
 | 60 | 0000075-credential-renewal | Credential renewal | The page fetches fresh TURN credentials before they expire and applies them to live links with no drop. | planned | - |
 | 61 | 0000076-long-soak | Long soak | 100 clients edit one board for 10 minutes against PostgreSQL, with steady memory and stores. | planned | - |
 
@@ -207,3 +207,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-18T03:05:46Z: 0000073-browser-voice-load set to active (first planned row).
 - 2026-12-18T03:35:46Z: 0000073-browser-voice-load set to shipped (PR 64 squashed into main).
 - 2026-12-19T05:28:22Z: added rows 59 to 61 for the fifth goal (ADR-0072).
+- 2026-12-19T05:28:30Z: 0000074-relay-tls set to active (first planned row).
