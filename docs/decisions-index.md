@@ -77,6 +77,8 @@
 | [ADR-0069](adr/0069-short-lived-turn-credentials.md) | Short-lived TURN credentials | accepted |
 | [ADR-0070](adr/0070-board-soak-test.md) | Board soak test | accepted |
 | [ADR-0071](adr/0071-browser-voice-load.md) | Browser voice load | accepted |
+| [ADR-0072](adr/0072-fifth-goal-rows.md) | Fifth goal rows | accepted |
+| [ADR-0073](adr/0073-relay-tls.md) | Relay TLS | accepted |
 
 ## Status key
 

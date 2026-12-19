@@ -177,6 +177,7 @@ interface StatsEntry {
   nominated?: boolean;
   localCandidateId?: string;
   candidateType?: string;
+  relayProtocol?: string;
 }
 
 export interface PeerStats {
@@ -188,6 +189,8 @@ export interface PeerStats {
   audioEnergy: number;
   /** The local candidate type of the chosen path, such as `host` or `relay`, once one exists (ADR-0065). */
   pathType: string | null;
+  /** The protocol between the browser and the relay on a relay path: `udp`, `tcp`, or `tls`. Null on other paths (ADR-0073). */
+  relayProtocol: string | null;
 }
 
 /**
@@ -348,6 +351,7 @@ export class VoiceMesh {
       let audioEnergy = 0;
       let pairLocal: string | undefined;
       const candidateTypes = new Map<string, string>();
+      const relayProtocols = new Map<string, string>();
       // Firefox can leave `getStats` unsettled on a link that closes meanwhile, so the read gives up after a second.
       const report = await Promise.race([
         link.connection.getStats(),
@@ -357,6 +361,7 @@ export class VoiceMesh {
       report?.forEach((entry: StatsEntry) => {
         if (entry.type === "candidate-pair" && entry.state === "succeeded" && entry.nominated) pairLocal = entry.localCandidateId;
         if (entry.type === "local-candidate" && entry.id && entry.candidateType) candidateTypes.set(entry.id, entry.candidateType);
+        if (entry.type === "local-candidate" && entry.id && entry.relayProtocol) relayProtocols.set(entry.id, entry.relayProtocol);
         if (entry.type === "inbound-rtp" && entry.kind === "audio") {
           bytesReceived += entry.bytesReceived ?? 0;
           audioEnergy += entry.totalAudioEnergy ?? 0;
@@ -364,7 +369,8 @@ export class VoiceMesh {
         if (entry.type === "outbound-rtp" && entry.kind === "audio") bytesSent += entry.bytesSent ?? 0;
       });
       const pathType = pairLocal ? (candidateTypes.get(pairLocal) ?? null) : null;
-      list.push({ clientId, connectionState: link.connection.connectionState, bytesReceived, bytesSent, audioEnergy, pathType });
+      const relayProtocol = pairLocal && pathType === "relay" ? (relayProtocols.get(pairLocal) ?? null) : null;
+      list.push({ clientId, connectionState: link.connection.connectionState, bytesReceived, bytesSent, audioEnergy, pathType, relayProtocol });
     }
     return list;
   }

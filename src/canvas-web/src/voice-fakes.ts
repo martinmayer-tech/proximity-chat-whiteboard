@@ -93,6 +93,8 @@ export class FakePeerConnection {
   ontrack: ((event: unknown) => void) | null = null;
   onicecandidate: ((event: unknown) => void) | null = null;
   onconnectionstatechange: (() => void) | null = null;
+  /** The report `getStats` returns. Tests fill it. */
+  report = new Map<string, unknown>();
 
   constructor(readonly config: RTCConfiguration = {}) {
     FakePeerConnection.all.push(this);
@@ -120,7 +122,7 @@ export class FakePeerConnection {
   async addIceCandidate(): Promise<void> {}
 
   async getStats(): Promise<Map<string, unknown>> {
-    return new Map();
+    return this.report;
   }
 
   close(): void {

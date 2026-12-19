@@ -5,6 +5,9 @@ import { defineConfig, devices } from "@playwright/test";
 // The page may use relay paths only, so a call connects through the relay or not at all (ADR-0065).
 const executablePath = process.env.PW_CHROMIUM_PATH;
 const turnUrl = process.env.TURN_URL ?? "turn:127.0.0.1:3478";
+// TURN_TRANSPORT=tls offers only TURN over TLS, so the call must use it (ADR-0073).
+const tlsOnly = process.env.TURN_TRANSPORT === "tls";
+const turnsUrl = process.env.TURNS_URL ?? "turns:127.0.0.1:5349?transport=tcp";
 const secret = process.env.TURN_SECRET;
 if (!secret) throw new Error("TURN_SECRET must hold the TURN server's shared secret");
 
@@ -19,7 +22,8 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     launchOptions: {
       ...(executablePath ? { executablePath } : {}),
-      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+      // The TLS run's relay has a throwaway self-signed certificate, which Chromium refuses for TURN unless told not to check it (ADR-0073).
+      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", ...(tlsOnly ? ["--ignore-certificate-errors"] : [])],
     },
   },
   webServer: [
@@ -32,7 +36,7 @@ export default defineConfig({
         AUTH_DISABLED: "true",
         ALLOWED_ORIGINS: "http://127.0.0.1:5175",
         TURN_SECRET: secret,
-        TURN_URLS: `${turnUrl}?transport=udp,${turnUrl}?transport=tcp`,
+        TURN_URLS: tlsOnly ? turnsUrl : `${turnUrl}?transport=udp,${turnUrl}?transport=tcp`,
       },
       reuseExistingServer: false,
     },
