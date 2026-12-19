@@ -22,7 +22,7 @@ The PostgreSQL tests skip unless `TEST_DATABASE_URL` names an admin connection. 
 
 ## Board history grows with edits
 
-A Yjs document keeps a small struct for each overwritten edit, so a busy board grows while it stays open. In the soak, 60 clients made about 5,400 edits in 3 minutes. The server heap grew 3.1 MiB and the stored state reached 124 KiB (ADR-0070).
+A Yjs document keeps a small struct for each overwritten edit, so a busy board grows while it stays open. In the soak, 60 clients made about 5,400 edits in 3 minutes. The server heap grew 3.1 MiB and the stored state reached 124 KiB (ADR-0070). In the long soak, 100 clients made 29,938 edits in 10 minutes. The heap grew 14 MiB in a straight line, and the stored state reached 637 KiB (ADR-0075).
 
 ## Soak needs TEST_DATABASE_URL
 
