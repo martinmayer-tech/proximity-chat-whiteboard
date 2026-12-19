@@ -2,7 +2,7 @@
 
 **Feature:** Credential renewal
 **Version:** 0.60.0
-**PR:** pending
+**PR:** [#67](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/67)
 
 ## What changed
 
