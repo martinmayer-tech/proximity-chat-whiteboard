@@ -1,6 +1,6 @@
 ---
 title: "North Star"
-status: "achieved"
+status: "active"
 speed: "standard"
 ---
 # North Star
@@ -39,6 +39,14 @@ Make the relay safe for a public host, and prove the board under longer and heav
 - **Relay security:** the page gets short-lived TURN credentials, not a static password.
 - **Soak:** 50 to 100 clients edit one board for several minutes, with steady memory and stores.
 - **Browser load:** 6 to 8 real Chromium pages hold voice at once within the link cap.
+
+### Fifth goal (2026-12-19)
+
+Harden the relay for long calls on a public host, and soak the board at the top of its range. The human approved this goal on 2026-12-19.
+
+- **Relay TLS:** the relay also listens for TURN over TLS, and the page can reach it with `turns:` URLs.
+- **Credential renewal:** a long call gets fresh TURN credentials before the old ones expire, with no dropped link.
+- **Long soak:** 100 clients edit one board for longer than 3 minutes, with steady memory and stores.
 
 ## Limits
 
