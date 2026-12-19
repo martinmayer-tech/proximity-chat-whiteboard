@@ -22,3 +22,6 @@ test-results/
 playwright-report/
 playwright-report-auth/
 playwright-report-turn/
+
+# Relay TLS certificate and key for Compose (ADR-0073). Never commit them.
+deploy/turn-certs/

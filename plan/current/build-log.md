@@ -78,3 +78,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U2 (2026-12-19T05:31:15Z)
 - Baseline: 338 unit passed, 9 skipped, 53 e2e passed. Output at /tmp/claude-0/s/515714010846/scratchpad/baseline-74.txt (2026-12-19T05:33:32Z)
 - Requirement change: cosmetic: assumption A-001 failed. Chromium drops a self-signed TURN certificate, so the TLS run skips the check (2026-12-19T05:34:01Z)
+- GREEN: U2 (2026-12-19T05:34:43Z)
+- Done: U2 (content, inline, none, 2026-12-19T05:34:43Z)
+- Tests run: REQ-001: test-req-001-relay-protocol 2 passed (2026-12-19T05:34:43Z)
+- Tests run: REQ-002: plain and TLS relay runs passed against local coturn. coturn logged 2 TLS allocations, and a run without the flag failed (2026-12-19T05:34:43Z)
