@@ -98,3 +98,5 @@ For 0000069, `test/test-req-001-board-load.test.ts` runs 20 people on one board.
 For 0000070, `test/test-req-001-turn-credentials.test.ts` holds 5 tests for the credential, the route refusals, the settings, and the spec.
 
 For 0000072, `soak/board-soak.test.ts` runs 60 clients on one board for 180 seconds against PostgreSQL. It checks convergence, server heap growth, a store in each 30-second window, and the stored state. `test/test-req-001-soak-settings.test.ts` holds 6 tests for its settings, checks, and CI step.
+
+For 0000076, the `long-soak` CI job runs the same soak with 100 clients for 600 seconds. `test/test-req-001-long-soak-job.test.ts` checks the job settings.
