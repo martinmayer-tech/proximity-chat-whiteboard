@@ -36,6 +36,8 @@ export default defineConfig({
         AUTH_DISABLED: "true",
         ALLOWED_ORIGINS: "http://127.0.0.1:5175",
         TURN_SECRET: secret,
+        // Short credentials make the long call cross an expiry (ADR-0074).
+        TURN_TTL_SECONDS: "60",
         TURN_URLS: tlsOnly ? turnsUrl : `${turnUrl}?transport=udp,${turnUrl}?transport=tcp`,
       },
       reuseExistingServer: false,

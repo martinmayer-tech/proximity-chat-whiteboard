@@ -15,7 +15,7 @@
 | MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools over the note routes (ADR-0024, ADR-0034) | Agent token |
 | SQL | `board_documents` table | `sync-server` | Stored board state (ADR-0038). Only `sync-server` uses it | private network only |
 
-`canvas-web` has no endpoint. It redraws only touched notes (ADR-0014). It edits through `beginTextEdit` and `deleteNote` (ADR-0019, ADR-0026, ADR-0036, ADR-0043, ADR-0045, ADR-0055). It names refusals (ADR-0020). Cursors and wheels behave (ADR-0057, ADR-0058). Note text stays sharp and inside (ADR-0059, ADR-0060). Each account has its own offline copy (ADR-0049). A peer's cursor places its voice (ADR-0010). It plays voices in hearing range (ADR-0011) and pairs at most 8 nearest peers (ADR-0015, ADR-0046, ADR-0067, ADR-0071). It skips own tabs (ADR-0056) and can use relays only (ADR-0065, ADR-0073). Its nginx sends `frame-ancestors 'none'`, and a meta tag carries the rest (ADR-0017, ADR-0050).
+`canvas-web` has no endpoint. It redraws only touched notes (ADR-0014). It edits through `beginTextEdit` and `deleteNote` (ADR-0019, ADR-0026, ADR-0036, ADR-0043, ADR-0045, ADR-0055). It names refusals (ADR-0020). Cursors and wheels behave (ADR-0057, ADR-0058). Note text stays sharp and inside (ADR-0059, ADR-0060). Each account has its own offline copy (ADR-0049). A peer's cursor places its voice (ADR-0010). It plays voices in hearing range (ADR-0011) and pairs at most 8 nearest peers (ADR-0015, ADR-0046, ADR-0067, ADR-0071). It skips own tabs (ADR-0056) and can use relays only (ADR-0065, ADR-0074). Its nginx sends `frame-ancestors 'none'`, and a meta tag carries the rest (ADR-0017, ADR-0050).
 
 ## Versioning strategy
 

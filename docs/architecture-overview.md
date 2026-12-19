@@ -47,5 +47,5 @@ flowchart LR
 
 - Keycloak 26.4. Compose runs it on 127.0.0.1:8080 with `deploy/keycloak/whiteboard-realm.json` (ADR-0007).
 - PostgreSQL 16. Compose runs it as service `postgres` with volume `pgdata`, `trust` auth, and no host port (ADR-0005).
-- `VITE_ICE_SERVERS` adds optional STUN and TURN servers (ADR-0009). Compose coturn takes expiring credentials over TLS (ADR-0069, ADR-0073). CI tests voice in three engines and 8 pages and soaks a board (ADR-0066, ADR-0070, ADR-0071).
+- `VITE_ICE_SERVERS` adds optional STUN and TURN servers (ADR-0009). Compose coturn takes renewed credentials over TLS (ADR-0073, ADR-0074). CI tests voice in three engines and 8 pages and soaks a board (ADR-0066, ADR-0070, ADR-0071).
 - Docker Compose publishes `sync-server` on port 1234 and `canvas-web` on port 5173, both bound to 127.0.0.1.
