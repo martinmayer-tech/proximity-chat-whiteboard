@@ -60,6 +60,30 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-19T06:16:02Z` |
+| End | `2026-12-19T06:30:28Z` |
+| Wall clock | `14` |
+| Wall clock (s) | `866` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- RED: U1 (2026-12-19T06:16:12Z)
+- GREEN: U1 (2026-12-19T06:16:27Z)
+- Done: U1 (content, inline, none, 2026-12-19T06:25:46Z)
+- Tests run: REQ-001: long soak passed locally, 100 clients for 600 seconds, 29938 edits, 60 stores, heap 22.9 to 36.9 MiB. (2026-12-19T06:25:46Z)
+- RED: U2 (2026-12-19T06:25:46Z)
+- GREEN: U2 (2026-12-19T06:30:28Z)
+- Done: U2 (content, inline, none, 2026-12-19T06:30:28Z)
+- Tests run: full suite with PostgreSQL, 359 unit and integration passed, 53 e2e passed. (2026-12-19T06:30:28Z)
+- Complete: P2 (2026-12-19T06:30:28Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-19T06:30:28Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
