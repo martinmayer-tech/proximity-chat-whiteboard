@@ -39,3 +39,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Self-check (light) behaviour: coturn also listens for TURN over TLS on 5349 when a certificate exists. Voice stats report the relay protocol. (2026-12-19T05:29:07Z)
 - Self-check (light) acceptance: the relay suite runs again with a turns URL only, and each link reports a tls relay. (2026-12-19T05:29:07Z)
 - Self-check (light) version: minor bump. Product 0.59.0, canvas-web 0.39.0. (2026-12-19T05:29:07Z)
+- Design confirmed: agent (2026-12-19T05:29:30Z)
