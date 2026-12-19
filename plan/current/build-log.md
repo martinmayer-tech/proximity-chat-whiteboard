@@ -63,9 +63,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-19T05:30:14Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-19T05:40:33Z` |
+| Wall clock | `10` |
+| Wall clock (s) | `619` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -86,3 +86,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U3 (2026-12-19T05:40:13Z)
 - Tests run: full suite, 343 unit passed, 9 skipped, 53 e2e passed. (2026-12-19T05:40:16Z)
 - Done: U3 (content, inline, none, 2026-12-19T05:40:22Z)
+- Complete: P2 (2026-12-19T05:40:33Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-19T05:40:33Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
