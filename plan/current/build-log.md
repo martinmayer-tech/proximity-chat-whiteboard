@@ -82,3 +82,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U2 (content, inline, none, 2026-12-19T05:34:43Z)
 - Tests run: REQ-001: test-req-001-relay-protocol 2 passed (2026-12-19T05:34:43Z)
 - Tests run: REQ-002: plain and TLS relay runs passed against local coturn. coturn logged 2 TLS allocations, and a run without the flag failed (2026-12-19T05:34:43Z)
+- RED: U3 (2026-12-19T05:40:12Z)
+- GREEN: U3 (2026-12-19T05:40:13Z)
+- Tests run: full suite, 343 unit passed, 9 skipped, 53 e2e passed. (2026-12-19T05:40:16Z)
+- Done: U3 (content, inline, none, 2026-12-19T05:40:22Z)
