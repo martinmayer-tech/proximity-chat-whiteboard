@@ -79,6 +79,7 @@
 | [ADR-0071](adr/0071-browser-voice-load.md) | Browser voice load | accepted |
 | [ADR-0072](adr/0072-fifth-goal-rows.md) | Fifth goal rows | accepted |
 | [ADR-0073](adr/0073-relay-tls.md) | Relay TLS | accepted |
+| [ADR-0074](adr/0074-credential-renewal.md) | Credential renewal | accepted |
 
 ## Status key
 
