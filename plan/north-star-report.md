@@ -4,7 +4,7 @@ summary: "What the agent built towards the north star, and what remains open."
 ---
 # North Star Report
 
-**Achieved:** 2026-12-18T03:35:54Z (fourth goal. Earlier: 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
+**Achieved:** 2026-12-19T06:47:01Z (fifth goal. Earlier: 2026-12-18T03:35:54Z, 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
 **North star:** `plan/north-star.md`
 
 ## Summary
@@ -32,6 +32,12 @@ The fourth goal covered relay security and longer, heavier load (ADR-0068). It a
 - Row 56 has `sync-server` mint short-lived coturn credentials, and the page fetches them on voice join (ADR-0069). The page build no longer holds a TURN password.
 - Row 57 soaks one board with 60 clients for 3 minutes against PostgreSQL (ADR-0070). The server heap grew 3.1 MiB, and all 18 stores landed. A first draft found that in-process client documents hid the server heap, so the clients moved to a child process.
 - Row 58 runs 8 real Chromium pages in one voice group (ADR-0071). 28 links held for 20 seconds, and a cap of 4 held. The spec runs in its own Playwright project, since 16 pages at once failed to draw.
+
+The fifth goal covered relay encryption, credential renewal, and a longer soak (ADR-0072). It added rows 59 to 61, and all 3 shipped:
+
+- Row 59 lets coturn serve TURN over TLS on port 5349 when it has a certificate (ADR-0073). Voice stats name the relay protocol, and CI runs the relay suite over TLS. Chromium drops a self-signed TURN certificate, so the TLS test run skips the certificate check.
+- Row 60 renews TURN credentials at 80 per cent of their lifetime and applies them to live links (ADR-0074). The relay keeps live allocations past expiry, so the test opens a new link after expiry. That test fails with renewal off.
+- Row 61 adds a `long-soak` CI job with 100 clients for 10 minutes (ADR-0075). Locally, 29,938 edits landed in 60 stores with no failure. Heap grew 14 MiB, within the 32 MiB bound.
 
 ## Shipped features
 
@@ -95,6 +101,9 @@ The fourth goal covered relay security and longer, heavier load (ADR-0068). It a
 | 56 | 0000070-short-lived-turn-credentials | Short-lived TURN credentials | [#62](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/62) | 0.56.0 |
 | 57 | 0000072-board-soak-test | Board soak test | [#63](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/63) | 0.57.0 |
 | 58 | 0000073-browser-voice-load | Browser voice load | [#64](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/64) | 0.58.0 |
+| 59 | 0000074-relay-tls | Relay TLS | [#66](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/66) | 0.59.0 |
+| 60 | 0000075-credential-renewal | Credential renewal | [#67](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/67) | 0.60.0 |
+| 61 | 0000076-long-soak | Long soak | [#68](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/68) | 0.61.0 |
 
 ## Decisions
 
@@ -171,6 +180,10 @@ The fourth goal covered relay security and longer, heavier load (ADR-0068). It a
 | ADR-0069 | Short-lived TURN credentials | agent |
 | ADR-0070 | Board soak test | agent |
 | ADR-0071 | Browser voice load | agent |
+| ADR-0072 | Fifth goal rows | agent |
+| ADR-0073 | Relay TLS | agent |
+| ADR-0074 | Credential renewal | agent |
+| ADR-0075 | Long soak | agent |
 
 ## Stops
 
