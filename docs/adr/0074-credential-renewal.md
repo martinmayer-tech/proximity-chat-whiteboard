@@ -21,7 +21,8 @@ Voice fetches TURN credentials once per join (ADR-0069). A relayed call that out
 - Voice renews at 80 per cent of the remaining lifetime, and at least 1 second ahead.
 - Voice calls `setConfiguration` with the new servers on each live link. New links take them too.
 - A failed renewal keeps the old servers and tries again after 30 seconds.
-- The relay suite runs with 60-second credentials and 30-second allocations, so a 100-second call crosses expiry.
+- The relay suite runs with 60-second credentials and 30-second allocations. A call holds for 75 seconds, then a third page joins.
+- coturn keeps a live allocation past expiry. A link opened after expiry fails without renewal, so the spec checks new links.
 
 ## Alternatives Considered
 
@@ -40,4 +41,4 @@ Voice fetches TURN credentials once per join (ADR-0069). A relayed call that out
 - One extra credential fetch per lifetime per page.
 
 **Risks:**
-- A browser may ignore new credentials on a live allocation. The long relay run checks this.
+- The spec proves renewal for new links. It cannot prove a refresh with new credentials, because coturn accepts the old ones.

@@ -18,7 +18,7 @@
 - `VoiceMesh` schedules a renewal at 80 per cent of the remaining lifetime. It calls `setConfiguration` with the new servers on every live link, and new links use them too.
 - A failed renewal keeps the old servers and tries again after 30 seconds, while the old credential lasts.
 - `leave` clears the timer.
-- The relay suite sets `TURN_TTL_SECONDS=60`, and coturn caps allocations at 30 seconds. A spec holds a relayed call for 100 seconds.
+- The relay suite sets `TURN_TTL_SECONDS=60`, and coturn caps allocations at 30 seconds. A spec holds a relayed call for 75 seconds, then a third page joins.
 - Latency, availability, and scalability targets: unchanged.
 - Security: data class internal. Credentials stay in memory only.
 - Cost boundary: about 100 seconds more CI time.
@@ -45,7 +45,7 @@
 - Deferred: nothing.
 
 ## Assumptions
-- Chromium refreshes a live allocation with credentials from `setConfiguration` - impact if wrong: the call drops after expiry. Renewal then needs an ICE restart.
+- Chromium refreshes a live allocation with credentials from `setConfiguration` - impact if wrong: the call drops after expiry. Renewal then needs an ICE restart. Checked in P2: coturn keeps a live allocation past expiry with or without renewal. A link opened after expiry fails without renewal, so the spec tests that.
 
 ## Risks
 - coturn may reject a refresh with an expired username. Likelihood medium, impact high. Mitigation: the long relay run shows it at once.

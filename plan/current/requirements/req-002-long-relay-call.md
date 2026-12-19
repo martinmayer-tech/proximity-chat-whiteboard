@@ -20,8 +20,8 @@ As a person on a long relayed call, I want the page to renew relay credentials, 
 ## Acceptance Criteria
 - [ ] AC-1: The call outlives its credential
   - Given a relay-only call between two pages with a 60-second credential
-  - When 100 seconds pass
-  - Then the link stays connected on a relay path, and received bytes keep growing
+  - When 75 seconds pass and a third page joins
+  - Then the first link stays connected, and each page holds 2 relay links that receive audio
 
 ## Non-Functional Requirements
 - None.

@@ -69,3 +69,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: U1 (2026-12-19T05:52:35Z)
+- GREEN: U1 (2026-12-19T05:53:12Z)
+- Done: U1 (content, inline, none, 2026-12-19T05:53:12Z)
+- Tests run: REQ-001: test-req-001-credential-renewal 4 passed, canvas-web 127 passed (2026-12-19T05:53:12Z)
+- RED: U2 (2026-12-19T05:59:34Z)
+- Requirement change: cosmetic: coturn keeps a live allocation past expiry. The spec now opens a third link after expiry, which fails without renewal. (2026-12-19T05:59:34Z)
+- GREEN: U2 (2026-12-19T05:59:48Z)
+- Done: U2 (content, inline, none, 2026-12-19T05:59:48Z)
+- Tests run: REQ-002: the relay suite passed 2 of 2 against local coturn. With renewal off, the long spec failed with 1 link of 2. (2026-12-19T05:59:48Z)
