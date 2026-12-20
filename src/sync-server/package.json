@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node --experimental-strip-types src/main.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "soak": "vitest run --config vitest.soak.config.ts"
   },
   "dependencies": {
@@ -25,6 +25,7 @@
     "@types/node": "^22",
     "@types/pg": "8.23.1",
     "@types/ws": "8.18.2",
+    "@vitest/coverage-v8": "5.1.2",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   }
