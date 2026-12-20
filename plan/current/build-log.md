@@ -101,3 +101,8 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - Done: REQ-002 U2 test-writer (code, haiku, low, 2026-12-20T13:31:58Z)
 - Note: the U2 test-writer left out the small-board case of REQ-001 AC-2. The soak covers a run with resets. A local PostgreSQL 16 on port 5433 runs the archive test.
 - In progress: REQ-002 U2 implementer (2026-12-20T13:31:58Z)
+- GREEN: U3 (2026-12-20T13:32:41Z)
+- Done: REQ-002 U3 implementer (code, haiku, low, 2026-12-20T13:32:41Z)
+- Tests run: REQ-002: src/canvas-web/src/ (134 passed) (2026-12-20T13:32:41Z)
+- Deviation: the agent reviewed the U3 diff in the main context in place of the refactor subagent and the improvement loop. (2026-12-20T13:32:41Z)
+- Done: U3 (code, haiku, low, 2026-12-20T13:32:41Z)

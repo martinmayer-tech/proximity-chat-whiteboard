@@ -6,6 +6,9 @@ import { WebSocketStatus } from "@hocuspocus/provider";
 /** The size cap's close reason (ADR-0016). Other close reasons are ordinary drops. */
 const BOARD_TOO_LARGE = "board-too-large";
 
+/** The close reason when the server resets the board history. The page recovers, so this is not a refusal. */
+export const BOARD_RESET = "board-reset";
+
 /** True when a refusal speaks to the sign-in itself. Other refusals keep the person signed in (ADR-0036). */
 export function signsOut(reason: string): boolean {
   return reason === "unauthorised";
@@ -70,6 +73,14 @@ function refusalText(reason: string, origin: string): string {
     default:
       return `The sync server refused this board. ${STAYS_LOCAL}`;
   }
+}
+
+/** The notice after a history reset, with how many local notes were reapplied. */
+export function resetNoticeText(count: number): string {
+  const base = "The board history was reset.";
+  if (count === 0) return base;
+  if (count === 1) return `${base} 1 note from this browser was reapplied.`;
+  return `${base} ${count} notes from this browser were reapplied.`;
 }
 
 /** The banner for the socket status and refusal, or null when the board syncs. A refusal wins. */

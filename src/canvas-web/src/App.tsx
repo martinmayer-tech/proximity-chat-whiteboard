@@ -7,7 +7,7 @@ import { boardNameFromHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
 import { screenToWorld, type Camera } from "./camera.ts";
 import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
-import { BOARD_START_FAILED, BOARD_START_LIMIT_MS, BOARD_STOPPED, connectionNotice, startWithin } from "./notices.ts";
+import { BOARD_START_FAILED, BOARD_START_LIMIT_MS, BOARD_STOPPED, connectionNotice, resetNoticeText, startWithin } from "./notices.ts";
 import { syncUrlFrom } from "./settings.ts";
 import { createSync, useConnectionStatus, useRefusal } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
@@ -68,13 +68,14 @@ function VoiceBar({ mesh }: { mesh: VoiceMesh }) {
   );
 }
 
-function Board({ sync }: { sync: Sync }) {
+function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const [noteCount, setNoteCount] = useState(() => listNotes(sync.doc).length);
   const status = useConnectionStatus(sync.provider);
   const refusal = useRefusal(sync.refusal);
   const notice = connectionNotice(status, refusal, location.origin);
+  const reapplied = useSyncExternalStore(sync.subscribeReapplied, sync.reapplied);
   const [boardError, setBoardError] = useState<string | null>(null);
   const mesh = useMemo(() => {
     const created = new VoiceMesh(sync.provider);
@@ -179,20 +180,29 @@ function Board({ sync }: { sync: Sync }) {
           {notice.text}
         </div>
       )}
+      {reset && reapplied !== null && (
+        <div className="connection-banner" data-testid="reset-banner" data-kind="reset" role="status">
+          {resetNoticeText(reapplied)}
+        </div>
+      )}
     </div>
   );
 }
 
 function BoardPage({ boardName, auth }: { boardName: string; auth?: SyncAuth }) {
   const [sync, setSync] = useState<Sync | null>(null);
+  const [reset, setReset] = useState<{ generation: number; pending: Note[] } | null>(null);
   useEffect(() => {
-    const created = createSync(boardName, auth);
+    const created = createSync(boardName, auth, {
+      pending: reset?.pending,
+      onReset: (pending) => setReset((r) => ({ generation: (r?.generation ?? 0) + 1, pending })),
+    });
     // The effect owns the socket's lifetime, so it hands the new sync to render.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one update per board or auth change
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one update per board, auth or reset change
     setSync(created);
     return () => created.destroy();
-  }, [boardName, auth]);
-  return sync ? <Board sync={sync} /> : null;
+  }, [boardName, auth, reset?.generation, reset?.pending]);
+  return sync ? <Board sync={sync} reset={reset !== null} /> : null;
 }
 
 function useBoardName(): string {
