@@ -1,9 +1,10 @@
 import { HocuspocusProvider, WebSocketStatus } from "@hocuspocus/provider";
 import { useSyncExternalStore } from "react";
 import { IndexeddbPersistence } from "y-indexeddb";
+import { listNotes, reapplyNotes, type Note } from "board-model";
 import { offlineCopyName } from "./offline-copy.ts";
 import * as Y from "yjs";
-import { createRefusal, signsOut, type Refusal } from "./notices.ts";
+import { BOARD_RESET, createRefusal, signsOut, type Refusal } from "./notices.ts";
 import { restorePresenceOnReturn } from "./presence-return.ts";
 import { syncUrlFrom } from "./settings.ts";
 
@@ -12,6 +13,9 @@ export interface Sync {
   provider: HocuspocusProvider;
   /** The server's refusal of this board, if any (ADR-0020). */
   refusal: Refusal;
+  /** Notes reapplied after a history reset, or null until they are applied (req-002 stale-client recovery). */
+  reapplied: () => number | null;
+  subscribeReapplied: (listener: () => void) => () => void;
   /** The signed-in subject, or `undefined` with sign-in off. Voice skips this user's other tabs (ADR-0056). */
   userId: string | undefined;
   /** Returns the current access token, or `undefined` with sign-in off. The TURN fetch sends it (ADR-0069). */
@@ -38,21 +42,71 @@ export interface SyncAuth {
   subject: string;
 }
 
-export function createSync(boardName: string, auth?: SyncAuth): Sync {
+/** The notes this browser still has to send: all of them when the copy is unsynced, none otherwise. */
+export function pendingNotes(doc: Y.Doc, state: { isSynced: boolean; unsyncedChanges: number }): Note[] {
+  if (state.isSynced && state.unsyncedChanges === 0) return [];
+  return listNotes(doc);
+}
+
+/** Writes the pending notes back into the board, and returns how many notes changed. */
+export function applyPending(doc: Y.Doc, pending: Note[]): number {
+  return reapplyNotes(doc, pending);
+}
+
+// The wait before a page asks again for a board that is mid-reset.
+const RESET_RETRY_MS = 1000;
+
+export function createSync(
+  boardName: string,
+  auth?: SyncAuth,
+  recovery?: { pending?: Note[]; onReset?: (pending: Note[]) => void },
+): Sync {
   const doc = new Y.Doc();
   const offlineCopy = new IndexeddbPersistence(offlineCopyName(boardName, auth?.subject), doc);
   const refusal = createRefusal();
+  let resetHandled = false;
+  let reappliedCount: number | null = recovery?.pending?.length ? null : 0;
+  const reappliedListeners = new Set<() => void>();
+  const setReapplied = (count: number) => {
+    reappliedCount = count;
+    for (const listener of reappliedListeners) listener();
+  };
   const provider = new HocuspocusProvider({
     url: syncUrl(),
     name: boardName,
     document: doc,
-    onClose: refusal.onClose,
+    onClose: (data) => {
+      refusal.onClose(data);
+      if (data.event.reason === BOARD_RESET && !resetHandled) {
+        resetHandled = true;
+        const pending = pendingNotes(doc, { isSynced: provider.isSynced, unsyncedChanges: provider.unsyncedChanges });
+        void offlineCopy.clearData().finally(() => recovery?.onReset?.(pending));
+      }
+    },
     onAuthenticationFailed: (data) => {
+      if (data.reason === BOARD_RESET) {
+        // The server refuses the board until its old history unloads, so the page tries again soon.
+        if (!resetHandled) {
+          resetHandled = true;
+          const pending = recovery?.pending?.length ? recovery.pending : listNotes(doc);
+          setTimeout(() => void offlineCopy.clearData().finally(() => recovery?.onReset?.(pending)), RESET_RETRY_MS);
+        }
+        return;
+      }
       refusal.onAuthenticationFailed(data);
       if (signsOut(data.reason)) auth?.onRefused();
     },
     ...(auth ? { token: auth.token } : {}),
   });
+  if (recovery?.pending?.length) {
+    const pending = recovery.pending;
+    let applied = false;
+    provider.on("synced", () => {
+      if (applied) return;
+      applied = true;
+      setReapplied(applyPending(doc, pending));
+    });
+  }
   // The provider's pagehide removes the own presence, so a return from the cache restores it (ADR-0032).
   const stopReturn = provider.awareness && typeof window !== "undefined" ? restorePresenceOnReturn(provider.awareness, window) : () => {};
   const flushes = new Set<() => void>();
@@ -60,6 +114,11 @@ export function createSync(boardName: string, auth?: SyncAuth): Sync {
     doc,
     provider,
     refusal,
+    reapplied: () => reappliedCount,
+    subscribeReapplied: (listener) => {
+      reappliedListeners.add(listener);
+      return () => reappliedListeners.delete(listener);
+    },
     userId: auth?.subject,
     token: auth?.token,
     beforeDestroy: (flush) => {

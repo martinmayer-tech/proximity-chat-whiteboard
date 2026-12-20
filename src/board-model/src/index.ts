@@ -14,3 +14,4 @@ export {
 export type { Cursor, Presence, PresenceUser, Voice } from "./presence.ts";
 export { SIGNAL_MAX_BYTES, parseInboundSignal, parseSignal, parseSignalData } from "./signal.ts";
 export type { InboundSignal, OutboundSignal, SignalCandidate, SignalData, SignalDescription } from "./signal.ts";
+export { META_ROOT, RETIRED_KEY, holdsRetired, historyRatio, rebuildBoard, reapplyNotes, retiredClocks } from "./history.ts";

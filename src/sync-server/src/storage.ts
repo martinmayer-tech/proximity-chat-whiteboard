@@ -14,6 +14,8 @@ const MIGRATION_LOCK_KEY = 7_340_021;
 export interface BoardStore {
   fetch(name: string): Promise<Uint8Array | null>;
   store(name: string, state: Uint8Array): Promise<void>;
+  /** Archives `oldState` and stores `newState` in one transaction (ADR-0078). Optional for stores that predate resets. */
+  reset?(name: string, oldState: Uint8Array, newState: Uint8Array): Promise<void>;
   agentTokens: AgentTokenStore;
   close(): Promise<void>;
 }
@@ -148,6 +150,8 @@ export async function openBoardStore(connectionString: string, logger: Logger): 
     await pool.end();
     throw err;
   }
+  const storeSql = `INSERT INTO board_documents (name, state, updated_at) VALUES ($1, $2, now())
+         ON CONFLICT (name) DO UPDATE SET state = EXCLUDED.state, updated_at = now()`;
   return {
     async fetch(name) {
       const result = await pool.query<{ state: Buffer }>("SELECT state FROM board_documents WHERE name = $1", [name]);
@@ -155,11 +159,22 @@ export async function openBoardStore(connectionString: string, logger: Logger): 
       return row ? new Uint8Array(row.state) : null;
     },
     async store(name, state) {
-      await pool.query(
-        `INSERT INTO board_documents (name, state, updated_at) VALUES ($1, $2, now())
-         ON CONFLICT (name) DO UPDATE SET state = EXCLUDED.state, updated_at = now()`,
-        [name, Buffer.from(state)],
-      );
+      await pool.query(storeSql, [name, Buffer.from(state)]);
+    },
+    async reset(name, oldState, newState) {
+      // The archive and the new state commit together, or neither does.
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query("INSERT INTO board_history_archive (name, state) VALUES ($1, $2)", [name, Buffer.from(oldState)]);
+        await client.query(storeSql, [name, Buffer.from(newState)]);
+        await client.query("COMMIT");
+      } catch (err) {
+        await client.query("ROLLBACK").catch(() => undefined);
+        throw err;
+      } finally {
+        client.release();
+      }
     },
     agentTokens: postgresTokenStore(pool),
     async close() {

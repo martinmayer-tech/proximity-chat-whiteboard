@@ -1,6 +1,6 @@
 ---
 title: "North Star"
-status: "achieved"
+status: "active"
 speed: "standard"
 ---
 # North Star
@@ -47,6 +47,13 @@ Harden the relay for long calls on a public host, and soak the board at the top 
 - **Relay TLS:** the relay also listens for TURN over TLS, and the page can reach it with `turns:` URLs.
 - **Credential renewal:** a long call gets fresh TURN credentials before the old ones expire, with no dropped link.
 - **Long soak:** 100 clients edit one board for longer than 3 minutes, with steady memory and stores.
+
+### Sixth goal (2026-12-20)
+
+Keep long sessions lean, and prove the relay certificate. The human approved this goal on 2026-12-20.
+
+- **Board history:** the server compacts or bounds board history, so heap stops growing with edits on a long session.
+- **Trusted relay certificate:** the TLS relay test trusts its certificate and checks it, with no `--ignore-certificate-errors`.
 
 ## Limits
 

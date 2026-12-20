@@ -48,6 +48,14 @@ Removes the note in one transaction and returns `true`. Returns `false` and writ
 
 Returns valid notes sorted by `id`. Skips entries with a missing or invalid field. A `text` field must be exactly a `Y.Text`, so a `Y.XmlText` makes the note invalid. `text` holds only the string parts, without embeds. Cuts `text` to 2,000 characters, or 1,999 when the cut would split a surrogate pair. Never throws `BoardModelError`.
 
+## History reset (ADR-0078)
+
+- `rebuildBoard(doc)` returns a new document with the same notes and no overwrite history. Its `meta` map holds the retired clocks under `retiredClocks`.
+- `retiredClocks(doc)` returns the merged state vector of every replaced history, or an empty map.
+- `holdsRetired(update, retired)` is true when an update holds a struct or delete below a retired clock, or does not decode.
+- `historyRatio(doc)` returns the stored size, the rebuilt size, and their ratio.
+- `reapplyNotes(target, local)` writes each local note that the target lacks or differs on, field by field, and returns the count.
+
 ## BoardModelError
 
 An `Error` subclass named `BoardModelError`. The three write functions throw it.

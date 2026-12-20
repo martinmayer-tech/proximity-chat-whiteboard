@@ -35,6 +35,11 @@ const schema = z.object({
       .optional(),
   ),
   TURN_TTL_SECONDS: blank(z.coerce.number().int().min(60).max(86400).default(3600)),
+  // Board history reset (ADR-0078). Unset keeps the defaults in history.ts.
+  HISTORY_RATIO: blank(z.coerce.number().min(1).max(1000).optional()),
+  HISTORY_FORCE_RATIO: blank(z.coerce.number().min(1).max(1000).optional()),
+  HISTORY_MIN_BYTES: blank(z.coerce.number().int().min(0).max(64 * 1024 * 1024).optional()),
+  HISTORY_QUIET_MS: blank(z.coerce.number().int().min(0).max(600_000).optional()),
 }).refine((value) => !value.TURN_SECRET || value.TURN_URLS, { message: "TURN_SECRET needs TURN_URLS", path: ["TURN_URLS"] });
 
 export type Settings = z.infer<typeof schema>;
