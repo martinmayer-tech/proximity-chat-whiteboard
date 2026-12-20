@@ -1,6 +1,6 @@
 ---
 title: "ADR 0080: Seventh goal rows"
-summary: "The human set a seventh goal for code quality, unit coverage, and security. Four audits found gaps. The agent adds six roadmap rows and files two backlog entries."
+summary: "The human set a seventh goal for code quality, unit coverage, and security. Four audits found gaps. The agent adds seven roadmap rows and files two backlog entries."
 status: "accepted"
 component: "-"
 version: "0.63.0"
@@ -18,11 +18,12 @@ The human asked for a code improvement exercise with engineering excellence, uni
 ## Decision
 
 - Row 64 adds the coverage gate and type-aware lint first, so later rows show their coverage gain.
-- Row 65 fixes the medium `sync-server` findings. These include sockets that outlive their token, the edit and reset race, and missing PostgreSQL timeouts. They also include an open TURN route with auth off, and unbounded maps.
-- Row 66 bounds untrusted peer and API data in `board-model` and `agent-mcp`.
-- Row 67 fixes the voice signalling races and queue limits in `canvas-web`.
-- Row 68 sends `frame-ancestors` as a header, removes the wildcard CSP fallback, runs images unprivileged and pinned, adds Dependabot, and sets job timeouts.
-- Row 69 closes the unit test gaps the audits listed.
+- Row 66 fixes the medium `sync-server` findings. These include sockets that outlive their token, the edit and reset race, and missing PostgreSQL timeouts. They also include an open TURN route with auth off, and unbounded maps.
+- Row 67 bounds untrusted peer and API data in `board-model` and `agent-mcp`.
+- Row 68 fixes the voice signalling races and queue limits in `canvas-web`.
+- Row 69 sends `frame-ancestors` as a header, removes the wildcard CSP fallback, runs images unprivileged and pinned, adds Dependabot, and sets job timeouts.
+- Row 70 closes the unit test gaps the audits listed.
+- Row 65, added at the human's request, runs mutation testing with Stryker. It shows whether tests catch faults, which coverage alone cannot show.
 - Backlog 0000088 holds the multi-replica revoke. Backlog 0000089 holds the per-owner edit rate cap.
 
 ## Alternatives Considered
@@ -42,4 +43,4 @@ The human asked for a code improvement exercise with engineering excellence, uni
 - Type-aware lint may flag existing code, and row 64 must fix it.
 
 **Risks:**
-- Closing sockets at token expiry may drop people whose page does not renew tokens. Row 65 must check the renewal path.
+- Closing sockets at token expiry may drop people whose page does not renew tokens. Row 66 must check the renewal path.
