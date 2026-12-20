@@ -8,7 +8,8 @@ summary: "Security review of the mutation testing gate."
 
 | Finding | Location | Severity | Mitigation |
 |---------|----------|----------|------------|
-| Two new dev dependencies enter the lockfile | `@stryker-mutator/core` and `@stryker-mutator/vitest-runner` 10.2.0 | Low | Mitigated. Dev only, pinned exactly, and `pnpm audit` reports no known issue |
+| Two new dev dependencies enter the lockfile | `@stryker-mutator/core` and `@stryker-mutator/vitest-runner` 10.2.0 | Low | Mitigated. Dev only and pinned exactly |
+| Stryker pulled in `qs` and `minimatch` with 6 moderate advisories | `package.json` `pnpm.overrides` | Moderate | Mitigated. Overrides pin `qs` 6.17.2 and `minimatch` 11.0.19. `pnpm audit` now reports no known vulnerabilities, and Stryker still runs |
 | In-place runs rewrite source files while they run | `agent-mcp` and `canvas-web` Stryker configs | Low | Mitigated. Stryker restores each file. `git status` showed no source change after each run |
 | The nightly workflow runs on a schedule | `.github/workflows/mutation-nightly.yml` | Low | Mitigated. Read-only `contents` permission, pinned actions, and no secrets |
 | Survivor tests now cover hostile peer input | `board-model` signal and presence parsing | Positive | Null, arrays, wrong types, and oversized text each have a test |
