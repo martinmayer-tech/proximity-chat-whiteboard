@@ -19,7 +19,7 @@ async function joinBeside(own: number, peer: number) {
   microphone[0]!(fakeStream());
   await joined;
   await settle();
-  return { mesh, microphone };
+  return { mesh, microphone, provider };
 }
 
 const open = () => FakePeerConnection.all.filter((connection) => !connection.closed);
@@ -77,6 +77,18 @@ describe("req-002-rebuild-budget: a failing link rebuilds within a budget", () =
     await rejoined;
     await settle();
     expect(FakePeerConnection.all).toHaveLength(5);
+    expect(open()).toHaveLength(1);
+    mesh.leave();
+  });
+
+  it("AC-1: an offer flood spends the same budget", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { mesh, provider } = await joinBeside(5, 2);
+    for (let offer = 0; offer < 10; offer++) {
+      provider.deliver(2, { description: { type: "offer", sdp: `offer-${offer}` } });
+      await settle();
+    }
+    expect(FakePeerConnection.all).toHaveLength(MAX_REBUILDS + 1);
     expect(open()).toHaveLength(1);
     mesh.leave();
   });

@@ -561,11 +561,17 @@ export class VoiceMesh {
     }
   }
 
+  private noteRebuild(clientId: number): void {
+    this.rebuilds.set(clientId, [...(this.rebuilds.get(clientId) ?? []), Date.now()]);
+  }
+
   /** True when the peer spent its rebuilds. Then one timer syncs again once the oldest leaves the window. */
   private overBudget(clientId: number): boolean {
     const now = Date.now();
     const recent = (this.rebuilds.get(clientId) ?? []).filter((at) => now - at < REBUILD_WINDOW_MS);
-    this.rebuilds.set(clientId, recent);
+    // A peer with no recent rebuild keeps no entry, so the map holds only active peers.
+    if (recent.length === 0) this.rebuilds.delete(clientId);
+    else this.rebuilds.set(clientId, recent);
     if (recent.length <= MAX_REBUILDS) return false;
     if (!this.rebuildSync) {
       const wait = (recent[0] as number) + REBUILD_WINDOW_MS - now;
@@ -616,7 +622,7 @@ export class VoiceMesh {
     connection.onconnectionstatechange = () => {
       // A failed link closes, and the sync builds a fresh one (ADR-0032).
       if (connection.connectionState === "failed" && this.links.get(clientId) === link) {
-        this.rebuilds.set(clientId, [...(this.rebuilds.get(clientId) ?? []), Date.now()]);
+        this.noteRebuild(clientId);
         this.closeLink(clientId);
         this.syncPeers();
       }
@@ -662,7 +668,12 @@ export class VoiceMesh {
     const inRange = () => this.wantedPeers(own, signal.from).has(signal.from);
     // A fresh offer on an answered link means the peer rebuilt it, so this side starts afresh too (ADR-0032).
     const offer = "description" in signal.data && signal.data.description.type === "offer";
-    if (offer && !isOfferer(own, signal.from) && this.links.get(signal.from)?.connection.remoteDescription) this.closeLink(signal.from);
+    if (offer && !isOfferer(own, signal.from) && this.links.get(signal.from)?.connection.remoteDescription) {
+      // A fresh offer spends the same budget as a failed link, so offer floods stay bounded (ADR-0085).
+      this.noteRebuild(signal.from);
+      if (this.overBudget(signal.from)) return;
+      this.closeLink(signal.from);
+    }
     let link = this.links.get(signal.from);
     if (!link && !isOfferer(own, signal.from) && inRange()) {
       link = this.openLink(signal.from);
