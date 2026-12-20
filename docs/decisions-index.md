@@ -85,6 +85,7 @@
 | [ADR-0077](adr/0077-board-history-reset.md) | Board history reset | accepted |
 | [ADR-0078](adr/0078-history-reset-mechanics.md) | History reset mechanics | accepted |
 | [ADR-0079](adr/0079-trusted-relay-certificate.md) | Trusted relay certificate | accepted |
+| [ADR-0080](adr/0080-seventh-goal-rows.md) | Seventh goal rows | accepted |
 
 ## Status key
 
