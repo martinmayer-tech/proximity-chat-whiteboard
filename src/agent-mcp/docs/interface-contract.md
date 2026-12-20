@@ -34,6 +34,8 @@ A failed call returns `isError` true and the text `Error: {code}`.
 - An answer without a code gives `http-{status}`. A redirect gives `http-{status}` too, since the client never follows one (ADR-0034).
 - No answer within 10 seconds gives `unreachable`. A body that stalls or breaks off gives the same code.
 - A success body that doesn't match its schema in `openapi.yaml` gives `bad-response`.
+- A body past 8 MiB gives `bad-response`, and the read stops there (ADR-0084).
+- A note must keep the `board-model` limits. These cover the id and colour patterns, sizes from 40 to 2,000, text up to 2,000 characters, and positions within 1e9. Any other note gives `bad-response`.
 - `update_note` gives `x-and-y-together` or `nothing-to-change` before any request.
 - Input that fails a shape gives the SDK's validation error before any request.
 

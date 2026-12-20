@@ -19,7 +19,7 @@ Every writer turns each lone surrogate into U+FFFD before it stores text, so all
 
 Throws `BoardModelError` when:
 
-- `x` or `y` is not finite.
+- `x` or `y` is not finite, or lies past 1e9 from zero (ADR-0084).
 - `w` or `h` is not finite or is outside 40 to 2,000.
 - `text` is over 2,000 characters.
 - `colour` does not match `^#[0-9a-f]{6}$`.
@@ -28,7 +28,7 @@ Throws `BoardModelError` when:
 
 ## moveNote(doc: Y.Doc, id: string, x: number, y: number): void
 
-Sets `x` and `y`. Throws `BoardModelError` when either is not finite, or the note is missing.
+Sets `x` and `y`. Throws `BoardModelError` when either is not finite or lies past 1e9 from zero, or the note is missing.
 
 ## setNoteText(doc: Y.Doc, id: string, text: string): void
 
@@ -46,7 +46,7 @@ Removes the note in one transaction and returns `true`. Returns `false` and writ
 
 ## listNotes(doc: Y.Doc): Note[]
 
-Returns valid notes sorted by `id`. Skips entries with a missing or invalid field. A `text` field must be exactly a `Y.Text`, so a `Y.XmlText` makes the note invalid. `text` holds only the string parts, without embeds. Cuts `text` to 2,000 characters, or 1,999 when the cut would split a surrogate pair. Never throws `BoardModelError`.
+Returns valid notes sorted by `id`. Skips entries with a missing or invalid field, or a position past 1e9. A `text` field must be exactly a `Y.Text`, so a `Y.XmlText` makes the note invalid. `text` holds only the string parts, without embeds. Cuts `text` to 2,000 characters, or 1,999 when the cut would split a surrogate pair. Never throws `BoardModelError`.
 
 ## History reset (ADR-0078)
 
@@ -69,7 +69,10 @@ Presence holds the short-lived state of one person on a board. It travels as Yjs
 - `Voice`: `muted`, a boolean. An optional `position` holds a `Cursor` in world units. A page publishes `position` only while its cursor is `null` (ADR-0011).
 - `Presence`: `user`, `cursor`, and `voice`. `cursor` holds a `Cursor` or `null`. `voice` holds a `Voice`, or `null` for a person out of voice.
 - `PRESENCE_MAX_BYTES` is 1024. sync-server drops a state whose JSON text takes more than 1024 bytes in UTF-8.
-- `CURSOR_LIMIT` is 1e9, the largest absolute world coordinate.
+- `POSITION_LIMIT` is 1e9, the largest absolute world coordinate of a cursor or note. `CURSOR_LIMIT` names the same value.
+- `MAX_NAME_LENGTH` is 64. `stampPresence` and `readPresence` cut a longer name, and drop a trailing surrogate half (ADR-0084).
+- `MAX_ID_LENGTH` is 128. A longer user id gives `undefined`.
+- `ID_PATTERN`, `COLOUR_PATTERN`, `MIN_SIZE`, `MAX_SIZE`, and `MAX_TEXT_LENGTH` export the note limits for other components.
 - `USER_COLOURS` holds 12 colours. White text on each has a contrast ratio of at least 4.5.
 - `parseCursor(value)` returns a `Cursor`, `null` for `null`, or `undefined` for a malformed value. It drops extra fields.
 - `parseVoice(value)` returns a `Voice`, `null` for `null` or a missing value, or `undefined` for a malformed value. It keeps a `position` that passes `parseCursor`. A malformed `position` makes the whole voice malformed, so `stampPresence` and `readPresence` drop the presence. It drops extra fields.
