@@ -86,6 +86,24 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T14:44:20Z` |
+| End | `2026-12-20T14:49:01Z` |
+| Wall clock | `4` |
+| Wall clock (s) | `281` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `1` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Docs edit pass: 1 cycle, 1 change (ADR-0079 summary split), prose-check exit 0 (2026-12-20T14:45:08Z)
+- Clean clone: 386 unit and 53 e2e tests pass. No new failing suite. Archetype gates: none installed. (2026-12-20T14:48:59Z)
+- Complete: P3 (2026-12-20T14:49:01Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-20T14:49:01Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
@@ -95,5 +113,3 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
-- Docs edit pass: 1 cycle, 1 change (ADR-0079 summary split), prose-check exit 0 (2026-12-20T14:45:08Z)
-- Clean clone: 386 unit and 53 e2e tests pass. No new failing suite. Archetype gates: none installed. (2026-12-20T14:48:59Z)
