@@ -68,7 +68,7 @@ flowchart LR
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U1 coverage floor | none | src/*/vitest.config.ts, src/canvas-web/vite.config.ts, src/*/package.json, pnpm-lock.yaml, .github/ | 1 | none | pnpm-lock.yaml |
+| U1 coverage floor | none | src/*/vitest.config.ts, src/canvas-web/vite.config.ts, src/*/package.json, pnpm-lock.yaml, .github/ | 1 | U2 needs the stable lockfile from U1 | pnpm-lock.yaml |
 | U2 type-aware lint | U1 coverage floor | eslint.config.js, src/ | 2 | The lockfile and suite must be stable first | none |
 | U3 living docs | U2 type-aware lint | docs/, src/*/docs/, product.yml | 3 | It describes what the units built | none |
 
