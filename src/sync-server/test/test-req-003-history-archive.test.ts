@@ -117,12 +117,12 @@ describe.skipIf(ADMIN_URL === undefined)("req-003-history-archive: a reset archi
     const client = new pg.Client({ connectionString: url });
     await client.connect();
     try {
-      const count = await client.query("SELECT count(*)::int AS n FROM board_history_archive WHERE name = $1", [name]);
-      expect(count.rows[0].n).toBe(1);
+      const count = await client.query<{ n: number }>("SELECT count(*)::int AS n FROM board_history_archive WHERE name = $1", [name]);
+      expect(count.rows[0]?.n).toBe(1);
 
-      const row = await client.query("SELECT state FROM board_history_archive WHERE name = $1", [name]);
+      const row = await client.query<{ state: Uint8Array }>("SELECT state FROM board_history_archive WHERE name = $1", [name]);
       const archived = new Y.Doc();
-      Y.applyUpdate(archived, new Uint8Array(row.rows[0].state));
+      Y.applyUpdate(archived, new Uint8Array(row.rows[0]?.state ?? []));
       expect(listNotes(archived).map((note) => note.id).sort()).toEqual([...ids].sort());
     } finally {
       await client.end();

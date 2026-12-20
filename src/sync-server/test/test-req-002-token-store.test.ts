@@ -62,7 +62,7 @@ function contract(open: () => Promise<AgentTokenStore>): void {
 }
 
 describe("req-002-token-store: the memory store", () => {
-  contract(async () => createMemoryTokenStore());
+  contract(() => Promise.resolve(createMemoryTokenStore()));
 });
 
 describe.skipIf(ADMIN_URL === undefined)("req-002-token-store: the PostgreSQL store", () => {

@@ -4,7 +4,22 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const REALM = JSON.parse(readFileSync(`${ROOT}deploy/keycloak/whiteboard-realm.json`, "utf8"));
+interface RealmClient {
+  clientId: string;
+  publicClient: boolean;
+  directAccessGrantsEnabled: boolean;
+  implicitFlowEnabled: boolean;
+  attributes: Record<string, string>;
+  protocolMappers: { protocolMapper: string; config: Record<string, string> }[];
+}
+
+interface Realm {
+  realm: string;
+  clients: RealmClient[];
+  users?: unknown[];
+}
+
+const REALM = JSON.parse(readFileSync(`${ROOT}deploy/keycloak/whiteboard-realm.json`, "utf8")) as Realm;
 
 interface ComposeService {
   image?: string;
@@ -18,7 +33,7 @@ interface ComposeService {
 function composeConfig(env: NodeJS.ProcessEnv): { services: Record<string, ComposeService> } | null {
   try {
     const json = execFileSync("docker", ["compose", "config", "--format", "json"], { cwd: ROOT, encoding: "utf8", env, stdio: ["ignore", "pipe", "pipe"] });
-    return JSON.parse(json);
+    return JSON.parse(json) as { services: Record<string, ComposeService> };
   } catch {
     return null;
   }
@@ -35,14 +50,14 @@ function dockerPresent(): boolean {
 
 describe("req-003-stack-keycloak: realm file", () => {
   it("AC-2: canvas-web is a public PKCE client with the sync-server audience and no secrets", () => {
-    const client = REALM.clients.find((c: { clientId: string }) => c.clientId === "canvas-web");
+    const client = REALM.clients.find((c) => c.clientId === "canvas-web");
     expect(REALM.realm).toBe("whiteboard");
-    expect(client.publicClient).toBe(true);
-    expect(client.directAccessGrantsEnabled).toBe(false);
-    expect(client.implicitFlowEnabled).toBe(false);
-    expect(client.attributes["pkce.code.challenge.method"]).toBe("S256");
-    const audience = client.protocolMappers.find((m: { protocolMapper: string }) => m.protocolMapper === "oidc-audience-mapper");
-    expect(audience.config["included.custom.audience"]).toBe("sync-server");
+    expect(client?.publicClient).toBe(true);
+    expect(client?.directAccessGrantsEnabled).toBe(false);
+    expect(client?.implicitFlowEnabled).toBe(false);
+    expect(client?.attributes["pkce.code.challenge.method"]).toBe("S256");
+    const audience = client?.protocolMappers.find((m) => m.protocolMapper === "oidc-audience-mapper");
+    expect(audience?.config["included.custom.audience"]).toBe("sync-server");
     expect(REALM.users ?? []).toEqual([]);
     expect(JSON.stringify(REALM)).not.toMatch(/"(secret|password|value)"\s*:/);
   });

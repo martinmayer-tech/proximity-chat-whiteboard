@@ -21,7 +21,7 @@ function composeConfig(): { services: Record<string, ComposeService>; volumes?: 
       // The Keycloak service needs an admin password. A placeholder renders the file.
       env: { ...process.env, KEYCLOAK_ADMIN_PASSWORD: "placeholder" },
     });
-    return JSON.parse(json);
+    return JSON.parse(json) as { services: Record<string, ComposeService>; volumes?: Record<string, unknown> };
   } catch {
     return null;
   }

@@ -13,6 +13,8 @@ const LONG_TEXT = "x".repeat(2000);
 const servers: SyncServer[] = [];
 const clients: Array<{ doc: Y.Doc; provider: HocuspocusProvider; websocket: HocuspocusProviderWebsocket }> = [];
 const logLines: string[] = [];
+/** One parsed pino log line. */
+type LogLine = Record<string, unknown>;
 
 async function startServer(): Promise<SyncServer> {
   const sink = { write: (line: string) => void logLines.push(line) };
@@ -72,8 +74,8 @@ describe("req-002-size-refusal: sync-server refuses a board past the cap", () =>
     expect(stored).toBeGreaterThan(CAP / 2);
     expect(stored).toBeLessThanOrEqual(CAP);
 
-    const refusals = logLines.map((line) => JSON.parse(line)).filter((entry) => entry.msg === "refused" && entry.reason === "board-too-large");
+    const refusals = logLines.map((line) => JSON.parse(line) as LogLine).filter((entry) => entry.msg === "refused" && entry.reason === "board-too-large");
     expect(refusals.length).toBeGreaterThanOrEqual(1);
-    expect(refusals[0].documentName).toBe("board:size-cap");
+    expect(refusals[0]?.documentName).toBe("board:size-cap");
   });
 });

@@ -119,7 +119,7 @@ describe("req-002-signal-relay: signals between voice peers", () => {
     a.sendStateless(offer(b.awareness!.clientID));
     a.sendStateless(offer(c.awareness!.clientID));
     await settle();
-    expect(toB.map((text) => JSON.parse(text))).toEqual([
+    expect(toB.map((text): unknown => JSON.parse(text))).toEqual([
       { t: "signal", from: a.awareness!.clientID, data: { description: { type: "offer", sdp: "v=0" } } },
     ]);
     expect(toC).toEqual([]);

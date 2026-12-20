@@ -16,6 +16,8 @@ let jwksUrl: string;
 let signingKey: CryptoKey;
 const cleanups: Array<() => Promise<void> | void> = [];
 const logLines: string[] = [];
+/** One parsed pino log line. */
+type LogLine = Record<string, unknown>;
 
 beforeAll(async () => {
   const pair = await generateKeyPair("RS256");
@@ -90,7 +92,7 @@ function seen(
   const awareness = observer.awareness!;
   return new Promise((resolve, reject) => {
     const check = () => {
-      const state = awareness.getStates().get(clientId) as Record<string, unknown> | undefined;
+      const state = awareness.getStates().get(clientId);
       if (!accept(state)) return;
       awareness.off("change", check);
       clearTimeout(timer);
@@ -139,7 +141,7 @@ describe("req-002-stamped-presence: server-stamped awareness", () => {
 
     expect(b.awareness!.getStates().get(awarenessA.clientID)?.cursor).toEqual({ x: 1, y: 1 });
     expect(b.awareness!.getStates().has(fakeId)).toBe(false);
-    const dropped = logLines.map((line) => JSON.parse(line)).filter((line) => line.msg === "presence-dropped");
+    const dropped = logLines.map((line) => JSON.parse(line) as LogLine).filter((line) => line.msg === "presence-dropped");
     expect(dropped.map((line) => line.reason).sort()).toEqual(["malformed", "other-client", "too-large"]);
     expect(dropped.every((line) => line.documentName === "board:alpha" && line.level === 40)).toBe(true);
     const raw = logLines.join("\n");

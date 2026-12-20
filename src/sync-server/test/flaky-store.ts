@@ -17,12 +17,12 @@ function flakyTokens(tokens: AgentTokenStore, failing: () => boolean): AgentToke
       return call(...args);
     };
   return {
-    create: guard(tokens.create),
-    createUnderCap: guard(tokens.createUnderCap),
-    list: guard(tokens.list),
-    get: guard(tokens.get),
-    revoke: guard(tokens.revoke),
-    countLive: guard(tokens.countLive),
+    create: guard((...args: Parameters<AgentTokenStore["create"]>) => tokens.create(...args)),
+    createUnderCap: guard((...args: Parameters<AgentTokenStore["createUnderCap"]>) => tokens.createUnderCap(...args)),
+    list: guard((...args: Parameters<AgentTokenStore["list"]>) => tokens.list(...args)),
+    get: guard((...args: Parameters<AgentTokenStore["get"]>) => tokens.get(...args)),
+    revoke: guard((...args: Parameters<AgentTokenStore["revoke"]>) => tokens.revoke(...args)),
+    countLive: guard((...args: Parameters<AgentTokenStore["countLive"]>) => tokens.countLive(...args)),
   };
 }
 
@@ -33,13 +33,14 @@ export function createFlakyStore(): FlakyStore {
     states,
     setFailing: (value) => (failing = value),
     store: {
-      async fetch(name) {
-        if (failing) throw new Error("database down");
-        return states.get(name) ?? null;
+      fetch(name) {
+        if (failing) return Promise.reject(new Error("database down"));
+        return Promise.resolve(states.get(name) ?? null);
       },
-      async store(name, state) {
-        if (failing) throw new Error("database down");
+      store(name, state) {
+        if (failing) return Promise.reject(new Error("database down"));
         states.set(name, state);
+        return Promise.resolve();
       },
       agentTokens: flakyTokens(createMemoryTokenStore(), () => failing),
       async close() {},
