@@ -191,18 +191,20 @@ function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
 
 function BoardPage({ boardName, auth }: { boardName: string; auth?: SyncAuth }) {
   const [sync, setSync] = useState<Sync | null>(null);
-  const [reset, setReset] = useState<{ generation: number; pending: Note[] } | null>(null);
+  const [reset, setReset] = useState<{ generation: number; pending: Note[]; renewed: boolean } | null>(null);
   useEffect(() => {
     const created = createSync(boardName, auth, {
       pending: reset?.pending,
-      onReset: (pending) => setReset((r) => ({ generation: (r?.generation ?? 0) + 1, pending })),
+      onReset: (pending) => setReset((r) => ({ generation: (r?.generation ?? 0) + 1, pending, renewed: false })),
+      // An expired token rebuilds the provider with no banner (ADR-0083).
+      onRenew: (pending) => setReset((r) => ({ generation: (r?.generation ?? 0) + 1, pending, renewed: true })),
     });
     // The effect owns the socket's lifetime, so it hands the new sync to render.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one update per board, auth or reset change
     setSync(created);
     return () => created.destroy();
   }, [boardName, auth, reset?.generation, reset?.pending]);
-  return sync ? <Board sync={sync} reset={reset !== null} /> : null;
+  return sync ? <Board sync={sync} reset={reset !== null && !reset.renewed} /> : null;
 }
 
 function useBoardName(): string {

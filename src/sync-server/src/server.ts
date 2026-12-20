@@ -12,6 +12,7 @@ import { createHistoryReset, DEFAULT_HISTORY, type HistorySettings } from "./his
 import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
 import { pathOf, refuseUpgrade, RouteError, sendError } from "./http.ts";
 import { applyAgentEdit } from "./agent-edit.ts";
+import { closeAtExpiry } from "./expiry.ts";
 import { AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
@@ -84,6 +85,8 @@ function responseSent(): Promise<never> {
 }
 /** Close code for a revoked agent token, after HTTP 401 (ADR-0022). */
 const TOKEN_REVOKED = { code: 4401, reason: "token-revoked" };
+/** Close code for a token past its expiry (ADR-0083). */
+const TOKEN_EXPIRED = { code: 4401, reason: "token-expired" };
 /** Requests per second per agent token on the board routes (ADR-0023). */
 const AGENT_REQUESTS_PER_SECOND = 20;
 
@@ -172,7 +175,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   }
 
   function agentUser(agent: AgentIdentity): ConnectionUser {
-    return { userId: `agent:${agent.record.id}`, name: agent.record.name, agentTokenId: agent.record.id };
+    return {
+      userId: `agent:${agent.record.id}`,
+      name: agent.record.name,
+      agentTokenId: agent.record.id,
+      expiresAt: agent.record.expiresAt.getTime(),
+    };
   }
 
   /** Checks an agent token for one board on the Hocuspocus WebSocket. */
@@ -373,9 +381,15 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       relaySignal({ connection, document, documentName, payload });
       return Promise.resolve();
     },
-    connected({ documentName, socketId, context }) {
+    connected({ connection, documentName, socketId, context }) {
       const user = (context as { user?: ConnectionUser }).user;
       logger.info({ documentName, socketId, userId: user?.userId }, "connect");
+      // A token stops working at its expiry, also on a socket that stays open (ADR-0083).
+      const cancel = closeAtExpiry(user?.expiresAt, () => {
+        logger.info({ documentName, socketId, reason: TOKEN_EXPIRED.reason }, "closed");
+        connection.close(TOKEN_EXPIRED);
+      });
+      connection.onClose(() => cancel());
       return Promise.resolve();
     },
     onDisconnect({ documentName, socketId, clientsCount }) {

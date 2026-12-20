@@ -8,6 +8,8 @@ const BOARD_TOO_LARGE = "board-too-large";
 
 /** The close reason when the server resets the board history. The page recovers, so this is not a refusal. */
 export const BOARD_RESET = "board-reset";
+/** The close reason when the access token expires. The page reconnects with a fresh one (ADR-0083). */
+export const TOKEN_EXPIRED = "token-expired";
 
 /** True when a refusal speaks to the sign-in itself. Other refusals keep the person signed in (ADR-0036). */
 export function signsOut(reason: string): boolean {

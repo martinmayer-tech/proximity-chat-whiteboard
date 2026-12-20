@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import { WebSocketServer, type WebSocket } from "ws";
 import type * as Y from "yjs";
 import { matchBoardRoute } from "./board-api.ts";
+import { closeAtExpiry } from "./expiry.ts";
 import { authoriseAgent, type AgentIdentity, type BoardRouteOptions } from "./board-routes.ts";
 import { bearer, pathOf, refuseUpgrade, RouteError } from "./http.ts";
 
@@ -73,7 +74,10 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
     });
     // The stream takes no messages (ADR-0029). Control frames such as ping stay with ws.
     socket.on("message", () => socket.close(1008, "no-messages"));
+    // The stream ends when its token expires (ADR-0083).
+    const cancelExpiry = closeAtExpiry(agent.record.expiresAt.getTime(), () => socket.close(4401, "token-expired"));
     socket.on("close", () => {
+      cancelExpiry();
       closed = true;
       sockets.delete(socket);
       if (sockets.size === 0) byToken.delete(tokenId);

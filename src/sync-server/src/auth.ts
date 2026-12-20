@@ -6,6 +6,8 @@ export interface ConnectionUser {
   name: string;
   /** Set for an agent connection, so a revoke can find it (ADR-0022). */
   agentTokenId?: string;
+  /** When the token stops working, in milliseconds since the epoch (ADR-0083). */
+  expiresAt?: number;
 }
 
 export interface OidcSettings {
@@ -80,7 +82,8 @@ export function createTokenCheck(settings: AuthSettings): TokenCheck {
         (typeof payload.name === "string" && payload.name) ||
         (typeof payload.preferred_username === "string" && payload.preferred_username) ||
         payload.sub;
-      return { userId: payload.sub, name };
+      // requiredClaims makes exp present, so a person socket can close when the token expires.
+      return { userId: payload.sub, name, expiresAt: (payload.exp ?? 0) * 1000 };
     } catch (err) {
       throw checkFailure(err);
     }
