@@ -10,7 +10,7 @@ summary: "Unit and end-to-end test counts, the commands that produce them, and t
 
 | Measured on 2026-12-20 | Break threshold |
 |------------------------|-----------------|
-| 61.29% | 61% |
+| 63.44% | 63% |
 
 ## Measured coverage
 
