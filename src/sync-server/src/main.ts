@@ -1,5 +1,6 @@
 import pino from "pino";
 import { createSyncServer } from "./server.ts";
+import type { HistorySettings } from "./history.ts";
 import { oidcJwksUrl, type AuthSettings } from "./auth.ts";
 import { readSettings, type Settings } from "./settings.ts";
 import { openBoardStore, type BoardStore } from "./storage.ts";
@@ -16,6 +17,15 @@ function loadSettings(): Settings {
     logger.error({ reason: err instanceof Error ? err.message : "invalid settings" }, "settings refused");
     process.exit(1);
   }
+}
+/** History reset settings from the environment. Unset variables keep the defaults (ADR-0078). */
+function historyOverrides(): Partial<HistorySettings> {
+  const overrides: Partial<HistorySettings> = {};
+  if (env.HISTORY_RATIO !== undefined) overrides.ratio = env.HISTORY_RATIO;
+  if (env.HISTORY_FORCE_RATIO !== undefined) overrides.forceRatio = env.HISTORY_FORCE_RATIO;
+  if (env.HISTORY_MIN_BYTES !== undefined) overrides.minBytes = env.HISTORY_MIN_BYTES;
+  if (env.HISTORY_QUIET_MS !== undefined) overrides.quietMs = env.HISTORY_QUIET_MS;
+  return overrides;
 }
 const allowedOrigins = env.ALLOWED_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean);
 
@@ -77,6 +87,7 @@ try {
     ...(allowedOrigins ? { allowedOrigins } : {}),
     ...(store ? { store } : {}),
     agentTokenSecret: env.AGENT_TOKEN_SECRET,
+    history: historyOverrides(),
     turn: env.TURN_SECRET && env.TURN_URLS ? { secret: env.TURN_SECRET, urls: env.TURN_URLS, ttlSeconds: env.TURN_TTL_SECONDS } : undefined,
   });
   logger.info({ agentTokens: env.AGENT_TOKEN_SECRET ? "on" : "off" }, "agent tokens");

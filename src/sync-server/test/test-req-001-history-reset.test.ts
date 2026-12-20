@@ -51,7 +51,7 @@ async function waitFor(check: () => boolean, timeoutMs = 5000): Promise<void> {
 /** Moves the same three notes many times, so the board history grows past the reset threshold. */
 async function overwriteBurst(doc: Y.Doc, ids: string[]): Promise<void> {
   for (let start = 0; start < BURST_SIZE; start += BATCH_SIZE) {
-    for (let i = start; i < start + BATCH_SIZE; i++) moveNote(doc, ids[i % ids.length], i, i * 2);
+    for (let i = start; i < start + BATCH_SIZE; i++) moveNote(doc, ids[i % ids.length]!, i, i * 2);
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
 }

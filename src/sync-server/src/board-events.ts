@@ -31,6 +31,7 @@ export interface EventStreams {
   /** Takes the upgrade of an event stream path. Returns false for any other path. */
   upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): Promise<boolean>;
   closeToken(tokenId: string, code: number, reason: string): void;
+  closeBoard(documentName: string, code: number, reason: string): void;
   closeAll(): void;
 }
 
@@ -38,6 +39,7 @@ export interface EventStreams {
 export function createEventStreams(options: EventStreamOptions): EventStreams {
   const server = new WebSocketServer({ noServer: true, maxPayload: MAX_INBOUND_BYTES });
   const byToken = new Map<string, Set<WebSocket>>();
+  const byBoard = new Map<string, Set<WebSocket>>();
   // Upgrades past the checks but not yet open, so parallel upgrades count towards the cap.
   const pending = new Map<string, number>();
 
@@ -46,6 +48,9 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
     const sockets = byToken.get(tokenId) ?? new Set<WebSocket>();
     byToken.set(tokenId, sockets);
     sockets.add(socket);
+    const boardSockets = byBoard.get(documentName) ?? new Set<WebSocket>();
+    byBoard.set(documentName, boardSockets);
+    boardSockets.add(socket);
     options.logger.info({ tokenId, documentName }, "agent stream open");
 
     let follow: BoardFollow | undefined;
@@ -72,6 +77,8 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
       closed = true;
       sockets.delete(socket);
       if (sockets.size === 0) byToken.delete(tokenId);
+      boardSockets.delete(socket);
+      if (boardSockets.size === 0) byBoard.delete(documentName);
       if (timer) clearTimeout(timer);
       follow?.doc.off("update", onUpdate);
       void follow?.close();
@@ -136,6 +143,9 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
     },
     closeToken(tokenId, code, reason) {
       for (const socket of byToken.get(tokenId) ?? []) socket.close(code, reason);
+    },
+    closeBoard(documentName, code, reason) {
+      for (const socket of byBoard.get(documentName) ?? []) socket.close(code, reason);
     },
     closeAll() {
       for (const sockets of byToken.values()) for (const socket of sockets) socket.terminate();

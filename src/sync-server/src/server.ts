@@ -2,11 +2,12 @@ import { Database } from "@hocuspocus/extension-database";
 import { Server } from "@hocuspocus/server";
 import type { Logger } from "pino";
 import pino from "pino";
-import { listNotes, type Note } from "board-model";
+import { holdsRetired, listNotes, type Note } from "board-model";
 import * as Y from "yjs";
 import { allowsBoard, isAgentToken, verifyAgentToken } from "./agent-tokens.ts";
 import { createKeyRateCap } from "./board-api.ts";
 import { createEventStreams } from "./board-events.ts";
+import { createHistoryReset, DEFAULT_HISTORY, type HistorySettings } from "./history.ts";
 import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
 import { pathOf, refuseUpgrade, RouteError, sendError } from "./http.ts";
 import { AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
@@ -42,6 +43,8 @@ export interface SyncServerOptions {
   turn?: TurnSettings | undefined;
   /** Gap between retries of failed board stores. Defaults to STORE_RETRY_MS. Tests set a short gap. */
   storeRetryMs?: number;
+  /** When a board history is rebuilt (ADR-0078). Unset fields take the defaults. */
+  history?: Partial<HistorySettings>;
 }
 
 // A board whose store failed retries this often until a store works (ADR-0038).
@@ -57,22 +60,29 @@ const SYNC_STEP_2 = 1;
 const SYNC_UPDATE = 2;
 /** Close code for a refused update, after HTTP 413 (ADR-0016). */
 const BOARD_TOO_LARGE = { code: 4413, reason: "board-too-large" };
+/** Close code for a board whose history was rebuilt, so the client must reload it (ADR-0078). */
+const BOARD_RESET = { code: 4409, reason: "board-reset" };
 /** Close code for a revoked agent token, after HTTP 401 (ADR-0022). */
 const TOKEN_REVOKED = { code: 4401, reason: "token-revoked" };
 /** Requests per second per agent token on the board routes (ADR-0023). */
 const AGENT_REQUESTS_PER_SECOND = 20;
 
 /** Where board states rest between loads: PostgreSQL, or a map in this process. */
-type BoardStates = Pick<BoardStore, "fetch" | "store">;
+type BoardStates = Pick<BoardStore, "fetch" | "store" | "reset">;
 
 function createMemoryBoardStates(): BoardStates {
   const states = new Map<string, Uint8Array>();
+  const archive: Array<{ name: string; state: Uint8Array }> = [];
   return {
     async fetch(name) {
       return states.get(name) ?? null;
     },
     async store(name, state) {
       states.set(name, state);
+    },
+    async reset(name, oldState, newState) {
+      archive.push({ name, state: oldState });
+      states.set(name, newState);
     },
   };
 }
@@ -82,6 +92,8 @@ export interface SyncServer {
   listen(): Promise<void>;
   /** Stores and closes every board. Returns the boards it could not store (ADR-0038). */
   destroy(): Promise<string[]>;
+  /** Board history resets run since start (ADR-0078). */
+  historyResets(): number;
 }
 
 export function createSyncServer(options: SyncServerOptions): SyncServer {
@@ -113,6 +125,17 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   };
 
   const allowAgentRequest = createKeyRateCap(AGENT_REQUESTS_PER_SECOND);
+
+  /** Closes a board's sockets and event streams with the reset code, then unloads it (ADR-0078). */
+  function closeBoard(documentName: string): void {
+    const document = hocuspocus.hocuspocus.documents.get(documentName);
+    for (const connection of document?.getConnections() ?? []) connection.close(BOARD_RESET);
+    events.closeBoard(documentName, BOARD_RESET.code, BOARD_RESET.reason);
+    if (document && document.getConnectionsCount() === 0) {
+      void hocuspocus.hocuspocus.unloadDocument(document).catch(() => undefined);
+    }
+  }
+  const history = createHistoryReset({ settings: { ...DEFAULT_HISTORY, ...options.history }, boards, logger, closeBoard });
 
   /** Checks an agent token's signature and its live record (ADR-0022). Throws Unauthorised. */
   async function identifyAgent(token: string): Promise<AgentIdentity> {
@@ -153,6 +176,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       }
     },
     async edit(documentName, agent, change) {
+      if (history.resetting.has(documentName)) throw new RouteError(409, BOARD_RESET.reason);
       const connection = await hocuspocus.hocuspocus.openDirectConnection(documentName, { user: agentUser(agent) });
       try {
         const document = connection.document;
@@ -220,12 +244,28 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     extensions: [
       new Database({
         fetch: ({ documentName }) => boards.fetch(documentName),
-        store: ({ documentName, state }) => storeBoard(documentName, state),
+        async store({ documentName, state }) {
+          // A reset archives the old history, so an unload must not write it back over the new state.
+          if (history.resetting.has(documentName)) return;
+          await storeBoard(documentName, state);
+          const document = hocuspocus.hocuspocus.documents.get(documentName);
+          if (document) {
+            history.afterStore(documentName, document).catch((err: unknown) => {
+              logger.error({ documentName, reason: err instanceof Error ? err.message : "unknown" }, "history check failed");
+            });
+          }
+        },
       }),
     ],
     async beforeUnloadDocument({ documentName }) {
       // Hocuspocus drops a failed store on unload, so an unstored board stays until a retry works.
       if (!stopping && unstored.has(documentName)) throw new Error("board not stored");
+    },
+    async afterUnloadDocument({ documentName }) {
+      history.resetting.delete(documentName);
+    },
+    async onChange({ documentName }) {
+      history.noteChange(documentName);
     },
     stopOnSignals: false,
     async onRequest({ request, response }) {
@@ -295,6 +335,15 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     },
     async beforeSync({ connection, document, documentName, type, payload }) {
       if (type !== SYNC_STEP_2 && type !== SYNC_UPDATE) return;
+      if (history.resetting.has(documentName)) {
+        warnOnce(connection, "refused", { documentName, reason: BOARD_RESET.reason });
+        throw BOARD_RESET;
+      }
+      const retired = history.retiredOf(document);
+      if (retired.size > 0 && holdsRetired(payload, retired)) {
+        warnOnce(connection, "refused", { documentName, reason: BOARD_RESET.reason });
+        throw BOARD_RESET;
+      }
       if (allowsSize(document, payload)) return;
       warnOnce(connection, "refused", { documentName, reason: BOARD_TOO_LARGE.reason });
       // Hocuspocus drops the message and closes this connection with the thrown code and reason.
@@ -322,6 +371,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     async listen() {
       await hocuspocus.listen();
     },
+    historyResets: () => history.count(),
     async destroy() {
       stopping = true;
       clearInterval(retry);
