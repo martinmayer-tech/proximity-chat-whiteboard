@@ -11,6 +11,8 @@ import { createEventStreams } from "./board-events.ts";
 import { createHistoryReset, DEFAULT_HISTORY, type HistorySettings } from "./history.ts";
 import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
 import { pathOf, refuseUpgrade, RouteError, sendError } from "./http.ts";
+import { applyAgentEdit } from "./agent-edit.ts";
+import { closeAtExpiry } from "./expiry.ts";
 import { AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
@@ -83,6 +85,8 @@ function responseSent(): Promise<never> {
 }
 /** Close code for a revoked agent token, after HTTP 401 (ADR-0022). */
 const TOKEN_REVOKED = { code: 4401, reason: "token-revoked" };
+/** Close code for a token past its expiry (ADR-0083). */
+const TOKEN_EXPIRED = { code: 4401, reason: "token-expired" };
 /** Requests per second per agent token on the board routes (ADR-0023). */
 const AGENT_REQUESTS_PER_SECOND = 20;
 
@@ -91,7 +95,6 @@ type BoardStates = Pick<BoardStore, "fetch" | "store" | "reset">;
 
 function createMemoryBoardStates(): BoardStates {
   const states = new Map<string, Uint8Array>();
-  const archive: Array<{ name: string; state: Uint8Array }> = [];
   return {
     fetch(name) {
       return Promise.resolve(states.get(name) ?? null);
@@ -100,8 +103,8 @@ function createMemoryBoardStates(): BoardStates {
       states.set(name, state);
       return Promise.resolve();
     },
-    reset(name, oldState, newState) {
-      archive.push({ name, state: oldState });
+    // Memory mode keeps no archive, so old states don't pile up until restart (ADR-0083).
+    reset(name, _oldState, newState) {
       states.set(name, newState);
       return Promise.resolve();
     },
@@ -171,7 +174,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   }
 
   function agentUser(agent: AgentIdentity): ConnectionUser {
-    return { userId: `agent:${agent.record.id}`, name: agent.record.name, agentTokenId: agent.record.id };
+    return {
+      userId: `agent:${agent.record.id}`,
+      name: agent.record.name,
+      agentTokenId: agent.record.id,
+      expiresAt: agent.record.expiresAt.getTime(),
+    };
   }
 
   /** Checks an agent token for one board on the Hocuspocus WebSocket. */
@@ -202,22 +210,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       try {
         const document = connection.document;
         if (!document) throw new Error("direct connection closed");
-        // The edit runs on a copy first, so the size cap can refuse it before it lands (ADR-0016).
-        const copy = new Y.Doc();
-        try {
-          Y.applyUpdate(copy, Y.encodeStateAsUpdate(document));
-          const before = Y.encodeStateVector(copy);
-          const result = change(copy);
-          const update = Y.encodeStateAsUpdate(copy, before);
-          if (!allowsSize(document, update)) {
-            logger.warn({ documentName, reason: BOARD_TOO_LARGE.reason }, "refused");
-            throw new RouteError(413, BOARD_TOO_LARGE.reason);
-          }
-          await connection.transact((doc) => Y.applyUpdate(doc, update));
-          return result;
-        } finally {
-          copy.destroy();
-        }
+        return await applyAgentEdit(document, change, {
+          isResetting: () => history.resetting.has(documentName),
+          allowsSize,
+          transact: (apply) => connection.transact(apply),
+          onTooLarge: () => logger.warn({ documentName, reason: BOARD_TOO_LARGE.reason }, "refused"),
+        });
       } finally {
         await connection.disconnect();
       }
@@ -284,7 +282,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       return Promise.resolve();
     },
     afterUnloadDocument({ documentName }) {
-      history.resetting.delete(documentName);
+      history.forget(documentName);
       return Promise.resolve();
     },
     onChange({ documentName }) {
@@ -382,9 +380,15 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       relaySignal({ connection, document, documentName, payload });
       return Promise.resolve();
     },
-    connected({ documentName, socketId, context }) {
+    connected({ connection, documentName, socketId, context }) {
       const user = (context as { user?: ConnectionUser }).user;
       logger.info({ documentName, socketId, userId: user?.userId }, "connect");
+      // A token stops working at its expiry, also on a socket that stays open (ADR-0083).
+      const cancel = closeAtExpiry(user?.expiresAt, () => {
+        logger.info({ documentName, socketId, reason: TOKEN_EXPIRED.reason }, "closed");
+        connection.close(TOKEN_EXPIRED);
+      });
+      connection.onClose(() => cancel());
       return Promise.resolve();
     },
     onDisconnect({ documentName, socketId, clientsCount }) {

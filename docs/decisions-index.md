@@ -7,7 +7,7 @@
 | ADR | Title | Status |
 |-----|-------|--------|
 | [ADR-0001](adr/0001-roadmap-feature-split.md) | Roadmap feature split | accepted |
-| [ADR-0002](adr/0002-workspace-and-board-ownership.md) | Workspace layout and board data ownership | accepted |
+| [ADR-0002](adr/0002-workspace-and-board-ownership.md) | Workspace and board ownership | accepted |
 | [ADR-0003](adr/0003-large-release-for-skeleton.md) | Large release for the skeleton | accepted |
 | [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host checks without Docker | accepted |
 | [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL owned by sync-server | accepted |
@@ -88,6 +88,7 @@
 | [ADR-0080](adr/0080-seventh-goal-rows.md) | Seventh goal rows | accepted |
 | [ADR-0081](adr/0081-coverage-gate.md) | Coverage gate | accepted |
 | [ADR-0082](adr/0082-mutation-testing.md) | Mutation testing | accepted |
+| [ADR-0083](adr/0083-server-hardening.md) | Server bounds | accepted |
 
 ## Status key
 

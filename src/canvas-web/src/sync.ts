@@ -4,7 +4,7 @@ import { IndexeddbPersistence } from "y-indexeddb";
 import { listNotes, reapplyNotes, type Note } from "board-model";
 import { offlineCopyName } from "./offline-copy.ts";
 import * as Y from "yjs";
-import { BOARD_RESET, createRefusal, signsOut, type Refusal } from "./notices.ts";
+import { BOARD_RESET, createRefusal, signsOut, TOKEN_EXPIRED, type Refusal } from "./notices.ts";
 import { restorePresenceOnReturn } from "./presence-return.ts";
 import { syncUrlFrom } from "./settings.ts";
 
@@ -59,7 +59,7 @@ const RESET_RETRY_MS = 1000;
 export function createSync(
   boardName: string,
   auth?: SyncAuth,
-  recovery?: { pending?: Note[]; onReset?: (pending: Note[]) => void },
+  recovery?: { pending?: Note[]; onReset?: (pending: Note[]) => void; onRenew?: (pending: Note[]) => void },
 ): Sync {
   const doc = new Y.Doc();
   const offlineCopy = new IndexeddbPersistence(offlineCopyName(boardName, auth?.subject), doc);
@@ -77,10 +77,12 @@ export function createSync(
     document: doc,
     onClose: (data) => {
       refusal.onClose(data);
-      if (data.event.reason === BOARD_RESET && !resetHandled) {
+      const action = closeRecovery(data.event.reason);
+      if (action && !resetHandled) {
         resetHandled = true;
         const pending = pendingNotes(doc, { isSynced: provider.isSynced, unsyncedChanges: provider.unsyncedChanges });
-        void offlineCopy.clearData().finally(() => recovery?.onReset?.(pending));
+        if (action.clearOfflineCopy) void offlineCopy.clearData().finally(() => recovery?.onReset?.(pending));
+        else recovery?.onRenew?.(pending);
       }
     },
     onAuthenticationFailed: (data) => {
@@ -157,4 +159,15 @@ export function useConnectionStatus(provider: HocuspocusProvider): WebSocketStat
     },
     () => socket.status,
   );
+}
+
+/**
+ * What the page does when the server closes its board (ADR-0078, ADR-0083).
+ * A reset clears the offline copy, because its history is gone. An expired token keeps it.
+ * Both build a new provider, which asks for a fresh token.
+ */
+export function closeRecovery(reason: string | undefined): { clearOfflineCopy: boolean; kind: "reset" | "renew" } | null {
+  if (reason === BOARD_RESET) return { clearOfflineCopy: true, kind: "reset" };
+  if (reason === TOKEN_EXPIRED) return { clearOfflineCopy: false, kind: "renew" };
+  return null;
 }

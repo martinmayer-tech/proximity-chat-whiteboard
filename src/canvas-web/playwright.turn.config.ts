@@ -34,6 +34,8 @@ export default defineConfig({
       env: {
         PORT: "1236",
         AUTH_DISABLED: "true",
+        // The relay suite runs with auth off, so it opts in to TURN credentials without auth (ADR-0083).
+        TURN_WITHOUT_AUTH: "true",
         ALLOWED_ORIGINS: "http://127.0.0.1:5175",
         TURN_SECRET: secret,
         // Short credentials make the long call cross an expiry (ADR-0074).

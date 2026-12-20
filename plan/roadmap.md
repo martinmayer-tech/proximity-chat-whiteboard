@@ -76,8 +76,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 62 | 0000077-board-history-compaction | Board history compaction | The server compacts or bounds board history, so the long soak shows flat heap after warm-up. | shipped | [#70](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/70) |
 | 63 | 0000078-trusted-relay-certificate | Trusted relay certificate | CI makes a test CA, Chromium trusts it, and the TLS relay run checks the certificate with no ignore flag. | shipped | [#71](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/71) |
 | 64 | 0000082-coverage-gate | Coverage gate | Each package measures unit coverage in CI with a floor, and ESLint runs type-aware rules such as `no-floating-promises`. | shipped | [#73](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/73) |
-| 65 | 0000090-mutation-testing | Mutation testing | Stryker mutates each package's code, CI fails below a mutation score floor, and surviving mutants in core modules get tests. | active | - |
-| 66 | 0000083-server-hardening | Server hardening | Sockets close when their token expires, agent edits can't race a history reset, PostgreSQL calls time out, and in-memory maps stay bounded. | planned | - |
+| 65 | 0000090-mutation-testing | Mutation testing | Stryker mutates each package's code, CI fails below a mutation score floor, and surviving mutants in core modules get tests. | shipped | [#74](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/74) |
+| 66 | 0000083-server-hardening | Server hardening | Sockets close when their token expires, agent edits can't race a history reset, PostgreSQL calls time out, and in-memory maps stay bounded. | active | - |
 | 67 | 0000084-peer-input-bounds | Peer input bounds | `board-model` caps peer positions, names, and text. `agent-mcp` caps response bodies and validates notes before the agent sees them. Dead code in `notes.ts` goes. | planned | - |
 | 68 | 0000085-voice-signalling-hardening | Voice signalling hardening | Voice drops stale answers, caps queued candidates, and limits link rebuilds per peer. | planned | - |
 | 69 | 0000086-web-and-container-hardening | Web and container hardening | The web host sends `frame-ancestors` as a header, builds need a sync URL, images run unprivileged and pinned by digest, and Dependabot runs. | planned | - |
@@ -232,3 +232,5 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-20T19:37:34Z: 0000082-coverage-gate set to shipped (PR 73 squashed into main).
 - 2026-12-20T19:37:41Z: 0000090-mutation-testing set to active (first planned row).
 - 2026-12-20T20:03:27Z: 0000084-peer-input-bounds also removes the unreachable branch in `notes.ts` that mutation testing found.
+- 2026-12-20T21:11:44Z: 0000090-mutation-testing set to shipped (PR 74 squashed into main).
+- 2026-12-20T21:11:49Z: 0000083-server-hardening set to active (first planned row).
