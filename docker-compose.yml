@@ -3,7 +3,7 @@ services:
   # It checks short-lived credentials that sync-server signs with the same TURN_SECRET (ADR-0069).
   # With cert.pem and key.pem in TURN_CERT_DIR, it also serves TURN over TLS on 5349 (ADR-0073).
   turn:
-    image: coturn/coturn:4.6
+    image: coturn/coturn:4.6@sha256:71c3c990283385567f11794ee692e3a47b66fd9b0bb39e42afbe776e331dd888
     profiles: ["turn"]
     network_mode: host
     environment:
@@ -24,7 +24,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     environment:
       # Trust auth on the private Compose network keeps passwords out of the repo (ADR-0005).
       # The service publishes no host port.
@@ -40,6 +40,7 @@ services:
     restart: unless-stopped
 
   keycloak:
+    # Keycloak keeps its tag until Dependabot pins it. This host can't read quay.io (ADR-0086).
     image: quay.io/keycloak/keycloak:26.4
     command: ["start-dev", "--import-realm", "--http-port", "8080"]
     environment:
@@ -66,6 +67,11 @@ services:
     build:
       context: .
       dockerfile: src/sync-server/Dockerfile
+    # Read-only root, no capabilities, and no privilege gain. Only /tmp stays writable (ADR-0086).
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
     environment:
       PORT: "1234"
       HOST: "0.0.0.0"
@@ -103,6 +109,13 @@ services:
         # Set both to use the turn profile below, for example a turn: URL on this host (ADR-0065).
         VITE_ICE_SERVERS: ${VITE_ICE_SERVERS:-}
         VITE_ICE_POLICY: ${VITE_ICE_POLICY:-}
+        # The image build refuses an empty sync URL (ADR-0086).
+        VITE_SYNC_URL: ${VITE_SYNC_URL:-ws://localhost:1234}
+    # Read-only root, no capabilities, and no privilege gain. Only /tmp stays writable (ADR-0086).
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
     ports:
       - "127.0.0.1:5173:5173"
     depends_on:
