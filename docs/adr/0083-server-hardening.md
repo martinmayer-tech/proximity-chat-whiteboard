@@ -1,7 +1,7 @@
 ---
 title: "ADR 0083: Server hardening"
 summary: "Agent edits check reset and size inside the transaction. Sockets close at token expiry. PostgreSQL calls time out. The relay needs auth unless an operator opts out."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.66.0"
 ---
