@@ -96,3 +96,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Docs edit pass: 1 cycle, 1 change (ADR-0079 summary split), prose-check exit 0 (2026-12-20T14:45:08Z)
+- Clean clone: 386 unit and 53 e2e tests pass. No new failing suite. Archetype gates: none installed. (2026-12-20T14:48:59Z)
