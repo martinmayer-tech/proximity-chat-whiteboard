@@ -49,3 +49,4 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - Scope Lock (error path): if the archive or store fails, the server keeps the live board and retries on the next store. [source: agent]
 - Scope Lock (cross-session continuity): a client offline during a reset gets refused on return, reloads, and reapplies its differing notes. The archive keeps the old state. [source: agent]
 - Scope Lock complete. All four scenario paths captured.
+- Design confirmed: agent (2026-12-20T13:25:31Z)
