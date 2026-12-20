@@ -18,6 +18,7 @@ ADR-0077 approved a guarded reset. A reset gives the board a new Yjs history. A 
 ## Decision
 
 - **Trigger.** After each stored state, the server compares its size with a rebuilt copy. A ratio of 4 or more, above 64 KiB, starts a reset after a 2-second edit pause. A ratio of 8 or more starts it at once.
+- **Soak.** The short soak sets 32 KiB and a forced ratio of 3, because 180 seconds builds less history than the defaults wait for.
 - **Rebuild.** `board-model` copies each note into a new document. The `meta` map keeps the merged state vector of every retired history.
 - **Stale refusal.** `beforeSync` decodes each update. A struct or delete below the retired clock of its client closes the socket with 4409 `board-reset`.
 - **Reset steps.** The server refuses updates, archives the old state, stores the new one, closes sockets and event streams with 4409, and unloads the board.
