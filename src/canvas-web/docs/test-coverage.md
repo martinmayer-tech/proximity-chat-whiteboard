@@ -4,6 +4,14 @@ summary: "Unit and end-to-end test counts, the commands that produce them, and t
 ---
 # Test coverage
 
+## Mutation score
+
+`pnpm run mutation` runs Stryker on `src/` (ADR-0082). It fails below the break threshold. The App CI `mutation` job runs it on each pull request.
+
+| Measured on 2026-12-20 | Break threshold |
+|------------------------|-----------------|
+| 61.29% | 61% |
+
 ## Measured coverage
 
 `pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
