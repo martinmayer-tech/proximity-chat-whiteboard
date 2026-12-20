@@ -139,3 +139,5 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | Notes | `none` |
 - Deviation: Hocuspocus closes a board connection with code 1000 and the reason. Clients match reason `board-reset`. Only event streams use code 4409. Docs and ADR-0078 now say so. (2026-12-20T14:03:57Z)
 - Docs edit pass: 1 cycle, 3 changes (ADR-0078 steps list and actor, component registry row), prose-check exit 0 (2026-12-20T14:05:23Z)
+- Clean clone: lint, typecheck, and 384 unit tests pass. The first e2e run failed 37 tests: Chromium gave no drawing surface. A working-tree run and a clean-clone rerun passed 53 of 53. Baseline check: no new failing suite. (2026-12-20T14:15:48Z)
+- Library audit: no dependency change. Archetype gates: none installed. (2026-12-20T14:15:48Z)
