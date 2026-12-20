@@ -4,6 +4,17 @@ summary: "The unit test count and what the suite covers for board-model."
 ---
 # Test coverage
 
+## Measured coverage
+
+`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
+
+| Metric | Measured on 2026-12-20 | Floor |
+|--------|------------------------|-------|
+| Lines | 97.82% | 97% |
+| Branches | 89.38% | 89% |
+| Functions | 98.36% | 98% |
+| Statements | 93.63% | 93% |
+
 The suite has 54 unit tests in 11 files. Run it with `pnpm exec vitest run` from `src/board-model`. All 54 tests pass.
 
 - `test/test-req-001-board-schema.test.ts` holds 21 tests. They cover REQ-001 AC-1 to AC-3 of 0000001, plus defaults, id rules, input limits, malformed remote notes, and merges.
