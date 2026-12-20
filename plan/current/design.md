@@ -70,11 +70,9 @@ None
 ## Skill Map
 | Requirement | Best-fit Skill | Rationale |
 |-------------|----------------|-----------|
-| REQ-001 - board rebuild | ravintio-implement | Pure functions with unit tests |
-| REQ-002 - reset and archive | ravintio-implement | Integration tests against PostgreSQL |
-| REQ-003 - stale refusal | ravintio-implement | Unit and integration tests |
-| REQ-004 - client recovery | ravintio-implement | Unit tests and the soak |
-| REQ-005 - flat heap soak | ravintio-implement | The soak suite |
+| REQ-001 - history-reset | ravintio-implement | Pure functions, integration tests, and the soak |
+| REQ-002 - stale-client-recovery | ravintio-implement | Unit and integration tests |
+| REQ-003 - history-archive | ravintio-implement | Integration tests against PostgreSQL |
 
 ## Repo Instructions: None
 

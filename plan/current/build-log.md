@@ -66,3 +66,4 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Deviation: the design Skill Map listed five requirements. P1 wrote one per story, so the map now lists REQ-001 to REQ-003. (2026-12-20T13:26:49Z)
