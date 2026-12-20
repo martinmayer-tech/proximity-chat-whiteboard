@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "2 backlog entries across 1 themes."
+summary: "3 backlog entries across 1 themes."
 ---
 # Backlog index
 
@@ -10,5 +10,6 @@ summary: "2 backlog entries across 1 themes."
 
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
+| 0000081 | Archive retention | medium | open | 2026-12-20 |
 | 0000079 | Idle board unload | low | open | 2026-12-20 |
 | 0000080 | Accept Yjs history growth | low | open | 2026-12-20 |
