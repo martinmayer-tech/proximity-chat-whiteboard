@@ -104,7 +104,7 @@ function isNoteText(value: unknown): value is Y.Text {
 
 /** True if the text holds only strings and format marks. Each embed takes an index that `toString()` skips. */
 function isPlain(text: Y.Text): boolean {
-  return text.length === text.toString().length;
+  return text.length === text.toJSON().length;
 }
 
 /** Writes `text` over the whole of `ytext`, which drops any embed (ADR-0033). */
@@ -174,11 +174,11 @@ export function setNoteText(doc: Y.Doc, id: string, input: string): void {
   if (!isNoteText(current)) {
     throw new BoardModelError(`note has no text field: ${id}`);
   }
-  assertText(text, current.toString().length);
+  assertText(text, current.toJSON().length);
   // An embed goes even when the visible text matches (ADR-0033, ADR-0043).
   if (!isPlain(current)) return replaceAll(doc, current, text);
   // Apply only the changed middle part, so concurrent edits on other parts merge.
-  const change = changedRange(current.toString(), text);
+  const change = changedRange(current.toJSON(), text);
   if (!change) return;
   doc.transact(() => {
     if (change.oldEnd > change.start) current.delete(change.start, change.oldEnd - change.start);
@@ -247,7 +247,7 @@ function readNote(id: string, note: Y.Map<unknown>): Note | undefined {
   if (typeof colour !== "string" || !COLOUR_PATTERN.test(colour)) return undefined;
   if (!isNoteText(text)) return undefined;
   // Concurrent edits can merge past the limit, so the reader cuts the text.
-  return { id, x, y, w, h, text: cutText(text.toString()), colour };
+  return { id, x, y, w, h, text: cutText(text.toJSON()), colour };
 }
 
 export function listNotes(doc: Y.Doc): Note[] {
@@ -333,7 +333,7 @@ function anchorAt(ytext: Y.Text, runs: ItemRun[], index: number, assoc: 0 | -1):
 export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
   const ytext = getNote(doc, id).get("text");
   if (!isNoteText(ytext)) throw new BoardModelError(`note has no text field: ${id}`);
-  const text = ytext.toString();
+  const text = ytext.toJSON();
   const plain = isPlain(ytext);
   // A range start anchors to the character on its right, and a range end to the one on its left.
   // Remote inserts at either edge then stay outside the range.

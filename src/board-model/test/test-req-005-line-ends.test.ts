@@ -3,7 +3,7 @@ import * as Y from "yjs";
 import { beginTextEdit, createNote } from "../src/index.ts";
 
 function fullText(doc: Y.Doc, id: string): string {
-  return ((doc.getMap("notes").get(id) as Y.Map<unknown>).get("text") as Y.Text).toString();
+  return ((doc.getMap("notes").get(id) as Y.Map<unknown>).get("text") as Y.Text).toJSON();
 }
 
 describe("req-005-line-ends: a commit keeps CR and CRLF line ends", () => {

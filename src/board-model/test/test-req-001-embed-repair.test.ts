@@ -11,7 +11,7 @@ function noteWithEmbed(doc: Y.Doc): Y.Text {
   return text;
 }
 
-const hasEmbed = (text: Y.Text) => text.toDelta().some((op: { insert: unknown }) => typeof op.insert !== "string");
+const hasEmbed = (text: Y.Text) => (text.toDelta() as { insert: unknown }[]).some((op: { insert: unknown }) => typeof op.insert !== "string");
 
 describe("req-001-embed-repair: edits stay exact beside embeds", () => {
   it("AC-1: set replaces a text with an embed", () => {

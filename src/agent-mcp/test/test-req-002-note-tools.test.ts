@@ -112,20 +112,21 @@ describe("req-002-note-tools: MCP tools work on boards through the API", () => {
   it("AC-3: bad input stops at the tool and never reaches the API", async () => {
     let calls = 0;
     const spy: BoardClient = {
-      listNotes: async () => {
+      listNotes: () => {
         calls += 1;
-        return [];
+        return Promise.resolve([]);
       },
-      createNote: async () => {
+      createNote: () => {
         calls += 1;
-        throw new Error("unexpected call");
+        return Promise.reject(new Error("unexpected call"));
       },
-      updateNote: async () => {
+      updateNote: () => {
         calls += 1;
-        throw new Error("unexpected call");
+        return Promise.reject(new Error("unexpected call"));
       },
-      deleteNote: async () => {
+      deleteNote: () => {
         calls += 1;
+        return Promise.resolve();
       },
     };
     const client = await connect(spy);
