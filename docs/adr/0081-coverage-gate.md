@@ -1,7 +1,7 @@
 ---
 title: "ADR 0081: Coverage gate"
 summary: "Each package measures V8 coverage with a floor at the measured figure. ESLint runs type-aware rules across the workspace."
-status: "proposed"
+status: "accepted"
 component: "-"
 version: "0.64.0"
 ---
