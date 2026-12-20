@@ -97,3 +97,7 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - RED: U3 (2026-12-20T13:31:06Z)
 - Done: REQ-002 U3 test-writer (code, haiku, low, 2026-12-20T13:31:06Z)
 - In progress: REQ-002 U3 implementer (2026-12-20T13:31:06Z)
+- RED: U2 (2026-12-20T13:31:58Z)
+- Done: REQ-002 U2 test-writer (code, haiku, low, 2026-12-20T13:31:58Z)
+- Note: the U2 test-writer left out the small-board case of REQ-001 AC-2. The soak covers a run with resets. A local PostgreSQL 16 on port 5433 runs the archive test.
+- In progress: REQ-002 U2 implementer (2026-12-20T13:31:58Z)
