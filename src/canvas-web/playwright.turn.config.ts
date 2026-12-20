@@ -22,8 +22,8 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     launchOptions: {
       ...(executablePath ? { executablePath } : {}),
-      // The TLS run's relay has a throwaway self-signed certificate, which Chromium refuses for TURN unless told not to check it (ADR-0073).
-      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", ...(tlsOnly ? ["--ignore-certificate-errors"] : [])],
+      // The TLS run's relay certificate chains to a run-time CA in the NSS store, so Chromium checks it (ADR-0079).
+      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
     },
   },
   webServer: [

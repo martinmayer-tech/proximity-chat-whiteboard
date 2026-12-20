@@ -45,6 +45,22 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T14:34:02Z` |
+| End | `2026-12-20T14:34:26Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `24` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Complete: P1 (2026-12-20T14:34:26Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-20T14:34:26Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
@@ -54,3 +70,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: U1 (2026-12-20T14:34:40Z)
+- GREEN: U1 (2026-12-20T14:39:17Z)
+- Tests run: REQ-001: unit tests 5 passed. Local coturn TLS relay run passed. With the CA removed from NSS, the same run failed, so Chromium checks the chain. The plain relay run passed. (2026-12-20T14:39:18Z)
+- Rework: REQ-001 (U1): the usage default in the script added a stray brace to the output path. (2026-12-20T14:39:18Z)
+- Done: U1 (content, inline, none, 2026-12-20T14:39:18Z)

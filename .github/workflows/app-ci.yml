@@ -124,13 +124,12 @@ jobs:
           secret="$(openssl rand -hex 24)"
           echo "::add-mask::$secret"
           echo "TURN_SECRET=$secret" >> "$GITHUB_ENV"
-      # A throwaway self-signed certificate for the TLS relay. It never leaves the runner (ADR-0073).
+      # A one-day test CA signs the relay certificate, and Chromium trusts the CA. Nothing leaves the runner (ADR-0079).
       - name: Test relay certificate
         run: |
-          mkdir -p "$RUNNER_TEMP/turn-certs"
-          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=127.0.0.1" -addext "subjectAltName=IP:127.0.0.1" \
-            -keyout "$RUNNER_TEMP/turn-certs/key.pem" -out "$RUNNER_TEMP/turn-certs/cert.pem"
-          chmod 644 "$RUNNER_TEMP/turn-certs/key.pem"
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libnss3-tools
+          bash src/canvas-web/scripts/test-relay-certs.sh "$RUNNER_TEMP/turn-certs"
       # Short allocations make the long relay call refresh several times (ADR-0074).
       - name: Start the TURN relay
         run: |

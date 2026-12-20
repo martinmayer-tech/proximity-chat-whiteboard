@@ -18,7 +18,7 @@ describe("req-002-tls-relay-call: the relay serves TURN over TLS", () => {
     expect(compose).toContain("/certs/cert.pem");
     expect(compose).toContain("--no-tls");
     const ci = read("../../../.github/workflows/app-ci.yml");
-    expect(ci).toContain("openssl req");
+    expect(ci).toContain("test-relay-certs.sh");
     expect(ci).toContain("--tls-listening-port=5349");
     expect(ci).toContain("TURN_TRANSPORT: tls");
   });
