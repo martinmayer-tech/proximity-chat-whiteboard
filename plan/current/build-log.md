@@ -37,3 +37,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - Track: light. The row changes test setup only: CI certificates and one Playwright flag.
 - Backlog: 0000079, 0000080, 0000081 left. None serves this row.
+- Design confirmed: agent (2026-12-20T14:33:40Z)
