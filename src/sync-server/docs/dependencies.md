@@ -18,6 +18,7 @@ summary: "Lists the runtime packages, the workspace package, the test-only packa
 - Node.js 22 runs the server, as set in the Dockerfile.
 - Keycloak 26.4 issues the access tokens. The server fetches its keys over HTTP.
 - PostgreSQL 16 stores the boards. Compose runs it as service `postgres`.
+- The image builds on `node:22-alpine` from the ECR public mirror, pinned by digest, and runs as user `node`. Compose runs it read-only, with no capabilities and only `/tmp` writable (ADR-0086).
 
 ## Test only
 
