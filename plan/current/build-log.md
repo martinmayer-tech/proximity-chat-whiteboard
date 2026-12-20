@@ -115,3 +115,4 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - In progress: REQ-001 U4 soak (2026-12-20T13:35:57Z)
 - RED: U4 (2026-12-20T13:35:57Z)
 - Rework: REQ-001 (U4): the first soak timed out. Clients rejoined the old loaded board before it unloaded. The server now refuses a resetting board at sign-in, and clients retry. (2026-12-20T13:42:53Z)
+- Rework: REQ-001 (U4): the soak clients kept retrying a closed server after a quiet-time reset, so their process never exited. They now exit on leave. The short soak sets minBytes 32 KiB and forceRatio 3, so it resets during edits. (2026-12-20T13:55:01Z)

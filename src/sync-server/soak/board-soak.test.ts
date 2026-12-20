@@ -16,6 +16,7 @@ const CLIENTS = fileURLToPath(new URL("./soak-clients.ts", import.meta.url));
 const settings = soakSettings(process.env);
 const SAMPLE_MS = 15_000;
 const WARM_MS = 60_000;
+const SOAK_HISTORY = { minBytes: 32 * 1024, forceRatio: 3 };
 const WINDOW_MS = 30_000;
 const MIB = 1024 * 1024;
 const silent = pino({ level: "silent" });
@@ -87,7 +88,8 @@ describe.skipIf(ADMIN_URL === undefined)("req-001-board-soak: a busy board stays
 
       let start = Date.now();
       const counted = countingStore(await openBoardStore(url.toString(), silent), () => start);
-      const server = createSyncServer({ port: 0, logger: silent, store: counted.store, auth: { disabled: true } });
+      // The short soak builds less history than the defaults wait for, so it resets sooner (ADR-0078).
+      const server = createSyncServer({ port: 0, logger: silent, store: counted.store, auth: { disabled: true }, history: SOAK_HISTORY });
       await server.listen();
 
       clients = fork(CLIENTS, [String(server.port), String(settings.clients), String(settings.seconds)], {

@@ -157,7 +157,8 @@ async function run(port: number, clients: number, seconds: number): Promise<void
   };
   process.once("message", () => {
     for (const visitor of visitors) visitor.leave();
-    process.disconnect?.();
+    // A recovery may still retry a closed server, so the process ends here on purpose.
+    process.exit(0);
   });
   send(done);
 }
