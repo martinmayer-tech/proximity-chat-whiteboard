@@ -58,9 +58,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T21:14:20Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-20T21:29:26Z` |
+| Wall clock | `15` |
+| Wall clock (s) | `906` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -83,4 +83,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-001: test-req-001-acknowledged-edits, 4 tests (2026-12-20T21:29:22Z)
 - Tests run: REQ-002: test-req-002-token-expiry, close handlers, and recovery, 12 tests (2026-12-20T21:29:22Z)
 - Tests run: REQ-003: test-req-003-bounded-resources, full suite 460 unit and 53 e2e (2026-12-20T21:29:22Z)
-- Complete: P2 (2026-12-20T21:29:22Z)
+- Complete: P2 (2026-12-20T21:29:26Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-20T21:29:26Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
