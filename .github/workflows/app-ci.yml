@@ -12,6 +12,7 @@ permissions:
 jobs:
   unit:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -108,6 +109,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -182,6 +184,7 @@ jobs:
   # Voice and sign-in in Firefox and WebKit (ADR-0066).
   cross-browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -245,6 +248,7 @@ jobs:
 
   compose:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -271,6 +275,8 @@ jobs:
           curl --fail --silent http://127.0.0.1:5173/ | grep -q '<div id="root">'
           curl --fail --silent http://127.0.0.1:5173/ | grep -q 'http-equiv="Content-Security-Policy"'
           curl --fail --silent --head http://127.0.0.1:5173/ | grep -qi "^content-security-policy: frame-ancestors 'none'"
+          # The web container runs unprivileged (ADR-0086).
+          test "$(docker compose exec -T canvas-web id -u)" != "0"
           curl --fail --silent http://localhost:8080/realms/whiteboard/.well-known/openid-configuration \
             | grep -q '"issuer":"http://localhost:8080/realms/whiteboard"'
       - name: Board survives a sync-server restart

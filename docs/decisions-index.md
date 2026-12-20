@@ -15,7 +15,7 @@
 | [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak | accepted |
 | [ADR-0008](adr/0008-server-stamped-cursor-presence.md) | Cursor presence on Yjs awareness | accepted |
 | [ADR-0009](adr/0009-voice-mesh-with-stateless-signalling.md) | Voice over a WebRTC mesh | accepted |
-| [ADR-0010](adr/0010-positional-audio-with-hrtf-panners.md) | Positional audio with one HRTF panner per voice | accepted |
+| [ADR-0010](adr/0010-positional-audio-with-hrtf-panners.md) | Positional audio per voice | accepted |
 | [ADR-0011](adr/0011-hearing-radius-with-shared-voice-positions.md) | Hearing radius with shared voice positions | accepted |
 | [ADR-0012](adr/0012-next-goal-feature-split.md) | Next goal feature split | accepted |
 | [ADR-0013](adr/0013-eslint-flat-config-without-type-information.md) | ESLint flat config without type information | accepted |
@@ -91,6 +91,7 @@
 | [ADR-0083](adr/0083-server-hardening.md) | Server bounds | accepted |
 | [ADR-0084](adr/0084-peer-input-bounds.md) | Peer bounds | accepted |
 | [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | accepted |
+| [ADR-0086](adr/0086-web-and-container-hardening.md) | Locked images | accepted |
 
 ## Status key
 

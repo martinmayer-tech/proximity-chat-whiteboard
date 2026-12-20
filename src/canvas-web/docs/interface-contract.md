@@ -15,7 +15,9 @@ A `hashchange` event remounts the board with the new name.
 
 ## Sync URL
 
-`VITE_SYNC_URL` sets the sync-server WebSocket URL. Vite reads it at build time. When it is unset or blank, the URL defaults to `ws://{hostname}:1234`, where `hostname` is `location.hostname`. The Dockerfile takes it as a build argument (ADR-0035).
+`VITE_SYNC_URL` sets the sync-server WebSocket URL. Vite reads it at build time. When it is unset or blank, the URL defaults to `ws://{hostname}:1234`, where `hostname` is `location.hostname`. The Dockerfile takes it as a build argument (ADR-0035). An image build stops with `set VITE_SYNC_URL` when it is blank. Compose passes `ws://localhost:1234` unless the host sets it (ADR-0086).
+
+The image serves the page from `nginx-unprivileged` as user 101. Compose runs it read-only, with no capabilities and only `/tmp` writable (ADR-0086).
 
 ## Sign-in
 

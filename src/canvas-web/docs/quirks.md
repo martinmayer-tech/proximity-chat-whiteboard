@@ -30,7 +30,7 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - The built page carries its Content-Security-Policy in a meta tag, and the dev server sends none (ADR-0017). Only the e2e tests on `vite preview`, port 4173, check the policy.
 - `main.tsx` imports `pixi.js/unsafe-eval`. Without it, PixiJS builds shader code with eval, the policy blocks it, and the board canvas never appears.
 - Vitest sets `NODE_ENV` to `test`. A Vite build inside a test then keeps `DEV` true, so the bundle test sets `NODE_ENV` to `production` around its build.
-- With no `VITE_SYNC_URL`, the policy allows `ws://*:1234` and `wss://*:1234`, to match the fallback sync URL on any host.
+- With no `VITE_SYNC_URL`, the policy allows `ws://*:1234` and `wss://*:1234`, to match the fallback sync URL on any host. Only dev and test builds can reach this, because image builds refuse a blank value (ADR-0086).
 - Vite bakes `VITE_ICE_SERVERS` into the build. Compose passes an empty value, so voice works only where two browsers can reach each other directly.
 - A failed signalling step leaves that peer connection unconnected. Leaving and joining voice again retries it.
 - Both Playwright configs launch Chromium with a fake microphone and no permission prompt. The voice tests rely on these flags.
