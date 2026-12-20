@@ -82,6 +82,12 @@ const RENEW_RETRY_MS = 30_000;
 /** Most candidates a link queues before its remote description. It drops the rest (ADR-0085). */
 export const MAX_PENDING_CANDIDATES = 64;
 
+/** Most link rebuilds one peer may cause inside the window (ADR-0085). */
+export const MAX_REBUILDS = 3;
+
+/** The window that `MAX_REBUILDS` counts over. */
+export const REBUILD_WINDOW_MS = 60_000;
+
 export interface EarLevels {
   left: number;
   right: number;
@@ -210,6 +216,9 @@ export class VoiceMesh {
   private muted = false;
   private stream: MediaStream | null = null;
   private readonly links = new Map<number, PeerLink>();
+  /** Recent rebuild times per peer, for the rebuild budget (ADR-0085). */
+  private readonly rebuilds = new Map<number, number[]>();
+  private rebuildSync: ReturnType<typeof setTimeout> | null = null;
   private readonly listeners = new Set<() => void>();
   private readonly onAwarenessChange = () => this.syncPeers();
   private readonly onStateless = ({ payload }: { payload: string }) => void this.onSignal(payload);
@@ -343,6 +352,9 @@ export class VoiceMesh {
     }
     if (this.renewal) clearTimeout(this.renewal);
     this.renewal = null;
+    if (this.rebuildSync) clearTimeout(this.rebuildSync);
+    this.rebuildSync = null;
+    this.rebuilds.clear();
     this.provider.off("stateless", this.onStateless);
     this.page?.removeEventListener("pageshow", this.onPageShow);
     this.pacer.clear();
@@ -492,7 +504,7 @@ export class VoiceMesh {
     this.updateOwnPosition();
     const peers = this.wantedPeers(own);
     for (const clientId of peers) {
-      if (this.links.has(clientId)) continue;
+      if (this.links.has(clientId) || this.overBudget(clientId)) continue;
       const link = this.openLink(clientId);
       if (isOfferer(own, clientId)) void this.sendOffer(clientId, link);
     }
@@ -549,6 +561,22 @@ export class VoiceMesh {
     }
   }
 
+  /** True when the peer spent its rebuilds. Then one timer syncs again once the oldest leaves the window. */
+  private overBudget(clientId: number): boolean {
+    const now = Date.now();
+    const recent = (this.rebuilds.get(clientId) ?? []).filter((at) => now - at < REBUILD_WINDOW_MS);
+    this.rebuilds.set(clientId, recent);
+    if (recent.length <= MAX_REBUILDS) return false;
+    if (!this.rebuildSync) {
+      const wait = (recent[0] as number) + REBUILD_WINDOW_MS - now;
+      this.rebuildSync = setTimeout(() => {
+        this.rebuildSync = null;
+        this.syncPeers();
+      }, wait);
+    }
+    return true;
+  }
+
   private openLink(clientId: number): PeerLink {
     const connection = new RTCPeerConnection({ iceServers: this.fetchedIceServers ?? this.iceServers, iceTransportPolicy: this.icePolicy });
     const audio = document.createElement("audio");
@@ -588,6 +616,7 @@ export class VoiceMesh {
     connection.onconnectionstatechange = () => {
       // A failed link closes, and the sync builds a fresh one (ADR-0032).
       if (connection.connectionState === "failed" && this.links.get(clientId) === link) {
+        this.rebuilds.set(clientId, [...(this.rebuilds.get(clientId) ?? []), Date.now()]);
         this.closeLink(clientId);
         this.syncPeers();
       }
