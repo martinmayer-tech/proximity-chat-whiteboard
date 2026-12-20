@@ -69,7 +69,7 @@ flowchart LR
 | U1 page tests | none | src/canvas-web/src/ tests | 1 | none | none |
 | U2 server startup | none | src/sync-server/src/main.ts, src/sync-server/src/startup.ts, src/sync-server/test/ | 1 | none | none |
 | U3 agent startup | none | src/agent-mcp/src/main.ts, src/agent-mcp/test/ | 1 | none | none |
-| U4 floors and docs | U1, U2, U3 | vitest configs, docs/, src/*/docs/, product.yml | 2 | It measures what the units built | coverage floors |
+| U4 floors and docs | U1 page tests, U2 server startup, U3 agent startup | vitest configs, docs/, src/*/docs/, product.yml | 2 | It measures what the units built | coverage floors |
 
 ## Assumptions
 
