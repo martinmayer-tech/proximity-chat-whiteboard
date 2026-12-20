@@ -1,7 +1,7 @@
 ---
 title: "ADR 0084: Peer input bounds"
 summary: "board-model caps presence names, ids, and note positions. agent-mcp caps response bodies and checks notes against the board limits."
-status: "proposed"
+status: "accepted"
 component: "board-model"
 version: "0.67.0"
 ---
