@@ -78,7 +78,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 64 | 0000082-coverage-gate | Coverage gate | Each package measures unit coverage in CI with a floor, and ESLint runs type-aware rules such as `no-floating-promises`. | shipped | [#73](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/73) |
 | 65 | 0000090-mutation-testing | Mutation testing | Stryker mutates each package's code, CI fails below a mutation score floor, and surviving mutants in core modules get tests. | active | - |
 | 66 | 0000083-server-hardening | Server hardening | Sockets close when their token expires, agent edits can't race a history reset, PostgreSQL calls time out, and in-memory maps stay bounded. | planned | - |
-| 67 | 0000084-peer-input-bounds | Peer input bounds | `board-model` caps peer positions, names, and text. `agent-mcp` caps response bodies and validates notes before the agent sees them. | planned | - |
+| 67 | 0000084-peer-input-bounds | Peer input bounds | `board-model` caps peer positions, names, and text. `agent-mcp` caps response bodies and validates notes before the agent sees them. Dead code in `notes.ts` goes. | planned | - |
 | 68 | 0000085-voice-signalling-hardening | Voice signalling hardening | Voice drops stale answers, caps queued candidates, and limits link rebuilds per peer. | planned | - |
 | 69 | 0000086-web-and-container-hardening | Web and container hardening | The web host sends `frame-ancestors` as a header, builds need a sync URL, images run unprivileged and pinned by digest, and Dependabot runs. | planned | - |
 | 70 | 0000087-unit-test-gaps | Unit test gaps | Unit tests cover `sync.ts`, `auth.ts`, `signal.ts`, and `main.ts`, and CI runs the PostgreSQL tests. | planned | - |
@@ -231,3 +231,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-20T19:02:06Z: added 0000090-mutation-testing after the coverage gate at the human's request. Coverage shows lines run, and mutation scores show whether tests catch faults.
 - 2026-12-20T19:37:34Z: 0000082-coverage-gate set to shipped (PR 73 squashed into main).
 - 2026-12-20T19:37:41Z: 0000090-mutation-testing set to active (first planned row).
+- 2026-12-20T20:03:27Z: 0000084-peer-input-bounds also removes the unreachable branch in `notes.ts` that mutation testing found.
