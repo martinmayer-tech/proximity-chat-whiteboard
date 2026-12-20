@@ -73,7 +73,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 59 | 0000074-relay-tls | Relay TLS | coturn also serves TURN over TLS, and the relay suite connects through a `turns:` URL. | shipped | [#66](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/66) |
 | 60 | 0000075-credential-renewal | Credential renewal | The page fetches fresh TURN credentials before they expire and applies them to live links with no drop. | shipped | [#67](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/67) |
 | 61 | 0000076-long-soak | Long soak | 100 clients edit one board for 10 minutes against PostgreSQL, with steady memory and stores. | shipped | [#68](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/68) |
-| 62 | 0000077-board-history-compaction | Board history compaction | The server compacts or bounds board history, so the long soak shows flat heap after warm-up. | active | - |
+| 62 | 0000077-board-history-compaction | Board history compaction | The server compacts or bounds board history, so the long soak shows flat heap after warm-up. | shipped | [#70](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/70) |
 | 63 | 0000078-trusted-relay-certificate | Trusted relay certificate | CI makes a test CA, Chromium trusts it, and the TLS relay run checks the certificate with no ignore flag. | planned | - |
 
 ## Change log
@@ -217,3 +217,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-19T06:46:38Z: 0000076-long-soak set to shipped (PR 68 squashed into main).
 - 2026-12-20T03:01:08Z: added rows 62 and 63 for the sixth goal (ADR-0076).
 - 2026-12-20T03:57:05Z: 0000077-board-history-compaction set to active (first planned row).
+- 2026-12-20T14:32:13Z: 0000077-board-history-compaction set to shipped (PR 70 squashed into main).

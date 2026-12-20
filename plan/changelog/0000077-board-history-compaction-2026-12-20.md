@@ -2,7 +2,7 @@
 
 **Feature:** Board history compaction
 **Version:** 0.62.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#70](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/70). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 
