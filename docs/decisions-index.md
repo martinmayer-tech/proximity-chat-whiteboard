@@ -10,7 +10,7 @@
 | [ADR-0002](adr/0002-workspace-and-board-ownership.md) | Workspace and board ownership | accepted |
 | [ADR-0003](adr/0003-large-release-for-skeleton.md) | Large release for the skeleton | accepted |
 | [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host checks without Docker | accepted |
-| [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL owned by sync-server | accepted |
+| [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL | accepted |
 | [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | Offline copy of each board in IndexedDB | accepted |
 | [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak | accepted |
 | [ADR-0008](adr/0008-server-stamped-cursor-presence.md) | Cursor presence on Yjs awareness | accepted |
@@ -90,6 +90,7 @@
 | [ADR-0082](adr/0082-mutation-testing.md) | Mutation testing | accepted |
 | [ADR-0083](adr/0083-server-hardening.md) | Server bounds | accepted |
 | [ADR-0084](adr/0084-peer-input-bounds.md) | Peer bounds | accepted |
+| [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | proposed |
 
 ## Status key
 
