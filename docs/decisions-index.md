@@ -8,8 +8,8 @@
 |-----|-------|--------|
 | [ADR-0001](adr/0001-roadmap-feature-split.md) | Roadmap feature split | accepted |
 | [ADR-0002](adr/0002-workspace-and-board-ownership.md) | Workspace layout and board data ownership | accepted |
-| [ADR-0003](adr/0003-large-release-for-skeleton.md) | Large release budget for the walking skeleton | accepted |
-| [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host toolchain checks without a Docker daemon | accepted |
+| [ADR-0003](adr/0003-large-release-for-skeleton.md) | Large release for the skeleton | accepted |
+| [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host checks without Docker | accepted |
 | [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL owned by sync-server | accepted |
 | [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | Offline copy of each board in IndexedDB | accepted |
 | [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak | accepted |
@@ -87,6 +87,7 @@
 | [ADR-0079](adr/0079-trusted-relay-certificate.md) | Trusted relay certificate | accepted |
 | [ADR-0080](adr/0080-seventh-goal-rows.md) | Seventh goal rows | accepted |
 | [ADR-0081](adr/0081-coverage-gate.md) | Coverage gate | accepted |
+| [ADR-0082](adr/0082-mutation-testing.md) | Mutation testing | accepted |
 
 ## Status key
 

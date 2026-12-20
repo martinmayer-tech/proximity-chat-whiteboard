@@ -1,7 +1,7 @@
 ---
 title: "ADR 0082: Mutation testing"
 summary: "Stryker mutates each package's source and runs its Vitest suite. CI fails below a score floor at the measured figure."
-status: "proposed"
+status: "accepted"
 component: "-"
 version: "0.65.0"
 ---

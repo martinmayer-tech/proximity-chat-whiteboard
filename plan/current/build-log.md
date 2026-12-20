@@ -69,3 +69,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - RED: U1 (2026-12-20T19:39:27Z)
 - Baseline: clean clone passed lint, typecheck, unit, and 53 e2e tests (2026-12-20T19:44:13Z)
+- GREEN: U1 (2026-12-20T20:37:07Z)
+- Done: U1 (content, inline, none, 2026-12-20T20:37:07Z)
+- RED: U2 (2026-12-20T20:37:07Z)
+- GREEN: U2 (2026-12-20T20:37:08Z)
+- Done: U2 (content, subagent, none, 2026-12-20T20:37:08Z)
+- RED: U3 (2026-12-20T20:37:08Z)
+- GREEN: U3 (2026-12-20T20:37:09Z)
+- Done: U3 (content, inline, none, 2026-12-20T20:37:09Z)
