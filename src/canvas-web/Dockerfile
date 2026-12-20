@@ -9,7 +9,7 @@ RUN pnpm install --frozen-lockfile --filter canvas-web...
 COPY tsconfig.base.json ./
 COPY src/board-model src/board-model
 COPY src/canvas-web src/canvas-web
-# Build-time page settings (ADR-0035). An empty sync URL means port 1234 on the page host. An empty authority means no sign-in.
+# Build-time page settings (ADR-0035). The sync URL is required (ADR-0086). An empty authority means no sign-in.
 ARG VITE_SYNC_URL=""
 ARG VITE_OIDC_AUTHORITY=""
 ARG VITE_OIDC_CLIENT_ID="canvas-web"
