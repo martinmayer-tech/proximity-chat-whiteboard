@@ -128,12 +128,12 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T14:02:57Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-20T14:15:54Z` |
+| Wall clock | `12` |
+| Wall clock (s) | `777` |
 | Model tier | primary |
 | Skills loaded | ravintio-validate-and-accept |
-| Agents spawned | `0` |
+| Agents spawned | `1` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
@@ -141,3 +141,19 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - Docs edit pass: 1 cycle, 3 changes (ADR-0078 steps list and actor, component registry row), prose-check exit 0 (2026-12-20T14:05:23Z)
 - Clean clone: lint, typecheck, and 384 unit tests pass. The first e2e run failed 37 tests: Chromium gave no drawing surface. A working-tree run and a clean-clone rerun passed 53 of 53. Baseline check: no new failing suite. (2026-12-20T14:15:48Z)
 - Library audit: no dependency change. Archetype gates: none installed. (2026-12-20T14:15:48Z)
+- Complete: P3 (2026-12-20T14:15:54Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-20T14:15:54Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
