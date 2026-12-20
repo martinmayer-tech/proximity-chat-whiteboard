@@ -47,6 +47,30 @@ jobs:
       - name: Board soak
         run: pnpm --filter sync-server run soak
 
+  # Stryker mutates each package and fails below its score floor (ADR-0082).
+  # sync-server runs in mutation-nightly.yml, because its run takes about an hour.
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [ agent-mcp, board-model, canvas-web ]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Mutation tests
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: pnpm --filter "$PACKAGE" run mutation
+
   # 100 clients edit one board for 10 minutes against PostgreSQL, beside the other jobs (ADR-0075).
   long-soak:
     runs-on: ubuntu-latest
