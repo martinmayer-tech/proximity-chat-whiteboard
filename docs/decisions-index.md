@@ -12,9 +12,9 @@
 | [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host toolchain checks without a Docker daemon | accepted |
 | [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL owned by sync-server | accepted |
 | [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | Offline copy of each board in IndexedDB | accepted |
-| [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak and token checks in sync-server | accepted |
+| [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak | accepted |
 | [ADR-0008](adr/0008-server-stamped-cursor-presence.md) | Cursor presence on Yjs awareness, stamped by sync-server | accepted |
-| [ADR-0009](adr/0009-voice-mesh-with-stateless-signalling.md) | Voice over a WebRTC mesh with signals relayed by sync-server | accepted |
+| [ADR-0009](adr/0009-voice-mesh-with-stateless-signalling.md) | Voice over a WebRTC mesh | accepted |
 | [ADR-0010](adr/0010-positional-audio-with-hrtf-panners.md) | Positional audio with one HRTF panner per voice | accepted |
 | [ADR-0011](adr/0011-hearing-radius-with-shared-voice-positions.md) | Hearing radius with shared voice positions | accepted |
 | [ADR-0012](adr/0012-next-goal-feature-split.md) | Next goal feature split | accepted |
@@ -84,11 +84,12 @@
 | [ADR-0076](adr/0076-sixth-goal-rows.md) | Sixth goal rows | accepted |
 | [ADR-0077](adr/0077-board-history-reset.md) | Board history reset | accepted |
 | [ADR-0078](adr/0078-history-reset-mechanics.md) | History reset mechanics | accepted |
+| [ADR-0079](adr/0079-trusted-relay-certificate.md) | Trusted relay certificate | accepted |
 
 ## Status key
 
 | Status | Meaning |
 |--------|---------|
-| proposed | The run that wrote it has not shipped |
+| proposed | Not shipped yet |
 | accepted | The decision stands |
 | superseded | A later ADR replaces it |
