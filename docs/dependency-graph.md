@@ -24,3 +24,4 @@ flowchart TD
 - Agents reach `sync-server` over HTTP and WebSocket under `/api/v1`, with an agent token (ADR-0022).
 - In voice, each browser that runs `canvas-web` connects over WebRTC to each other voice peer within the hearing radius (ADR-0011). No media server sits between them.
 - `canvas-web` plays each remote voice through the browser's Web Audio API. It adds no package for it.
+- Each package runs `@vitest/coverage-v8` as a dev dependency for unit coverage (ADR-0081). It adds nothing at run time.

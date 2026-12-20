@@ -37,7 +37,7 @@ describe("req-001-stream-recheck: a revoke during the upgrade closes the stream"
   it("AC-1: a revoke during the upgrade closes the stream", async () => {
     const race = racingTokens();
     harness = await startAgentHarness({
-      store: { fetch: async () => null, store: async () => undefined, agentTokens: race.tokens, close: async () => undefined },
+      store: { fetch: () => Promise.resolve(null), store: () => Promise.resolve(), agentTokens: race.tokens, close: () => Promise.resolve() },
     });
     const ada = await harness.issuer.token("user-ada");
     const { token } = await harness.issue(ada, "read");

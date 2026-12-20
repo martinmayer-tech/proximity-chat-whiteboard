@@ -26,7 +26,7 @@ function stream(h: AgentHarness, token: string | undefined, board = "alpha"): St
   // A refused upgrade also emits an error. The promises below carry the outcome.
   socket.on("error", () => undefined);
   const messages: Stream["messages"] = [];
-  socket.on("message", (data) => messages.push(JSON.parse(String(data))));
+  socket.on("message", (data) => messages.push(JSON.parse((data as Buffer).toString("utf8")) as Stream["messages"][number]));
   return {
     messages,
     opened: new Promise((resolve, reject) => {

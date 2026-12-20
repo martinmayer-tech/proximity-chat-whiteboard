@@ -14,7 +14,7 @@ async function joinAsAnswerer(x: number) {
   const audios: FakeAudio[] = [];
   vi.stubGlobal("document", {
     createElement: () => {
-      const audio: FakeAudio = { dataset: {}, remove() {}, play: async () => undefined };
+      const audio: FakeAudio = { dataset: {}, remove() {}, play: () => Promise.resolve(undefined) };
       audios.push(audio);
       return audio;
     },

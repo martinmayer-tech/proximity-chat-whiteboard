@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "e2e": "playwright test",
     "e2e:auth": "playwright test -c playwright.auth.config.ts",
     "e2e:turn": "playwright test -c playwright.turn.config.ts"
@@ -29,6 +29,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
     "typescript": "5.9.3",
     "vite": "8.4.2",
     "vitest": "5.1.2"

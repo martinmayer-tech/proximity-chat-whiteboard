@@ -62,7 +62,7 @@ function issuerForms(issuer: string): string[] {
 
 /** Builds the token check. The remote key set caches keys and refetches on an unknown key id. */
 export function createTokenCheck(settings: AuthSettings): TokenCheck {
-  if ("disabled" in settings) return async () => ANONYMOUS;
+  if ("disabled" in settings) return () => Promise.resolve(ANONYMOUS);
   const keys = createRemoteJWKSet(new URL(settings.jwksUrl));
   return async (token) => {
     if (!token || token.length > MAX_TOKEN_LENGTH || !COMPACT_JWS.test(token)) throw new Unauthorised();

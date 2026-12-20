@@ -19,6 +19,8 @@ let signingKey: CryptoKey;
 let strangerKey: CryptoKey;
 const cleanups: Array<() => Promise<void> | void> = [];
 const logLines: string[] = [];
+/** One parsed pino log line. */
+type LogLine = Record<string, unknown>;
 
 beforeAll(async () => {
   const pair = await generateKeyPair("RS256");
@@ -99,7 +101,7 @@ describe("req-001-checked-connections: token checks", () => {
   it("AC-1: a valid token syncs and the connect line names the user", async () => {
     const server = await startServer();
     expect(await connect(server, await token())).toEqual({ result: "synced" });
-    const connectLine = logLines.map((line) => JSON.parse(line)).find((line) => line.msg === "connect");
+    const connectLine = logLines.map((line) => JSON.parse(line) as LogLine).find((line) => line.msg === "connect");
     expect(connectLine?.userId).toBe("user-123");
     expect(logLines.join("\n")).not.toContain("Ada Lovelace");
   });

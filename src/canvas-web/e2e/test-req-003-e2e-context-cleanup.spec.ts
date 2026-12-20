@@ -10,7 +10,7 @@ test.describe.serial("req-003-e2e-context-cleanup: contexts close after each tes
     expect(browser.contexts().length).toBe(before + 3);
   });
 
-  test("AC-1: the next test finds none of them open", async ({ browser }) => {
+  test("AC-1: the next test finds none of them open", ({ browser }) => {
     expect(browser.contexts().length).toBe(before);
   });
 });

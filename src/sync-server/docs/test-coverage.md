@@ -4,6 +4,17 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 ---
 # Test coverage
 
+## Measured coverage
+
+`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
+
+| Metric | Measured on 2026-12-20 | Floor |
+|--------|------------------------|-------|
+| Lines | 82.16% | 82% |
+| Branches | 78.81% | 78% |
+| Functions | 80.55% | 80% |
+| Statements | 80.58% | 80% |
+
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
 Result: 35 test files and 106 tests. Without `TEST_DATABASE_URL`, 97 pass. The 4 storage tests in `test-req-001-durable-boards.test.ts`, the 3 PostgreSQL store tests in `test-req-002-token-store.test.ts`, and 2 tests in `test-req-004-token-cap-race.test.ts` skip.

@@ -1,6 +1,6 @@
 ---
 title: "North Star"
-status: "achieved"
+status: "active"
 speed: "standard"
 ---
 # North Star
@@ -72,6 +72,14 @@ The whole project uses TypeScript in a pnpm workspace. This file fixes the stack
 | Server tokens | jose |
 | Tests | Vitest for unit and integration tests. Playwright for end-to-end, axe-core, and performance suites. |
 | Run and CI | Docker Compose locally. GitHub Actions runs CI. |
+
+### Seventh goal (2026-12-20)
+
+Improve the code across every component. The human set this goal on 2026-12-20.
+
+- **Engineering excellence:** remove defects, dead code, and weak typing that audits find.
+- **Unit test coverage:** each component reports coverage in CI, and gaps the audits find get tests.
+- **Security:** every component gets a security audit, and each finding gets a fix or a backlog entry.
 
 ## Quality bar
 

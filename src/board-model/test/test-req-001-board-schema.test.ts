@@ -65,7 +65,7 @@ describe("req-001-board-schema: board schema and typed note functions", () => {
     expect((note as Y.Map<unknown>).get("h")).toBe(120);
     expect((note as Y.Map<unknown>).get("colour")).toBe("#112233");
     expect((note as Y.Map<unknown>).get("text")).toBeInstanceOf(Y.Text);
-    expect(((note as Y.Map<unknown>).get("text") as Y.Text).toString()).toBe("hi");
+    expect(((note as Y.Map<unknown>).get("text") as Y.Text).toJSON()).toBe("hi");
   });
 
   it("applies default w 200, h 120, and colour #ffe58a when omitted", () => {

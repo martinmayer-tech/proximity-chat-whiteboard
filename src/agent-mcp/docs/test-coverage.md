@@ -4,6 +4,17 @@ summary: "The test count and what the suite covers for agent-mcp."
 ---
 # Test coverage
 
+## Measured coverage
+
+`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
+
+| Metric | Measured on 2026-12-20 | Floor |
+|--------|------------------------|-------|
+| Lines | 84.25% | 84% |
+| Branches | 84.78% | 84% |
+| Functions | 72.5% | 72% |
+| Statements | 83.33% | 83% |
+
 The suite has 17 tests in 7 files. Run it with `pnpm exec vitest run` from `src/agent-mcp`. All 17 tests pass.
 
 - `test/test-req-001-board-client.test.ts` holds 3 unit tests against a stub server. They cover REQ-001 AC-1 to AC-3 of 0000032: settings, route calls, and error codes without the token.

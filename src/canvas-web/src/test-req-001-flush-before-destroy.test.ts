@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 // The offline copy needs IndexedDB, which the unit run lacks, so a stand-in keeps the sync testable.
-vi.mock("y-indexeddb", () => ({ IndexeddbPersistence: class { destroy = async () => undefined; } }));
+vi.mock("y-indexeddb", () => ({ IndexeddbPersistence: class { destroy = () => Promise.resolve(undefined); } }));
 
 // The sync URL falls back to the page host, which the unit run also lacks.
 vi.stubGlobal("location", { protocol: "http:", hostname: "127.0.0.1", host: "127.0.0.1" });

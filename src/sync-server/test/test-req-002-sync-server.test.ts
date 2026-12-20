@@ -16,6 +16,8 @@ interface Client {
 const servers: SyncServer[] = [];
 const clients: Client[] = [];
 const logLines: string[] = [];
+/** One parsed pino log line. */
+type LogLine = Record<string, unknown>;
 
 async function startServer(): Promise<SyncServer> {
   const sink = { write: (line: string) => void logLines.push(line) };
@@ -139,9 +141,9 @@ describe("req-002-sync-server: board sync server", () => {
     const server = await startServer();
     const client = connect(server, "board:alpha");
     await waitFor(() => client.provider.synced);
-    await waitFor(() => logLines.some((line) => JSON.parse(line).msg === "connect"));
+    await waitFor(() => logLines.some((line) => (JSON.parse(line) as LogLine).msg === "connect"));
     client.provider.destroy();
-    await waitFor(() => logLines.some((line) => JSON.parse(line).msg === "disconnect"));
+    await waitFor(() => logLines.some((line) => (JSON.parse(line) as LogLine).msg === "disconnect"));
   });
 
   it("NFR-002: ten clients on one board converge", async () => {

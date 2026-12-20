@@ -6,7 +6,7 @@ function fakeStore(names: string[], listable = true): CopyStore & { names: Set<s
   const held = new Set(names);
   return {
     names: held,
-    ...(listable ? { databases: async () => [...held].map((name) => ({ name })) } : {}),
+    ...(listable ? { databases: () => Promise.resolve([...held].map((name) => ({ name }))) } : {}),
     deleteDatabase: (name: string) => {
       held.delete(name);
       const request = { onsuccess: null as null | (() => void), onerror: null as null | (() => void), onblocked: null as null | (() => void) };

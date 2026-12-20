@@ -31,18 +31,18 @@ function answer(status: number, body: unknown): Response {
 
 describe("req-002-turn-fetch: the page fetches TURN credentials on voice join", () => {
   it("AC-1: fetched servers reach each peer connection", async () => {
-    expect((await linkWith(async () => ({ servers: MINTED, expiresAt: null }))).iceServers).toEqual(MINTED);
+    expect((await linkWith(() => Promise.resolve({ servers: MINTED, expiresAt: null }))).iceServers).toEqual(MINTED);
   });
 
   it("AC-2: a failed or empty source keeps the static servers", async () => {
-    expect((await linkWith(async () => Promise.reject(new Error("down")))).iceServers).toEqual(STATIC);
-    expect((await linkWith(async () => null)).iceServers).toEqual(STATIC);
+    expect((await linkWith(() => Promise.reject(new Error("down")))).iceServers).toEqual(STATIC);
+    expect((await linkWith(() => Promise.resolve(null))).iceServers).toEqual(STATIC);
     expect((await linkWith(undefined)).iceServers).toEqual(STATIC);
   });
 
   it("AC-1: the source calls the route with the sign-in token and checks the answer", async () => {
-    const fetchFn = vi.fn(async () => answer(200, { iceServers: MINTED, expiresAt: "2026-12-18T01:00:00Z" }));
-    const source = turnSource("https://sync.example", async () => "person-token", fetchFn);
+    const fetchFn = vi.fn(() => Promise.resolve(answer(200, { iceServers: MINTED, expiresAt: "2026-12-18T01:00:00Z" })));
+    const source = turnSource("https://sync.example", () => Promise.resolve("person-token"), fetchFn);
     expect(await source()).toEqual({ servers: MINTED, expiresAt: Date.parse("2026-12-18T01:00:00Z") });
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://sync.example/api/v1/turn-credentials");
@@ -51,8 +51,8 @@ describe("req-002-turn-fetch: the page fetches TURN credentials on voice join", 
   });
 
   it("AC-2: a refusal, a bad body, or a timeout gives null", async () => {
-    expect(await turnSource("https://s.example", undefined, async () => answer(503, { error: "turn-off" }))()).toBeNull();
-    expect(await turnSource("https://s.example", undefined, async () => answer(200, { iceServers: [{ urls: 5 }] }))()).toBeNull();
+    expect(await turnSource("https://s.example", undefined, () => Promise.resolve(answer(503, { error: "turn-off" })))()).toBeNull();
+    expect(await turnSource("https://s.example", undefined, () => Promise.resolve(answer(200, { iceServers: [{ urls: 5 }] })))()).toBeNull();
     const slow = (_url: string, init?: RequestInit) =>
       new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted"))));
     expect(await turnSource("https://s.example", undefined, slow, 20)()).toBeNull();

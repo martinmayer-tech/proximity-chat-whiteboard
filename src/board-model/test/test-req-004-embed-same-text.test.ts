@@ -9,7 +9,7 @@ describe("req-004-embed-same-text: a write of the same text drops an embed", () 
     const text = (doc.getMap("notes").get(id) as Y.Map<unknown>).get("text") as Y.Text;
     text.insertEmbed(2, { image: "x" });
     expect(text.length).toBe(6);
-    expect(text.toString()).toBe("hello");
+    expect(text.toJSON()).toBe("hello");
 
     setNoteText(doc, id, "hello");
     expect(text.length).toBe(5);

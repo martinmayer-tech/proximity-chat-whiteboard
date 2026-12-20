@@ -4,6 +4,17 @@ summary: "Unit and end-to-end test counts, the commands that produce them, and t
 ---
 # Test coverage
 
+## Measured coverage
+
+`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
+
+| Metric | Measured on 2026-12-20 | Floor |
+|--------|------------------------|-------|
+| Lines | 52.09% | 52% |
+| Branches | 55% | 55% |
+| Functions | 48.41% | 48% |
+| Statements | 51.19% | 51% |
+
 Counts from the run on 2026-12-12.
 
 | Suite | Command | Result |

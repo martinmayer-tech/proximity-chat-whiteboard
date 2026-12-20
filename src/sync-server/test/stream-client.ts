@@ -17,7 +17,7 @@ export function openStream(h: AgentHarness, token: string, board = "alpha"): Str
   // A refused upgrade or a close after a bad frame also emits an error.
   socket.on("error", () => undefined);
   const messages: StreamClient["messages"] = [];
-  socket.on("message", (data) => messages.push(JSON.parse(String(data))));
+  socket.on("message", (data) => messages.push(JSON.parse((data as Buffer).toString("utf8")) as StreamClient["messages"][number]));
   return {
     socket,
     messages,

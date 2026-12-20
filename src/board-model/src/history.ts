@@ -22,7 +22,7 @@ export function rebuildBoard(doc: Y.Doc): Y.Doc {
         if (entry instanceof Y.Text) {
           const text = new Y.Text();
           copy.set(key, text);
-          text.applyDelta(entry.toDelta());
+          text.applyDelta(entry.toDelta() as unknown[]);
         } else {
           copy.set(key, entry);
         }

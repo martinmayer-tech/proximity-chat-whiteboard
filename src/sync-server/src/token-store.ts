@@ -21,33 +21,36 @@ export function createMemoryTokenStore(): AgentTokenStore {
   const liveCount = (ownerId: string, now: Date): number =>
     [...records.values()].filter((record) => record.ownerId === ownerId && !record.revokedAt && record.expiresAt > now).length;
   return {
-    async create(record) {
+    create(record) {
       records.set(record.id, copy(record));
+      return Promise.resolve();
     },
-    async createUnderCap(record, max) {
+    createUnderCap(record, max) {
       // No await between the count and the write, so parallel calls can't both pass.
-      if (liveCount(record.ownerId, record.createdAt) >= max) return false;
+      if (liveCount(record.ownerId, record.createdAt) >= max) return Promise.resolve(false);
       records.set(record.id, copy(record));
-      return true;
+      return Promise.resolve(true);
     },
-    async list(ownerId) {
-      return [...records.values()]
-        .filter((record) => record.ownerId === ownerId)
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .map(copy);
+    list(ownerId) {
+      return Promise.resolve(
+        [...records.values()]
+          .filter((record) => record.ownerId === ownerId)
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+          .map(copy),
+      );
     },
-    async get(id) {
+    get(id) {
       const record = records.get(id);
-      return record ? copy(record) : null;
+      return Promise.resolve(record ? copy(record) : null);
     },
-    async revoke(ownerId, id, now = new Date()) {
+    revoke(ownerId, id, now = new Date()) {
       const record = records.get(id);
-      if (!record || record.ownerId !== ownerId || record.revokedAt) return false;
+      if (!record || record.ownerId !== ownerId || record.revokedAt) return Promise.resolve(false);
       record.revokedAt = now;
-      return true;
+      return Promise.resolve(true);
     },
-    async countLive(ownerId, now = new Date()) {
-      return liveCount(ownerId, now);
+    countLive(ownerId, now = new Date()) {
+      return Promise.resolve(liveCount(ownerId, now));
     },
   };
 }

@@ -46,7 +46,7 @@ async function issue(person: string, access: "read" | "write"): Promise<{ id: st
 
 interface Client {
   doc: Y.Doc;
-  outcome: Promise<"synced" | string>;
+  outcome: Promise<string>;
   closeReasons: string[];
 }
 

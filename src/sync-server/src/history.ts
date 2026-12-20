@@ -36,7 +36,8 @@ export interface HistoryReset {
 
 /** Rebuilds a board's history once it grows past the ratio (ADR-0078). */
 export function createHistoryReset(options: HistoryResetOptions): HistoryReset {
-  const { settings, boards, logger, closeBoard } = options;
+  const { settings, boards, logger } = options;
+  const closeBoard = (name: string): void => options.closeBoard(name);
   const resetting = new Set<string>();
   const lastChange = new Map<string, number>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();

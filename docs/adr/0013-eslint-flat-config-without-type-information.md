@@ -42,3 +42,7 @@ The workspace has no lint step (backlog 0000014). The north star asks for ESLint
 
 **Risks:**
 - A future upgrade of `typescript-eslint` may add rules to the recommended set and fail CI. The exact versions stop silent upgrades.
+
+## Revision
+
+On 2026-12-20, ADR-0081 turned on `recommendedTypeChecked` through the project service. The rest of this record still applies.
