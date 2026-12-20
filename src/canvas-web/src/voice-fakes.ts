@@ -87,6 +87,9 @@ export class FakePeerConnection {
   static all: FakePeerConnection[] = [];
   static rejectOffers = false;
   connectionState: RTCPeerConnectionState = "new";
+  signalingState: RTCSignalingState = "stable";
+  /** Each candidate the connection applied, in order. */
+  candidates: RTCIceCandidateInit[] = [];
   remoteDescription: RTCSessionDescriptionInit | null = null;
   localDescription: RTCSessionDescriptionInit | null = null;
   closed = false;
@@ -115,15 +118,20 @@ export class FakePeerConnection {
 
   setLocalDescription(description: RTCSessionDescriptionInit): Promise<void> {
     this.localDescription = description;
+    this.signalingState = description.type === "offer" ? "have-local-offer" : "stable";
     return Promise.resolve();
   }
 
   setRemoteDescription(description: RTCSessionDescriptionInit): Promise<void> {
     this.remoteDescription = description;
+    this.signalingState = description.type === "offer" ? "have-remote-offer" : "stable";
     return Promise.resolve();
   }
 
-  async addIceCandidate(): Promise<void> {}
+  addIceCandidate(candidate: RTCIceCandidateInit): Promise<void> {
+    this.candidates.push(candidate);
+    return Promise.resolve();
+  }
 
   getStats(): Promise<Map<string, unknown>> {
     return Promise.resolve(this.report);

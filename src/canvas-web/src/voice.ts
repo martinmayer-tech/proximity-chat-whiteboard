@@ -79,6 +79,9 @@ const RENEW_AT = 0.8;
 /** A failed renewal tries again after this long. */
 const RENEW_RETRY_MS = 30_000;
 
+/** Most candidates a link queues before its remote description. It drops the rest (ADR-0085). */
+export const MAX_PENDING_CANDIDATES = 64;
+
 export interface EarLevels {
   left: number;
   right: number;
@@ -643,6 +646,8 @@ export class VoiceMesh {
       if ("description" in signal.data) {
         const { type, sdp } = signal.data.description;
         if (type === "offer" && isOfferer(own, signal.from)) return;
+        // Only a link that waits for an answer takes one. A stale or unasked answer drops (ADR-0085).
+        if (type === "answer" && connection.signalingState !== "have-local-offer") return;
         await connection.setRemoteDescription({ type, sdp });
         for (const candidate of link.pendingCandidates.splice(0)) await connection.addIceCandidate(candidate);
         if (type === "offer") {
@@ -652,7 +657,7 @@ export class VoiceMesh {
         }
       } else if (signal.data.candidate) {
         if (connection.remoteDescription) await connection.addIceCandidate(signal.data.candidate);
-        else link.pendingCandidates.push(signal.data.candidate);
+        else if (link.pendingCandidates.length < MAX_PENDING_CANDIDATES) link.pendingCandidates.push(signal.data.candidate);
       }
     } catch {
       // A failed step leaves this link unconnected. Its failed state or a fresh offer rebuilds it (ADR-0032).
