@@ -75,3 +75,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-001: unit tests 5 passed. Local coturn TLS relay run passed. With the CA removed from NSS, the same run failed, so Chromium checks the chain. The plain relay run passed. (2026-12-20T14:39:18Z)
 - Rework: REQ-001 (U1): the usage default in the script added a stray brace to the output path. (2026-12-20T14:39:18Z)
 - Done: U1 (content, inline, none, 2026-12-20T14:39:18Z)
+- RED: U2 (2026-12-20T14:39:30Z)
+- GREEN: U2 (2026-12-20T14:40:06Z)
+- Done: U2 (content, inline, none, 2026-12-20T14:40:06Z)
