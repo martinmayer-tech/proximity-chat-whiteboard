@@ -60,7 +60,7 @@ function isSize(value: unknown): value is number {
 }
 
 function isFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
+  return Number.isFinite(value);
 }
 
 function isPosition(value: unknown): value is number {

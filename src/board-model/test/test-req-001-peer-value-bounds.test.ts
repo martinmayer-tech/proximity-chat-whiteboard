@@ -39,6 +39,11 @@ describe("req-001-peer-value-bounds: peer values stay inside fixed limits", () =
     expect(readPresence({ user: { id: "u", name, colour }, cursor: null })?.user.name).toBe("a".repeat(63));
   });
 
+  it("AC-1: a cut keeps a whole surrogate pair inside the name", () => {
+    const name = "\u{1F600}" + "a".repeat(100);
+    expect(readPresence({ user: { id: "u", name, colour }, cursor: null })?.user.name).toBe("\u{1F600}" + "a".repeat(62));
+  });
+
   it("AC-1: an id past 128 characters gives no presence", () => {
     const id = "i".repeat(129);
     expect(readPresence({ user: { id, name: "a", colour }, cursor: null })).toBeUndefined();

@@ -82,7 +82,6 @@ export function parseVoice(value: unknown): Voice | null | undefined {
 
 /** Cuts a name to the limit and drops a trailing surrogate half. */
 function cutName(name: string): string {
-  if (name.length <= MAX_NAME_LENGTH) return name;
   return name.slice(0, MAX_NAME_LENGTH).replace(/[\uD800-\uDBFF]$/, "");
 }
 

@@ -36,6 +36,17 @@ describe("req-002-agent-response-bounds: agent-mcp bounds what the server sends"
     expect((await failure(api.listNotes("alpha"))).code).toBe("bad-response");
   });
 
+  it("AC-1: a body of exactly 8 MiB still parses", async () => {
+    const json = JSON.stringify({ notes: [] });
+    const api = await client(json + " ".repeat(MAX_RESPONSE_BYTES - json.length));
+    expect(await api.listNotes("alpha")).toEqual([]);
+  });
+
+  it("AC-1: a success with no body gives bad-response", async () => {
+    const api = createBoardClient({ baseUrl: "http://127.0.0.1:9", token: TOKEN, fetch: () => Promise.resolve(new Response(null, { status: 200 })) });
+    expect((await failure(api.listNotes("alpha"))).code).toBe("bad-response");
+  });
+
   it("AC-1: a body under the cap still parses", async () => {
     const api = await client(JSON.stringify({ notes: [good] }) + " ".repeat(1024 * 1024));
     expect(await api.listNotes("alpha")).toEqual([good]);
