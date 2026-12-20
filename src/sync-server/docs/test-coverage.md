@@ -4,6 +4,16 @@ summary: "Reports the test run and the behaviour the tests cover and leave open.
 ---
 # Test coverage
 
+## Mutation score
+
+`pnpm run mutation` runs Stryker on `src/` (ADR-0082). It fails below the break threshold. `mutation-nightly.yml` runs it each night and after each merge, because a run takes about 47 minutes.
+
+| Measured on 2026-12-20 | Break threshold |
+|------------------------|-----------------|
+| 66.23% | 66% |
+
+Weak files: `storage.ts` scores 0%, because its tests skip without PostgreSQL. `history.ts` scores 34.85%, `board-events.ts` 54.96%, and `settings.ts` 53.42%. Rows 66 and 70 add tests for them.
+
 ## Measured coverage
 
 `pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
