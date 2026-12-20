@@ -58,9 +58,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T19:39:14Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-20T20:37:58Z` |
+| Wall clock | `58` |
+| Wall clock (s) | `3524` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -77,3 +77,21 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U3 (2026-12-20T20:37:08Z)
 - GREEN: U3 (2026-12-20T20:37:09Z)
 - Done: U3 (content, inline, none, 2026-12-20T20:37:09Z)
+- Tests run: REQ-001: test-req-001-mutation-gate, four Stryker runs, forced floor exit 1 (2026-12-20T20:37:58Z)
+- Tests run: REQ-002: four survivor test files, board-model score 78.15 to 92.87 (2026-12-20T20:37:58Z)
+- Complete: P2 (2026-12-20T20:37:58Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-20T20:37:58Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
