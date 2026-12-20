@@ -119,7 +119,6 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - GREEN: U4 (2026-12-20T13:58:41Z)
 - Tests run: REQ-001: soak at 60 clients for 180 seconds: 5397 edits, 1 reset, 60 client recoveries, heap 21.9 to 24.0 MiB, passed (2026-12-20T13:58:41Z)
 - Done: U4 (code, inline, none, 2026-12-20T13:58:41Z)
-- Done: U5 (content, inline, none, 2026-12-20T13:58:41Z)
 - Tests run: full suite: 437 passed, 0 failed (384 unit, 53 e2e, PW_CHROMIUM_PATH set) (2026-12-20T14:02:57Z)
 - Complete: P2 (2026-12-20T14:02:57Z)
 
@@ -148,12 +147,35 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T14:15:54Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-20T14:16:04Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `10` |
 | Model tier | primary |
 | Skills loaded | ravintio-ship |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Self-corrections: 3 (U2 typecheck marks, soak rejoin, soak client exit) (2026-12-20T14:16:04Z)
+- Complete: P4 (2026-12-20T14:16:04Z)
+- RED: U5 (2026-12-20T14:16:11Z)
+- GREEN: U5 (2026-12-20T14:16:12Z)
+- Note: the agent added the U5 RED and GREEN marks at ship, with the docs check between them. (2026-12-20T14:16:15Z)
+- Done: U5 (content, inline, none, 2026-12-20T14:16:27Z)
+
+---
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Total phases completed | `5` |
+| Total wall clock | `618` |
+| Total wall clock (s) | `37139` |
+| Total agents spawned | `8` |
+| Total MCP calls | `0` |
+| Phases using parallelism | `0` |
+| Primary tier agent calls | `8` |
+| Cheaper tier agent calls | `0` |
+| Self-corrections | `3` |
+| Phases skipped | `none` |
