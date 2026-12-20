@@ -57,7 +57,8 @@ describe("req-001-link-cap-rule", () => {
     expect(meshLinks(1, positions, new Set(), MAX_VOICE_LINKS).has(8)).toBe(false);
   });
 
-  it("NFR-002: runs in under 1 ms for 50 voice peers", () => {
+  // Stryker instruments the code, so speed checks skip under mutation runs (ADR-0082).
+  it.skipIf(process.env.STRYKER_MUTATOR_WORKER !== undefined)("NFR-002: runs in under 1 ms for 50 voice peers", () => {
     const positions = crowd(51);
     expect(bestAverage(() => meshLinks(1, positions, new Set(), MAX_VOICE_LINKS), 100, 5)).toBeLessThan(1);
   });

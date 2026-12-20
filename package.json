@@ -20,5 +20,11 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.0",
     "typescript-eslint": "8.75.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "typed-rest-client>qs": "6.17.2",
+      "@stryker-mutator/core>minimatch": "11.0.19"
+    }
   }
 }

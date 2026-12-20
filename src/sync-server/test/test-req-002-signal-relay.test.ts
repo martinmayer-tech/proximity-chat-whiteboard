@@ -173,7 +173,8 @@ describe("req-002-signal-relay: signals between voice peers", () => {
     expect(limited.map((line) => line.kind).sort()).toEqual(["awareness", "signal"]);
   });
 
-  it("NFR-002: a signal reaches its target within 100 ms at the 95th percentile", async () => {
+  // Stryker instruments the code, so speed checks skip under mutation runs (ADR-0082).
+  it.skipIf(process.env.STRYKER_MUTATOR_WORKER !== undefined)("NFR-002: a signal reaches its target within 100 ms at the 95th percentile", async () => {
     const server = await startServer();
     const a = await connect(server, await token("user-a", "Ada"));
     const b = await connect(server, await token("user-b", "Bea"));

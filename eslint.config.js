@@ -11,6 +11,8 @@ export default tseslint.config(
       '**/node_modules/',
       '**/dist/',
       '**/test-results/',
+      '**/.stryker-tmp*/',
+      '**/reports/mutation/',
       '**/playwright-report*/',
       'plan/',
       'ravintio-north-star/',

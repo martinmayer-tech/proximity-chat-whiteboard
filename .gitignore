@@ -25,3 +25,6 @@ playwright-report-turn/
 
 # Relay TLS certificate and key for Compose (ADR-0073). Never commit them.
 deploy/turn-certs/
+.stryker-tmp*/
+reports/
+stryker-setup-*.js
