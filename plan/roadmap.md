@@ -78,7 +78,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 64 | 0000082-coverage-gate | Coverage gate | Each package measures unit coverage in CI with a floor, and ESLint runs type-aware rules such as `no-floating-promises`. | shipped | [#73](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/73) |
 | 65 | 0000090-mutation-testing | Mutation testing | Stryker mutates each package's code, CI fails below a mutation score floor, and surviving mutants in core modules get tests. | shipped | [#74](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/74) |
 | 66 | 0000083-server-hardening | Server hardening | Sockets close when their token expires, agent edits can't race a history reset, PostgreSQL calls time out, and in-memory maps stay bounded. | shipped | [#75](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/75) |
-| 67 | 0000084-peer-input-bounds | Peer input bounds | `board-model` caps peer positions, names, and text. `agent-mcp` caps response bodies and validates notes before the agent sees them. Dead code in `notes.ts` goes. | active | - |
+| 67 | 0000084-peer-input-bounds | Peer input bounds | `board-model` caps peer positions, names, and text. `agent-mcp` caps response bodies and validates notes before the agent sees them. Dead code in `notes.ts` goes. | shipped | [#76](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/76) |
 | 68 | 0000085-voice-signalling-hardening | Voice signalling hardening | Voice drops stale answers, caps queued candidates, and limits link rebuilds per peer. | planned | - |
 | 69 | 0000086-web-and-container-hardening | Web and container hardening | The web host sends `frame-ancestors` as a header, builds need a sync URL, images run unprivileged and pinned by digest, and Dependabot runs. | planned | - |
 | 70 | 0000087-unit-test-gaps | Unit test gaps | Unit tests cover `sync.ts`, `auth.ts`, `signal.ts`, and `main.ts`, and CI runs the PostgreSQL tests. | planned | - |
@@ -236,3 +236,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-20T21:11:49Z: 0000083-server-hardening set to active (first planned row).
 - 2026-12-20T21:51:34Z: 0000083-server-hardening set to shipped (PR 75 squashed into main).
 - 2026-12-20T21:51:48Z: 0000084-peer-input-bounds set to active (first planned row).
+- 2026-12-20T22:46:04Z: 0000084-peer-input-bounds set to shipped (PR 76 squashed into main).
