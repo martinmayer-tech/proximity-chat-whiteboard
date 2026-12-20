@@ -14,7 +14,7 @@ function boardId(): string {
 async function controlSocket(context: BrowserContext): Promise<{ block: (on: boolean) => void }> {
   let blocked = false;
   await context.routeWebSocket(SYNC_SOCKET, (ws) => {
-    if (blocked) ws.close();
+    if (blocked) void ws.close();
     else ws.connectToServer();
   });
   return { block: (on) => (blocked = on) };

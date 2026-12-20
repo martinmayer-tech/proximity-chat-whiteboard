@@ -8,10 +8,11 @@ function boardId(): string {
 /** Makes canvas context requests return null: every type, or WebGL types only. */
 async function blockContexts(page: Page, which: "all" | "webgl"): Promise<void> {
   await page.addInitScript((mode) => {
-    const original = HTMLCanvasElement.prototype.getContext;
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "getContext");
+    const original = descriptor?.value as (this: HTMLCanvasElement, ...args: unknown[]) => RenderingContext | null;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
       if (mode === "all" || type.includes("webgl")) return null;
-      return (original as (...args: unknown[]) => RenderingContext | null).call(this, type, ...rest);
+      return original.call(this, type, ...rest);
     } as typeof HTMLCanvasElement.prototype.getContext;
   }, which);
 }

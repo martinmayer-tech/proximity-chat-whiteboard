@@ -20,7 +20,7 @@ export interface CopyStore {
 /** Deletes one database. A delete that an open copy blocks still runs once the page closes it. */
 function deleteCopy(store: CopyStore, name: string): Promise<void> {
   return new Promise((resolve) => {
-    const request = store.deleteDatabase(name) as { onsuccess: unknown; onerror: unknown; onblocked: unknown };
+    const request = store.deleteDatabase(name);
     request.onsuccess = request.onerror = request.onblocked = () => resolve();
   });
 }

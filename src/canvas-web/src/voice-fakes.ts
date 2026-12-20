@@ -104,27 +104,29 @@ export class FakePeerConnection {
 
   addTrack(): void {}
 
-  async createOffer(): Promise<RTCSessionDescriptionInit> {
-    if (FakePeerConnection.rejectOffers) throw new Error("InvalidStateError");
-    return { type: "offer", sdp: "offer" };
+  createOffer(): Promise<RTCSessionDescriptionInit> {
+    if (FakePeerConnection.rejectOffers) return Promise.reject(new Error("InvalidStateError"));
+    return Promise.resolve({ type: "offer", sdp: "offer" });
   }
 
-  async createAnswer(): Promise<RTCSessionDescriptionInit> {
-    return { type: "answer", sdp: "answer" };
+  createAnswer(): Promise<RTCSessionDescriptionInit> {
+    return Promise.resolve({ type: "answer", sdp: "answer" });
   }
 
-  async setLocalDescription(description: RTCSessionDescriptionInit): Promise<void> {
+  setLocalDescription(description: RTCSessionDescriptionInit): Promise<void> {
     this.localDescription = description;
+    return Promise.resolve();
   }
 
-  async setRemoteDescription(description: RTCSessionDescriptionInit): Promise<void> {
+  setRemoteDescription(description: RTCSessionDescriptionInit): Promise<void> {
     this.remoteDescription = description;
+    return Promise.resolve();
   }
 
   async addIceCandidate(): Promise<void> {}
 
-  async getStats(): Promise<Map<string, unknown>> {
-    return this.report;
+  getStats(): Promise<Map<string, unknown>> {
+    return Promise.resolve(this.report);
   }
 
   setConfiguration(config: RTCConfiguration): void {
@@ -152,7 +154,7 @@ export function installVoiceGlobals(): { microphone: Array<(stream: MediaStream)
     mediaDevices: { getUserMedia: () => new Promise<MediaStream>((resolve) => microphone.push(resolve)) },
   });
   vi.stubGlobal("document", {
-    createElement: () => ({ dataset: {}, remove() {}, play: async () => undefined }),
+    createElement: () => ({ dataset: {}, remove() {}, play: () => Promise.resolve(undefined) }),
     body: { append() {} },
   });
   return { microphone };
