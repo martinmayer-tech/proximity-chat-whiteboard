@@ -13,13 +13,13 @@
 | [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL owned by sync-server | accepted |
 | [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | Offline copy of each board in IndexedDB | accepted |
 | [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak | accepted |
-| [ADR-0008](adr/0008-server-stamped-cursor-presence.md) | Cursor presence on Yjs awareness, stamped by sync-server | accepted |
+| [ADR-0008](adr/0008-server-stamped-cursor-presence.md) | Cursor presence on Yjs awareness | accepted |
 | [ADR-0009](adr/0009-voice-mesh-with-stateless-signalling.md) | Voice over a WebRTC mesh | accepted |
 | [ADR-0010](adr/0010-positional-audio-with-hrtf-panners.md) | Positional audio with one HRTF panner per voice | accepted |
 | [ADR-0011](adr/0011-hearing-radius-with-shared-voice-positions.md) | Hearing radius with shared voice positions | accepted |
 | [ADR-0012](adr/0012-next-goal-feature-split.md) | Next goal feature split | accepted |
 | [ADR-0013](adr/0013-eslint-flat-config-without-type-information.md) | ESLint flat config without type information | accepted |
-| [ADR-0014](adr/0014-pure-board-input-and-note-diff-redraw.md) | Pure board input functions and a note diff redraw | accepted |
+| [ADR-0014](adr/0014-pure-board-input-and-note-diff-redraw.md) | Pure input and note diff redraw | accepted |
 | [ADR-0015](adr/0015-voice-link-cap-by-mutual-nearest-peers.md) | Voice link cap by mutual nearest peers | accepted |
 | [ADR-0016](adr/0016-board-size-cap-in-before-sync.md) | Board size cap in beforeSync | accepted |
 | [ADR-0017](adr/0017-content-security-policy-from-the-build.md) | Content-Security-Policy from the build | accepted |
@@ -89,6 +89,7 @@
 | [ADR-0081](adr/0081-coverage-gate.md) | Coverage gate | accepted |
 | [ADR-0082](adr/0082-mutation-testing.md) | Mutation testing | accepted |
 | [ADR-0083](adr/0083-server-hardening.md) | Server bounds | accepted |
+| [ADR-0084](adr/0084-peer-input-bounds.md) | Peer bounds | accepted |
 
 ## Status key
 

@@ -1,3 +1,4 @@
+import { COLOUR_PATTERN, ID_PATTERN, MAX_SIZE, MAX_TEXT_LENGTH, MIN_SIZE, POSITION_LIMIT } from "board-model";
 import * as z from "zod";
 
 /** A note as the sync-server note routes return it (openapi.yaml, schema Note). */
@@ -55,27 +56,58 @@ export interface BoardClientOptions {
 
 const CODE = /^[a-z0-9-]{1,64}$/;
 
+/** Largest response body agent-mcp reads, twice the 4 MiB board cap (ADR-0084). */
+export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
+
+// Notes keep the board-model limits, so the agent never sees a value a page would refuse (ADR-0084).
+const position = z.number().min(-POSITION_LIMIT).max(POSITION_LIMIT);
+const size = z.number().min(MIN_SIZE).max(MAX_SIZE);
+
 // The success bodies of the note routes in openapi.yaml. A body of any other shape gives `bad-response` (ADR-0034).
 const noteShape = z.object({
-  id: z.string(),
-  x: z.number(),
-  y: z.number(),
-  w: z.number(),
-  h: z.number(),
-  text: z.string(),
-  colour: z.string(),
+  id: z.string().regex(ID_PATTERN),
+  x: position,
+  y: position,
+  w: size,
+  h: size,
+  text: z.string().max(MAX_TEXT_LENGTH),
+  colour: z.string().regex(COLOUR_PATTERN),
 });
 const notesBody = z.object({ notes: z.array(noteShape) });
 const noteBody = z.object({ note: noteShape });
 
+/** Reads the body as text, and stops with `bad-response` past the cap. */
+async function readCapped(response: Response): Promise<string> {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    let step: Awaited<ReturnType<typeof reader.read>>;
+    try {
+      step = await reader.read();
+    } catch {
+      throw new BoardApiError(0, "unreachable");
+    }
+    if (step.done) break;
+    const chunk = step.value as Uint8Array;
+    total += chunk.byteLength;
+    if (total > MAX_RESPONSE_BYTES) {
+      try {
+        await reader.cancel();
+      } catch {
+        // The refusal below already names the failure.
+      }
+      throw new BoardApiError(response.status, "bad-response");
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 /** Reads a success body inside the error mapping, so a stalled body gives `unreachable`. */
 async function readBody<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
-  let text: string;
-  try {
-    text = await response.text();
-  } catch {
-    throw new BoardApiError(0, "unreachable");
-  }
+  const text = await readCapped(response);
   let value: unknown;
   try {
     value = JSON.parse(text);

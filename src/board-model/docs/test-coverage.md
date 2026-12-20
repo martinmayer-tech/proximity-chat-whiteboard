@@ -10,13 +10,13 @@ summary: "The unit test count and what the suite covers for board-model."
 
 | Measured on 2026-12-20 | Break threshold |
 |------------------------|-----------------|
-| 92.87% | 92% |
+| 93.63% | 93% |
 
 The first run scored 78.15%. Tests in `test-req-002-*-survivors.test.ts` raised it. These survivors remain, and each is equivalent or unreachable:
 
 - `history.ts`: 7. A clock offset that `Math.max` absorbs, guards whose catch returns the same empty map, and a `destroy()` on a copy that nobody returns.
-- `notes.ts`: 41. Zero-length inserts and deletes, reads past the string end, and unique ids that never compare equal. The branch at line 365 is unreachable behind the line 352 guard. Row 67 removes it.
-- `presence.ts`: 3. Type checks that `Number.isFinite` or the colour list already cover.
+- `notes.ts`: 33. Zero-length inserts and deletes, reads past the string end, and unique ids that never compare equal. Row 67 removed the unreachable anchor check (ADR-0084).
+- `presence.ts`: 4. Type checks that `Number.isFinite` or the colour list already cover.
 - `signal.ts`: 10. Type checks that `Number.isSafeInteger` covers, and a JSON guard that the `t` check repeats.
 
 ## Measured coverage

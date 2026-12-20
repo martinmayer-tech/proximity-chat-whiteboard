@@ -12,7 +12,7 @@
 | OPTIONS, GET | `/api/v1/turn-credentials` | `sync-server` | Mints short-lived TURN credentials (ADR-0069) | Keycloak bearer token |
 | GET, POST, PATCH, DELETE | `/api/v1/boards/{id}/notes[/{noteId}]` | `sync-server` | Agents edit notes in scope (ADR-0023, ADR-0033, ADR-0044) | Agent bearer token |
 | WebSocket | `/api/v1/boards/{id}/events` | `sync-server` | Sends notes on open and change, 5 per token (ADR-0029, ADR-0053) | Agent bearer token |
-| MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools over the note routes (ADR-0024, ADR-0034) | Agent token |
+| MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools with capped answers (ADR-0024, ADR-0034, ADR-0084) | Agent token |
 | SQL | `board_documents` table | `sync-server` | Stored board state (ADR-0038). Only `sync-server` uses it | private network only |
 | SQL | `board_history_archive` table | `sync-server` | Old state per reset (ADR-0077) | private network only |
 

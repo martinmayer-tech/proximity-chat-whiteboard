@@ -10,7 +10,7 @@ summary: "The test count and what the suite covers for agent-mcp."
 
 | Measured on 2026-12-20 | Break threshold |
 |------------------------|-----------------|
-| 71.78% | 71% |
+| 74.35% | 74% |
 
 ## Measured coverage
 

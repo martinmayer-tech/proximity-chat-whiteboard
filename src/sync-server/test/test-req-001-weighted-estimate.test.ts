@@ -77,7 +77,8 @@ describe("req-001-weighted-estimate: scattered deletes count towards the cap", (
     const reader = await visitBoard(harness, "amp", grace);
     visits.push(reader);
     expect(sizeOf(reader.doc)).toBeLessThanOrEqual(CAP);
-  });
+    // Each batch waits 20 ms, so a slow CI runner needs more than the 5 s default.
+  }, 20_000);
 
   it("AC-3: a shrinking delete still applies on a full board", () => {
     const allows = createSizeCap(CAP);

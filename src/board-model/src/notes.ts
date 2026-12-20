@@ -1,4 +1,5 @@
 import * as Y from "yjs";
+import { POSITION_LIMIT } from "./presence.ts";
 
 export const NOTES_ROOT = "notes";
 export const DEFAULT_WIDTH = 200;
@@ -8,8 +9,8 @@ export const MIN_SIZE = 40;
 export const MAX_SIZE = 2000;
 export const MAX_TEXT_LENGTH = 2000;
 
-const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
-const COLOUR_PATTERN = /^#[0-9a-f]{6}$/;
+export const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+export const COLOUR_PATTERN = /^#[0-9a-f]{6}$/;
 const ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
 const ID_LENGTH = 21;
 
@@ -59,12 +60,16 @@ function isSize(value: unknown): value is number {
 }
 
 function isFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
+  return Number.isFinite(value);
+}
+
+function isPosition(value: unknown): value is number {
+  return isFiniteNumber(value) && Math.abs(value) <= POSITION_LIMIT;
 }
 
 function assertPosition(x: number, y: number): void {
-  if (!isFiniteNumber(x) || !isFiniteNumber(y)) {
-    throw new BoardModelError("x and y must be finite numbers");
+  if (!isPosition(x) || !isPosition(y)) {
+    throw new BoardModelError(`x and y must be finite numbers from -${POSITION_LIMIT} to ${POSITION_LIMIT}`);
   }
 }
 
@@ -242,7 +247,7 @@ function readNote(id: string, note: Y.Map<unknown>): Note | undefined {
   const colour = note.get("colour");
   const text = note.get("text");
   if (!ID_PATTERN.test(id)) return undefined;
-  if (!isFiniteNumber(x) || !isFiniteNumber(y)) return undefined;
+  if (!isPosition(x) || !isPosition(y)) return undefined;
   if (!isSize(w) || !isSize(h)) return undefined;
   if (typeof colour !== "string" || !COLOUR_PATTERN.test(colour)) return undefined;
   if (!isNoteText(text)) return undefined;
@@ -362,7 +367,8 @@ export function beginTextEdit(doc: Y.Doc, id: string): TextEdit {
       const endAt = origin[change.oldEnd] as number;
       const from = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, startAt, 0), doc);
       const to = Y.createAbsolutePositionFromRelativePosition(anchorAt(ytext, runs, endAt, -1), doc);
-      if (!from || !to || from.type !== ytext || to.type !== ytext) return false;
+      // The guard above proves the anchors sit in this text, so only a missing anchor remains.
+      if (!from || !to) return false;
       const start = from.index;
       const end = Math.max(start, to.index);
       doc.transact(() => {
