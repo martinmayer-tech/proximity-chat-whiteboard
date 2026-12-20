@@ -43,3 +43,9 @@ Blocked: north-star conflict: board history compaction rewrites stored board dat
 Unblocked: the human approved option 1, a guarded history reset (ADR-0077). Options 2 and 3 filed as backlog 0000079 and 0000080 (2026-12-20T13:21:46Z)
 
 Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch Chromium: the container has build 1243 and Playwright wants 1259. CI runs e2e, so the record is None. Output: scratchpad baseline.txt (2026-12-20T13:24:02Z)
+- Backlog: 0000079 and 0000080 left. Both are fallbacks for a later row.
+- Scope Lock (happy path): a busy board passes the ratio, resets, and every client converges on the same notes with flat heap. [source: agent]
+- Scope Lock (first-run path): a new board stays below 64 KiB and never resets. A board stored before this release resets like any other. [source: agent]
+- Scope Lock (error path): if the archive or store fails, the server keeps the live board and retries on the next store. [source: agent]
+- Scope Lock (cross-session continuity): a client offline during a reset gets refused on return, reloads, and reapplies its differing notes. The archive keeps the old state. [source: agent]
+- Scope Lock complete. All four scenario paths captured.
