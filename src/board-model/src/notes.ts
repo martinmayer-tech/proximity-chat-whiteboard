@@ -9,8 +9,8 @@ export const MIN_SIZE = 40;
 export const MAX_SIZE = 2000;
 export const MAX_TEXT_LENGTH = 2000;
 
-const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
-const COLOUR_PATTERN = /^#[0-9a-f]{6}$/;
+export const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+export const COLOUR_PATTERN = /^#[0-9a-f]{6}$/;
 const ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
 const ID_LENGTH = 21;
 
