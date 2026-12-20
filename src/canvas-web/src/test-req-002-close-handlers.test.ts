@@ -37,7 +37,7 @@ function open() {
   const onReset = vi.fn();
   const onRenew = vi.fn();
   const onRefused = vi.fn();
-  createSync("close-test", { token: "t", subject: "s", onRefused }, { onReset, onRenew });
+  createSync("close-test", { token: () => Promise.resolve("t"), subject: "s", onRefused }, { onReset, onRenew });
   if (!seen.options) throw new Error("no provider");
   return { options: seen.options, onReset, onRenew, onRefused };
 }
