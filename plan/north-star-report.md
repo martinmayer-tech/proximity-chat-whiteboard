@@ -4,7 +4,7 @@ summary: "What the agent built towards the north star, and what remains open."
 ---
 # North Star Report
 
-**Achieved:** 2026-12-19T06:47:01Z (fifth goal. Earlier: 2026-12-18T03:35:54Z, 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
+**Achieved:** 2026-12-20T15:02:47Z (sixth goal. Earlier: 2026-12-19T06:47:01Z, 2026-12-18T03:35:54Z, 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
 **North star:** `plan/north-star.md`
 
 ## Summary
@@ -38,6 +38,11 @@ The fifth goal covered relay encryption, credential renewal, and a longer soak (
 - Row 59 lets coturn serve TURN over TLS on port 5349 when it has a certificate (ADR-0073). Voice stats name the relay protocol, and CI runs the relay suite over TLS. Chromium drops a self-signed TURN certificate, so the TLS test run skips the certificate check.
 - Row 60 renews TURN credentials at 80 per cent of their lifetime and applies them to live links (ADR-0074). The relay keeps live allocations past expiry, so the test opens a new link after expiry. That test fails with renewal off.
 - Row 61 adds a `long-soak` CI job with 100 clients for 10 minutes (ADR-0075). Locally, 29,938 edits landed in 60 stores with no failure. Heap grew 14 MiB, within the 32 MiB bound.
+
+The sixth goal covered board history and the relay certificate (ADR-0076). It added rows 62 and 63, and both shipped:
+
+- Row 62 resets a board's Yjs history when tombstones outgrow the live notes. The human approved the reset at a north-star stop (ADR-0077). Each reset archives the old state in `board_history_archive`. The server refuses old history, and clients reapply unsent notes (ADR-0078). The soak ran 5,397 edits with 1 reset and heap between 21.9 and 24.0 MiB.
+- Row 63 signs the TLS relay certificate with a one-day test CA that Chromium trusts (ADR-0079). The TLS run drops the ignore flag. A local run failed with the CA removed.
 
 ## Shipped features
 
@@ -104,6 +109,8 @@ The fifth goal covered relay encryption, credential renewal, and a longer soak (
 | 59 | 0000074-relay-tls | Relay TLS | [#66](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/66) | 0.59.0 |
 | 60 | 0000075-credential-renewal | Credential renewal | [#67](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/67) | 0.60.0 |
 | 61 | 0000076-long-soak | Long soak | [#68](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/68) | 0.61.0 |
+| 62 | 0000077-board-history-compaction | Board history compaction | [#70](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/70) | 0.62.0 |
+| 63 | 0000078-trusted-relay-certificate | Trusted relay certificate | [#71](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/71) | 0.63.0 |
 
 ## Decisions
 
@@ -184,15 +191,22 @@ The fifth goal covered relay encryption, credential renewal, and a longer soak (
 | ADR-0073 | Relay TLS | agent |
 | ADR-0074 | Credential renewal | agent |
 | ADR-0075 | Long soak | agent |
+| ADR-0076 | Sixth goal rows | agent |
+| ADR-0077 | Board history reset | human |
+| ADR-0078 | History reset mechanics | agent |
+| ADR-0079 | Trusted relay certificate | agent |
 
 ## Stops
 
 | Feature id | Stop | Resolution |
 |-----------|------|-----------|
 | 0000001-shared-canvas-skeleton | PR create failed with HTTP 422, because origin had no `main` branch | The human allowed the agent to push a new `main` from commit 9622079 |
+| 0000077-board-history-compaction | North-star conflict: a history reset rewrites stored board data (ADR-0076) | The human chose the guarded reset and asked to keep the other options in the backlog (ADR-0077) |
 
 ## Open items
 
 | Entry | Priority | Item |
 |-------|----------|------|
-| none | - | No backlog entry is open. Row 56 resolved 0000070 |
+| 0000081 | medium | Archive retention or a reset rate cap per board |
+| 0000079 | low | Idle board unload, a fallback for row 62 |
+| 0000080 | low | Accept Yjs history growth, a fallback for row 62 |
