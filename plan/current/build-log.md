@@ -58,9 +58,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T19:04:23Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-20T19:20:08Z` |
+| Wall clock | `15` |
+| Wall clock (s) | `945` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
 | Agents spawned | `0` |
@@ -80,3 +80,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Tests run: REQ-001: test-req-001-coverage-gate floor checks, four package coverage runs (2026-12-20T19:19:36Z)
 - Tests run: REQ-002: pnpm run lint clean with recommendedTypeChecked (2026-12-20T19:19:36Z)
 - Tests run: full suite: 435 passed, 0 failed (382 unit with PostgreSQL, 53 e2e) (2026-12-20T19:19:36Z)
+- Complete: P2 (2026-12-20T19:20:08Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-20T19:20:08Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-orchestrator (light run) |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
