@@ -23,6 +23,8 @@ const schema = z.object({
   OIDC_AUDIENCE: blank(z.string().min(1).default("sync-server")),
   OIDC_JWKS_URL: blank(webUrl.optional()),
   AUTH_DISABLED: blank(z.enum(["true", "false"]).default("false")),
+  // Allows TURN credentials with auth off, for the relay test suite only (ADR-0083).
+  TURN_WITHOUT_AUTH: blank(z.enum(["true", "false"]).default("false")),
   // Signs agent tokens (ADR-0022). Unset turns agent tokens off.
   AGENT_TOKEN_SECRET: blank(z.string().min(MIN_SECRET_LENGTH).max(512).optional()),
   // Signs short-lived TURN credentials, shared with coturn `use-auth-secret` (ADR-0069). Unset turns the route off.
@@ -40,7 +42,13 @@ const schema = z.object({
   HISTORY_FORCE_RATIO: blank(z.coerce.number().min(1).max(1000).optional()),
   HISTORY_MIN_BYTES: blank(z.coerce.number().int().min(0).max(64 * 1024 * 1024).optional()),
   HISTORY_QUIET_MS: blank(z.coerce.number().int().min(0).max(600_000).optional()),
-}).refine((value) => !value.TURN_SECRET || value.TURN_URLS, { message: "TURN_SECRET needs TURN_URLS", path: ["TURN_URLS"] });
+})
+  .refine((value) => !value.TURN_SECRET || value.TURN_URLS, { message: "TURN_SECRET needs TURN_URLS", path: ["TURN_URLS"] })
+  // With auth off, anyone could take relay credentials, so the pair needs an explicit opt-in (ADR-0083).
+  .refine((value) => value.AUTH_DISABLED !== "true" || !value.TURN_SECRET || value.TURN_WITHOUT_AUTH === "true", {
+    message: "AUTH_DISABLED with TURN_SECRET needs TURN_WITHOUT_AUTH=true",
+    path: ["TURN_WITHOUT_AUTH"],
+  });
 
 export type Settings = z.infer<typeof schema>;
 

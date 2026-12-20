@@ -140,9 +140,12 @@ async function migrate(pool: pg.Pool, logger: Logger): Promise<void> {
   }
 }
 
+/** Pool limits. A stalled database fails calls within seconds instead of queueing them (ADR-0083). */
+export const POOL_SETTINGS = { max: 5, connectionTimeoutMillis: 5000, query_timeout: 10_000, statement_timeout: 10_000 } as const;
+
 /** Connects, applies pending migrations, and returns the store. Rejects if PostgreSQL is unreachable. */
 export async function openBoardStore(connectionString: string, logger: Logger): Promise<BoardStore> {
-  const pool = new pg.Pool({ connectionString, max: 5 });
+  const pool = new pg.Pool({ connectionString, ...POOL_SETTINGS });
   pool.on("error", (err) => logger.error({ err }, "database pool error"));
   try {
     await migrate(pool, logger);

@@ -95,7 +95,6 @@ type BoardStates = Pick<BoardStore, "fetch" | "store" | "reset">;
 
 function createMemoryBoardStates(): BoardStates {
   const states = new Map<string, Uint8Array>();
-  const archive: Array<{ name: string; state: Uint8Array }> = [];
   return {
     fetch(name) {
       return Promise.resolve(states.get(name) ?? null);
@@ -104,8 +103,8 @@ function createMemoryBoardStates(): BoardStates {
       states.set(name, state);
       return Promise.resolve();
     },
-    reset(name, oldState, newState) {
-      archive.push({ name, state: oldState });
+    // Memory mode keeps no archive, so old states don't pile up until restart (ADR-0083).
+    reset(name, _oldState, newState) {
       states.set(name, newState);
       return Promise.resolve();
     },
@@ -283,7 +282,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       return Promise.resolve();
     },
     afterUnloadDocument({ documentName }) {
-      history.resetting.delete(documentName);
+      history.forget(documentName);
       return Promise.resolve();
     },
     onChange({ documentName }) {

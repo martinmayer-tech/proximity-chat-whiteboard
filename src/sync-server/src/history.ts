@@ -30,6 +30,10 @@ export interface HistoryReset {
   /** Resets run since start. */
   count(): number;
   noteChange(name: string): void;
+  /** Boards with per-board state held. */
+  tracked(): number;
+  /** Drops a board's per-board state. The server calls it when the board unloads (ADR-0083). */
+  forget(name: string): void;
   afterStore(name: string, document: Y.Doc): Promise<void>;
   retiredOf(document: Y.Doc): Map<number, number>;
 }
@@ -88,6 +92,13 @@ export function createHistoryReset(options: HistoryResetOptions): HistoryReset {
   return {
     resetting,
     count: () => resets,
+    tracked: () => lastChange.size,
+    forget(name) {
+      resetting.delete(name);
+      lastChange.delete(name);
+      clearTimeout(timers.get(name));
+      timers.delete(name);
+    },
     noteChange(name) {
       lastChange.set(name, Date.now());
     },
