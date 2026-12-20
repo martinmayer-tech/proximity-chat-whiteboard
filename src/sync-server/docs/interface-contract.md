@@ -12,6 +12,9 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - The hook also refuses a browser `Origin` outside the allowlist, with reason `origin-not-allowed`. A client with no `Origin` header may connect.
 - The server drops a WebSocket message larger than the board cap plus 64 KiB, so one message can carry a full board (ADR-0030).
 - A board's encoded state stays within 4 MiB (ADR-0016). The server refuses an update that would grow it past that. It closes that document connection with reason `board-too-large`, and the client sees code 1000.
+- After each store, the server compares the stored size with a rebuilt copy of the notes. At a ratio of 4, above 64 KiB, it resets the history after a 2-second edit pause. At a ratio of 8 it resets at once (ADR-0078). `HISTORY_RATIO`, `HISTORY_FORCE_RATIO`, `HISTORY_MIN_BYTES`, and `HISTORY_QUIET_MS` change these values.
+- A reset closes every connection and event stream of the board with code 4409 and reason `board-reset`. The client must drop its copy and load the board again.
+- The server refuses an update with a struct or delete from before a reset, with the same code and reason. While a reset runs, it refuses every update, and the note routes answer 409 `board-reset`.
 - Below 3/4 of the cap, a running estimate adds each update's bytes plus 32 for each struct and delete range. Past it, the server measures the real size once.
 - After a measure, the estimate grows from the measured size. The server measures again only when the estimate would pass the cap (ADR-0039).
 - An update that does not grow a full board still applies, so people can remove content.

@@ -170,3 +170,8 @@ canvas-web sets `window.__voice` when the board mounts. It removes the hook on u
 - `setLinkCap(cap)` sets the link cap for this page. A test sets the same cap on every page.
 - `clientId()` returns this page's awareness client id.
 - `levels()` returns `{ left, right, total }` in dB. `left` and `right` hold each ear's output level from 2 to 8 kHz, where the head shadows sound. `total` holds both ears across all frequencies. Without an audio graph, as out of voice, each reads -150.
+
+## History reset recovery
+
+- On close reason `board-reset`, the page keeps its notes if it had unsent changes, clears its offline copy, and opens a new sync (ADR-0078).
+- After the first sync, it reapplies those notes with `reapplyNotes`. A banner with `data-testid="reset-banner"` states how many notes it reapplied.

@@ -89,6 +89,9 @@ contract:
     - name: "board_documents"
       type: "database"
       description: "One stored board state per board name"
+    - name: "board_history_archive"
+      type: "database"
+      description: "The old state of each board history reset (ADR-0077)"
     - name: "GET /healthz"
       type: "http"
       description: "Returns ok while the server runs"
@@ -104,7 +107,8 @@ data:
     - "board_documents"
     - "schema_migrations"
     - "agent_tokens"
-  schemaVersion: "0.3.0"
+    - "board_history_archive"
+  schemaVersion: "0.4.0"
   migrationPath: "src/sync-server/docs/migrations/"
 
 scope:

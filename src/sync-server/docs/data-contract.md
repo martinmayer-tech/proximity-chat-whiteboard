@@ -28,6 +28,21 @@ Each board is one Yjs document. PostgreSQL stores its encoded state in `board_do
 **Indexes:**
 - Primary key on `name`.
 
+### Table `board_history_archive`
+
+| Column | Type | Nullable | Default | Constraints |
+|--------|------|----------|---------|------------|
+| id | bigserial | no | sequence | primary key |
+| name | text | no | none | a board name `board:{id}` |
+| state | bytea | no | none | the stored state that a history reset replaced |
+| archived_at | timestamptz | no | `now()` | set on insert |
+
+**Indexes:**
+- Primary key on `id`.
+- `board_history_archive_name` on `(name, archived_at)`.
+
+A history reset writes the archive row and the new `board_documents` state in one transaction (ADR-0077, ADR-0078). An operator restores a board by copying an archived state back by SQL. No retention runs, so the table grows by one row per reset.
+
 ### Table `schema_migrations`
 
 | Column | Type | Nullable | Default | Constraints |
@@ -89,3 +104,4 @@ One record per agent token (ADR-0022). The table never holds a token.
 | M-001 | 0.1.0 | Initial `notes` root | applied | no |
 | M-002 | 0.2.0 | Create `board_documents` and `schema_migrations` (migration `0001`) | applied | no |
 | M-003 | 0.3.0 | Create `agent_tokens` (migration `0002`) | applied | no |
+| M-004 | 0.4.0 | Create `board_history_archive` (migration `0003`) | applied | no |

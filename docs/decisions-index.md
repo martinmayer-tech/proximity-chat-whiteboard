@@ -1,6 +1,6 @@
 # Decisions index
 
-> This doc lists each decision record in `docs/adr/`.
+> ADRs in `docs/adr/`.
 
 ## All decision records
 
@@ -9,7 +9,7 @@
 | [ADR-0001](adr/0001-roadmap-feature-split.md) | Roadmap feature split | accepted |
 | [ADR-0002](adr/0002-workspace-and-board-ownership.md) | Workspace layout and board data ownership | accepted |
 | [ADR-0003](adr/0003-large-release-for-skeleton.md) | Large release budget for the walking skeleton | accepted |
-| [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host toolchain checks where no Docker daemon runs | accepted |
+| [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host toolchain checks without a Docker daemon | accepted |
 | [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL owned by sync-server | accepted |
 | [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | Offline copy of each board in IndexedDB | accepted |
 | [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak and token checks in sync-server | accepted |
@@ -82,6 +82,8 @@
 | [ADR-0074](adr/0074-credential-renewal.md) | Credential renewal | accepted |
 | [ADR-0075](adr/0075-long-soak.md) | Long soak | accepted |
 | [ADR-0076](adr/0076-sixth-goal-rows.md) | Sixth goal rows | accepted |
+| [ADR-0077](adr/0077-board-history-reset.md) | Board history reset | accepted |
+| [ADR-0078](adr/0078-history-reset-mechanics.md) | History reset mechanics | accepted |
 
 ## Status key
 

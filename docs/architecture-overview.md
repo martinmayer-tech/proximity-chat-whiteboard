@@ -38,7 +38,7 @@ flowchart LR
 | Data Store | Owner | Consumers |
 |------------|-------|-----------|
 | Board Yjs documents, in memory while open, or until restart without PostgreSQL | `sync-server` | `canvas-web` holds a replica and writes through `board-model` |
-| PostgreSQL tables `board_documents`, `agent_tokens`, and `schema_migrations` | `sync-server` | none |
+| PostgreSQL tables `board_documents`, `board_history_archive`, `agent_tokens`, and `schema_migrations` | `sync-server` | none |
 | IndexedDB offline copy per account and board (ADR-0049) | `canvas-web` | none, browser-local |
 | Awareness state of each board, in memory only (ADR-0008) | `sync-server` | `canvas-web` sends its own cursor and voice state, and draws and places the others |
 | User accounts in realm `whiteboard` | Keycloak, external | `canvas-web` signs in, `sync-server` reads token claims |

@@ -10,3 +10,4 @@
 - `pnpm run lint` runs ESLint from the root over every component, with zero warnings allowed (ADR-0013). Rules that need type information stay off. `tsc` checks types.
 - The baseline command installs dependencies first, because a clean clone has no `node_modules`.
 - The end-to-end suites read `PW_CHROMIUM_PATH` where the Chromium bundled with Playwright is absent. In the build session it is `/opt/pw-browsers/chromium`.
+- Each Yjs map overwrite keeps a tombstone. 30,000 overwrites add about 13.8 MiB of heap. The history reset bounds it (ADR-0077, ADR-0078).
