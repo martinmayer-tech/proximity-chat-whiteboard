@@ -162,6 +162,7 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - GREEN: U5 (2026-12-20T14:16:12Z)
 - Note: the agent added the U5 RED and GREEN marks at ship, with the docs check between them. (2026-12-20T14:16:15Z)
 - Done: U5 (content, inline, none, 2026-12-20T14:16:27Z)
+- Version: 0.62.0 from design.md. product-version.mjs gives 0.40.0, below 0.61.0 on main, so the run uses the next minor from main. (2026-12-20T14:16:37Z)
 
 ---
 
