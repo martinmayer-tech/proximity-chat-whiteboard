@@ -35,3 +35,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+
+Finding: a Yjs probe reproduces the soak growth. 30,000 map overwrites add 13.8 MiB of server heap and a 601 KB stored state. Each overwrite leaves a tombstone item that Yjs GC cannot remove. Bounding it needs a history reset that rewrites stored board state and forces clients to drop their offline copy.
+
+Blocked: north-star conflict: board history compaction rewrites stored board data (ADR-0076, Hard Limit 4) (2026-12-20T03:58:22Z)
