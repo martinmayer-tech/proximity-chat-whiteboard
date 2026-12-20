@@ -80,3 +80,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U4 (2026-12-20T21:22:33Z)
 - GREEN: U4 (2026-12-20T21:22:34Z)
 - Done: U4 (content, inline, none, 2026-12-20T21:22:49Z)
+- Tests run: REQ-001: test-req-001-acknowledged-edits, 4 tests (2026-12-20T21:29:22Z)
+- Tests run: REQ-002: test-req-002-token-expiry, close handlers, and recovery, 12 tests (2026-12-20T21:29:22Z)
+- Tests run: REQ-003: test-req-003-bounded-resources, full suite 460 unit and 53 e2e (2026-12-20T21:29:22Z)
+- Complete: P2 (2026-12-20T21:29:22Z)
