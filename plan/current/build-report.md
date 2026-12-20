@@ -6,11 +6,11 @@
 
 | Phase | Agents | Model tier | Wall clock (min) | Wall clock (s) | Parallel batches |
 |-------|--------|------------|------------------|----------------|------------------|
-| P0 Discovery | 0 | primary | 2 | 126 | 0 |
-| P1 Plan | 0 | primary | 0 | 59 | 0 |
-| P2 Implement | 4 | primary | 15 | 945 | 1 |
-| P3 Validate and Accept | 0 | primary | 1 | 89 | 0 |
-| P4 Ship | 0 | primary | 4 | 218 | 0 |
+| P0 Discovery | 0 | primary | 1 | 69 | 0 |
+| P1 Plan | 0 | primary | 0 | 24 | 0 |
+| P2 Implement | 4 | primary | 59 | 3524 | 1 |
+| P3 Validate and Accept | 0 | primary | 5 | 318 | 0 |
+| P4 Ship | 0 | primary | 4 | 260 | 0 |
 
 - The P4 time is provisional. `post-squash.mjs` closes it at the PR's close time.
 
