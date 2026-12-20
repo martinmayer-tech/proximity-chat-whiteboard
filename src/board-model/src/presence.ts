@@ -3,8 +3,17 @@
 /** Largest presence state, in bytes of JSON, that sync-server relays. */
 export const PRESENCE_MAX_BYTES = 1024;
 
+/** Largest absolute world coordinate a cursor or note may hold (ADR-0084). */
+export const POSITION_LIMIT = 1e9;
+
 /** Largest absolute world coordinate a cursor may hold. */
-export const CURSOR_LIMIT = 1e9;
+export const CURSOR_LIMIT = POSITION_LIMIT;
+
+/** Longest presence name that peers see. A longer name gets cut (ADR-0084). */
+export const MAX_NAME_LENGTH = 64;
+
+/** Longest presence user id. A longer id gives no presence (ADR-0084). */
+export const MAX_ID_LENGTH = 128;
 
 /** User colours. White label text on each has a contrast ratio of at least 4.5. */
 export const USER_COLOURS: readonly string[] = [
@@ -71,6 +80,12 @@ export function parseVoice(value: unknown): Voice | null | undefined {
   return parsed ? { muted, position: parsed } : undefined;
 }
 
+/** Cuts a name to the limit and drops a trailing surrogate half. */
+function cutName(name: string): string {
+  if (name.length <= MAX_NAME_LENGTH) return name;
+  return name.slice(0, MAX_NAME_LENGTH).replace(/[\uD800-\uDBFF]$/, "");
+}
+
 /** Picks a stable colour for a user id with a 32-bit FNV-1a hash. */
 export function colourForUser(id: string): string {
   let hash = 0x811c9dc5;
@@ -91,8 +106,8 @@ export function stampPresence(input: unknown, user: { id: string; name: string }
   const state = input as Record<string, unknown>;
   const cursor = "cursor" in state ? parseCursor(state.cursor) : null;
   const voice = parseVoice(state.voice);
-  if (cursor === undefined || voice === undefined) return undefined;
-  return { user: { id: user.id, name: user.name, colour: colourForUser(user.id) }, cursor, voice };
+  if (cursor === undefined || voice === undefined || user.id.length > MAX_ID_LENGTH) return undefined;
+  return { user: { id: user.id, name: cutName(user.name), colour: colourForUser(user.id) }, cursor, voice };
 }
 
 /** Reads a relayed presence state. Returns `undefined` when it lacks a user, a listed colour, or a valid cursor. */
@@ -102,10 +117,11 @@ export function readPresence(state: unknown): Presence | undefined {
   if (typeof user !== "object" || user === null) return undefined;
   const { id, name, colour } = user as Record<string, unknown>;
   if (typeof id !== "string" || typeof name !== "string" || typeof colour !== "string") return undefined;
+  if (id.length > MAX_ID_LENGTH) return undefined;
   // Only listed colours reach drawing code (ADR-0051).
   if (!USER_COLOURS.includes(colour)) return undefined;
   const parsed = parseCursor(cursor ?? null);
   const parsedVoice = parseVoice(voice);
   if (parsed === undefined || parsedVoice === undefined) return undefined;
-  return { user: { id, name, colour }, cursor: parsed, voice: parsedVoice };
+  return { user: { id, name: cutName(name), colour }, cursor: parsed, voice: parsedVoice };
 }
