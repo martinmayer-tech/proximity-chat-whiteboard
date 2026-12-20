@@ -35,3 +35,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: light. The row changes test setup only: CI certificates and one Playwright flag.
+- Backlog: 0000079, 0000080, 0000081 left. None serves this row.
