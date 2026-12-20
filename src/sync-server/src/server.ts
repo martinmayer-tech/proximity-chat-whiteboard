@@ -1,5 +1,6 @@
 import { Database } from "@hocuspocus/extension-database";
 import { Server } from "@hocuspocus/server";
+import type { Duplex } from "node:stream";
 import type { Logger } from "pino";
 import pino from "pino";
 import { holdsRetired, listNotes, type Note } from "board-model";
@@ -62,6 +63,24 @@ const SYNC_UPDATE = 2;
 const BOARD_TOO_LARGE = { code: 4413, reason: "board-too-large" };
 /** Close code for a board whose history was rebuilt, so the client must reload it (ADR-0078). */
 const BOARD_RESET = { code: 4409, reason: "board-reset" };
+
+/** A refused connection. Hocuspocus reads the own code and reason fields to close it. */
+class Refusal extends Error {
+  readonly code?: number;
+  readonly reason: string;
+  constructor(close: { code?: number; reason: string }) {
+    super(close.reason);
+    this.name = "Refusal";
+    if (close.code !== undefined) this.code = close.code;
+    this.reason = close.reason;
+  }
+}
+
+/** Hocuspocus treats a falsy rejection as "response sent", so this rejects with undefined. */
+function responseSent(): Promise<never> {
+  // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- Hocuspocus needs a falsy rejection
+  return Promise.reject(undefined);
+}
 /** Close code for a revoked agent token, after HTTP 401 (ADR-0022). */
 const TOKEN_REVOKED = { code: 4401, reason: "token-revoked" };
 /** Requests per second per agent token on the board routes (ADR-0023). */
@@ -74,15 +93,17 @@ function createMemoryBoardStates(): BoardStates {
   const states = new Map<string, Uint8Array>();
   const archive: Array<{ name: string; state: Uint8Array }> = [];
   return {
-    async fetch(name) {
-      return states.get(name) ?? null;
+    fetch(name) {
+      return Promise.resolve(states.get(name) ?? null);
     },
-    async store(name, state) {
+    store(name, state) {
       states.set(name, state);
+      return Promise.resolve();
     },
-    async reset(name, oldState, newState) {
+    reset(name, oldState, newState) {
       archive.push({ name, state: oldState });
       states.set(name, newState);
+      return Promise.resolve();
     },
   };
 }
@@ -257,15 +278,18 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         },
       }),
     ],
-    async beforeUnloadDocument({ documentName }) {
+    beforeUnloadDocument({ documentName }) {
       // Hocuspocus drops a failed store on unload, so an unstored board stays until a retry works.
-      if (!stopping && unstored.has(documentName)) throw new Error("board not stored");
+      if (!stopping && unstored.has(documentName)) return Promise.reject(new Error("board not stored"));
+      return Promise.resolve();
     },
-    async afterUnloadDocument({ documentName }) {
+    afterUnloadDocument({ documentName }) {
       history.resetting.delete(documentName);
+      return Promise.resolve();
     },
-    async onChange({ documentName }) {
+    onChange({ documentName }) {
       history.noteChange(documentName);
+      return Promise.resolve();
     },
     stopOnSignals: false,
     async onRequest({ request, response }) {
@@ -278,7 +302,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
           sendError(response, new RouteError(405, "method-not-allowed"));
         }
         // Hocuspocus treats a falsy rejection as "response sent".
-        throw undefined;
+        return responseSent();
       }
       const handled = await handleTokenRoute(request, response, {
         secret: options.agentTokenSecret,
@@ -288,36 +312,37 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         logger,
         onRevoke: closeAgentConnections,
       });
-      if (handled) throw undefined;
-      if (await handleTurnRoute(request, response, { turn: options.turn, checkPerson: checkToken, allowedOrigins, logger })) throw undefined;
-      if (await handleBoardRoute(request, response, boardRoutes)) throw undefined;
+      if (handled) return responseSent();
+      if (await handleTurnRoute(request, response, { turn: options.turn, checkPerson: checkToken, allowedOrigins, logger })) return responseSent();
+      if (await handleBoardRoute(request, response, boardRoutes)) return responseSent();
       // No route took the path. Under /api/, a client gets JSON, not the Hocuspocus welcome text.
       if (path === API_PREFIX.slice(0, -1) || path.startsWith(API_PREFIX)) {
         sendError(response, new RouteError(404, "not-found"));
-        throw undefined;
+        return responseSent();
       }
     },
     async onUpgrade({ request, socket, head }) {
       // Hocuspocus skips its own upgrade on a falsy rejection, so the stream keeps the socket.
-      if (await events.upgrade(request, socket, head)) throw undefined;
+      const stream = socket as Duplex;
+      if (await events.upgrade(request, stream, head as Buffer)) return responseSent();
       // Board sync uses the root path. The API prefix belongs to the agent routes (ADR-0054).
       const path = pathOf(request);
       if (path === API_PREFIX.slice(0, -1) || path.startsWith(API_PREFIX)) {
-        refuseUpgrade(socket, new RouteError(404, "not-found"));
-        throw undefined;
+        refuseUpgrade(stream, new RouteError(404, "not-found"));
+        return responseSent();
       }
     },
     async onAuthenticate({ documentName, requestHeaders, token, connectionConfig }): Promise<{ user: ConnectionUser }> {
       const origin = requestHeaders.get("origin");
       if (origin !== null && !allowedOrigins.has(origin)) {
         logger.warn({ origin: origin.slice(0, LOG_NAME_LIMIT) }, "refused");
-        throw { reason: "origin-not-allowed" };
+        throw new Refusal({ reason: "origin-not-allowed" });
       }
       // A board stays refused until its old history unloads, so no client rejoins it (ADR-0078).
-      if (history.resetting.has(documentName)) throw { reason: BOARD_RESET.reason };
+      if (history.resetting.has(documentName)) throw new Refusal({ reason: BOARD_RESET.reason });
       if (!BOARD_NAME_PATTERN.test(documentName)) {
         logger.warn({ documentName: documentName.slice(0, LOG_NAME_LIMIT) }, "refused");
-        throw { reason: "invalid-board-name" };
+        throw new Refusal({ reason: "invalid-board-name" });
       }
       try {
         // Runs before the document loads, so a refused client never reaches it.
@@ -329,37 +354,42 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       } catch (err) {
         const reason = err instanceof AuthUnavailable ? "auth-unavailable" : "unauthorised";
         logger.warn({ reason }, "refused");
-        throw { reason };
+        throw new Refusal({ reason });
       }
     },
-    async beforeHandleAwareness({ connection, document, context, documentName, states, removedClients }) {
-      stampPresence({ connection, document, context, documentName, states, removedClients });
+    beforeHandleAwareness({ connection, document, context, documentName, states, removedClients }) {
+      const user = context as { user?: ConnectionUser } | undefined;
+      stampPresence({ connection, document, context: user, documentName, states, removedClients });
+      return Promise.resolve();
     },
-    async beforeSync({ connection, document, documentName, type, payload }) {
-      if (type !== SYNC_STEP_2 && type !== SYNC_UPDATE) return;
+    beforeSync({ connection, document, documentName, type, payload }) {
+      if (type !== SYNC_STEP_2 && type !== SYNC_UPDATE) return Promise.resolve();
       if (history.resetting.has(documentName)) {
         warnOnce(connection, "refused", { documentName, reason: BOARD_RESET.reason });
-        throw BOARD_RESET;
+        return Promise.reject(new Refusal(BOARD_RESET));
       }
       const retired = history.retiredOf(document);
       if (retired.size > 0 && holdsRetired(payload, retired)) {
         warnOnce(connection, "refused", { documentName, reason: BOARD_RESET.reason });
-        throw BOARD_RESET;
+        return Promise.reject(new Refusal(BOARD_RESET));
       }
-      if (allowsSize(document, payload)) return;
+      if (allowsSize(document, payload)) return Promise.resolve();
       warnOnce(connection, "refused", { documentName, reason: BOARD_TOO_LARGE.reason });
       // Hocuspocus drops the message and closes this connection with the thrown code and reason.
-      throw BOARD_TOO_LARGE;
+      return Promise.reject(new Refusal(BOARD_TOO_LARGE));
     },
-    async onStateless({ connection, document, documentName, payload }) {
+    onStateless({ connection, document, documentName, payload }) {
       relaySignal({ connection, document, documentName, payload });
+      return Promise.resolve();
     },
-    async connected({ documentName, socketId, context }) {
+    connected({ documentName, socketId, context }) {
       const user = (context as { user?: ConnectionUser }).user;
       logger.info({ documentName, socketId, userId: user?.userId }, "connect");
+      return Promise.resolve();
     },
-    async onDisconnect({ documentName, socketId, clientsCount }) {
+    onDisconnect({ documentName, socketId, clientsCount }) {
       logger.info({ documentName, socketId, clientsCount }, "disconnect");
+      return Promise.resolve();
     },
   });
 

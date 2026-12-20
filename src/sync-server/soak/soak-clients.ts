@@ -142,7 +142,7 @@ async function run(port: number, clients: number, seconds: number): Promise<void
   );
 
   const settleEnd = Date.now() + SETTLE_MS;
-  await Promise.all(visitors.map((visitor) => visitor.recovering));
+  await Promise.all(visitors.map((visitor) => visitor.recovering ?? Promise.resolve()));
   const agree = () => visitors.every((visitor) => snapshot(visitor.doc) === snapshot(visitors[0]!.doc));
   while (!agree() && Date.now() < settleEnd) await sleep(50);
   const first = visitors[0]!.doc;
