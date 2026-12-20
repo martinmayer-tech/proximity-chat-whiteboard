@@ -41,3 +41,5 @@ Finding: a Yjs probe reproduces the soak growth. 30,000 map overwrites add 13.8 
 Blocked: north-star conflict: board history compaction rewrites stored board data (ADR-0076, Hard Limit 4) (2026-12-20T03:58:22Z)
 
 Unblocked: the human approved option 1, a guarded history reset (ADR-0077). Options 2 and 3 filed as backlog 0000079 and 0000080 (2026-12-20T13:21:46Z)
+
+Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch Chromium: the container has build 1243 and Playwright wants 1259. CI runs e2e, so the record is None. Output: scratchpad baseline.txt (2026-12-20T13:24:02Z)
