@@ -91,7 +91,7 @@
 | [ADR-0083](adr/0083-server-hardening.md) | Server bounds | accepted |
 | [ADR-0084](adr/0084-peer-input-bounds.md) | Peer bounds | accepted |
 | [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | accepted |
-| [ADR-0086](adr/0086-web-and-container-hardening.md) | Locked images | proposed |
+| [ADR-0086](adr/0086-web-and-container-hardening.md) | Locked images | accepted |
 
 ## Status key
 

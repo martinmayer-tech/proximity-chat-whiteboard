@@ -1,7 +1,7 @@
 ---
 title: "ADR 0086: Web and container hardening"
 summary: "Image builds need a sync URL. Images pin digests, the web image runs unprivileged, compose locks the app containers, and Dependabot watches dependencies."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.69.0"
 ---
