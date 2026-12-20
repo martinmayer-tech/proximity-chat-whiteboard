@@ -162,7 +162,8 @@ describe("req-002-stamped-presence: server-stamped awareness", () => {
     expect(b.awareness!.getStates().get(awarenessA.clientID)?.cursor).toEqual({ x: 1, y: 1 });
   });
 
-  it("AC-3: the server relays each cursor move within 100 ms at the 95th percentile", async () => {
+  // Stryker instruments the code, so speed checks skip under mutation runs (ADR-0082).
+  it.skipIf(process.env.STRYKER_MUTATOR_WORKER !== undefined)("AC-3: the server relays each cursor move within 100 ms at the 95th percentile", async () => {
     const server = await startServer();
     const a = await connect(server, await token("user-a", "Ada Lovelace"));
     const b = await connect(server, await token("user-b", "Grace Hopper"));

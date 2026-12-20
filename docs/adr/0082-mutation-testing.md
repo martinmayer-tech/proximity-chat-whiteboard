@@ -44,3 +44,7 @@ The human asked for mutation testing, to show that unit tests catch faults. Cove
 
 **Risks:**
 - Equivalent mutants keep scores below 100%. The docs list each known one.
+
+## Revision
+
+On 2026-12-20, the first CI run failed a speed check under Stryker instrumentation. Six pure speed checks now skip when Stryker sets `STRYKER_MUTATOR_WORKER`. The normal test run still runs them.

@@ -118,7 +118,8 @@ describe("req-001-checked-connections: token checks", () => {
     for (const bad of [expired, forged, wrongAudience]) expect(raw).not.toContain(bad);
   });
 
-  it("NFR-001: a token check with cached keys adds under 50 ms", async () => {
+  // Stryker instruments the code, so speed checks skip under mutation runs (ADR-0082).
+  it.skipIf(process.env.STRYKER_MUTATOR_WORKER !== undefined)("NFR-001: a token check with cached keys adds under 50 ms", async () => {
     const server = await startServer();
     await connect(server, await token());
     const valid = await token();

@@ -16,7 +16,8 @@ function manyItems(count: number): Y.Doc {
 }
 
 describe("req-002-single-walk: an edit begins in one walk", () => {
-  it("AC-1: beginTextEdit on 64,000 items takes under 500 ms", () => {
+  // Stryker instruments the code, so speed checks skip under mutation runs (ADR-0082).
+  it.skipIf(process.env.STRYKER_MUTATOR_WORKER !== undefined)("AC-1: beginTextEdit on 64,000 items takes under 500 ms", () => {
     const doc = manyItems(64_000);
     const started = performance.now();
     const edit = beginTextEdit(doc, "n");

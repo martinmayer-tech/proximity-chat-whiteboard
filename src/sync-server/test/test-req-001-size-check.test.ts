@@ -49,7 +49,8 @@ describe("req-001-size-check", () => {
     expect(allows(doc, update)).toBe(true);
   });
 
-  it("AC-3: allows 1000 small updates on a small board in under 1 ms each on average", () => {
+  // Stryker instruments the code, so speed checks skip under mutation runs (ADR-0082).
+  it.skipIf(process.env.STRYKER_MUTATOR_WORKER !== undefined)("AC-3: allows 1000 small updates on a small board in under 1 ms each on average", () => {
     const allows = createSizeCap(MAX_BOARD_BYTES);
     const doc = new Y.Doc();
     const updates: Uint8Array[] = [];
