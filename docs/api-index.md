@@ -16,7 +16,7 @@
 | SQL | `board_documents` table | `sync-server` | Stored board state (ADR-0038). Only `sync-server` uses it | private network only |
 | SQL | `board_history_archive` table | `sync-server` | Old state per reset (ADR-0077) | private network only |
 
-`canvas-web` has no endpoint. It redraws only touched notes (ADR-0014). It edits notes (ADR-0019, ADR-0026, ADR-0036, ADR-0043, ADR-0045, ADR-0055). It names refusals (ADR-0020). It recovers from a reset (ADR-0078). Cursors, wheels, and text behave (ADR-0057 to ADR-0060). Each account has its own offline copy (ADR-0049). Cursors place voices (ADR-0010). It plays voices in range (ADR-0011) and pairs 8 nearest peers (ADR-0015, ADR-0046, ADR-0067, ADR-0071). It skips own tabs (ADR-0056) and can relay only (ADR-0065, ADR-0074, ADR-0079). Its nginx and a meta tag set the CSP (ADR-0017, ADR-0050).
+`canvas-web` has no endpoint. It redraws only touched notes (ADR-0014). It edits notes (ADR-0019, ADR-0026, ADR-0036, ADR-0043, ADR-0045, ADR-0055). It names refusals (ADR-0020). It recovers from a reset (ADR-0078). Cursors, wheels, and text behave (ADR-0057 to ADR-0060). Each account has its own offline copy (ADR-0049). Cursors place voices (ADR-0010). It plays voices in range (ADR-0011) and pairs 8 nearest peers (ADR-0015, ADR-0046, ADR-0067, ADR-0071). It skips own tabs (ADR-0056) and can relay only (ADR-0065, ADR-0074, ADR-0079). Its unprivileged nginx and a meta tag set the CSP (ADR-0017, ADR-0050, ADR-0086).
 
 ## Versioning strategy
 
