@@ -83,3 +83,4 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- In progress: REQ-001 U1 test-writer (2026-12-20T13:27:24Z)
