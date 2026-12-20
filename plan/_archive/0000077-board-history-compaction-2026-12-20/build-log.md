@@ -147,9 +147,9 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T14:15:54Z` |
-| End | `2026-12-20T14:16:04Z` |
-| Wall clock | `0` |
-| Wall clock (s) | `10` |
+| End | `2026-12-20T14:31:54Z` |
+| Wall clock | `16` |
+| Wall clock (s) | `960` |
 | Model tier | primary |
 | Skills loaded | ravintio-ship |
 | Agents spawned | `0` |
@@ -164,6 +164,7 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - Done: U5 (content, inline, none, 2026-12-20T14:16:27Z)
 - Version: 0.62.0 from design.md. product-version.mjs gives 0.40.0, below 0.61.0 on main, so the run uses the next minor from main. (2026-12-20T14:16:37Z)
 
+- P4 closed: 2026-12-20T14:31:54Z
 ---
 
 ## Summary
@@ -171,8 +172,8 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | Metric | Value |
 |--------|-------|
 | Total phases completed | `5` |
-| Total wall clock | `618` |
-| Total wall clock (s) | `37139` |
+| Total wall clock | `634` |
+| Total wall clock (s) | `38089` |
 | Total agents spawned | `8` |
 | Total MCP calls | `0` |
 | Phases using parallelism | `0` |
@@ -180,3 +181,5 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | Cheaper tier agent calls | `0` |
 | Self-corrections | `3` |
 | Phases skipped | `none` |
+- CI duration: 34s (run 50636341438, 2026-12-20T14:32:13Z)
+- Merged: PR #70 (2026-12-20T14:31:54Z)

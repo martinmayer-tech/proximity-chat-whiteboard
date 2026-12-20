@@ -42,3 +42,7 @@ coturn runs with `--no-tls` (ADR-0065). TLS-only networks block the relay, and a
 
 **Risks:**
 - The TLS run skips the certificate check, so it proves the TLS transport, not the certificate chain.
+
+## Revision
+
+- 0000078 (ADR-0079): CI signs the relay certificate with a run-time CA in the NSS store. The TLS run drops `--ignore-certificate-errors`.
