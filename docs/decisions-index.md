@@ -90,7 +90,7 @@
 | [ADR-0082](adr/0082-mutation-testing.md) | Mutation testing | accepted |
 | [ADR-0083](adr/0083-server-hardening.md) | Server bounds | accepted |
 | [ADR-0084](adr/0084-peer-input-bounds.md) | Peer bounds | accepted |
-| [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | proposed |
+| [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | accepted |
 
 ## Status key
 

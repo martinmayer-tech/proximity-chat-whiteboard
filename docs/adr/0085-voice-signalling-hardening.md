@@ -1,7 +1,7 @@
 ---
 title: "ADR 0085: Voice signalling hardening"
 summary: "The page drops stale answers, caps queued candidates at 64, and limits each peer to 3 link rebuilds in 60 s."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.68.0"
 ---
