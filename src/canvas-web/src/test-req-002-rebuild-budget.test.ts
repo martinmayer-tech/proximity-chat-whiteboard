@@ -19,7 +19,7 @@ async function joinBeside(own: number, peer: number) {
   microphone[0]!(fakeStream());
   await joined;
   await settle();
-  return { mesh };
+  return { mesh, microphone };
 }
 
 const open = () => FakePeerConnection.all.filter((connection) => !connection.closed);
@@ -65,5 +65,19 @@ describe("req-002-rebuild-budget: a failing link rebuilds within a budget", () =
     vi.advanceTimersByTime(REBUILD_WINDOW_MS);
     await settle();
     expect(FakePeerConnection.all).toHaveLength(4);
+  });
+
+  it("AC-2: a fresh join starts with a full budget", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { mesh, microphone } = await joinBeside(1, 2);
+    for (let failure = 0; failure < 4; failure++) await failLatest();
+    mesh.leave();
+    const rejoined = mesh.join();
+    microphone[1]!(fakeStream());
+    await rejoined;
+    await settle();
+    expect(FakePeerConnection.all).toHaveLength(5);
+    expect(open()).toHaveLength(1);
+    mesh.leave();
   });
 });
