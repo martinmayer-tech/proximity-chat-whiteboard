@@ -57,9 +57,9 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T13:25:40Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-20T13:26:57Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `77` |
 | Model tier | primary |
 | Skills loaded | ravintio-plan |
 | Agents spawned | `0` |
@@ -67,3 +67,19 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Deviation: the design Skill Map listed five requirements. P1 wrote one per story, so the map now lists REQ-001 to REQ-003. (2026-12-20T13:26:49Z)
+- Complete: P1 (2026-12-20T13:26:57Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-20T13:26:57Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-implement |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
