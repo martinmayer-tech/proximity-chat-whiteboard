@@ -59,12 +59,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T23:46:08Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-20T23:53:54Z` |
+| Wall clock | `7` |
+| Wall clock (s) | `466` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator (light run) |
-| Agents spawned | `0` |
+| Agents spawned | `3` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
@@ -80,3 +80,22 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U4 (2026-12-20T23:53:42Z)
 - GREEN: U4 (2026-12-20T23:53:43Z)
 - Done: U4 (content, inline, none, 2026-12-20T23:53:43Z)
+- Baseline: clean clone passed lint, typecheck, unit, and 53 e2e tests (2026-12-20T23:53:54Z) (2026-12-20T23:53:54Z)
+- Tests run: REQ-001: page auth and sync tests, 26 tests, auth.ts and sync.ts at 100% (2026-12-20T23:53:54Z) (2026-12-20T23:53:54Z)
+- Tests run: REQ-002: server startup 8 tests and agent run 4 tests, floors raised (2026-12-20T23:53:54Z) (2026-12-20T23:53:54Z)
+- Complete: P2 (2026-12-20T23:53:54Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-20T23:53:54Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
