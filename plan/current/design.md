@@ -35,6 +35,7 @@
 - docs/
 - plan/
 - package.json
+- eslint.config.js
 - pnpm-lock.yaml
 - .gitignore
 - product.yml
