@@ -14,7 +14,7 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - A board's encoded state stays within 4 MiB (ADR-0016). The server refuses an update that would grow it past that. It closes that document connection with reason `board-too-large`, and the client sees code 1000.
 - After each store, the server compares the stored size with a rebuilt copy of the notes. At a ratio of 4, above 64 KiB, it resets the history after a 2-second edit pause. At a ratio of 8 it resets at once (ADR-0078). `HISTORY_RATIO`, `HISTORY_FORCE_RATIO`, `HISTORY_MIN_BYTES`, and `HISTORY_QUIET_MS` change these values.
 - A reset closes every board connection with reason `board-reset`, and the client sees code 1000. Event streams close with code 4409. The client must drop its copy and load the board again.
-- The server refuses an update with a struct or delete from before a reset, with the same reason. While a reset runs, it refuses every update, and the note routes answer 409 `board-reset`.
+- The server refuses an update with a struct or delete from before a reset, with the same reason. While a reset runs, it refuses every update, and the note routes answer 409 `board-reset`. The edit route checks inside the write, so a 200 reply always means the edit stays (ADR-0083).
 - Below 3/4 of the cap, a running estimate adds each update's bytes plus 32 for each struct and delete range. Past it, the server measures the real size once.
 - After a measure, the estimate grows from the measured size. The server measures again only when the estimate would pass the cap (ADR-0039).
 - An update that does not grow a full board still applies, so people can remove content.
@@ -67,6 +67,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - A `read` token opens its boards read-only, so the server drops its document updates.
 - The connection user is `{ userId: "agent:{id}", name, agentTokenId }`.
 - A revoke closes each open WebSocket of the token with code 4401 and reason `token-revoked` (ADR-0042).
+- A token past its expiry closes each WebSocket and event stream it opened, with code 4401 and reason `token-expired`. The page reconnects with a fresh token (ADR-0083).
 - A note write checks the token again after its body arrives. A revoke during the upload gets 401.
 
 ## TURN credentials
@@ -77,7 +78,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - The answer is `{ iceServers: [{ urls, username, credential }], expiresAt }` with `Cache-Control: no-store`. `urls` comes from `TURN_URLS`.
 - Each credential lasts `TURN_TTL_SECONDS`, from 60 to 86400, default 3600.
 - An agent token, a missing token, or a bad token gets 401. A disallowed `Origin` gets 403. Any method but `GET` and `OPTIONS` gets 405.
-- Without `TURN_SECRET`, the route answers 503 `turn-off`. `TURN_SECRET` without `TURN_URLS` stops startup.
+- Without `TURN_SECRET`, the route answers 503 `turn-off`. `TURN_SECRET` without `TURN_URLS` stops startup. So does `AUTH_DISABLED=true` with `TURN_SECRET`, unless `TURN_WITHOUT_AUTH=true` (ADR-0083).
 
 ## Configuration
 
@@ -89,6 +90,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - `ALLOWED_ORIGINS` is a comma-separated list of browser origins. The default is `http://127.0.0.1:5173` and `http://localhost:5173`.
 - `DATABASE_URL` is a `postgres:` or `postgresql:` URL of at most 2,048 characters. Any other value stops startup.
 - With `DATABASE_URL` set, the server applies pending migrations, then listens. If PostgreSQL is unreachable, it logs `error` and exits 1.
+- The pool holds at most 5 connections. A connection waits at most 5 s, and a query runs at most 10 s (ADR-0083).
 - With `DATABASE_URL` unset, boards live in a map inside the process until it ends (ADR-0027).
 - `AGENT_TOKEN_SECRET` signs agent tokens. It needs 32 to 512 characters, or startup stops. Empty or unset turns agent tokens off.
 - Without `DATABASE_URL`, agent token records live in memory, so a restart voids every agent token.
