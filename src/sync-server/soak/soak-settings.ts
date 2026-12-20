@@ -33,3 +33,13 @@ export function windowsWithoutStore(storeTimes: number[], start: number, end: nu
   }
   return empty;
 }
+
+const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
+/** The last-quarter mean heap minus the second-quarter mean, so warm-up stays out (ADR-0078). */
+export function heapDrift(samples: { heap: number }[]): number {
+  const quarter = Math.floor(samples.length / 4);
+  if (quarter === 0) return 0;
+  const heaps = samples.map((sample) => sample.heap);
+  return mean(heaps.slice(-quarter)) - mean(heaps.slice(quarter, quarter * 2));
+}

@@ -8,7 +8,7 @@ import * as Y from "yjs";
 import { createSyncServer } from "../src/server.ts";
 import { openBoardStore, type BoardStore } from "../src/storage.ts";
 import { BOARD, NOTES_EACH, snapshot, type SoakDone } from "./soak-clients.ts";
-import { growthAllowed, soakSettings, windowsWithoutStore } from "./soak-settings.ts";
+import { growthAllowed, heapDrift, soakSettings, windowsWithoutStore } from "./soak-settings.ts";
 
 // The board soak (0000072 REQ-001, ADR-0070). TEST_DATABASE_URL names an admin connection, as for the durable board tests.
 const ADMIN_URL = process.env.TEST_DATABASE_URL;
@@ -33,6 +33,11 @@ function countingStore(inner: BoardStore, started: () => number) {
   let failures = 0;
   const store: BoardStore = {
     fetch: (name) => inner.fetch(name),
+    reset: async (name, oldState, newState) => {
+      if (!inner.reset) throw new Error("store has no reset");
+      await inner.reset(name, oldState, newState);
+      times.push(Date.now() - started());
+    },
     async store(name, state) {
       try {
         await inner.store(name, state);
@@ -121,7 +126,7 @@ describe.skipIf(ADMIN_URL === undefined)("req-001-board-soak: a busy board stays
       // Vitest holds console output from a passing test, so the summary goes straight to stderr.
       process.stderr.write(
         `soak: clients=${settings.clients} seconds=${settings.seconds} edits=${done.edits} stores=${counted.times.length} ` +
-          `failures=${counted.failures()} storedKiB=${((state?.byteLength ?? 0) / 1024).toFixed(0)} ` +
+          `failures=${counted.failures()} resets=${server.historyResets()} clientResets=${done.resets} storedKiB=${((state?.byteLength ?? 0) / 1024).toFixed(0)} ` +
           `heapMiB=${samples.map((sample) => (sample.heap / MIB).toFixed(1)).join(",")}\n`,
       );
 
@@ -132,6 +137,9 @@ describe.skipIf(ADMIN_URL === undefined)("req-001-board-soak: a busy board stays
       // AC-2: the server heap stays within the allowed growth from the warm sample.
       expect(warm && last).toBeTruthy();
       expect(last!.heap - warm!.heap).toBeLessThanOrEqual(growthAllowed(warm!.heap));
+      // AC-5 (0000077): history resets keep the heap flat after warm-up (ADR-0078).
+      expect(server.historyResets()).toBeGreaterThanOrEqual(1);
+      expect(heapDrift(samples)).toBeLessThanOrEqual(4 * MIB);
       // AC-3: no failed store, a store in each window, and the stored board matches the clients.
       expect(counted.failures()).toBe(0);
       expect(unstored).toEqual([]);

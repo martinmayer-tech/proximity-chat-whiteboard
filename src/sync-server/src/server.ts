@@ -313,6 +313,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         logger.warn({ origin: origin.slice(0, LOG_NAME_LIMIT) }, "refused");
         throw { reason: "origin-not-allowed" };
       }
+      // A board stays refused until its old history unloads, so no client rejoins it (ADR-0078).
+      if (history.resetting.has(documentName)) throw { reason: BOARD_RESET.reason };
       if (!BOARD_NAME_PATTERN.test(documentName)) {
         logger.warn({ documentName: documentName.slice(0, LOG_NAME_LIMIT) }, "refused");
         throw { reason: "invalid-board-name" };

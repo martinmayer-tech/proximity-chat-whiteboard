@@ -112,3 +112,6 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - Rework: REQ-001 (U2): the agent added non-null marks to three new tests so typecheck passes (2026-12-20T13:35:26Z)
 - Tests run: REQ-001, REQ-002, REQ-003: src/sync-server/test/ (154 passed) (2026-12-20T13:35:26Z)
 - Done: U2 (code, haiku, low, 2026-12-20T13:35:26Z)
+- In progress: REQ-001 U4 soak (2026-12-20T13:35:57Z)
+- RED: U4 (2026-12-20T13:35:57Z)
+- Rework: REQ-001 (U4): the first soak timed out. Clients rejoined the old loaded board before it unloaded. The server now refuses a resetting board at sign-in, and clients retry. (2026-12-20T13:42:53Z)

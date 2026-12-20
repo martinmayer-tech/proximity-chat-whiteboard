@@ -53,6 +53,9 @@ export function applyPending(doc: Y.Doc, pending: Note[]): number {
   return reapplyNotes(doc, pending);
 }
 
+// The wait before a page asks again for a board that is mid-reset.
+const RESET_RETRY_MS = 1000;
+
 export function createSync(
   boardName: string,
   auth?: SyncAuth,
@@ -81,6 +84,15 @@ export function createSync(
       }
     },
     onAuthenticationFailed: (data) => {
+      if (data.reason === BOARD_RESET) {
+        // The server refuses the board until its old history unloads, so the page tries again soon.
+        if (!resetHandled) {
+          resetHandled = true;
+          const pending = recovery?.pending?.length ? recovery.pending : listNotes(doc);
+          setTimeout(() => void offlineCopy.clearData().finally(() => recovery?.onReset?.(pending)), RESET_RETRY_MS);
+        }
+        return;
+      }
       refusal.onAuthenticationFailed(data);
       if (signsOut(data.reason)) auth?.onRefused();
     },
