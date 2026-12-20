@@ -84,3 +84,6 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | Parallel task batches | `0` |
 | Notes | `none` |
 - In progress: REQ-001 U1 test-writer (2026-12-20T13:27:24Z)
+- RED: U1 (2026-12-20T13:28:17Z)
+- Done: REQ-001 U1 test-writer (code, haiku, low, 2026-12-20T13:28:17Z)
+- In progress: REQ-001 U1 implementer (2026-12-20T13:28:17Z)
