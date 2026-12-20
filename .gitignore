@@ -27,3 +27,4 @@ playwright-report-turn/
 deploy/turn-certs/
 .stryker-tmp*/
 reports/
+stryker-setup-*.js
