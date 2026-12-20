@@ -14,14 +14,14 @@ summary: "The test count and what the suite covers for agent-mcp."
 
 ## Measured coverage
 
-`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
+`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor. ADR-0087 raised the floors to the measured figures.
 
 | Metric | Measured on 2026-12-20 | Floor |
 |--------|------------------------|-------|
-| Lines | 84.25% | 84% |
-| Branches | 84.78% | 84% |
-| Functions | 72.5% | 72% |
-| Statements | 83.33% | 83% |
+| Lines | 97.05% | 97% |
+| Branches | 87.93% | 87% |
+| Functions | 95.23% | 95% |
+| Statements | 95.54% | 95% |
 
 The suite has 17 tests in 7 files. Run it with `pnpm exec vitest run` from `src/agent-mcp`. All 17 tests pass.
 

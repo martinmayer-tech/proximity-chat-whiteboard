@@ -16,14 +16,14 @@ Weak files: `storage.ts` scores 0%, because its tests skip without PostgreSQL. `
 
 ## Measured coverage
 
-`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
+`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor. ADR-0087 raised the floors to the measured figures.
 
 | Metric | Measured on 2026-12-20 | Floor |
 |--------|------------------------|-------|
-| Lines | 82.16% | 82% |
-| Branches | 78.81% | 78% |
-| Functions | 80.55% | 80% |
-| Statements | 80.58% | 80% |
+| Lines | 84.8% | 84% |
+| Branches | 82.95% | 82% |
+| Functions | 84.42% | 84% |
+| Statements | 83.63% | 83% |
 
 Run the tests with `cd src/sync-server && pnpm exec vitest run`. Set `TEST_DATABASE_URL` to an admin PostgreSQL URL to run the storage tests. Without it, they skip.
 
