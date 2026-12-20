@@ -81,6 +81,7 @@
 | [ADR-0073](adr/0073-relay-tls.md) | Relay TLS | accepted |
 | [ADR-0074](adr/0074-credential-renewal.md) | Credential renewal | accepted |
 | [ADR-0075](adr/0075-long-soak.md) | Long soak | accepted |
+| [ADR-0076](adr/0076-sixth-goal-rows.md) | Sixth goal rows | accepted |
 
 ## Status key
 
