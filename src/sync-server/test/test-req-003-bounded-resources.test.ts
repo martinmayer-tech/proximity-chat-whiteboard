@@ -1,4 +1,5 @@
 import pino from "pino";
+import * as Y from "yjs";
 import { describe, expect, it } from "vitest";
 import { createHistoryReset } from "../src/history.ts";
 import { readSettings, SettingsError } from "../src/settings.ts";
@@ -58,6 +59,24 @@ describe("req-003-bounded-resources: per-board state ends when a board unloads",
     });
     history.resetting.add("board:a");
     history.forget("board:a");
+    expect(history.resetting.has("board:a")).toBe(false);
+  });
+
+  it("AC-3: an unload during the store keeps the reset flag until the store answers", async () => {
+    let answer: () => void = () => undefined;
+    const history = createHistoryReset({
+      settings: { ratio: 0, forceRatio: 0, minBytes: 0, quietMs: 0 },
+      boards: { reset: () => new Promise<void>((resolve) => (answer = resolve)) },
+      logger: pino({ level: "silent" }),
+      closeBoard: () => undefined,
+    });
+    const doc = new Y.Doc();
+    doc.getMap("notes").set("n", "text");
+    const running = history.afterStore("board:a", doc);
+    history.forget("board:a");
+    expect(history.resetting.has("board:a")).toBe(true);
+    answer();
+    await running;
     expect(history.resetting.has("board:a")).toBe(false);
   });
 });

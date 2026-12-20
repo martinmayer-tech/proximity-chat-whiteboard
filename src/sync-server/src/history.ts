@@ -45,6 +45,9 @@ export function createHistoryReset(options: HistoryResetOptions): HistoryReset {
   const resetting = new Set<string>();
   const lastChange = new Map<string, number>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  // Boards whose reset still awaits the store. An unload then keeps the flag until the store answers.
+  const storing = new Set<string>();
+  const unloadedWhileStoring = new Set<string>();
   const retired = new WeakMap<Y.Doc, Map<number, number>>();
   let resets = 0;
 
@@ -56,12 +59,17 @@ export function createHistoryReset(options: HistoryResetOptions): HistoryReset {
     rebuilt.destroy();
     try {
       if (!boards.reset) throw new Error("store has no reset");
+      storing.add(name);
       await boards.reset(name, old, next);
     } catch (err) {
       logger.warn({ documentName: name, reason: err instanceof Error ? err.message : "unknown" }, "history reset failed");
       resetting.delete(name);
+      unloadedWhileStoring.delete(name);
       return;
+    } finally {
+      storing.delete(name);
     }
+    if (unloadedWhileStoring.delete(name)) resetting.delete(name);
     resets++;
     logger.info({ documentName: name, before: old.length, after: next.length }, "history reset");
     closeBoard(name);
@@ -94,7 +102,8 @@ export function createHistoryReset(options: HistoryResetOptions): HistoryReset {
     count: () => resets,
     tracked: () => lastChange.size,
     forget(name) {
-      resetting.delete(name);
+      if (storing.has(name)) unloadedWhileStoring.add(name);
+      else resetting.delete(name);
       lastChange.delete(name);
       clearTimeout(timers.get(name));
       timers.delete(name);
