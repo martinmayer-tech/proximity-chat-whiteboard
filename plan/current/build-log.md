@@ -26,9 +26,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-20T03:57:05Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-20T13:25:40Z` |
+| Wall clock | `568` |
+| Wall clock (s) | `34115` |
 | Model tier | primary |
 | Skills loaded | ravintio-north-star, ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -50,3 +50,19 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 - Scope Lock (cross-session continuity): a client offline during a reset gets refused on return, reloads, and reapplies its differing notes. The archive keeps the old state. [source: agent]
 - Scope Lock complete. All four scenario paths captured.
 - Design confirmed: agent (2026-12-20T13:25:31Z)
+- Complete: P0 (2026-12-20T13:25:40Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-20T13:25:40Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
