@@ -79,6 +79,15 @@ const RENEW_AT = 0.8;
 /** A failed renewal tries again after this long. */
 const RENEW_RETRY_MS = 30_000;
 
+/** Most candidates a link queues before its remote description. It drops the rest (ADR-0085). */
+export const MAX_PENDING_CANDIDATES = 64;
+
+/** Most link rebuilds one peer may cause inside the window (ADR-0085). */
+export const MAX_REBUILDS = 3;
+
+/** The window that `MAX_REBUILDS` counts over. */
+export const REBUILD_WINDOW_MS = 60_000;
+
 export interface EarLevels {
   left: number;
   right: number;
@@ -207,6 +216,9 @@ export class VoiceMesh {
   private muted = false;
   private stream: MediaStream | null = null;
   private readonly links = new Map<number, PeerLink>();
+  /** Recent rebuild times per peer, for the rebuild budget (ADR-0085). */
+  private readonly rebuilds = new Map<number, number[]>();
+  private rebuildSync: ReturnType<typeof setTimeout> | null = null;
   private readonly listeners = new Set<() => void>();
   private readonly onAwarenessChange = () => this.syncPeers();
   private readonly onStateless = ({ payload }: { payload: string }) => void this.onSignal(payload);
@@ -340,6 +352,9 @@ export class VoiceMesh {
     }
     if (this.renewal) clearTimeout(this.renewal);
     this.renewal = null;
+    if (this.rebuildSync) clearTimeout(this.rebuildSync);
+    this.rebuildSync = null;
+    this.rebuilds.clear();
     this.provider.off("stateless", this.onStateless);
     this.page?.removeEventListener("pageshow", this.onPageShow);
     this.pacer.clear();
@@ -489,7 +504,7 @@ export class VoiceMesh {
     this.updateOwnPosition();
     const peers = this.wantedPeers(own);
     for (const clientId of peers) {
-      if (this.links.has(clientId)) continue;
+      if (this.links.has(clientId) || this.overBudget(clientId)) continue;
       const link = this.openLink(clientId);
       if (isOfferer(own, clientId)) void this.sendOffer(clientId, link);
     }
@@ -546,6 +561,28 @@ export class VoiceMesh {
     }
   }
 
+  private noteRebuild(clientId: number): void {
+    this.rebuilds.set(clientId, [...(this.rebuilds.get(clientId) ?? []), Date.now()]);
+  }
+
+  /** True when the peer spent its rebuilds. Then one timer syncs again once the oldest leaves the window. */
+  private overBudget(clientId: number): boolean {
+    const now = Date.now();
+    const recent = (this.rebuilds.get(clientId) ?? []).filter((at) => now - at < REBUILD_WINDOW_MS);
+    // A peer with no recent rebuild keeps no entry, so the map holds only active peers.
+    if (recent.length === 0) this.rebuilds.delete(clientId);
+    else this.rebuilds.set(clientId, recent);
+    if (recent.length <= MAX_REBUILDS) return false;
+    if (!this.rebuildSync) {
+      const wait = (recent[0] as number) + REBUILD_WINDOW_MS - now;
+      this.rebuildSync = setTimeout(() => {
+        this.rebuildSync = null;
+        this.syncPeers();
+      }, wait);
+    }
+    return true;
+  }
+
   private openLink(clientId: number): PeerLink {
     const connection = new RTCPeerConnection({ iceServers: this.fetchedIceServers ?? this.iceServers, iceTransportPolicy: this.icePolicy });
     const audio = document.createElement("audio");
@@ -585,6 +622,7 @@ export class VoiceMesh {
     connection.onconnectionstatechange = () => {
       // A failed link closes, and the sync builds a fresh one (ADR-0032).
       if (connection.connectionState === "failed" && this.links.get(clientId) === link) {
+        this.noteRebuild(clientId);
         this.closeLink(clientId);
         this.syncPeers();
       }
@@ -630,7 +668,12 @@ export class VoiceMesh {
     const inRange = () => this.wantedPeers(own, signal.from).has(signal.from);
     // A fresh offer on an answered link means the peer rebuilt it, so this side starts afresh too (ADR-0032).
     const offer = "description" in signal.data && signal.data.description.type === "offer";
-    if (offer && !isOfferer(own, signal.from) && this.links.get(signal.from)?.connection.remoteDescription) this.closeLink(signal.from);
+    if (offer && !isOfferer(own, signal.from) && this.links.get(signal.from)?.connection.remoteDescription) {
+      // A fresh offer spends the same budget as a failed link, so offer floods stay bounded (ADR-0085).
+      this.noteRebuild(signal.from);
+      if (this.overBudget(signal.from)) return;
+      this.closeLink(signal.from);
+    }
     let link = this.links.get(signal.from);
     if (!link && !isOfferer(own, signal.from) && inRange()) {
       link = this.openLink(signal.from);
@@ -643,6 +686,8 @@ export class VoiceMesh {
       if ("description" in signal.data) {
         const { type, sdp } = signal.data.description;
         if (type === "offer" && isOfferer(own, signal.from)) return;
+        // Only a link that waits for an answer takes one. A stale or unasked answer drops (ADR-0085).
+        if (type === "answer" && connection.signalingState !== "have-local-offer") return;
         await connection.setRemoteDescription({ type, sdp });
         for (const candidate of link.pendingCandidates.splice(0)) await connection.addIceCandidate(candidate);
         if (type === "offer") {
@@ -652,7 +697,7 @@ export class VoiceMesh {
         }
       } else if (signal.data.candidate) {
         if (connection.remoteDescription) await connection.addIceCandidate(signal.data.candidate);
-        else link.pendingCandidates.push(signal.data.candidate);
+        else if (link.pendingCandidates.length < MAX_PENDING_CANDIDATES) link.pendingCandidates.push(signal.data.candidate);
       }
     } catch {
       // A failed step leaves this link unconnected. Its failed state or a fresh offer rebuilds it (ADR-0032).
