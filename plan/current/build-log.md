@@ -137,3 +137,4 @@ Baseline: lint, typecheck, and unit tests pass. All 50 e2e tests fail to launch 
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Deviation: Hocuspocus closes a board connection with code 1000 and the reason. Clients match reason `board-reset`. Only event streams use code 4409. Docs and ADR-0078 now say so. (2026-12-20T14:03:57Z)
