@@ -4,7 +4,7 @@ summary: "What the agent built towards the north star, and what remains open."
 ---
 # North Star Report
 
-**Achieved:** 2026-12-20T15:02:47Z (sixth goal. Earlier: 2026-12-19T06:47:01Z, 2026-12-18T03:35:54Z, 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
+**Achieved:** 2026-12-21T00:16:47Z (seventh goal. Earlier: 2026-12-20T15:02:47Z, 2026-12-19T06:47:01Z, 2026-12-18T03:35:54Z, 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
 **North star:** `plan/north-star.md`
 
 ## Summary
@@ -43,6 +43,16 @@ The sixth goal covered board history and the relay certificate (ADR-0076). It ad
 
 - Row 62 resets a board's Yjs history when tombstones outgrow the live notes. The human approved the reset at a north-star stop (ADR-0077). Each reset archives the old state in `board_history_archive`. The server refuses old history, and clients reapply unsent notes (ADR-0078). The soak ran 5,397 edits with 1 reset and heap between 21.9 and 24.0 MiB.
 - Row 63 signs the TLS relay certificate with a one-day test CA that Chromium trusts (ADR-0079). The TLS run drops the ignore flag. A local run failed with the CA removed.
+
+The seventh goal covered code quality, unit test coverage, and security across every component (ADR-0080). It added rows 64 to 70, and all 7 shipped:
+
+- Row 64 measures V8 coverage in each package with a floor in CI, and adds type-aware ESLint rules (ADR-0081).
+- Row 65 runs Stryker mutation tests with a score floor per package (ADR-0082). New tests raised `board-model` from 78.15% to 92.87%.
+- Row 66 closes sockets at token expiry, times out PostgreSQL calls, and bounds in-memory maps (ADR-0083).
+- Row 67 caps peer positions, names, and text, and caps agent response bodies at 8 MiB (ADR-0084).
+- Row 68 drops stale voice answers, caps queued candidates, and limits link rebuilds per peer (ADR-0085).
+- Row 69 pins images by digest, runs them unprivileged and read-only, and adds Dependabot (ADR-0086).
+- Row 70 adds unit tests for sign-in, sync, and both process entry points, and raises the floors (ADR-0087).
 
 ## Shipped features
 
@@ -111,6 +121,13 @@ The sixth goal covered board history and the relay certificate (ADR-0076). It ad
 | 61 | 0000076-long-soak | Long soak | [#68](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/68) | 0.61.0 |
 | 62 | 0000077-board-history-compaction | Board history compaction | [#70](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/70) | 0.62.0 |
 | 63 | 0000078-trusted-relay-certificate | Trusted relay certificate | [#71](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/71) | 0.63.0 |
+| 64 | 0000082-coverage-gate | Coverage gate | [#73](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/73) | 0.64.0 |
+| 65 | 0000090-mutation-testing | Mutation testing | [#74](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/74) | 0.65.0 |
+| 66 | 0000083-server-hardening | Server hardening | [#75](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/75) | 0.66.0 |
+| 67 | 0000084-peer-input-bounds | Peer input bounds | [#76](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/76) | 0.67.0 |
+| 68 | 0000085-voice-signalling-hardening | Voice signalling hardening | [#77](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/77) | 0.68.0 |
+| 69 | 0000086-web-and-container-hardening | Web and container hardening | [#78](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/78) | 0.69.0 |
+| 70 | 0000087-unit-test-gaps | Unit test gaps | [#88](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/88) | 0.70.0 |
 
 ## Decisions
 
@@ -195,6 +212,14 @@ The sixth goal covered board history and the relay certificate (ADR-0076). It ad
 | ADR-0077 | Board history reset | human |
 | ADR-0078 | History reset mechanics | agent |
 | ADR-0079 | Trusted relay certificate | agent |
+| ADR-0080 | Seventh goal rows | agent |
+| ADR-0081 | Coverage gate | agent |
+| ADR-0082 | Mutation testing | agent |
+| ADR-0083 | Server bounds | agent |
+| ADR-0084 | Peer bounds | agent |
+| ADR-0085 | Voice signal bounds | agent |
+| ADR-0086 | Locked images | agent |
+| ADR-0087 | Unit test gaps | agent |
 
 ## Stops
 
@@ -209,4 +234,6 @@ The sixth goal covered board history and the relay certificate (ADR-0076). It ad
 |-------|----------|------|
 | 0000081 | medium | Archive retention or a reset rate cap per board |
 | 0000079 | low | Idle board unload, a fallback for row 62 |
+| 0000089 | medium | Owner edit rate cap |
 | 0000080 | low | Accept Yjs history growth, a fallback for row 62 |
+| 0000088 | low | Multi-replica revoke |

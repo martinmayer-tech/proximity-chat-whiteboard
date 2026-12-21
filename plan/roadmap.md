@@ -81,7 +81,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 67 | 0000084-peer-input-bounds | Peer input bounds | `board-model` caps peer positions, names, and text. `agent-mcp` caps response bodies and validates notes before the agent sees them. Dead code in `notes.ts` goes. | shipped | [#76](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/76) |
 | 68 | 0000085-voice-signalling-hardening | Voice signalling hardening | Voice drops stale answers, caps queued candidates, and limits link rebuilds per peer. | shipped | [#77](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/77) |
 | 69 | 0000086-web-and-container-hardening | Web and container hardening | The web host sends `frame-ancestors` as a header, builds need a sync URL, images run unprivileged and pinned by digest, and Dependabot runs. | shipped | [#78](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/78) |
-| 70 | 0000087-unit-test-gaps | Unit test gaps | Unit tests cover `sync.ts`, `auth.ts`, `signal.ts`, and `main.ts`, and CI runs the PostgreSQL tests. | active | - |
+| 70 | 0000087-unit-test-gaps | Unit test gaps | Unit tests cover `sync.ts`, `auth.ts`, `signal.ts`, and `main.ts`, and CI runs the PostgreSQL tests. | shipped | [#88](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/88) |
 
 ## Change log
 
@@ -242,3 +242,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-20T23:19:24Z: 0000086-web-and-container-hardening set to active (first planned row).
 - 2026-12-20T23:43:43Z: 0000086-web-and-container-hardening set to shipped (PR 78 squashed into main).
 - 2026-12-20T23:43:43Z: 0000087-unit-test-gaps set to active (first planned row).
+- 2026-12-21T00:16:13Z: 0000087-unit-test-gaps set to shipped (PR 88 squashed into main).
