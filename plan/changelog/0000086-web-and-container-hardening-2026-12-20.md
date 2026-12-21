@@ -2,7 +2,7 @@
 
 **Feature:** Web and container hardening
 **Version:** 0.69.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**PR:** [#78](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/78). The north-star skill sets the link in its post-merge commit
 
 ## What changed
 

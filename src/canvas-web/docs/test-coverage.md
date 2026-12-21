@@ -14,14 +14,14 @@ summary: "Unit and end-to-end test counts, the commands that produce them, and t
 
 ## Measured coverage
 
-`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
+`pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor. ADR-0087 raised the floors to the measured figures.
 
 | Metric | Measured on 2026-12-20 | Floor |
 |--------|------------------------|-------|
-| Lines | 52.09% | 52% |
-| Branches | 55% | 55% |
-| Functions | 48.41% | 48% |
-| Statements | 51.19% | 51% |
+| Lines | 59.6% | 59% |
+| Branches | 63.12% | 63% |
+| Functions | 57.66% | 57% |
+| Statements | 58.93% | 58% |
 
 Counts from the run on 2026-12-12.
 

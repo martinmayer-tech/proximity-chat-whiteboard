@@ -22,7 +22,7 @@
   "thresholds": {
     "high": 90,
     "low": 70,
-    "break": 74
+    "break": 76
   },
   "tempDirName": ".stryker-tmp",
   "concurrency": 4,
