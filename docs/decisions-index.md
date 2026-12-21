@@ -11,14 +11,14 @@
 | [ADR-0003](adr/0003-large-release-for-skeleton.md) | Large release for the skeleton | accepted |
 | [ADR-0004](adr/0004-host-checks-without-docker-daemon.md) | Host checks without Docker | accepted |
 | [ADR-0005](adr/0005-board-storage-in-postgresql.md) | Board storage in PostgreSQL | accepted |
-| [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | Offline copy of each board in IndexedDB | accepted |
+| [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | IndexedDB offline copy | accepted |
 | [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak | accepted |
 | [ADR-0008](adr/0008-server-stamped-cursor-presence.md) | Cursor presence on Yjs awareness | accepted |
 | [ADR-0009](adr/0009-voice-mesh-with-stateless-signalling.md) | Voice over a WebRTC mesh | accepted |
 | [ADR-0010](adr/0010-positional-audio-with-hrtf-panners.md) | Positional audio per voice | accepted |
-| [ADR-0011](adr/0011-hearing-radius-with-shared-voice-positions.md) | Hearing radius with shared voice positions | accepted |
+| [ADR-0011](adr/0011-hearing-radius-with-shared-voice-positions.md) | Hearing radius | accepted |
 | [ADR-0012](adr/0012-next-goal-feature-split.md) | Next goal feature split | accepted |
-| [ADR-0013](adr/0013-eslint-flat-config-without-type-information.md) | ESLint flat config without type information | accepted |
+| [ADR-0013](adr/0013-eslint-flat-config-without-type-information.md) | ESLint flat config | accepted |
 | [ADR-0014](adr/0014-pure-board-input-and-note-diff-redraw.md) | Pure input and note diff redraw | accepted |
 | [ADR-0015](adr/0015-voice-link-cap-by-mutual-nearest-peers.md) | Voice link cap by mutual nearest peers | accepted |
 | [ADR-0016](adr/0016-board-size-cap-in-before-sync.md) | Board size cap in beforeSync | accepted |
@@ -92,6 +92,7 @@
 | [ADR-0084](adr/0084-peer-input-bounds.md) | Peer bounds | accepted |
 | [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | accepted |
 | [ADR-0086](adr/0086-web-and-container-hardening.md) | Locked images | accepted |
+| [ADR-0087](adr/0087-unit-test-gaps.md) | Unit test gaps | accepted |
 
 ## Status key
 

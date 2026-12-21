@@ -1,7 +1,7 @@
 ---
 title: "ADR 0087: Unit test gaps"
 summary: "Sign-in and sync get unit tests. Both process entry points move their decisions into functions that tests can call."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.70.0"
 ---
