@@ -66,13 +66,14 @@ describe("req-001-sync-request-cap: sync requests have caps", () => {
   });
 
   it("AC-2: a paused reader on a running server meets the slow-reader check", async () => {
-    const server = await startServer({ maxBoardBytes: 200_000, syncRequestsPerSocket: 1000 });
+    const server = await startServer({ maxBoardBytes: 40_000, syncRequestsPerSocket: 2000 });
     const websocket = new HocuspocusProviderWebsocket({ url: `ws://127.0.0.1:${server.port}`, WebSocketPolyfill: WebSocket });
     const doc = new Y.Doc();
     const provider = new HocuspocusProvider({ name: "board:alpha", document: doc, websocketProvider: websocket });
     provider.attach();
     await waitFor(() => provider.synced);
-    for (let i = 0; i < 80; i += 1) createNote(doc, { x: i, y: 0, text: "x".repeat(2000) });
+    // A small board keeps each reply cheap, so the test adds little CPU load beside other files.
+    for (let i = 0; i < 15; i += 1) createNote(doc, { x: i, y: 0, text: "x".repeat(2000) });
     await waitFor(() => !provider.hasUnsyncedChanges);
     provider.destroy();
     websocket.destroy();
@@ -81,9 +82,9 @@ describe("req-001-sync-request-cap: sync requests have caps", () => {
     await waitFor(() => client.frames > 0);
     // The client stops reading, so replies stay in the server's send buffer.
     (client.socket as unknown as { _socket: { pause(): void } })._socket.pause();
-    for (let i = 0; i < 400 && refusals("slow-reader") === 0; i += 1) {
+    for (let i = 0; i < 2000 && refusals("slow-reader") === 0; i += 1) {
       client.socket.send(syncStep1Frame("board:alpha"));
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await new Promise((resolve) => setTimeout(resolve, 2));
     }
     expect(refusals("slow-reader")).toBe(1);
   });
