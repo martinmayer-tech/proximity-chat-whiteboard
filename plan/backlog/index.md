@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "10 backlog entries across 2 themes."
+summary: "9 backlog entries across 2 themes."
 ---
 # Backlog index
 
@@ -17,7 +17,6 @@ summary: "10 backlog entries across 2 themes."
 
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
-| 0000092 | Relay peer limits | high | open | 2026-12-25 |
 | 0000089 | Owner edit rate cap | medium | open | 2026-12-20 |
 | 0000093 | Sync request caps | medium | open | 2026-12-25 |
 | 0000094 | Voice listener visibility | medium | open | 2026-12-25 |
