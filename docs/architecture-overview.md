@@ -4,7 +4,7 @@
 
 ## System summary
 
-The system is an infinite whiteboard in the browser. Each board is one live Yjs document. People edit notes together. PostgreSQL stores each board up to 4 MiB (ADR-0030, ADR-0039), and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a board voice mesh. Audio flows peer to peer over WebRTC, and `sync-server` relays only call signals. Each voice plays from its speaker's cursor and fades with distance. Voices fall silent beyond 2000 world units. Each browser links to at most 8 voices. The page sets a CSP, and images run locked (ADR-0017, ADR-0050, ADR-0086). Agents edit notes through `/api/v1` or the `agent-mcp` tools (ADR-0024). A page panel issues agent tokens (ADR-0061, ADR-0063). The page names failures (ADR-0020). Startup logic has unit tests (ADR-0087).
+The system is an infinite whiteboard in the browser. Each board is one live Yjs document. People edit notes together. PostgreSQL stores each board up to 4 MiB (ADR-0030, ADR-0039), and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a board voice mesh. Audio flows peer to peer over WebRTC, and `sync-server` relays only call signals. Each voice plays from its speaker's cursor and fades with distance. Voices fall silent beyond 2000 world units. Each browser links to at most 8 voices. The page sets a CSP, and images run locked (ADR-0017, ADR-0050, ADR-0086). Agents edit notes through `/api/v1` or the `agent-mcp` tools (ADR-0024). A page panel issues agent tokens (ADR-0061, ADR-0063). The page names failures (ADR-0020). Startup has unit tests (ADR-0087).
 
 ## Components
 
@@ -47,5 +47,5 @@ flowchart LR
 
 - Keycloak 26.4. Compose runs it on 127.0.0.1:8080 with `deploy/keycloak/whiteboard-realm.json` (ADR-0007).
 - PostgreSQL 16. Compose runs it as service `postgres` with volume `pgdata`, `trust` auth, and no host port (ADR-0005).
-- `VITE_ICE_SERVERS` adds optional STUN and TURN servers (ADR-0009). Compose coturn takes renewed credentials over TLS (ADR-0073, ADR-0074). CI tests voice in three engines and 8 pages and soaks a board (ADR-0071, ADR-0075).
+- `VITE_ICE_SERVERS` adds optional STUN and TURN servers (ADR-0009). Compose coturn takes renewed credentials over TLS and limits peers (ADR-0073, ADR-0074, ADR-0089). CI tests voice in three engines and 8 pages and soaks a board (ADR-0071, ADR-0075).
 - Docker Compose publishes `sync-server` on port 1234 and `canvas-web` on port 5173, both bound to 127.0.0.1.
