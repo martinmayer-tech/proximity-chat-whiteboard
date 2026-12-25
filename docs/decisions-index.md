@@ -93,6 +93,7 @@
 | [ADR-0087](adr/0087-unit-test-gaps.md) | Unit test gaps | accepted |
 | [ADR-0088](adr/0088-eighth-goal-rows.md) | Eighth goal rows | accepted |
 | [ADR-0089](adr/0089-relay-peer-limits.md) | Relay peer limits | accepted |
+| [ADR-0090](adr/0090-sync-request-caps.md) | Sync request caps | accepted |
 
 ## Status key
 
