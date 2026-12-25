@@ -69,7 +69,7 @@ flowchart LR
 
 | ID | Assumption | Impact if Wrong |
 |----|-----------|----------------|
-| A-001 | An honest page sends one step 1 per board connection | a page that reconnects often meets the cap and reconnects later. |
+| A-001 | A normal page sends one step 1 per board connection | a page that reconnects often meets the cap and reconnects later. |
 | A-002 | The `ws` socket exposes `bufferedAmount` | the slow-reader check never fires, and the test fails. |
 
 ## Open Questions

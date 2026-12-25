@@ -29,7 +29,7 @@ As an operator, I want sync requests capped. Then one client cannot make the ser
   - Given a socket that holds more unsent bytes than the board cap
   - When it sends a sync request
   - Then the board connection closes with `slow-reader`
-- [ ] AC-3: Honest page
+- [ ] AC-3: Normal page
   - Given a page that joins a board
   - When it syncs
   - Then no cap fires

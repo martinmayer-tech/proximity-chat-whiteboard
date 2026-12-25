@@ -45,7 +45,7 @@
 - Deferred: nothing.
 
 ## Assumptions
-- An honest page sends one step 1 per board connection - impact if wrong: a page that reconnects often meets the cap and reconnects later.
+- A normal page sends one step 1 per board connection - impact if wrong: a page that reconnects often meets the cap and reconnects later.
 - The `ws` socket exposes `bufferedAmount` - impact if wrong: the slow-reader check never fires, and the test fails.
 
 ## Risks
