@@ -1,6 +1,6 @@
 ---
 title: "North Star"
-status: "achieved"
+status: "active"
 speed: "standard"
 ---
 # North Star
@@ -80,6 +80,14 @@ Improve the code across every component. The human set this goal on 2026-12-20.
 - **Engineering excellence:** remove defects, dead code, and weak typing that audits find.
 - **Unit test coverage:** each component reports coverage in CI, and gaps the audits find get tests.
 - **Security:** every component gets a security audit, and each finding gets a fix or a backlog entry.
+
+### Eighth goal (2026-12-25)
+
+Fix the findings of the security scan, and clear the backlog. The human approved this goal on 2026-12-25.
+
+- **Security findings:** each finding of the 2026-12-25 scan gets a fix with a test.
+- **Board access:** only members open a board, and the owner invites them.
+- **Backlog:** each open backlog entry ships or closes with a recorded reason.
 
 ## Quality bar
 

@@ -93,6 +93,7 @@
 | [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | accepted |
 | [ADR-0086](adr/0086-web-and-container-hardening.md) | Locked images | accepted |
 | [ADR-0087](adr/0087-unit-test-gaps.md) | Unit test gaps | accepted |
+| [ADR-0088](adr/0088-eighth-goal-rows.md) | Eighth goal rows | accepted |
 
 ## Status key
 
