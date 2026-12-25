@@ -22,6 +22,7 @@ Each Yjs sync step 1 makes Hocuspocus encode the whole board for its reply. No c
 - A step 1 on a socket whose `bufferedAmount` exceeds the board cap gets no reply. A reader that leaves a whole board unread gets no more copies.
 - `connected` counts board connections. A socket holds at most 8, and a person at most 32.
 - Each refusal closes that board connection with code 4429 and the reason `sync-rate-limited`, `slow-reader`, or `too-many-connections`. The page reconnects, as after any drop.
+- An agent token counts against its owner, so many tokens cannot multiply the person caps.
 - With auth off, every client is `anonymous`, so that id skips the person caps.
 
 ## Alternatives Considered

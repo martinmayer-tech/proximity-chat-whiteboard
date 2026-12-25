@@ -16,7 +16,7 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - A reset closes every board connection with reason `board-reset`, and the client sees code 1000. Event streams close with code 4409. The client must drop its copy and load the board again.
 - A sync step 1 makes the server encode the whole board, so it has caps (ADR-0090). Each socket may send 10 in 10 seconds, and each person 30 across sockets. Over a cap, the board connection closes with reason `sync-rate-limited`.
 - A sync step 1 on a socket that holds more unsent bytes than the board cap closes the board connection with reason `slow-reader`.
-- Each socket holds at most 8 board connections, and each person at most 32. A connection past a cap closes with reason `too-many-connections`. With auth off, the shared `anonymous` id skips the person caps.
+- Each socket holds at most 8 board connections, and each person at most 32. A connection past a cap closes with reason `too-many-connections`. An agent token counts against its owner. With auth off, the shared `anonymous` id skips the person caps.
 - The server refuses an update with a struct or delete from before a reset, with the same reason. While a reset runs, it refuses every update, and the note routes answer 409 `board-reset`. The edit route checks inside the write, so a 200 reply always means the edit stays (ADR-0083).
 - Below 3/4 of the cap, a running estimate adds each update's bytes plus 32 for each struct and delete range. Past it, the server measures the real size once.
 - After a measure, the estimate grows from the measured size. The server measures again only when the estimate would pass the cap (ADR-0039).
