@@ -5,6 +5,9 @@ import { createSizeCap } from "../src/limits.ts";
 
 const CAP = 100_000;
 const LONG_TEXT = "x".repeat(2000);
+/** Each offer copies the whole board, so the fill steps are large and the timeout allows a busy CI runner. */
+const FILL = "a".repeat(500);
+const TIMEOUT_MS = 20_000;
 
 /** Runs `change` on a copy of `doc` and returns the update it makes, without touching `doc`. */
 function updateFrom(doc: Y.Doc, change: (copy: Y.Doc) => void): Uint8Array {
@@ -44,19 +47,19 @@ describe("req-001-measure-rarely: the size check measures only at the cap", () =
     expect(measures).toBeLessThanOrEqual(2);
     // At the cap the check measures again, so the count above reflects real measures.
     let typed = 200;
-    while (offer(doc, allows, (copy) => copy.getText("typing").insert(typed, "a".repeat(50)))) typed += 50;
+    while (offer(doc, allows, (copy) => copy.getText("typing").insert(typed, FILL))) typed += FILL.length;
     expect(measures).toBeGreaterThan(2);
-  });
+  }, TIMEOUT_MS);
 
   it("AC-2: the cap still holds", () => {
     const allows = createSizeCap(CAP);
     const doc = largeBoard(allows);
     let typed = 0;
-    while (offer(doc, allows, (copy) => copy.getText("typing").insert(typed, "a".repeat(50)))) {
-      typed += 50;
+    while (offer(doc, allows, (copy) => copy.getText("typing").insert(typed, FILL))) {
+      typed += FILL.length;
       expect(Y.encodeStateAsUpdate(doc).byteLength).toBeLessThanOrEqual(CAP);
     }
     expect(typed).toBeGreaterThan(0);
     expect(offer(doc, allows, (copy) => copy.getText("typing").delete(0, 50))).toBe(true);
-  });
+  }, TIMEOUT_MS);
 });

@@ -17,6 +17,7 @@ The 2026-12-25 security scan found that a peer could listen with no cursor and n
 ## Deviations
 
 - The browser test ran in CI only, because another project held the local test ports.
+- CI timed out `test-req-001-measure-rarely` twice under load. Its fill loop now takes 500-character steps with a 20-second timeout.
 
 ## Validation results
 

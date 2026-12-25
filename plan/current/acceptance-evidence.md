@@ -16,7 +16,7 @@ summary: "Checks, security findings, and execution evidence for the voice roster
 | Unit tests | pass locally for `board-model` and `canvas-web`. CI `unit` runs on PR 93 |
 | E2E | CI `e2e` runs the new Chromium test on PR 93 |
 | Archetype gates | none installed |
-| Self-correction | 3 |
+| Self-correction | 4 |
 
 ## Coverage
 

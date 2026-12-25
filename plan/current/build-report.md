@@ -9,11 +9,12 @@
 
 ## Self-corrections
 
-Self-corrections: 3.
+Self-corrections: 4.
 
 - The REPL refused test text with escape sequences, so a helper built the test file. Avoidable: write hidden characters through a helper from the start.
 - The local browser run reached another project on port 5173. Avoidable: check the test ports before a local browser run.
 - The API index went over its word limit. Avoidable: trim the index line in the same edit.
+- The measure test timed out on PR 92 and PR 93, and a lighter neighbour test did not fix it. Avoidable: fix the slow test itself at its first timeout.
 
 ## Stops and rework
 
