@@ -60,9 +60,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-25T10:19:15Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-25T10:24:51Z` |
+| Wall clock | `5` |
+| Wall clock (s) | `336` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -80,3 +80,20 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U3 (docs, inline, none, 2026-12-25T10:23:03Z)
 - Tests run: REQ-001: test-req-001-sync-request-cap, 5 tests (2026-12-25T10:23:03Z)
 - Tests run: REQ-002: test-req-002-connection-cap, 2 tests (2026-12-25T10:23:03Z)
+- Complete: P2 (2026-12-25T10:24:51Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-25T10:24:51Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-correction: the review found agent tokens multiplied the person caps. Person caps now key on the token owner (2026-12-25T10:24:51Z)
