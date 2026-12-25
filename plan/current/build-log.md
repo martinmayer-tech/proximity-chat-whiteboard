@@ -26,11 +26,29 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-25T09:49:52Z` |
+| End | `2026-12-25T09:53:52Z` |
+| Wall clock | `4` |
+| Wall clock (s) | `240` |
+| Model tier | primary |
+| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Track: light, from the roadmap row and the 2026-12-25 scan (2026-12-25T09:53:48Z)
+- Design confirmed: agent (2026-12-25T09:53:52Z)
+- Complete: P0 (2026-12-25T09:53:52Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-25T09:53:52Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Skills loaded | ravintio-plan |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
