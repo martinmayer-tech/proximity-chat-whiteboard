@@ -75,3 +75,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U2 (2026-12-25T10:22:28Z)
 - GREEN: U2 (2026-12-25T10:22:29Z)
 - Done: U2 (content, inline, none, 2026-12-25T10:22:29Z)
+- RED: U3 (docs, 2026-12-25T10:23:02Z)
+- GREEN: U3 (docs, 2026-12-25T10:23:03Z)
+- Done: U3 (docs, inline, none, 2026-12-25T10:23:03Z)
+- Tests run: REQ-001: test-req-001-sync-request-cap, 5 tests (2026-12-25T10:23:03Z)
+- Tests run: REQ-002: test-req-002-connection-cap, 2 tests (2026-12-25T10:23:03Z)
