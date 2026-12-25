@@ -35,3 +35,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Track: light, from the roadmap row and the 2026-12-25 scan (2026-12-25T10:58:52Z)
+- Design confirmed: agent (2026-12-25T10:58:52Z)
