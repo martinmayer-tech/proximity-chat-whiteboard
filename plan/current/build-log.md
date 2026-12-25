@@ -60,9 +60,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-25T10:58:52Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-25T11:02:20Z` |
+| Wall clock | `3` |
+| Wall clock (s) | `208` |
 | Model tier | primary |
 | Skills loaded | ravintio-orchestrator |
 | Agents spawned | `0` |
@@ -80,3 +80,19 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U3 (docs, inline, none, 2026-12-25T11:01:53Z)
 - Tests run: REQ-001: test-req-001-voice-roster, 4 unit tests and 1 e2e test (2026-12-25T11:01:53Z)
 - Tests run: REQ-002: test-req-002-printable-names, 4 tests (2026-12-25T11:01:53Z)
+- Complete: P2 (2026-12-25T11:02:20Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-25T11:02:20Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
