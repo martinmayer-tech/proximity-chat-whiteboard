@@ -75,3 +75,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U2 (2026-12-25T11:01:22Z)
 - GREEN: U2 (2026-12-25T11:01:23Z)
 - Done: U2 (content, inline, none, 2026-12-25T11:01:23Z)
+- RED: U3 (docs, 2026-12-25T11:01:52Z)
+- GREEN: U3 (docs, 2026-12-25T11:01:53Z)
+- Done: U3 (docs, inline, none, 2026-12-25T11:01:53Z)
+- Tests run: REQ-001: test-req-001-voice-roster, 4 unit tests and 1 e2e test (2026-12-25T11:01:53Z)
+- Tests run: REQ-002: test-req-002-printable-names, 4 tests (2026-12-25T11:01:53Z)
