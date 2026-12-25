@@ -322,6 +322,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     async onUpgrade({ request, socket, head }) {
       // Hocuspocus skips its own upgrade on a falsy rejection, so the stream keeps the socket.
       const stream = socket as Duplex;
+      // Node drops the socket's error listener on upgrade. A client reset would otherwise end the process.
+      stream.on("error", () => stream.destroy());
       if (await events.upgrade(request, stream, head as Buffer)) return responseSent();
       // Board sync uses the root path. The API prefix belongs to the agent routes (ADR-0054).
       const path = pathOf(request);
