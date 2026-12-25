@@ -198,6 +198,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       userId: `agent:${agent.record.id}`,
       name: agent.record.name,
       agentTokenId: agent.record.id,
+      ownerId: agent.record.ownerId,
       expiresAt: agent.record.expiresAt.getTime(),
     };
   }
@@ -386,7 +387,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       if (type === SYNC_STEP_1) {
         // The check runs before Hocuspocus encodes the whole board for the reply (ADR-0090).
         const user = (context as { user?: ConnectionUser } | undefined)?.user ?? ANONYMOUS;
-        const reason = checkSyncRequest(connection.webSocket as { bufferedAmount?: number }, user.userId);
+        const reason = checkSyncRequest(connection.webSocket as { bufferedAmount?: number }, user.ownerId ?? user.userId);
         if (reason === undefined) return Promise.resolve();
         warnOnce(connection, "refused", { documentName, reason });
         return Promise.reject(new Refusal({ code: RATE_LIMITED_CODE, reason }));
@@ -420,7 +421,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       });
       connection.onClose(() => cancel());
       // Each socket and each person hold a capped number of board connections (ADR-0090).
-      const person = user === undefined || user.userId === ANONYMOUS.userId ? undefined : user.userId;
+      const person = user === undefined || user.userId === ANONYMOUS.userId ? undefined : (user.ownerId ?? user.userId);
       const socketFits = socketConnections.open(socketId);
       const personFits = person === undefined || personConnections.open(person);
       connection.onClose(() => {
