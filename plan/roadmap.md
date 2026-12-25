@@ -82,7 +82,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 68 | 0000085-voice-signalling-hardening | Voice signalling hardening | Voice drops stale answers, caps queued candidates, and limits link rebuilds per peer. | shipped | [#77](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/77) |
 | 69 | 0000086-web-and-container-hardening | Web and container hardening | The web host sends `frame-ancestors` as a header, builds need a sync URL, images run unprivileged and pinned by digest, and Dependabot runs. | shipped | [#78](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/78) |
 | 70 | 0000087-unit-test-gaps | Unit test gaps | Unit tests cover `sync.ts`, `auth.ts`, `signal.ts`, and `main.ts`, and CI runs the PostgreSQL tests. | shipped | [#88](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/88) |
-| 71 | 0000092-relay-peer-limits | Relay peer limits | The relay refuses loopback, private, and other special peer addresses, with no TCP relay and with quotas. | planned | |
+| 71 | 0000092-relay-peer-limits | Relay peer limits | The relay refuses loopback, private, and other special peer addresses, with no TCP relay and with quotas. | active | |
 | 72 | 0000093-sync-request-caps | Sync request caps | `sync-server` caps sync requests per connection and board connections per socket and per user. | planned | |
 | 73 | 0000094-voice-listener-visibility | Voice listener visibility | Everyone in voice is visible on the page, and person names lose control and bidirectional characters. | planned | |
 | 74 | 0000095-board-membership | Board membership | Each board has an owner and members. Only members open the board or issue its agent tokens. | planned | |
@@ -255,3 +255,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-20T23:43:43Z: 0000087-unit-test-gaps set to active (first planned row).
 - 2026-12-21T00:16:13Z: 0000087-unit-test-gaps set to shipped (PR 88 squashed into main).
 - 2026-12-25T09:48:28Z: the human approved the eighth goal. Rows 71 to 80 fix the security scan findings and clear the backlog, and row 81 closes 0000080 with no change (ADR-0088).
+- 2026-12-25T09:49:52Z: 0000092-relay-peer-limits set to active (first planned row).
