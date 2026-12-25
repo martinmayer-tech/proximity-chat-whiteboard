@@ -57,3 +57,7 @@ Each cap counts messages in fixed one-second windows per connection. A burst acr
 ## Error log
 
 `main.ts` logs one JSON line with `msg` `error` at level 50 for a failed listen, an uncaught exception, or an unhandled rejection. Then the process exits with code 1.
+
+## Upgrade sockets need their own error listener
+
+Node removes the socket's error listener when it passes the socket to an upgrade handler. `onUpgrade` adds one first, so a client that resets a refused upgrade can't stop the process.
