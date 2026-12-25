@@ -43,7 +43,7 @@ services:
 
   keycloak:
     # Keycloak keeps its tag until Dependabot pins it. This host can't read quay.io (ADR-0086).
-    image: quay.io/keycloak/keycloak:26.4
+    image: quay.io/keycloak/keycloak:26.8
     command: ["start-dev", "--import-realm", "--http-port", "8080"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
