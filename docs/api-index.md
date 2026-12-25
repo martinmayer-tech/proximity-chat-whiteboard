@@ -9,7 +9,7 @@
 | GET | `/healthz` | `sync-server` | Returns `ok`. Other `/api` paths get 404 (ADR-0054) | none |
 | WebSocket | `ws://{host}:1234` | `sync-server` | Syncs `board:{id}`. Refuses unlisted origins. Stamps presence per client owner (ADR-0031, ADR-0051). Relays paced voice signals (ADR-0009, ADR-0032, ADR-0085). Caps growth at 4 MiB (ADR-0030, ADR-0039). Reset closes 4409 (ADR-0078). Expiry closes 4401 (ADR-0083). Refusals keep codes (ADR-0081). Admits agent tokens (ADR-0022, ADR-0035, ADR-0041) | Keycloak access token, or an agent token |
 | OPTIONS, POST, GET, DELETE | `/api/v1/agent-tokens[/{id}]` | `sync-server` | Issue, list, or revoke agent tokens (ADR-0022, ADR-0052, ADR-0061, ADR-0063). Spec: `openapi.yaml` | Keycloak bearer token |
-| OPTIONS, GET | `/api/v1/turn-credentials` | `sync-server` | Mints short-lived TURN credentials (ADR-0069) | Keycloak bearer token |
+| OPTIONS, GET | `/api/v1/turn-credentials` | `sync-server` | Mints short-lived peer-limited relay credentials (ADR-0069, ADR-0089) | Keycloak bearer token |
 | GET, POST, PATCH, DELETE | `/api/v1/boards/{id}/notes[/{noteId}]` | `sync-server` | Agents edit notes in scope (ADR-0023, ADR-0033, ADR-0044) | Agent bearer token |
 | WebSocket | `/api/v1/boards/{id}/events` | `sync-server` | Sends notes on open and change, 5 per token (ADR-0029, ADR-0053) | Agent bearer token |
 | MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools with capped answers (ADR-0024, ADR-0034, ADR-0084) | Agent token |
