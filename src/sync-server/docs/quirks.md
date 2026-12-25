@@ -52,7 +52,7 @@ The relay checks the stamped `voice` field of both peers. A peer that leaves voi
 
 ## Rate caps use fixed windows
 
-Each cap counts messages in fixed one-second windows per connection. A burst across a window edge can pass up to twice the cap in one second.
+Each cap counts messages in fixed windows per connection, or per socket for sync requests. A burst across a window edge can pass up to twice the cap in one second.
 
 ## Error log
 
