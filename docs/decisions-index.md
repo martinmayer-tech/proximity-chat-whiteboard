@@ -94,6 +94,7 @@
 | [ADR-0088](adr/0088-eighth-goal-rows.md) | Eighth goal rows | accepted |
 | [ADR-0089](adr/0089-relay-peer-limits.md) | Relay peer limits | accepted |
 | [ADR-0090](adr/0090-sync-request-caps.md) | Sync request caps | accepted |
+| [ADR-0091](adr/0091-voice-listener-visibility.md) | Voice listener visibility | accepted |
 
 ## Status key
 

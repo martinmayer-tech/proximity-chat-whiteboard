@@ -13,7 +13,8 @@ import { createSync, useConnectionStatus, useRefusal } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
 import { TokenPanel } from "./TokenPanel.tsx";
 import { turnSource } from "./turn-credentials.ts";
-import { VoiceMesh, type EarLevels, type PeerStats, type SpatialState, type VoiceStatus } from "./voice.ts";
+import { voiceRoster, VoiceMesh, type EarLevels, type PeerStats, type RosterEntry, type SpatialState, type VoiceStatus } from "./voice.ts";
+import { VoiceRoster } from "./voice-roster.tsx";
 
 declare global {
   interface Window {
@@ -38,7 +39,26 @@ declare global {
 }
 
 /** Join, mute, and leave controls for the board's voice mesh (ADR-0009). */
-function VoiceBar({ mesh }: { mesh: VoiceMesh }) {
+/** The other people in voice, from awareness. The array stays the same until an entry changes, as React needs (ADR-0091). */
+function useVoiceRoster(provider: Sync["provider"], ownUserId: string | undefined): RosterEntry[] {
+  const cache = useRef<{ key: string; entries: RosterEntry[] }>({ key: "[]", entries: [] });
+  return useSyncExternalStore(
+    (onChange) => {
+      const awareness = provider.awareness;
+      awareness?.on("change", onChange);
+      return () => awareness?.off("change", onChange);
+    },
+    () => {
+      const awareness = provider.awareness;
+      const entries = awareness ? voiceRoster(awareness.getStates(), awareness.clientID, ownUserId) : [];
+      const key = JSON.stringify(entries);
+      if (key !== cache.current.key) cache.current = { key, entries };
+      return cache.current.entries;
+    },
+  );
+}
+
+function VoiceBar({ mesh, roster }: { mesh: VoiceMesh; roster: RosterEntry[] }) {
   const { status, muted } = useSyncExternalStore(
     (onChange) => mesh.subscribe(onChange),
     () => mesh.state,
@@ -64,6 +84,7 @@ function VoiceBar({ mesh }: { mesh: VoiceMesh }) {
           Microphone blocked
         </span>
       )}
+      <VoiceRoster entries={roster} />
     </div>
   );
 }
@@ -77,6 +98,7 @@ function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
   const notice = connectionNotice(status, refusal, location.origin);
   const reapplied = useSyncExternalStore(sync.subscribeReapplied, sync.reapplied);
   const [boardError, setBoardError] = useState<string | null>(null);
+  const roster = useVoiceRoster(sync.provider, sync.userId);
   const mesh = useMemo(() => {
     const created = new VoiceMesh(sync.provider);
     created.ownUserId = sync.userId;
@@ -164,7 +186,7 @@ function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
   return (
     <div className="board" ref={hostRef}>
       <div className="overlay" ref={overlayRef} />
-      <VoiceBar mesh={mesh} />
+      <VoiceBar mesh={mesh} roster={roster} />
       {boardError && (
         <div className="board-error" data-testid="board-error" role="alert">
           {boardError}

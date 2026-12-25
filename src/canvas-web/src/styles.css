@@ -207,6 +207,17 @@ body,
   padding: 0 8px;
 }
 
+/* Everyone in voice, so nobody listens unseen (ADR-0091). */
+.voice-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: 480px;
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+
 .overlay .remote-cursor[data-voice="muted"] span::after {
   content: " (muted)";
 }

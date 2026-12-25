@@ -76,6 +76,7 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 - Each remote stream plays through an `audio` element with `data-voice-peer` set to the peer's client id.
 - **Mute** turns off the local audio track and sets `voice` to `{ muted: true }`. **Unmute** reverses both.
 - **Leave voice** closes every peer connection, stops the microphone, and sets `voice` to `null`.
+- The voice bar lists each other person in voice by name, in or out of voice itself. A muted person reads `(muted)`, and a person with no cursor reads `(off board)` (ADR-0091).
 - A refused microphone shows "Microphone blocked". The page stays out of voice and keeps **Join voice**.
 - If a peer leaves voice or the board, canvas-web closes its connection to that peer.
 - A leave during the microphone wait stops the new tracks when they arrive. Voice stays off.
@@ -148,6 +149,7 @@ On each voice join, the page fetches `GET /api/v1/turn-credentials` from the syn
 | `voice-mute` | **Mute** or **Unmute** button with `aria-pressed` | The person is in voice |
 | `voice-leave` | **Leave voice** button | The person is in voice |
 | `voice-error` | Text "Microphone blocked" | The browser refused the microphone |
+| `voice-roster` | List of the other people in voice, with marks | Another person is in voice |
 
 ## Test hooks
 

@@ -25,6 +25,16 @@ export function voicePeers(states: Map<number, unknown>, ownClientId: number, ow
   return peers;
 }
 
+/** One person in the voice roster. `onBoard` is false while the person has no cursor (ADR-0091). */
+export interface RosterEntry extends VoicePeer {
+  onBoard: boolean;
+}
+
+/** Lists the other people in voice for the voice bar, with a flag for people off the board (ADR-0091). */
+export function voiceRoster(states: Map<number, unknown>, ownClientId: number, ownUserId?: string): RosterEntry[] {
+  return voicePeers(states, ownClientId, ownUserId).map((peer) => ({ ...peer, onBoard: readPresence(states.get(peer.clientId))?.cursor != null }));
+}
+
 /** The peer with the lower awareness client id sends the offer, so two offers never cross (ADR-0009). */
 export function isOfferer(ownClientId: number, peerClientId: number): boolean {
   return ownClientId < peerClientId;
