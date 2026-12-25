@@ -29,6 +29,62 @@ export function createRateCap(limit: number, windowMs = 1000, now: () => number 
   };
 }
 
+/** The id every client shares with auth off. It skips the person caps, so a local stack keeps working. */
+const ANONYMOUS_ID = "anonymous";
+
+/** Why a sync request gets no reply (ADR-0090). */
+export type SyncRefusal = "sync-rate-limited" | "slow-reader";
+
+/** Caps sync step 1 requests, which each make the server encode the whole board (ADR-0090). */
+export function createSyncRequestCheck(options: {
+  maxBufferedBytes: number;
+  perSocket: number;
+  perPerson: number;
+  windowMs: number;
+  now?: () => number;
+}): (socket: { bufferedAmount?: number }, userId: string) => SyncRefusal | undefined {
+  const now = options.now ?? Date.now;
+  const allowSocket = createRateCap(options.perSocket, options.windowMs, now);
+  const people = new Map<string, { start: number; count: number }>();
+  const allowPerson = (userId: string): boolean => {
+    const time = now();
+    const window = people.get(userId);
+    if (!window || time - window.start >= options.windowMs) {
+      // Old windows go, so the map holds only people seen in the last window.
+      for (const [other, entry] of people) if (time - entry.start >= options.windowMs) people.delete(other);
+      people.set(userId, { start: time, count: 1 });
+      return true;
+    }
+    window.count += 1;
+    return window.count <= options.perPerson;
+  };
+  return (socket, userId) => {
+    // A reader that leaves a whole board unread gets no more copies.
+    if ((socket.bufferedAmount ?? 0) > options.maxBufferedBytes) return "slow-reader";
+    if (!allowSocket(socket)) return "sync-rate-limited";
+    if (userId !== ANONYMOUS_ID && !allowPerson(userId)) return "sync-rate-limited";
+    return undefined;
+  };
+}
+
+/** Counts open connections per key. `open` returns false once the key holds more than `limit` (ADR-0090). */
+export function createConnectionCount(limit: number): { open(key: string): boolean; close(key: string): void; size(): number } {
+  const counts = new Map<string, number>();
+  return {
+    open(key) {
+      const count = (counts.get(key) ?? 0) + 1;
+      counts.set(key, count);
+      return count <= limit;
+    },
+    close(key) {
+      const count = (counts.get(key) ?? 1) - 1;
+      if (count <= 0) counts.delete(key);
+      else counts.set(key, count);
+    },
+    size: () => counts.size,
+  };
+}
+
 /** The largest encoded state a board may reach (ADR-0016). 2000 notes of full text fit. */
 export const MAX_BOARD_BYTES = 4 * 1024 * 1024;
 
