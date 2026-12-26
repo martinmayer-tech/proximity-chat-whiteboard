@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
-import { ANSWER_TIMEOUT_MS, MAX_REBUILDS, REBUILD_WINDOW_MS, VoiceMesh } from "./voice.ts";
+import { ANSWER_TIMEOUT_MS, MAX_REBUILDS, VoiceMesh } from "./voice.ts";
 import { FakeAwareness, FakePeerConnection, FakeProvider, fakeStream, installVoiceGlobals, peerState, settle } from "./voice-fakes.ts";
 
 beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] }));
@@ -33,18 +33,51 @@ const answersIn = (provider: FakeProvider) =>
 const offer = (sdp: string) => ({ description: { type: "offer", sdp } });
 const candidate = { candidate: { candidate: "candidate:1 1 udp 1 10.0.0.1 1000 typ host", sdpMid: "0", sdpMLineIndex: 0 } };
 
-describe("req-001-session-continuity: an offer with no answer times out", () => {
-  it("AC-3: a silent peer gets a fresh link and offer after the timeout", async () => {
+const session = (ufrag: string, extra = "") => `v=0\r\na=ice-ufrag:${ufrag}\r\na=ice-pwd:secret\r\n${extra}`;
+const offersIn = (provider: FakeProvider) =>
+  provider.sent.filter(({ payload }) => (payload as { data: { description?: { type: string } } }).data.description?.type === "offer");
+
+describe("req-001-session-continuity: an offer with no answer goes out again", () => {
+  it("AC-3: a silent peer gets the same offer again on the same link", async () => {
     const { mesh, provider } = await joinBeside(1, 2);
     expect(ANSWER_TIMEOUT_MS).toBe(10_000);
     await pass(ANSWER_TIMEOUT_MS - 1);
-    expect(all()).toHaveLength(1);
+    expect(offersIn(provider)).toHaveLength(1);
+    all()[0]!.localDescription = { type: "offer", sdp: "offer with candidates" };
     await pass(1);
-    expect(all()).toHaveLength(2);
-    expect(all()[0]!.closed).toBe(true);
-    provider.deliver(2, { description: { type: "answer", sdp: "back" } });
+    expect(all()).toHaveLength(1);
+    expect(all()[0]!.closed).toBe(false);
+    expect(offersIn(provider).at(-1)!.payload).toMatchObject({ to: 2, data: { description: { type: "offer", sdp: "offer with candidates" } } });
+    await pass(ANSWER_TIMEOUT_MS);
+    expect(offersIn(provider)).toHaveLength(3);
+    mesh.leave();
+  });
+
+  it("AC-3: a late answer still fits its link, and the offers stop", async () => {
+    const { mesh, provider } = await joinBeside(1, 2);
+    await pass(ANSWER_TIMEOUT_MS + 1000);
+    provider.deliver(2, { description: { type: "answer", sdp: "late" } });
     await settle();
-    expect(all()[1]!.remoteDescription).toEqual({ type: "answer", sdp: "back" });
+    expect(all()).toHaveLength(1);
+    expect(all()[0]!.remoteDescription).toEqual({ type: "answer", sdp: "late" });
+    expect(vi.getTimerCount()).toBe(0);
+    mesh.leave();
+  });
+
+  it("AC-3: an answerer repeats its answer to a repeated offer and keeps its link", async () => {
+    const { mesh, provider } = await joinBeside(5, 2);
+    provider.deliver(2, offer(session("abcd")));
+    await settle();
+    for (let i = 0; i < MAX_REBUILDS + 2; i++) {
+      provider.deliver(2, offer(session("abcd", "a=candidate:1 1 udp 1 10.0.0.1 1000 typ host\r\n")));
+      await pass(1000);
+    }
+    expect(all()).toHaveLength(1);
+    expect(all()[0]!.closed).toBe(false);
+    expect(answersIn(provider)).toHaveLength(MAX_REBUILDS + 3);
+    provider.deliver(2, offer(session("efgh")));
+    await settle();
+    expect(all()).toHaveLength(2);
     mesh.leave();
   });
 
@@ -54,18 +87,8 @@ describe("req-001-session-continuity: an offer with no answer times out", () => 
     await settle();
     expect(vi.getTimerCount()).toBe(0);
     await pass(ANSWER_TIMEOUT_MS * 2);
-    expect(all()).toHaveLength(1);
+    expect(offersIn(provider)).toHaveLength(1);
     expect(all()[0]!.closed).toBe(false);
-    mesh.leave();
-  });
-
-  it("AC-3: a peer that stays silent spends the rebuild budget, then waits for the window", async () => {
-    const { mesh } = await joinBeside(1, 2);
-    for (let i = 0; i < 5; i++) await pass(ANSWER_TIMEOUT_MS);
-    expect(all()).toHaveLength(MAX_REBUILDS + 1);
-    expect(all().every((connection) => connection.closed)).toBe(true);
-    await pass(REBUILD_WINDOW_MS);
-    expect(all().length).toBeGreaterThan(MAX_REBUILDS + 1);
     mesh.leave();
   });
 

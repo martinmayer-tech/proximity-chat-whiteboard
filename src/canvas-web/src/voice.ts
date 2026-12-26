@@ -63,7 +63,7 @@ interface PeerLink {
   panner?: PannerNode;
   /** Fades the voice to silence at the hearing radius (ADR-0011). */
   range?: GainNode;
-  /** Closes the link if its offer gets no answer (ADR-0088). */
+  /** Sends the offer again while it has no answer (ADR-0088). */
   answerTimer?: ReturnType<typeof setTimeout>;
 }
 
@@ -90,8 +90,13 @@ export const MAX_REBUILDS = 3;
 /** The window that `MAX_REBUILDS` counts over. */
 export const REBUILD_WINDOW_MS = 60_000;
 
-/** An offer waits this long for its answer. Then the link rebuilds within the budget (ADR-0088). */
+/** An offer waits this long for its answer. Then the same offer goes out again (ADR-0088). */
 export const ANSWER_TIMEOUT_MS = 10_000;
+
+/** Names the ICE session of a description. A repeated offer keeps it, and a rebuilt link changes it (ADR-0088). */
+function iceSession(sdp: string): string {
+  return sdp.match(/^a=ice-(?:ufrag|pwd):\S+/gm)?.join() ?? sdp;
+}
 
 export interface EarLevels {
   left: number;
@@ -626,19 +631,28 @@ export class VoiceMesh {
     connection.onicecandidate = (event) => this.send(clientId, { candidate: event.candidate ? (event.candidate.toJSON() as SignalCandidate) : null });
     connection.onconnectionstatechange = () => {
       // A failed link closes, and the sync builds a fresh one (ADR-0032).
-      if (connection.connectionState === "failed") this.rebuildLink(clientId, link);
+      if (connection.connectionState === "failed" && this.links.get(clientId) === link) {
+        this.noteRebuild(clientId);
+        this.closeLink(clientId);
+        this.syncPeers();
+      }
       this.notify();
     };
     this.links.set(clientId, link);
     return link;
   }
 
-  /** Closes a link that is still current, spends one rebuild, and syncs again (ADR-0085). */
-  private rebuildLink(clientId: number, link: PeerLink): void {
-    if (this.links.get(clientId) !== link) return;
-    this.noteRebuild(clientId);
-    this.closeLink(clientId);
-    this.syncPeers();
+  /**
+   * Sends the same offer again until its answer lands. An answerer out of range or over its budget drops an
+   * offer without a word. The link stays, so a late answer still fits it (ADR-0088).
+   */
+  private repeatOffer(clientId: number, link: PeerLink): void {
+    link.answerTimer = setTimeout(() => {
+      // By now the local description also lists the candidates that the peer missed.
+      const sdp = link.connection.localDescription?.sdp;
+      if (sdp) this.send(clientId, { description: { type: "offer", sdp } });
+      this.repeatOffer(clientId, link);
+    }, ANSWER_TIMEOUT_MS);
   }
 
   private closeLink(clientId: number): void {
@@ -665,10 +679,7 @@ export class VoiceMesh {
       await link.connection.setLocalDescription(offer);
       if (this.links.get(clientId) !== link) return;
       this.send(clientId, { description: { type: "offer", sdp: offer.sdp ?? "" } });
-      // An answerer out of range or over its budget drops the offer without a word (ADR-0088).
-      link.answerTimer = setTimeout(() => {
-        if (!link.connection.remoteDescription) this.rebuildLink(clientId, link);
-      }, ANSWER_TIMEOUT_MS);
+      this.repeatOffer(clientId, link);
     } catch {
       if (this.links.get(clientId) === link) this.closeLink(clientId);
     }
@@ -681,8 +692,15 @@ export class VoiceMesh {
     // An answerer takes an offer only from a peer within the close radius and the cap (ADR-0011, ADR-0015).
     const inRange = () => this.wantedPeers(own, signal.from).has(signal.from);
     // A fresh offer on an answered link means the peer rebuilt it, so this side starts afresh too (ADR-0032).
-    const offer = "description" in signal.data && signal.data.description.type === "offer";
-    if (offer && !isOfferer(own, signal.from) && this.links.get(signal.from)?.connection.remoteDescription) {
+    const offer = "description" in signal.data && signal.data.description.type === "offer" ? signal.data.description : null;
+    const current = this.links.get(signal.from)?.connection;
+    if (offer && !isOfferer(own, signal.from) && current?.remoteDescription) {
+      if (iceSession(offer.sdp) === iceSession(current.remoteDescription.sdp)) {
+        // The peer repeats its offer, so it missed the answer. The link stays (ADR-0088).
+        const answer = current.localDescription;
+        if (answer?.type === "answer") this.send(signal.from, { description: { type: "answer", sdp: answer.sdp } });
+        return;
+      }
       // A fresh offer spends the same budget as a failed link, so offer floods stay bounded (ADR-0085).
       this.noteRebuild(signal.from);
       if (this.overBudget(signal.from)) return;

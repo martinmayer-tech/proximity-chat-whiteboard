@@ -17,7 +17,7 @@ As a person on a board, I want my call and view to survive a token refresh. Then
 ## Functional Requirements
 - The page sends each renewed token over its open socket.
 - The server checks a new token, compares the user, and moves the expiry timer.
-- A voice offer with no answer times out.
+- A voice offer with no answer goes out again.
 
 ## Acceptance Criteria
 - [ ] AC-1: Token refresh
@@ -31,7 +31,7 @@ As a person on a board, I want my call and view to survive a token refresh. Then
 - [ ] AC-3: Silent peer
   - Given an offer that gets no answer
   - When the answer timeout passes
-  - Then the page closes the link and spends one rebuild
+  - Then the page sends the same offer again, and a late answer still fits
 
 ## Non-Functional Requirements
 - None.

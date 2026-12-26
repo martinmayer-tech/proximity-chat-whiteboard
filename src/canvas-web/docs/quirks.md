@@ -48,6 +48,6 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - coturn keeps a live allocation past its credential expiry. A link opened after expiry needs fresh credentials. The relay suite mints 60-second credentials, and CI caps allocations at 30 seconds, so the long relay spec takes about 80 seconds (ADR-0074).
 - The page sends each renewed token over its open board socket, so a call and the view outlive the token. If the server closes the socket first, the page rebuilds the board and leaves voice (ADR-0088).
 - The sign-in suite cuts the realm's access token lifespan to 75 seconds, so every page in it renews early. Run it against a throwaway Keycloak (ADR-0088).
-- A voice offer with no answer in 10 seconds closes its link and spends one rebuild (ADR-0088).
+- A voice offer with no answer goes out again every 10 seconds on the same link. The answerer repeats its answer, so a late answer still fits (ADR-0088).
 - The grid redraws in a PixiJS ticker callback, before the frame renders. A moved note shifts its container and keeps its drawn text (ADR-0088).
 - The Compose relay refuses private, link-local, and shared addresses as peers. If callers share a private network with the relay, set `TURN_ALLOW_PRIVATE_PEERS=true` (ADR-0088).

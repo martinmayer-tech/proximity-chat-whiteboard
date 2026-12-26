@@ -24,7 +24,7 @@ The human asked for a full scan of quality, performance, and security. Nine read
 - **History check:** a board under the size floor skips the rebuild, and a larger board rebuilds at most once in 30 seconds.
 - **Retired clocks:** the server restores the retired-clock record when a client edits it.
 - **Hostile notes:** a rebuild copies only known note fields, and one bad note no longer stops a reapply.
-- **Voice links:** an offer with no answer times out and spends the rebuild budget (ADR-0085).
+- **Voice links:** an offer with no answer goes out again every 10 seconds on the same link, and the answerer repeats its answer. A review found that a rebuild after a timeout could pair a late answer with the wrong offer.
 - **Drawing:** a moved note changes position without a redraw. The grid redraws at most once a frame.
 - **Relay:** coturn refuses private, link-local, and shared address ranges as peers.
 

@@ -19,7 +19,7 @@
 - Acceptance criteria confirmed: 10.
   - AC-001: Token refresh. After the page renews its token, the same socket stays open past the old expiry, and voice, camera, and editor stay.
   - AC-002: Wrong or missing refresh. After the page sends a token of another user, or none, the server closes the socket.
-  - AC-003: Silent peer. After the answer timeout passes, the page closes the link and spends one rebuild.
+  - AC-003: Silent peer. After the answer timeout passes, the page sends the same offer again, and a late answer still fits.
   - AC-004: Failed reset. After its history reset fails, the store receives the live document.
   - AC-005: Stream in reset. After an agent opens an event stream, the server refuses it and the board can unload.
   - AC-006: Revoke race. After the socket joins the board, the server closes it.
