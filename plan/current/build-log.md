@@ -108,3 +108,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Self-correction: P3 reviews found 6 faults, and each got a failing test and a fix (2026-12-26T17:33:00Z)
+- Tests run: P3 fixes: 227 sync-server tests with PostgreSQL and 222 canvas-web (2026-12-26T17:33:00Z)
