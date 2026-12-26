@@ -96,4 +96,41 @@ describe("req-002-reset-safety: an unstored board gets stored", () => {
     stopped = true;
     expect(await harness.server.destroy()).toEqual([]);
   }, 30_000);
+
+  it.each(["fails", "works"] as const)("AC-1: a reset waits for a running store that %s late", async (end) => {
+    const counted = countedStore();
+    const order: string[] = [];
+    let release: () => void = () => undefined;
+    const write = counted.store.store.bind(counted.store);
+    counted.store.store = async (name, state) => {
+      if (counted.texts().length > 0) {
+        await new Promise<void>((resolve) => (release = resolve));
+        order.push("store");
+        if (end === "fails") throw new Error("late failure");
+      }
+      return write(name, state);
+    };
+    counted.store.reset = (name, _old, next) => {
+      order.push("reset");
+      counted.flaky.states.set(name, next);
+      return Promise.resolve();
+    };
+    harness = await startAgentHarness({
+      store: counted.store,
+      storeRetryMs: 200,
+      history: { ratio: 0.1, forceRatio: 1e9, minBytes: 0, quietMs: 2500 },
+    });
+    const token = await harness.issuer.token("ada");
+    const visit = await visitBoard(harness, "alpha", token);
+    createNote(visit.doc, { x: 1, y: 2, text: "one" });
+    await vi.waitFor(() => expect(counted.texts()).toEqual(["one"]), { timeout: 5000 });
+    createNote(visit.doc, { x: 1, y: 2, text: "two" });
+    // The second store starts after 2 s and hangs. The quiet check starts the reset meanwhile.
+    await new Promise((resolve) => setTimeout(resolve, 6000));
+    release();
+    await vi.waitFor(() => expect(order).toEqual(["store", "reset"]), { timeout: 3000 });
+    visit.leave();
+    await vi.waitFor(async () => (await visitBoard(harness!, "alpha", token)).leave(), { timeout: 5000, interval: 300 });
+    expect(counted.texts().sort()).toEqual(["one", "two"]);
+  }, 30_000);
 });

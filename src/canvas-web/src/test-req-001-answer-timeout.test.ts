@@ -68,9 +68,10 @@ describe("req-001-session-continuity: an offer with no answer goes out again", (
     const { mesh, provider } = await joinBeside(5, 2);
     provider.deliver(2, offer(session("abcd")));
     await settle();
+    await pass(ANSWER_TIMEOUT_MS);
     for (let i = 0; i < MAX_REBUILDS + 2; i++) {
       provider.deliver(2, offer(session("abcd", "a=candidate:1 1 udp 1 10.0.0.1 1000 typ host\r\n")));
-      await pass(1000);
+      await pass(ANSWER_TIMEOUT_MS);
     }
     expect(all()).toHaveLength(1);
     expect(all()[0]!.closed).toBe(false);
@@ -78,6 +79,30 @@ describe("req-001-session-continuity: an offer with no answer goes out again", (
     provider.deliver(2, offer(session("efgh")));
     await settle();
     expect(all()).toHaveLength(2);
+    mesh.leave();
+  });
+
+  it("AC-3: a flood of the same offer gets no flood of answers", async () => {
+    const { mesh, provider } = await joinBeside(5, 2);
+    for (let i = 0; i < 300; i++) {
+      provider.deliver(2, offer(session("abcd")));
+      await pass(16);
+    }
+    expect(answersIn(provider)).toHaveLength(1);
+    expect(all()).toHaveLength(1);
+    mesh.leave();
+  });
+
+  it("AC-3: a repeated offer keeps its link when the browser reorders the stored description", async () => {
+    const { mesh, provider } = await joinBeside(5, 2);
+    provider.deliver(2, offer("v=0\r\na=ice-pwd:secret\r\na=ice-ufrag:abcd\r\n"));
+    await settle();
+    all()[0]!.remoteDescription = { type: "offer", sdp: session("abcd") };
+    await pass(ANSWER_TIMEOUT_MS);
+    provider.deliver(2, offer("v=0\r\na=ice-pwd:secret\r\na=ice-ufrag:abcd\r\n"));
+    await settle();
+    expect(all()).toHaveLength(1);
+    expect(answersIn(provider)).toHaveLength(2);
     mesh.leave();
   });
 

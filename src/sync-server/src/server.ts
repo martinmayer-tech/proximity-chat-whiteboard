@@ -200,7 +200,16 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   }
   const history = createHistoryReset({
     settings: { ...DEFAULT_HISTORY, ...options.history },
-    boards,
+    boards: {
+      ...(boards.reset && {
+        async reset(name: string, oldState: Uint8Array, newState: Uint8Array) {
+          // A store that ends after the reset would write the old history back, or hold the board (ADR-0088).
+          // The lock covers the whole store, so the board can unload once the reset closes it.
+          await hocuspocus.hocuspocus.documents.get(name)?.saveMutex.waitForUnlock();
+          await boards.reset?.(name, oldState, newState);
+        },
+      }),
+    },
     logger,
     closeBoard,
     // Stores during the reset wrote nothing, and the board stayed loaded, so its document holds every edit.
