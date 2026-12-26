@@ -58,12 +58,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-26T16:46:03Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-26T17:07:44Z` |
+| Wall clock | `21` |
+| Wall clock (s) | `1301` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
-| Agents spawned | `0` |
+| Agents spawned | `4` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
@@ -87,3 +87,24 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U1 (2026-12-26T16:58:45Z)
 - Done: U1 (content, subagent, none, 2026-12-26T16:58:45Z)
 - Note: the subagent saw the U1 fix tests fail first, 4 items against a stub of the old behaviour. The agent logged the U1 marks at hand-back (2026-12-26T16:58:45Z)
+- RED: U6 (2026-12-26T17:07:43Z)
+- GREEN: U6 (2026-12-26T17:07:44Z)
+- Done: U6 (content, inline, none, 2026-12-26T17:07:44Z)
+- Note: U6 is docs only, so its RED and GREEN marks record no failing test (2026-12-26T17:07:44Z)
+- Tests run: REQ-002 to REQ-005: 225 sync-server tests with PostgreSQL, 220 canvas-web, 149 board-model, and relay probes (2026-12-26T17:07:44Z)
+- Complete: P2 (2026-12-26T17:07:44Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-26T17:07:44Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
