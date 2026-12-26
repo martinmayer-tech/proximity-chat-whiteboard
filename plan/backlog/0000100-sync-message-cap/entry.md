@@ -1,13 +1,13 @@
 ---
-title: "Backlog Entry: 0000094 - Sync message cap"
+title: "Backlog Entry: 0000100 - Sync message cap"
 summary: "A person can resend a full board that the server already holds. Each copy costs a full measure, and no cap applies."
 status: "open"
 priority: "medium"
 theme: "security"
 ---
-# Backlog Entry: 0000094 - Sync message cap
+# Backlog Entry: 0000100 - Sync message cap
 
-**Source feature:** 0000091-audit-fixes
+**Source feature:** 0000098-audit-fixes
 
 **Source phase:** P0
 

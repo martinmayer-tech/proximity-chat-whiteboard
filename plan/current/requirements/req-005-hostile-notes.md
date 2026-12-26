@@ -2,11 +2,11 @@
 title: "Requirement: REQ-005 - Hostile notes"
 summary: "A rebuild copies only known note fields."
 status: "active"
-version: "0.71.0"
+version: "0.74.0"
 ---
 # Requirement: REQ-005 - Hostile notes
 
-**Feature:** 0000091-audit-fixes
+**Feature:** 0000098-audit-fixes
 **Source:** US-005, AC-010
 **Priority:** must-have
 

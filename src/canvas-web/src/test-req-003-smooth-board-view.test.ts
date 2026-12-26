@@ -4,7 +4,7 @@ import { beginTextEdit, createNote, moveNote } from "board-model";
 import * as Y from "yjs";
 import { BoardView } from "./board-view.ts";
 
-// The real BoardView runs in Node over real PixiJS scene objects (ADR-0088). Only the renderer and the DOM are fakes.
+// The real BoardView runs in Node over real PixiJS scene objects (ADR-0092). Only the renderer and the DOM are fakes.
 
 type Listener = (event: unknown) => void;
 

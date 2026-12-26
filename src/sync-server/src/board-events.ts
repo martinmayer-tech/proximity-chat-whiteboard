@@ -24,7 +24,7 @@ export interface BoardFollow {
 }
 
 /**
- * Opens a follow, and closes it again if a reset began meanwhile (ADR-0088).
+ * Opens a follow, and closes it again if a reset began meanwhile (ADR-0092).
  * A stream that holds the old document would keep the board from unloading.
  */
 export async function followUnlessResetting(open: () => Promise<BoardFollow>, isResetting: () => boolean): Promise<BoardFollow> {
@@ -127,7 +127,7 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
       let agent: AgentIdentity;
       try {
         agent = await authoriseAgent(request, route.boardId, options.routes);
-        // A stream on a board that resets would hold its old document loaded (ADR-0088).
+        // A stream on a board that resets would hold its old document loaded (ADR-0092).
         if (options.isResetting(`board:${route.boardId}`)) throw new RouteError(409, "board-reset");
       } catch (err) {
         refuseUpgrade(socket, err instanceof RouteError ? err : new RouteError(500, "internal"));
@@ -156,7 +156,7 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
         // A revoke between the first check and the registration closed nothing, so check again (ADR-0053).
         options.routes.identify(bearer(request) ?? "").catch((err: unknown) => {
           if (ws.readyState !== ws.OPEN) return;
-          // An outage also closes the stream, but it never claims a revoke (ADR-0088).
+          // An outage also closes the stream, but it never claims a revoke (ADR-0092).
           if (err instanceof AuthUnavailable) ws.close(4503, "auth-unavailable");
           else ws.close(4401, "token-revoked");
         });

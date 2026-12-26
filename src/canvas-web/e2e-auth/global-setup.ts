@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 
 /**
  * Access tokens live this long in the suite. The page renews 60 seconds before the expiry, so every
- * page renews early and one spec outlives a token (ADR-0088).
+ * page renews early and one spec outlives a token (ADR-0092).
  */
 export const TOKEN_LIFESPAN_SECONDS = 75;
 

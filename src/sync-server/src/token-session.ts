@@ -1,7 +1,7 @@
 import { AuthUnavailable } from "./auth.ts";
 import { closeAtExpiry } from "./expiry.ts";
 
-/** Shortest gap between two token checks on one connection (ADR-0088). */
+/** Shortest gap between two token checks on one connection (ADR-0092). */
 export const RENEW_GAP_MS = 1000;
 
 export interface TokenSessionOptions {
@@ -21,7 +21,7 @@ export interface TokenSession {
   end(): void;
 }
 
-/** Holds the expiry of one connection, and moves it when a renewed token passes its check (ADR-0088). */
+/** Holds the expiry of one connection, and moves it when a renewed token passes its check (ADR-0092). */
 export function createTokenSession(options: TokenSessionOptions): TokenSession {
   let expiresAt = options.expiresAt;
   let cancel = closeAtExpiry(expiresAt, options.onExpired);

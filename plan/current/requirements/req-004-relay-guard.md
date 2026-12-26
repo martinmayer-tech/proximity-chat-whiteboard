@@ -2,11 +2,11 @@
 title: "Requirement: REQ-004 - Relay guard"
 summary: "The relay command carries denied peer ranges."
 status: "active"
-version: "0.71.0"
+version: "0.74.0"
 ---
 # Requirement: REQ-004 - Relay guard
 
-**Feature:** 0000091-audit-fixes
+**Feature:** 0000098-audit-fixes
 **Source:** US-004, AC-009
 **Priority:** must-have
 

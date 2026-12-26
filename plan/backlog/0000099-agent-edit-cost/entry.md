@@ -1,13 +1,13 @@
 ---
-title: "Backlog Entry: 0000093 - Agent edit cost"
+title: "Backlog Entry: 0000099 - Agent edit cost"
 summary: "Each agent edit copies the whole board, about 53 ms on a 1.2 MB board. It also stores the board at once. Several tokens can fill the database pool."
 status: "open"
 priority: "medium"
 theme: "performance"
 ---
-# Backlog Entry: 0000093 - Agent edit cost
+# Backlog Entry: 0000099 - Agent edit cost
 
-**Source feature:** 0000091-audit-fixes
+**Source feature:** 0000098-audit-fixes
 
 **Source phase:** P0
 

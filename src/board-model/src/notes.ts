@@ -128,7 +128,7 @@ function getNote(doc: Y.Doc, id: string): Y.Map<unknown> {
   return note;
 }
 
-/** Throws unless every field of a whole note fits the schema (ADR-0088). */
+/** Throws unless every field of a whole note fits the schema (ADR-0092). */
 export function assertNote({ id, x, y, w, h, text, colour }: Note): void {
   assertPosition(x, y);
   if (!isSize(w) || !isSize(h)) {

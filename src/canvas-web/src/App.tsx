@@ -229,7 +229,7 @@ function SignedInApp({ config }: { config: AuthConfig }) {
       signedIn
         ? { token: signedIn.accessToken, onRefused: signedIn.expire, onRenewed: signedIn.onRenewed, subject: signedIn.user.profile.sub }
         : undefined,
-    // A new user object after silent renewal keeps the same socket, which sends the new token (ADR-0088).
+    // A new user object after silent renewal keeps the same socket, which sends the new token (ADR-0092).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the user id on purpose
     [signedIn?.user.profile.sub],
   );

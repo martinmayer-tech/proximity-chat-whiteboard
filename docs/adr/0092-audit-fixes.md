@@ -1,13 +1,13 @@
 ---
-title: "ADR 0088: Audit fixes"
+title: "ADR 0092: Audit fixes"
 summary: "Nine audits ran for the eighth goal. One row fixes the serious findings, and the backlog holds the rest."
 status: "accepted"
 component: "sync-server"
-version: "0.71.0"
+version: "0.74.0"
 ---
-# ADR-0088 - Audit fixes
+# ADR-0092 - Audit fixes
 
-**Feature:** 0000091-audit-fixes
+**Feature:** 0000098-audit-fixes
 **Decided by:** agent
 **Date:** 2026-12-26T16:45:02Z
 

@@ -25,7 +25,7 @@ async function joinWith(source: () => Promise<IceGrant | null>): Promise<VoiceMe
   microphone[0]!(fakeStream());
   await joined;
   await settle();
-  // A live link has its answer, so the answer timeout leaves it alone (ADR-0088).
+  // A live link has its answer, so the answer timeout leaves it alone (ADR-0092).
   provider.deliver(2, { description: { type: "answer", sdp: "answer" } });
   await settle();
   return mesh;

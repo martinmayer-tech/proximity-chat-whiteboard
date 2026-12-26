@@ -42,4 +42,4 @@ Concurrent inserts can push a stored text past 2,000 characters. `listNotes` ret
 
 ## A rebuild drops what no page can show
 
-`rebuildBoard` copies only the known note fields. It drops a note that `listNotes` skips, and any embed or nested type (ADR-0088).
+`rebuildBoard` copies only the known note fields. It drops a note that `listNotes` skips, and any embed or nested type (ADR-0092).

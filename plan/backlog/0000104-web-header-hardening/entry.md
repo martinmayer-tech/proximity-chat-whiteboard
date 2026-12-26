@@ -1,13 +1,13 @@
 ---
-title: "Backlog Entry: 0000098 - Web header hardening"
+title: "Backlog Entry: 0000104 - Web header hardening"
 summary: "The web host sends no nosniff or Referrer-Policy header, and a production build accepts a ws:// sync URL."
 status: "open"
 priority: "low"
 theme: "security"
 ---
-# Backlog Entry: 0000098 - Web header hardening
+# Backlog Entry: 0000104 - Web header hardening
 
-**Source feature:** 0000091-audit-fixes
+**Source feature:** 0000098-audit-fixes
 
 **Source phase:** P0
 

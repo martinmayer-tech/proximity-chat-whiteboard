@@ -1,13 +1,13 @@
 ---
-title: "Backlog Entry: 0000097 - Shared limit imports"
+title: "Backlog Entry: 0000103 - Shared limit imports"
 summary: "sync-server and agent-mcp copy limits and patterns that board-model exports. The board id pattern has 5 copies."
 status: "open"
 priority: "low"
 theme: "quality"
 ---
-# Backlog Entry: 0000097 - Shared limit imports
+# Backlog Entry: 0000103 - Shared limit imports
 
-**Source feature:** 0000091-audit-fixes
+**Source feature:** 0000098-audit-fixes
 
 **Source phase:** P0
 

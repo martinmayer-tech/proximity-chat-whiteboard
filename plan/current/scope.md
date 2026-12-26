@@ -2,12 +2,12 @@
 title: "Scope - Audit fixes"
 summary: "Defines explicit boundaries of what is in scope and out of scope."
 status: "active"
-version: "0.71.0"
+version: "0.74.0"
 ---
 # Scope - Audit fixes
 
-**Feature:** 0000091-audit-fixes
-**Version:** 0.71.0
+**Feature:** 0000098-audit-fixes
+**Version:** 0.74.0
 
 ## In Scope
 

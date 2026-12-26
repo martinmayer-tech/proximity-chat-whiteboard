@@ -7,7 +7,7 @@ export const RETIRED_KEY = "retiredClocks";
 
 const PLAIN_FIELDS = ["x", "y", "w", "h", "colour"] as const;
 
-/** Copies the strings of a text and their primitive format marks. Embeds and nested marks stay behind (ADR-0088). */
+/** Copies the strings of a text and their primitive format marks. Embeds and nested marks stay behind (ADR-0092). */
 function copyText(source: Y.Text, target: Y.Text): void {
   const delta: { insert: string; attributes: Record<string, unknown> }[] = [];
   for (const { insert, attributes } of source.toDelta() as { insert: unknown; attributes?: Record<string, unknown> }[]) {
@@ -21,7 +21,7 @@ function copyText(source: Y.Text, target: Y.Text): void {
 /**
  * Copies the notes of `doc` into a fresh doc, without their overwrite history. The retired clocks
  * of `doc` and its state vector are stored under the meta root (ADR-0078). It copies only the known
- * fields, and drops a note that `readNote` refuses, because no client can render it (ADR-0088).
+ * fields, and drops a note that `readNote` refuses, because no client can render it (ADR-0092).
  */
 export function rebuildBoard(doc: Y.Doc): Y.Doc {
   const next = new Y.Doc();
@@ -97,7 +97,7 @@ export function historyRatio(doc: Y.Doc): { stored: number; rebuilt: number; rat
   return { stored, rebuilt, ratio: stored / rebuilt };
 }
 
-/** The note with well-formed text, or undefined when `createNote` would refuse it (ADR-0088). */
+/** The note with well-formed text, or undefined when `createNote` would refuse it (ADR-0092). */
 function checkedNote(note: Note): Note | undefined {
   try {
     const checked = { ...note, text: wellFormed(note.text) };
@@ -126,7 +126,7 @@ function repairNote(target: Y.Doc, map: Y.Map<unknown>, note: Note): boolean {
 /**
  * Writes the notes of `local` that `target` lacks or differs on, and leaves the rest as they are.
  * It repairs a bad note on the board and skips a bad note in `local`, so neither stops the others.
- * Returns the number of notes written (ADR-0078, ADR-0088).
+ * Returns the number of notes written (ADR-0078, ADR-0092).
  */
 export function reapplyNotes(target: Y.Doc, local: Note[]): number {
   const root = target.getMap<unknown>(NOTES_ROOT);
@@ -140,7 +140,7 @@ export function reapplyNotes(target: Y.Doc, local: Note[]): number {
       continue;
     }
     target.transact(() => {
-      // An entry that is not a map can never render, so the pending note replaces it (ADR-0088).
+      // An entry that is not a map can never render, so the pending note replaces it (ADR-0092).
       root.delete(note.id);
       createNote(target, note);
     });

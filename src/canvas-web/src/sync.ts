@@ -38,7 +38,7 @@ export interface SyncAuth {
   token: () => Promise<string>;
   /** Runs when sync-server refuses the token. */
   onRefused: () => void;
-  /** Runs `listener` after each token renewal, and returns a remover (ADR-0088). */
+  /** Runs `listener` after each token renewal, and returns a remover (ADR-0092). */
   onRenewed?: (listener: () => void) => () => void;
   /** The signed-in account's subject, which names its offline copy (ADR-0049). */
   subject: string;
@@ -59,7 +59,7 @@ export function applyPending(doc: Y.Doc, pending: Note[]): number {
 const RESET_RETRY_MS = 1000;
 
 /**
- * Sends each renewed token over the open socket, so the server moves its expiry and the board stays (ADR-0088).
+ * Sends each renewed token over the open socket, so the server moves its expiry and the board stays (ADR-0092).
  * A renewal before the server accepts the socket waits for that. Returns a remover.
  */
 function sendRenewedTokens(provider: HocuspocusProvider, auth: SyncAuth): () => void {

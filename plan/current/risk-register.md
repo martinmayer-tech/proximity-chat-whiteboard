@@ -2,12 +2,12 @@
 title: "Risk Register - Audit fixes"
 summary: "Technical, operational, and security risks with their mitigations."
 status: "active"
-version: "0.71.0"
+version: "0.74.0"
 ---
 # Risk Register - Audit fixes
 
-**Feature:** 0000091-audit-fixes
-**Version:** 0.71.0
+**Feature:** 0000098-audit-fixes
+**Version:** 0.74.0
 **Overall Risk Level:** medium
 
 ## Risks

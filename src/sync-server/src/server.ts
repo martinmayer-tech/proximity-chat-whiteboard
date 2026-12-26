@@ -87,9 +87,9 @@ function responseSent(): Promise<never> {
 const TOKEN_REVOKED = { code: 4401, reason: "token-revoked" };
 /** Close code for a token past its expiry (ADR-0083). */
 const TOKEN_EXPIRED = { code: 4401, reason: "token-expired" };
-/** Close code for a renewed token that fails its check (ADR-0088). */
+/** Close code for a renewed token that fails its check (ADR-0092). */
 const UNAUTHORISED = { code: 4401, reason: "unauthorised" };
-/** Close code for a token check that can't run, after HTTP 503 (ADR-0088). */
+/** Close code for a token check that can't run, after HTTP 503 (ADR-0092). */
 const AUTH_UNAVAILABLE = { code: 4503, reason: "auth-unavailable" };
 /** Requests per second per agent token on the board routes (ADR-0023). */
 const AGENT_REQUESTS_PER_SECOND = 20;
@@ -156,7 +156,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
 
   /** Closes a board's sockets and event streams with the reset code, then unloads it (ADR-0078). */
   function closeBoard(documentName: string): void {
-    // The reset wrote the new state, so an earlier failed store no longer holds the board (ADR-0088).
+    // The reset wrote the new state, so an earlier failed store no longer holds the board (ADR-0092).
     unstored.delete(documentName);
     const document = hocuspocus.hocuspocus.documents.get(documentName);
     for (const connection of document?.getConnections() ?? []) connection.close(BOARD_RESET);
@@ -186,7 +186,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const retrying = new Map<string, Promise<void>>();
   /**
    * Stores each board whose last store failed, and waits for the retries that already run. The Hocuspocus
-   * retry skips a board with people on it, and their edits would wait for the last one to leave (ADR-0088).
+   * retry skips a board with people on it, and their edits would wait for the last one to leave (ADR-0092).
    */
   async function storeUnstored(): Promise<void> {
     for (const name of unstored) {
@@ -203,7 +203,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     boards: {
       ...(boards.reset && {
         async reset(name: string, oldState: Uint8Array, newState: Uint8Array) {
-          // A store that ends after the reset would write the old history back, or hold the board (ADR-0088).
+          // A store that ends after the reset would write the old history back, or hold the board (ADR-0092).
           // The lock covers the whole store, so the board can unload once the reset closes it.
           await hocuspocus.hocuspocus.documents.get(name)?.saveMutex.waitForUnlock();
           await boards.reset?.(name, oldState, newState);
@@ -267,7 +267,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       expiresAt: user?.expiresAt,
       async check(token) {
         const next = await authorise(token, documentName);
-        // A renewal never switches the user, the agent token, or the access of a socket (ADR-0088).
+        // A renewal never switches the user, the agent token, or the access of a socket (ADR-0092).
         const same =
           next.user.userId === user?.userId && next.user.agentTokenId === user.agentTokenId && next.readOnly === connection.readOnly;
         if (!same) throw new Unauthorised();
@@ -296,7 +296,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
 
   /**
    * Checks an agent token again once its connection joined the board, since a revoke before that found no
-   * connection to close (ADR-0088). An outage closes it too, as on the event stream.
+   * connection to close (ADR-0092). An outage closes it too, as on the event stream.
    */
   async function recheckAgent(connection: Connection, tokenId: string): Promise<void> {
     let close = TOKEN_REVOKED;
@@ -400,12 +400,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       }),
     ],
     afterLoadDocument({ document }) {
-      // Runs before any client or agent reaches the board, so the record is still the stored one (ADR-0088).
+      // Runs before any client or agent reaches the board, so the record is still the stored one (ADR-0092).
       history.retiredOf(document);
       return Promise.resolve();
     },
     beforeUnloadDocument({ documentName }) {
-      // A reset may still fail, and only the live document holds the edits since the last store (ADR-0088).
+      // A reset may still fail, and only the live document holds the edits since the last store (ADR-0092).
       if (history.isStoring(documentName)) return Promise.reject(new Error("board resets"));
       // Hocuspocus drops a failed store on unload, so an unstored board stays until a retry works.
       if (!stopping && unstored.has(documentName)) return Promise.reject(new Error("board not stored"));
@@ -543,7 +543,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       stopping = true;
       clearInterval(retry);
       events.closeAll();
-      // A running reset may fail, and its live document then still needs a store (ADR-0088).
+      // A running reset may fail, and its live document then still needs a store (ADR-0092).
       await history.close();
       // The Hocuspocus stop unloads a board without a store when no store is due.
       await storeUnstored().catch(logRetryFailure);

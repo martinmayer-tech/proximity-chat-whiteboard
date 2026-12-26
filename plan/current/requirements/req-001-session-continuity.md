@@ -2,11 +2,11 @@
 title: "Requirement: REQ-001 - Session continuity"
 summary: "The page sends each renewed token over its open socket."
 status: "active"
-version: "0.71.0"
+version: "0.74.0"
 ---
 # Requirement: REQ-001 - Session continuity
 
-**Feature:** 0000091-audit-fixes
+**Feature:** 0000098-audit-fixes
 **Source:** US-001, AC-001, AC-002, AC-003
 **Priority:** must-have
 

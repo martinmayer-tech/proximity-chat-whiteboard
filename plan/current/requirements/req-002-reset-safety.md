@@ -2,11 +2,11 @@
 title: "Requirement: REQ-002 - Reset safety"
 summary: "A failed reset stores the live document."
 status: "active"
-version: "0.71.0"
+version: "0.74.0"
 ---
 # Requirement: REQ-002 - Reset safety
 
-**Feature:** 0000091-audit-fixes
+**Feature:** 0000098-audit-fixes
 **Source:** US-002, AC-004, AC-005, AC-006
 **Priority:** must-have
 

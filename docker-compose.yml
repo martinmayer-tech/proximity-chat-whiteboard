@@ -1,7 +1,7 @@
 services:
   # An optional TURN relay for voice when direct paths fail. Start it with `--profile turn` (ADR-0065).
   # It checks short-lived credentials that sync-server signs with the same TURN_SECRET (ADR-0069).
-  # It refuses private addresses as peers, so callers can't reach the host's network through it (ADR-0088).
+  # It refuses private addresses as peers, so callers can't reach the host's network through it (ADR-0092).
   # With cert.pem and key.pem in TURN_CERT_DIR, it also serves TURN over TLS on 5349 (ADR-0073).
   turn:
     image: coturn/coturn:4.6@sha256:71c3c990283385567f11794ee692e3a47b66fd9b0bb39e42afbe776e331dd888
@@ -10,7 +10,7 @@ services:
     environment:
       # Compose reads this for every profile, so the container checks it instead of `:?`.
       TURN_SECRET: ${TURN_SECRET:-}
-      # Set to true only when callers share a private network with the relay (ADR-0088).
+      # Set to true only when callers share a private network with the relay (ADR-0092).
       TURN_ALLOW_PRIVATE_PEERS: ${TURN_ALLOW_PRIVATE_PEERS:-}
     volumes:
       - ${TURN_CERT_DIR:-./deploy/turn-certs}:/certs:ro

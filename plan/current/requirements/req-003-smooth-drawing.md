@@ -2,11 +2,11 @@
 title: "Requirement: REQ-003 - Smooth drawing"
 summary: "A position-only change moves the note container."
 status: "active"
-version: "0.71.0"
+version: "0.74.0"
 ---
 # Requirement: REQ-003 - Smooth drawing
 
-**Feature:** 0000091-audit-fixes
+**Feature:** 0000098-audit-fixes
 **Source:** US-003, AC-007, AC-008
 **Priority:** must-have
 

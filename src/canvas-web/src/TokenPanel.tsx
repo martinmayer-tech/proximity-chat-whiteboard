@@ -35,7 +35,7 @@ export function TokenPanel({ accessToken, boardName }: { accessToken: () => Prom
   const [access, setAccess] = useState<"read" | "write">("read");
   const [days, setDays] = useState(30);
 
-  // Only the newest list request may write, so a slow older one changes nothing (ADR-0088).
+  // Only the newest list request may write, so a slow older one changes nothing (ADR-0092).
   const newest = useRef(0);
   const refresh = useCallback(() => {
     const request = ++newest.current;

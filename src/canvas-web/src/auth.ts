@@ -28,7 +28,7 @@ export function createUserManager(config: AuthConfig): UserManager {
     automaticSilentRenew: true,
     // Session storage ends with the tab, so a shared computer keeps no session.
     userStore: new WebStorageStateStore({ store: sessionStorage }),
-    // The sign-in state holds the PKCE verifier, so it stays in the tab too (ADR-0088).
+    // The sign-in state holds the PKCE verifier, so it stays in the tab too (ADR-0092).
     stateStore: new WebStorageStateStore({ store: sessionStorage }),
   });
 }
@@ -48,7 +48,7 @@ function isCallback(): boolean {
   return query.has("code") && query.has("state");
 }
 
-/** The session calls. They stay the same objects across renders and renewals (ADR-0088). */
+/** The session calls. They stay the same objects across renders and renewals (ADR-0092). */
 interface SessionCalls {
   /** Reads the current token, so a renewal needs no new callback. */
   accessToken: () => Promise<string>;

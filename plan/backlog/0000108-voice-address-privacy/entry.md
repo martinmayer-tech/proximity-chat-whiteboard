@@ -1,13 +1,13 @@
 ---
-title: "Backlog Entry: 0000102 - Voice address privacy"
+title: "Backlog Entry: 0000108 - Voice address privacy"
 summary: "A direct call shows each person's network address to the people they hear."
 status: "open"
 priority: "low"
 theme: "security"
 ---
-# Backlog Entry: 0000102 - Voice address privacy
+# Backlog Entry: 0000108 - Voice address privacy
 
-**Source feature:** 0000091-audit-fixes
+**Source feature:** 0000098-audit-fixes
 
 **Source phase:** P0
 

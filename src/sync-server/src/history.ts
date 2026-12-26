@@ -12,13 +12,13 @@ export interface HistorySettings {
   minBytes: number;
   /** Quiet time after the last change before a reset runs. */
   quietMs: number;
-  /** Shortest gap between two rebuild measures of one board (ADR-0088). Defaults to MEASURE_MS. */
+  /** Shortest gap between two rebuild measures of one board (ADR-0092). Defaults to MEASURE_MS. */
   measureMs?: number;
 }
 
 export const DEFAULT_HISTORY: HistorySettings = { ratio: 4, forceRatio: 8, minBytes: 65536, quietMs: 2000 };
 
-// A rebuild takes tens of milliseconds on a large board, so each board gets one per gap (ADR-0088).
+// A rebuild takes tens of milliseconds on a large board, so each board gets one per gap (ADR-0092).
 const MEASURE_MS = 30_000;
 
 export interface HistoryResetOptions {
@@ -29,7 +29,7 @@ export interface HistoryResetOptions {
   closeBoard(name: string): void;
   /** Measures a board by a full rebuild. Tests count its calls. */
   measure?: typeof historyRatio;
-  /** Runs after a failed reset. Stores skipped during the reset must run again (ADR-0088). */
+  /** Runs after a failed reset. Stores skipped during the reset must run again (ADR-0092). */
   onFailed?(name: string): void;
 }
 
@@ -147,7 +147,7 @@ export function createHistoryReset(options: HistoryResetOptions): HistoryReset {
     checkLater(name, document, settings.quietMs);
   }
 
-  /** Puts the stored record back when a client changes it (ADR-0088). */
+  /** Puts the stored record back when a client changes it (ADR-0092). */
   function guardRecord(document: Y.Doc): void {
     const meta = document.getMap(META_ROOT);
     const first = meta.get(RETIRED_KEY);

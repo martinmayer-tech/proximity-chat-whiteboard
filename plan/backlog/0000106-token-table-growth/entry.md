@@ -1,13 +1,13 @@
 ---
-title: "Backlog Entry: 0000100 - Token table growth"
+title: "Backlog Entry: 0000106 - Token table growth"
 summary: "Revoked tokens stay in the table for ever, and the list has no pages."
 status: "open"
 priority: "low"
 theme: "quality"
 ---
-# Backlog Entry: 0000100 - Token table growth
+# Backlog Entry: 0000106 - Token table growth
 
-**Source feature:** 0000091-audit-fixes
+**Source feature:** 0000098-audit-fixes
 
 **Source phase:** P0
 

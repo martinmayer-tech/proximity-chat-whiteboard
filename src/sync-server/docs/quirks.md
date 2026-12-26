@@ -60,12 +60,12 @@ Each cap counts messages in fixed one-second windows per connection. A burst acr
 
 ## History checks run rarely
 
-A board under `minBytes` never measures its history. A larger board measures at most once in 30 seconds, because each measure rebuilds the board (ADR-0088).
+A board under `minBytes` never measures its history. A larger board measures at most once in 30 seconds, because each measure rebuilds the board (ADR-0092).
 
 ## A reset keeps its board loaded
 
-A board can't unload while its history reset waits for the store. A failed reset then stores the live document, so no edit goes missing (ADR-0088).
+A board can't unload while its history reset waits for the store. A failed reset then stores the live document, so no edit goes missing (ADR-0092).
 
 ## Clients can't change the retired clocks
 
-The server reads the retired-clock record at load and restores it after any client edit. It can't repair a record that a client forged before version 0.71.0 (ADR-0088).
+The server reads the retired-clock record at load and restores it after any client edit. It can't repair a record that a client forged before version 0.74.0 (ADR-0092).

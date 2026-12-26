@@ -2,12 +2,12 @@
 title: "Domain Glossary - Audit fixes"
 summary: "Definitions of domain terms used within this feature."
 status: "active"
-version: "0.71.0"
+version: "0.74.0"
 ---
 # Domain Glossary - Audit fixes
 
-**Feature:** 0000091-audit-fixes
-**Version:** 0.71.0
+**Feature:** 0000098-audit-fixes
+**Version:** 0.74.0
 
 ## Terms
 

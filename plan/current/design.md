@@ -1,12 +1,12 @@
-# Design - 0000091-audit-fixes
+# Design - 0000098-audit-fixes
 
 ## Feature
 
 - Problem: a token refresh drops voice and resets the view every 5 minutes. A failed history reset can lose edits, and an event stream can lock people out of a board. The relay can reach private networks.
 - Adoption mode: standard-iterative (signal: `src/` holds four components and seventy archived runs)
-- Feature ID: 0000091-audit-fixes
+- Feature ID: 0000098-audit-fixes
 - Discovery: see `plan/current/discovery.md`
-- Version: 0.71.0 (minor)
+- Version: 0.74.0 (minor)
 
 ## Product Layer
 
@@ -27,7 +27,7 @@
   - AC-008: Pan. After the frame draws, the grid draws once.
   - AC-009: Private peers. After it starts, its command denies private, link-local, and shared ranges.
   - AC-010: Hostile note. After history rebuilds or pending notes reapply, neither throws, and the other notes stay.
-- Constraints: ADR-0053, ADR-0065, ADR-0078, ADR-0083, ADR-0085, ADR-0088.
+- Constraints: ADR-0053, ADR-0065, ADR-0078, ADR-0083, ADR-0085, ADR-0092.
 - Integrations: none new.
 
 ## Architecture Layer

@@ -1,13 +1,13 @@
 ---
-title: "Backlog Entry: 0000096 - Page test gaps"
+title: "Backlog Entry: 0000102 - Page test gaps"
 summary: "App.tsx, TokenPanel.tsx, and board-view.ts have little or no unit coverage. The disallowed origin on board routes, the empty token subject, and the failed reset need tests too."
 status: "open"
 priority: "medium"
 theme: "quality"
 ---
-# Backlog Entry: 0000096 - Page test gaps
+# Backlog Entry: 0000102 - Page test gaps
 
-**Source feature:** 0000091-audit-fixes
+**Source feature:** 0000098-audit-fixes
 
 **Source phase:** P0
 

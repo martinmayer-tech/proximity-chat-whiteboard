@@ -1,8 +1,8 @@
 ---
-title: "Acceptance Evidence - 0000091-audit-fixes"
+title: "Acceptance Evidence - 0000098-audit-fixes"
 summary: "Checks, security findings, and execution evidence for audit fixes."
 ---
-# Acceptance evidence - 0000091-audit-fixes
+# Acceptance evidence - 0000098-audit-fixes
 
 **Decision:** accepted by the agent. Calls outlive a token, failed stores keep every edit, and the relay refuses private networks.
 

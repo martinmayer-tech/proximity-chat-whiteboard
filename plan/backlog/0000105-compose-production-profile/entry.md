@@ -1,13 +1,13 @@
 ---
-title: "Backlog Entry: 0000099 - Compose production profile"
+title: "Backlog Entry: 0000105 - Compose production profile"
 summary: "Compose runs Keycloak in dev mode with open registration, and PostgreSQL trusts its network. No service has a resource limit."
 status: "open"
 priority: "medium"
 theme: "security"
 ---
-# Backlog Entry: 0000099 - Compose production profile
+# Backlog Entry: 0000105 - Compose production profile
 
-**Source feature:** 0000091-audit-fixes
+**Source feature:** 0000098-audit-fixes
 
 **Source phase:** P0
 
