@@ -70,3 +70,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U5 (2026-12-26T16:47:07Z)
 - GREEN: U5 (2026-12-26T16:47:49Z)
 - Done: U5 (content, inline, none, 2026-12-26T16:47:49Z)
+- RED: U4 (2026-12-26T16:49:23Z)
+- GREEN: U4 (2026-12-26T16:49:24Z)
+- Done: U4 (content, subagent, none, 2026-12-26T16:49:24Z)
+- Note: the subagent saw 22 of 23 U4 tests fail before the fix. The agent logged the U4 marks at hand-back (2026-12-26T16:49:24Z)
