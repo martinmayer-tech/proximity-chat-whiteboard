@@ -15,8 +15,8 @@ version: "0.74.0"
 As an operator, I want the relay to refuse private addresses. Then a stranger cannot reach my network.
 
 ## Functional Requirements
-- The relay command carries denied peer ranges.
-- `TURN_ALLOW_PRIVATE_PEERS=true` removes them.
+- The relay limits file carries denied peer ranges (ADR-0089).
+- `--allowed-peer-ip` opens one address.
 
 ## Acceptance Criteria
 - [ ] AC-1: Private peers

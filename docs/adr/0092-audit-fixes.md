@@ -1,6 +1,6 @@
 ---
 title: "ADR 0092: Audit fixes"
-summary: "Nine audits ran for the eighth goal. One row fixes the serious findings, and the backlog holds the rest."
+summary: "Nine audits ran for the ninth goal. One row fixes the serious findings, and the backlog holds the rest."
 status: "accepted"
 component: "sync-server"
 version: "0.74.0"
@@ -27,7 +27,7 @@ The human asked for a full scan of quality, performance, and security. Nine read
 - **Hostile notes:** a rebuild copies only known note fields, and one bad note no longer stops a reapply.
 - **Voice links:** an offer with no answer goes out again every 10 seconds on the same link. The answerer repeats its answer at most once in 5 seconds. A review found that a rebuild after a timeout could pair a late answer with the wrong offer.
 - **Drawing:** a moved note changes position without a redraw. The grid redraws at most once a frame.
-- **Relay:** coturn refuses private, link-local, and shared address ranges as peers.
+- **Relay:** this run found the open relay too. PR 91 fixed it first, so the run keeps that fix (ADR-0089).
 
 ## Alternatives Considered
 
@@ -43,7 +43,7 @@ The human asked for a full scan of quality, performance, and security. Nine read
 - A call lasts longer than one access token.
 
 **Negative:**
-- Two people behind one private relay network need `TURN_ALLOW_PRIVATE_PEERS`.
+- The server does more work on a failed store, since it retries while people are on the board.
 
 **Risks:**
 - A token refresh must never switch the user on a socket. The server compares user ids.

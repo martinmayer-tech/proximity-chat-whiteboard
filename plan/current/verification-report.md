@@ -8,7 +8,7 @@ summary: "Each acceptance criterion checked by running the software."
 
 - The sign-in browser suite against Keycloak 26.4, with 75-second tokens.
 - The `sync-server` suite with PostgreSQL 16.
-- coturn 4.6.1 with the Compose command, probed by a TURN client.
+- coturn 4.6.1 with the first draft of the relay guard. PR 91 replaced that draft, and CI runs its relay check.
 - A clean clone run of lint, typecheck, unit, and end-to-end tests.
 
 ## Results

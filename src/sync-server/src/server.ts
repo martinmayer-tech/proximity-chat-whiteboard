@@ -12,8 +12,8 @@ import { createHistoryReset, DEFAULT_HISTORY, type HistorySettings } from "./his
 import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
 import { pathOf, refuseUpgrade, RouteError, sendError } from "./http.ts";
 import { applyAgentEdit } from "./agent-edit.ts";
-import { AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
-import { createSizeCap, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
+import { ANONYMOUS, AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
+import { createConnectionCount, createSizeCap, createSyncRequestCheck, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
 import { createSignalRelay } from "./signals.ts";
 import type { BoardStore } from "./storage.ts";
@@ -40,6 +40,8 @@ export interface SyncServerOptions {
   store?: BoardStore;
   /** Largest encoded board state in bytes. Defaults to MAX_BOARD_BYTES. Tests set a small cap. */
   maxBoardBytes?: number;
+  /** Sync requests per socket in each 10-second window. Defaults to 10. A test raises it to reach the slow-reader check. */
+  syncRequestsPerSocket?: number;
   /** Signs and checks agent tokens (ADR-0022). Without it, agent tokens are off. */
   agentTokenSecret?: string | undefined;
   /** Mints short-lived TURN credentials (ADR-0069). Unset turns the route off. */
@@ -58,9 +60,19 @@ const PAYLOAD_MARGIN_BYTES = 64 * 1024;
 // A crash loses at most MAX_DEBOUNCE_MS of edits (ADR-0005).
 const DEBOUNCE_MS = 2000;
 const MAX_DEBOUNCE_MS = 10_000;
-// Yjs sync message types that carry an update: sync step 2 and update.
+// Yjs sync message types. Step 1 asks for the board, and step 2 and update carry one.
+const SYNC_STEP_1 = 0;
 const SYNC_STEP_2 = 1;
 const SYNC_UPDATE = 2;
+/** Sync requests per socket, and per person across sockets, in each 10-second window (ADR-0090). */
+const SYNC_REQUESTS_PER_SOCKET = 10;
+const SYNC_REQUESTS_PER_PERSON = 30;
+const SYNC_REQUEST_WINDOW_MS = 10_000;
+/** Board connections per socket and per person (ADR-0090). */
+const MAX_CONNECTIONS_PER_SOCKET = 8;
+const MAX_CONNECTIONS_PER_PERSON = 32;
+/** Close code for a client over a sync or connection cap, after HTTP 429 (ADR-0090). */
+const RATE_LIMITED_CODE = 4429;
 /** Close code for a refused update, after HTTP 413 (ADR-0016). */
 const BOARD_TOO_LARGE = { code: 4413, reason: "board-too-large" };
 /** Close code for a board whose history was rebuilt, so the client must reload it (ADR-0078). */
@@ -134,6 +146,14 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const relaySignal = createSignalRelay(warnOnce);
   const maxBoardBytes = options.maxBoardBytes ?? MAX_BOARD_BYTES;
   const allowsSize = createSizeCap(maxBoardBytes);
+  const checkSyncRequest = createSyncRequestCheck({
+    maxBufferedBytes: maxBoardBytes,
+    perSocket: options.syncRequestsPerSocket ?? SYNC_REQUESTS_PER_SOCKET,
+    perPerson: SYNC_REQUESTS_PER_PERSON,
+    windowMs: SYNC_REQUEST_WINDOW_MS,
+  });
+  const socketConnections = createConnectionCount(MAX_CONNECTIONS_PER_SOCKET);
+  const personConnections = createConnectionCount(MAX_CONNECTIONS_PER_PERSON);
   // Without PostgreSQL, token records live in memory, so a restart voids every agent token.
   const agentTokens = store?.agentTokens ?? createMemoryTokenStore();
   // Without PostgreSQL, board states live in a map until the process ends (ADR-0027).
@@ -238,6 +258,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       userId: `agent:${agent.record.id}`,
       name: agent.record.name,
       agentTokenId: agent.record.id,
+      ownerId: agent.record.ownerId,
       expiresAt: agent.record.expiresAt.getTime(),
     };
   }
@@ -452,6 +473,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     async onUpgrade({ request, socket, head }) {
       // Hocuspocus skips its own upgrade on a falsy rejection, so the stream keeps the socket.
       const stream = socket as Duplex;
+      // Node drops the socket's error listener on upgrade. A client reset would otherwise end the process.
+      stream.on("error", () => stream.destroy());
       if (await events.upgrade(request, stream, head as Buffer)) return responseSent();
       // Board sync uses the root path. The API prefix belongs to the agent routes (ADR-0054).
       const path = pathOf(request);
@@ -489,7 +512,15 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       stampPresence({ connection, document, context: user, documentName, states, removedClients });
       return Promise.resolve();
     },
-    beforeSync({ connection, document, documentName, type, payload }) {
+    beforeSync({ connection, context, document, documentName, type, payload }) {
+      if (type === SYNC_STEP_1) {
+        // The check runs before Hocuspocus encodes the whole board for the reply (ADR-0090).
+        const user = (context as { user?: ConnectionUser } | undefined)?.user ?? ANONYMOUS;
+        const reason = checkSyncRequest(connection.webSocket as { bufferedAmount?: number }, user.ownerId ?? user.userId);
+        if (reason === undefined) return Promise.resolve();
+        warnOnce(connection, "refused", { documentName, reason });
+        return Promise.reject(new Refusal({ code: RATE_LIMITED_CODE, reason }));
+      }
       if (type !== SYNC_STEP_2 && type !== SYNC_UPDATE) return Promise.resolve();
       if (history.resetting.has(documentName)) {
         warnOnce(connection, "refused", { documentName, reason: BOARD_RESET.reason });
@@ -514,6 +545,19 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       logger.info({ documentName, socketId, userId: user?.userId }, "connect");
       // A queued message may have closed the connection already. Then no close would end the session.
       if (!connection.document.hasConnection(connection)) return Promise.resolve();
+      // Each socket and each person hold a capped number of board connections (ADR-0090).
+      const person = user === undefined || user.userId === ANONYMOUS.userId ? undefined : (user.ownerId ?? user.userId);
+      const socketFits = socketConnections.open(socketId);
+      const personFits = person === undefined || personConnections.open(person);
+      connection.onClose(() => {
+        socketConnections.close(socketId);
+        if (person !== undefined) personConnections.close(person);
+      });
+      if (!socketFits || !personFits) {
+        logger.warn({ documentName, socketId, reason: "too-many-connections" }, "refused");
+        connection.close({ code: RATE_LIMITED_CODE, reason: "too-many-connections" });
+        return Promise.resolve();
+      }
       sessionOf(connection, socketId);
       if (user?.agentTokenId) void recheckAgent(connection, user.agentTokenId);
       return Promise.resolve();

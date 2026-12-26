@@ -7,7 +7,7 @@ sections:
   - "All decision records"
   - "Status key"
 limits:
-  words: 500
+  words: 800
   list_items: 20
 owner: ravintio-implement
 update_when:

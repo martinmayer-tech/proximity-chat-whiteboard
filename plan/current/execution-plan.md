@@ -53,7 +53,7 @@ flowchart LR
 | New test files | `src/canvas-web/src/` | U2 |
 | New test file | `src/canvas-web/src/` | U3 |
 | New test file | `src/board-model/test/` | U4 |
-| New test file | `src/canvas-web/src/test-req-004-relay-guard.test.ts` | U5 |
+| New test file | `src/canvas-web/relay-check/test-req-002-relay-peer-refusal.test.ts` | PR 91 |
 
 ## Branch-point reads
 
@@ -75,7 +75,7 @@ flowchart LR
 | U2 page session | none | src/canvas-web/src/App.tsx, src/canvas-web/src/auth.ts, src/canvas-web/src/sync.ts, src/canvas-web/src/voice.ts | 1 | none | none |
 | U3 board drawing | none | src/canvas-web/src/board-view.ts | 1 | none | none |
 | U4 note rebuild | none | src/board-model/src/history.ts, src/board-model/test/ | 1 | none | none |
-| U5 relay guard | none | docker-compose.yml, src/canvas-web/src/test-req-004-relay-guard.test.ts | 1 | none | none |
+| U5 relay guard | none | none, since PR 91 shipped it | 1 | none | none |
 | U6 docs | U1 server safety, U2 page session, U3 board drawing, U4 note rebuild, U5 relay guard | docs/, src/*/docs/, product.yml | 2 | It documents what the units built | none |
 
 ## Assumptions

@@ -6,6 +6,8 @@ export interface ConnectionUser {
   name: string;
   /** Set for an agent connection, so a revoke can find it (ADR-0022). */
   agentTokenId?: string;
+  /** The person who owns an agent token. Person caps count an agent against its owner (ADR-0090). */
+  ownerId?: string;
   /** When the token stops working, in milliseconds since the epoch (ADR-0083). */
   expiresAt?: number;
 }

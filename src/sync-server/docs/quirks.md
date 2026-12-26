@@ -52,7 +52,7 @@ The relay checks the stamped `voice` field of both peers. A peer that leaves voi
 
 ## Rate caps use fixed windows
 
-Each cap counts messages in fixed one-second windows per connection. A burst across a window edge can pass up to twice the cap in one second.
+Each cap counts messages in fixed windows per connection, or per socket for sync requests. A burst across a window edge can pass up to twice the cap in one second.
 
 ## Error log
 
@@ -69,3 +69,7 @@ A board can't unload while its history reset waits for the store. A failed reset
 ## Clients can't change the retired clocks
 
 The server reads the retired-clock record at load and restores it after any client edit. It can't repair a record that a client forged before version 0.74.0 (ADR-0092).
+
+## Upgrade sockets need their own error listener
+
+Node removes the socket's error listener when it passes the socket to an upgrade handler. `onUpgrade` adds one first, so a client that resets a refused upgrade can't stop the process.

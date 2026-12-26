@@ -4,7 +4,7 @@ summary: "Checks, security findings, and execution evidence for audit fixes."
 ---
 # Acceptance evidence - 0000098-audit-fixes
 
-**Decision:** accepted by the agent. Calls outlive a token, failed stores keep every edit, and the relay refuses private networks.
+**Decision:** accepted by the agent. Calls outlive a token, and failed stores keep every edit.
 
 ## Checks
 
@@ -14,7 +14,7 @@ summary: "Checks, security findings, and execution evidence for audit fixes."
 | Lint | pass |
 | Typecheck | pass |
 | Unit tests | 622 passed in a clean clone, 10 PostgreSQL tests skipped there |
-| PostgreSQL | 227 `sync-server` tests passed with PostgreSQL 16 |
+| PostgreSQL | 238 `sync-server` tests passed with PostgreSQL 16 |
 | E2E | 53 passed in a clean clone, on the second try. The verification report explains the first |
 | Sign-in suite | 7 passed with Keycloak 26.4, before the P3 voice and store fixes. CI runs it again |
 | Mutation | CI runs it for `agent-mcp`, `board-model`, and `canvas-web`. The nightly job covers `sync-server` |
@@ -29,7 +29,7 @@ summary: "Checks, security findings, and execution evidence for audit fixes."
 | REQ-001 | AC-3 | `src/canvas-web/src/test-req-001-answer-timeout.test.ts` |
 | REQ-002 | AC-1 | `src/sync-server/test/test-req-002-reset-failure.test.ts`, `src/sync-server/test/test-req-002-unstored-boards.test.ts` |
 | REQ-003 | AC-1, AC-2 | `src/canvas-web/src/test-req-003-smooth-board-view.test.ts` |
-| REQ-004 | AC-1 | `src/canvas-web/src/test-req-004-relay-guard.test.ts` |
+| REQ-004 | AC-1 | PR 91 ships it, with `src/canvas-web/relay-check/test-req-002-relay-peer-refusal.test.ts` |
 | REQ-005 | AC-1 | `src/board-model/test/test-req-005-hostile-notes.test.ts` |
 
 ## Security

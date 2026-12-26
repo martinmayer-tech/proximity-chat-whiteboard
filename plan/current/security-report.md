@@ -8,7 +8,7 @@ summary: "Security review of the token renewal, the relay guard, and the reset f
 
 | Finding | Location | Severity | Mitigation |
 |---------|----------|----------|------------|
-| The relay reached private networks and cloud metadata addresses | `docker-compose.yml` | High | Mitigated. coturn 4.6.1 refused each of 5 private ranges with a 403 in a live probe |
+| The relay reached private networks and cloud metadata addresses | `docker-compose.yml` | High | Mitigated by PR 91 (ADR-0089). This row dropped its own copy of the guard |
 | Any person could edit the retired-clock record and lock another out | `src/sync-server/src/history.ts` | High | Mitigated. The server restores the record. A record forged before 0.74.0 stays |
 | An agent socket could outlive a revoke | `src/sync-server/src/server.ts` | Medium | Mitigated. The server checks the token again after the join |
 | A renewal could switch the user on a socket | `src/sync-server/src/token-session.ts` | High | Mitigated. The user, agent token, and access must match, and tests cover each refusal |
@@ -21,7 +21,7 @@ No credential appears in the diff. Open findings sit in the backlog as 0000099 t
 ## Risk register cross-check
 
 - R-001 a refresh weakens the expiry check: mitigated. Tests cover another user, a bad token, an empty token, and no token.
-- R-002 denied ranges break a private relay: accepted. `TURN_ALLOW_PRIVATE_PEERS=true` lifted them in the live probe.
+- R-002 denied ranges break a private relay: mitigated by PR 91. `--allowed-peer-ip` opens one address.
 
 ## Overall risk rating
 

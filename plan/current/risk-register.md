@@ -15,4 +15,4 @@ version: "0.74.0"
 | ID | Category | Description | Likelihood | Impact | Mitigation | Status |
 |----|----------|------------|------------|--------|-----------|--------|
 | R-001 | security | A refresh weakens the expiry check | low | high | Tests cover another user, a bad token, and no token | open |
-| R-002 | operational | Denied ranges break a private relay | medium | low | `TURN_ALLOW_PRIVATE_PEERS` turns them off | open |
+| R-002 | operational | Denied ranges break a private relay | medium | low | `--allowed-peer-ip` opens one address (ADR-0089) | open |

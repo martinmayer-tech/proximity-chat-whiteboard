@@ -17,7 +17,7 @@ flowchart TD
 
 - `board-model` depends on no other component.
 - `sync-server` imports `board-model` presence functions to stamp each awareness state. It imports `parseSignal` to check each voice signal. It connects to PostgreSQL 16 at run time. Its soak suite forks a client process (ADR-0070).
-- `canvas-web` imports `board-model` for notes, to read presence, and to read relayed voice signals. It connects to `sync-server` at run time. It signs people in at Keycloak. It can send voice through a coturn relay (ADR-0065).
+- `canvas-web` imports `board-model` for notes, to read presence, and to read relayed voice signals. It connects to `sync-server` at run time. It signs people in at Keycloak. It can send voice through a coturn relay (ADR-0065). Its relay check tests the relay peer limits in CI (ADR-0089).
 - `sync-server` fetches the realm keys from Keycloak at run time.
 - `sync-server` imports `board-model` note functions for the agent routes. It uses `ws` for the agent event stream (ADR-0023).
 - `agent-mcp` imports no component at run time. An MCP client starts it over stdio, and it calls the `sync-server` note routes (ADR-0024). Its tests import `board-model` and the `sync-server` agent harness.

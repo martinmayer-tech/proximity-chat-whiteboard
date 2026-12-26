@@ -45,8 +45,8 @@
 - Stack: unchanged.
 - Components: `sync-server`, `canvas-web`, `board-model`.
 - Data ownership: unchanged. No schema change.
-- Configuration: `TURN_ALLOW_PRIVATE_PEERS`, a Compose setting, off by default.
-- Deployment: the relay command gains denied ranges.
+- Configuration: none.
+- Deployment: none. PR 91 shipped the relay limits first (ADR-0089), so this row keeps that version.
 - API versioning: unchanged.
 
 ## Component Paths
@@ -73,7 +73,7 @@
 ## Risks
 
 - A refresh weakens the expiry check. Likelihood low, impact high. Mitigation: tests cover another user, a bad token, and no token.
-- Denied ranges break a private relay. Likelihood medium, impact low. Mitigation: a setting turns them off.
+- Denied ranges break a private relay. Likelihood medium, impact low. Mitigation: `--allowed-peer-ip` opens one address (ADR-0089).
 
 ## Dependencies
 - Upstream: none.

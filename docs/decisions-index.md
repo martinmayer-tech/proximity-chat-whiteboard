@@ -1,7 +1,5 @@
 # Decisions index
 
-> ADRs in `docs/adr/`.
-
 ## All decision records
 
 | ADR | Title | Status |
@@ -93,6 +91,9 @@
 | [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | accepted |
 | [ADR-0086](adr/0086-web-and-container-hardening.md) | Locked images | accepted |
 | [ADR-0087](adr/0087-unit-test-gaps.md) | Unit test gaps | accepted |
+| [ADR-0088](adr/0088-eighth-goal-rows.md) | Eighth goal rows | accepted |
+| [ADR-0089](adr/0089-relay-peer-limits.md) | Relay peer limits | accepted |
+| [ADR-0090](adr/0090-sync-request-caps.md) | Sync request caps | accepted |
 | [ADR-0092](adr/0092-audit-fixes.md) | Audit fixes | accepted |
 
 ## Status key

@@ -50,4 +50,11 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - The sign-in suite cuts the realm's access token lifespan to 75 seconds, so every page in it renews early. Run it against a throwaway Keycloak (ADR-0092).
 - A voice offer with no answer goes out again every 10 seconds on the same link. The answerer repeats its answer, so a late answer still fits (ADR-0092).
 - The grid redraws in a PixiJS ticker callback, before the frame renders. A moved note shifts its container and keeps its drawn text (ADR-0092).
-- The Compose relay refuses private, link-local, and shared addresses as peers. If callers share a private network with the relay, set `TURN_ALLOW_PRIVATE_PEERS=true` (ADR-0092).
+
+## Relay check needs a relay
+
+`pnpm --filter canvas-web run relay-check` needs a TURN relay at `TURN_HOST` and `TURN_PORT` with `TURN_SECRET`. The unit run leaves it out. CI runs it against its own relay, which opens only 127.0.0.1 (ADR-0089).
+
+## Private relay address
+
+The relay refuses private peers. If a host's own relay address is private, add `--allowed-peer-ip` for that address, or relayed voice fails.

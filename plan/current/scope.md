@@ -14,7 +14,7 @@ version: "0.74.0"
 - Session continuity: the page sends each renewed token over its open socket.
 - Reset safety: a failed reset stores the live document.
 - Smooth drawing: a position-only change moves the note container.
-- Relay guard: the relay command carries denied peer ranges.
+- Relay guard: PR 91 shipped it first, so this row keeps that version (ADR-0089).
 - Hostile notes: a rebuild copies only known note fields.
 
 ## Out of Scope

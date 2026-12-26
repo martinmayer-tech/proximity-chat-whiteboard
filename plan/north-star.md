@@ -81,7 +81,15 @@ Improve the code across every component. The human set this goal on 2026-12-20.
 - **Unit test coverage:** each component reports coverage in CI, and gaps the audits find get tests.
 - **Security:** every component gets a security audit, and each finding gets a fix or a backlog entry.
 
-### Eighth goal (2026-12-26)
+### Eighth goal (2026-12-25)
+
+Fix the findings of the security scan, and clear the backlog. The human approved this goal on 2026-12-25.
+
+- **Security findings:** each finding of the 2026-12-25 scan gets a fix with a test.
+- **Board access:** only members open a board, and the owner invites them.
+- **Backlog:** each open backlog entry ships or closes with a recorded reason.
+
+### Ninth goal (2026-12-26)
 
 Scan every component again for quality, performance, and security. The human set this goal on 2026-12-26.
 

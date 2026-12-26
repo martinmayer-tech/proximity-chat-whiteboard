@@ -41,6 +41,19 @@ describe("req-001-token-session: renewals on one connection", () => {
     expect(t.answers).toHaveLength(2);
   });
 
+  it("AC-1: each renewal of a long call moves the expiry", async () => {
+    const t = setup();
+    for (let i = 0; i < 5; i++) {
+      t.session.renew(`t${i}`);
+      expect(t.answers).toHaveLength(i + 1);
+      t.answers[i]!.pass(20_000 + i * 10_000);
+      await vi.advanceTimersByTimeAsync(9000);
+    }
+    expect(t.onExpired).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(t.onExpired).toHaveBeenCalledTimes(1);
+  });
+
   it("AC-1: an older expiry never moves the timer backwards", async () => {
     const t = setup();
     t.session.renew("stale");
