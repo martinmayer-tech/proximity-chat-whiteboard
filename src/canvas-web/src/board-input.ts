@@ -139,8 +139,13 @@ export function editorBox(camera: Camera, note: Pick<Note, "x" | "y" | "w" | "h"
   };
 }
 
+/** True when two versions of a note draw the same picture, so a change is a move only (ADR-0088). */
+export function sameLook(a: Note, b: Note): boolean {
+  return a.w === b.w && a.h === b.h && a.text === b.text && a.colour === b.colour;
+}
+
 function sameNote(a: Note, b: Note): boolean {
-  return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h && a.text === b.text && a.colour === b.colour;
+  return a.x === b.x && a.y === b.y && sameLook(a, b);
 }
 
 /** Ids added, changed, and removed between two note lists, in list order. */

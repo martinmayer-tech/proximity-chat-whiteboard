@@ -22,6 +22,7 @@ The human asked for a full scan of quality, performance, and security. Nine read
 - **Revokes:** the server checks an agent token again once its socket joins the board.
 - **Shutdown:** a second stop signal waits for the first stop.
 - **History check:** a board under the size floor skips the rebuild, and a larger board rebuilds at most once in 30 seconds.
+- **Retired clocks:** the server restores the retired-clock record when a client edits it.
 - **Hostile notes:** a rebuild copies only known note fields, and one bad note no longer stops a reapply.
 - **Voice links:** an offer with no answer times out and spends the rebuild budget (ADR-0085).
 - **Drawing:** a moved note changes position without a redraw. The grid redraws at most once a frame.
