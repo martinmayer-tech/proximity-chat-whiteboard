@@ -129,6 +129,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - Self-corrections: 2 (2026-12-26T17:38:08Z)
 - Complete: P4 (2026-12-26T17:38:08Z)
+- Self-correction: merged main at 0.72.0 and took new ids, since the run began on an older main (2026-12-26T17:57:38Z)
+- Tests run: merged code: clean clone exit 0, 634 unit and 53 e2e passed, and 238 sync-server tests with PostgreSQL (2026-12-26T17:57:38Z)
 
 ---
 

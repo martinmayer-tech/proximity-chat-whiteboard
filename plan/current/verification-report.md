@@ -37,6 +37,10 @@ Three reviewers found 6 faults in the row's code or beside it. Each one got a te
 - A browser that reorders a stored description broke the repeat check.
 - A store that ended after a reset could lock the board or write old history back.
 
+## Merge with main
+
+PRs 90 to 92 landed on `main` before this row shipped. The agent merged them in and ran every suite again. The relay guard comes from PR 91.
+
 ## Voice load test
 
 The 8-page voice load test ran out of its 150 seconds in the second clean clone run and in one run alone. The sandbox then took 3.3 seconds for a sample that takes 1.1 seconds at other times. The old and new voice code sent the same signals and settled in the same time. The baseline run took 2.2 minutes of the 2.5.

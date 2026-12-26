@@ -13,9 +13,9 @@ summary: "Checks, security findings, and execution evidence for audit fixes."
 | Library audit | no dependency change |
 | Lint | pass |
 | Typecheck | pass |
-| Unit tests | 622 passed in a clean clone, 10 PostgreSQL tests skipped there |
+| Unit tests | 634 passed in a clean clone of the merged code, 10 PostgreSQL tests skipped there |
 | PostgreSQL | 238 `sync-server` tests passed with PostgreSQL 16 |
-| E2E | 53 passed in a clean clone, on the second try. The verification report explains the first |
+| E2E | 53 passed in the same clone. The verification report explains an earlier failed run |
 | Sign-in suite | 7 passed with Keycloak 26.4, before the P3 voice and store fixes. CI runs it again |
 | Mutation | CI runs it for `agent-mcp`, `board-model`, and `canvas-web`. The nightly job covers `sync-server` |
 | Archetype gates | none installed |

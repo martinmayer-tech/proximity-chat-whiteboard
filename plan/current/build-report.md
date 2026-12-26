@@ -10,10 +10,11 @@
 
 ## Self-corrections
 
-Self-corrections: 2.
+Self-corrections: 3.
 
 - P3 reviews found 6 faults. Avoidable in part: a late answer to a timed-out offer was a known risk at the P2 close.
 - The first timing comparison of the voice code counted failed server starts as slow runs. Avoidable: print the error of each run.
+- The run began on `main` at 0.70.0, two versions behind. Avoidable: fetch `origin/main` before the run starts.
 
 ## Stops and rework
 
@@ -26,5 +27,6 @@ Inherited failures: none.
 
 ## Improvement suggestions
 
+- P0: fetch `origin/main`, and list open PRs, before `run-start.mjs`.
 - P3: run the clean clone after the reviews end, with nothing beside it.
 - P3: the 8-page voice load test runs close to its time limit on a slow machine.
