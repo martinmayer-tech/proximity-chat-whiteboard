@@ -1,0 +1,27 @@
+---
+title: "Scope - Audit fixes"
+summary: "Defines explicit boundaries of what is in scope and out of scope."
+status: "active"
+version: "0.71.0"
+---
+# Scope - Audit fixes
+
+**Feature:** 0000091-audit-fixes
+**Version:** 0.71.0
+
+## In Scope
+
+- Session continuity: the page sends each renewed token over its open socket.
+- Reset safety: a failed reset stores the live document.
+- Smooth drawing: a position-only change moves the note container.
+- Relay guard: the relay command carries denied peer ranges.
+- Hostile notes: a rebuild copies only known note fields.
+
+## Out of Scope
+
+- Schema changes.
+- New features.
+
+## Deferred
+
+- The other audit findings, as backlog entries.
