@@ -49,3 +49,9 @@ export function allowedOriginsFrom(env: Settings): string[] | undefined {
 export function turnSettings(env: Settings): TurnSettings | undefined {
   return env.TURN_SECRET && env.TURN_URLS ? { secret: env.TURN_SECRET, urls: env.TURN_URLS, ttlSeconds: env.TURN_TTL_SECONDS } : undefined;
 }
+
+/** Wraps a stop, so a second signal waits for the first stop instead of running it again (ADR-0092). */
+export function stopOnce(stop: (signal: string) => Promise<void>): (signal: string) => Promise<void> {
+  let stopping: Promise<void> | undefined;
+  return (signal) => (stopping ??= stop(signal));
+}

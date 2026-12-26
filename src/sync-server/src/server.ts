@@ -1,5 +1,5 @@
 import { Database } from "@hocuspocus/extension-database";
-import { Server } from "@hocuspocus/server";
+import { Server, type Connection } from "@hocuspocus/server";
 import type { Duplex } from "node:stream";
 import type { Logger } from "pino";
 import pino from "pino";
@@ -7,12 +7,11 @@ import { holdsRetired, listNotes, type Note } from "board-model";
 import * as Y from "yjs";
 import { allowsBoard, isAgentToken, verifyAgentToken } from "./agent-tokens.ts";
 import { createKeyRateCap } from "./board-api.ts";
-import { createEventStreams } from "./board-events.ts";
+import { createEventStreams, followUnlessResetting } from "./board-events.ts";
 import { createHistoryReset, DEFAULT_HISTORY, type HistorySettings } from "./history.ts";
 import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
 import { pathOf, refuseUpgrade, RouteError, sendError } from "./http.ts";
 import { applyAgentEdit } from "./agent-edit.ts";
-import { closeAtExpiry } from "./expiry.ts";
 import { ANONYMOUS, AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import { createConnectionCount, createSizeCap, createSyncRequestCheck, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { createPresenceStamp } from "./presence.ts";
@@ -20,6 +19,7 @@ import { createSignalRelay } from "./signals.ts";
 import type { BoardStore } from "./storage.ts";
 import { handleTokenRoute } from "./token-routes.ts";
 import { handleTurnRoute, type TurnSettings } from "./turn-credentials.ts";
+import { createTokenSession, type TokenSession } from "./token-session.ts";
 import { createMemoryTokenStore } from "./token-store.ts";
 
 const BOARD_NAME_PATTERN = /^board:[a-z0-9-]{1,64}$/;
@@ -99,6 +99,10 @@ function responseSent(): Promise<never> {
 const TOKEN_REVOKED = { code: 4401, reason: "token-revoked" };
 /** Close code for a token past its expiry (ADR-0083). */
 const TOKEN_EXPIRED = { code: 4401, reason: "token-expired" };
+/** Close code for a renewed token that fails its check (ADR-0092). */
+const UNAUTHORISED = { code: 4401, reason: "unauthorised" };
+/** Close code for a token check that can't run, after HTTP 503 (ADR-0092). */
+const AUTH_UNAVAILABLE = { code: 4503, reason: "auth-unavailable" };
 /** Requests per second per agent token on the board routes (ADR-0023). */
 const AGENT_REQUESTS_PER_SECOND = 20;
 
@@ -172,6 +176,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
 
   /** Closes a board's sockets and event streams with the reset code, then unloads it (ADR-0078). */
   function closeBoard(documentName: string): void {
+    // The reset wrote the new state, so an earlier failed store no longer holds the board (ADR-0092).
+    unstored.delete(documentName);
     const document = hocuspocus.hocuspocus.documents.get(documentName);
     for (const connection of document?.getConnections() ?? []) connection.close(BOARD_RESET);
     events.closeBoard(documentName, BOARD_RESET.code, BOARD_RESET.reason);
@@ -179,17 +185,71 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       void hocuspocus.hocuspocus.unloadDocument(document).catch(() => undefined);
     }
   }
-  const history = createHistoryReset({ settings: { ...DEFAULT_HISTORY, ...options.history }, boards, logger, closeBoard });
+  /** Stores a loaded board now. The Hocuspocus queue keeps it in order, and a failure adds it to `unstored`. */
+  async function storeLive(documentName: string): Promise<void> {
+    const instance = hocuspocus.hocuspocus;
+    const document = instance.documents.get(documentName);
+    if (!document) return;
+    await instance.storeDocumentHooks(
+      document,
+      {
+        instance,
+        document,
+        documentName,
+        clientsCount: document.getConnectionsCount(),
+        lastContext: {},
+        lastTransactionOrigin: { source: "local" },
+      },
+      true,
+    );
+  }
+  const retrying = new Map<string, Promise<void>>();
+  /**
+   * Stores each board whose last store failed, and waits for the retries that already run. The Hocuspocus
+   * retry skips a board with people on it, and their edits would wait for the last one to leave (ADR-0092).
+   */
+  async function storeUnstored(): Promise<void> {
+    for (const name of unstored) {
+      if (retrying.has(name) || history.resetting.has(name)) continue;
+      retrying.set(name, storeLive(name).finally(() => retrying.delete(name)));
+    }
+    await Promise.all(retrying.values());
+  }
+  function logRetryFailure(err: unknown): void {
+    logger.error({ reason: err instanceof Error ? err.message : "unknown" }, "store retry failed");
+  }
+  const history = createHistoryReset({
+    settings: { ...DEFAULT_HISTORY, ...options.history },
+    boards: {
+      ...(boards.reset && {
+        async reset(name: string, oldState: Uint8Array, newState: Uint8Array) {
+          // A store that ends after the reset would write the old history back, or hold the board (ADR-0092).
+          // The lock covers the whole store, so the board can unload once the reset closes it.
+          await hocuspocus.hocuspocus.documents.get(name)?.saveMutex.waitForUnlock();
+          await boards.reset?.(name, oldState, newState);
+        },
+      }),
+    },
+    logger,
+    closeBoard,
+    // Stores during the reset wrote nothing, and the board stayed loaded, so its document holds every edit.
+    onFailed: (documentName) => void storeLive(documentName).catch(logRetryFailure),
+  });
+
+  /** Reads an agent token record. Undefined means revoked, expired, or gone. Throws AuthUnavailable. */
+  async function liveRecord(tokenId: string): Promise<AgentIdentity["record"] | undefined> {
+    const record = await agentTokens.get(tokenId).catch(() => {
+      throw new AuthUnavailable();
+    });
+    return record !== null && record.revokedAt === null && record.expiresAt > new Date() ? record : undefined;
+  }
 
   /** Checks an agent token's signature and its live record (ADR-0022). Throws Unauthorised. */
   async function identifyAgent(token: string): Promise<AgentIdentity> {
     if (!options.agentTokenSecret) throw new Unauthorised();
     const grant = await verifyAgentToken(options.agentTokenSecret, token);
-    const record = await agentTokens.get(grant.tokenId).catch(() => {
-      throw new AuthUnavailable();
-    });
-    const live = record !== null && record.revokedAt === null && record.expiresAt > new Date();
-    if (!live || record.ownerId !== grant.ownerId) throw new Unauthorised();
+    const record = await liveRecord(grant.tokenId);
+    if (record?.ownerId !== grant.ownerId) throw new Unauthorised();
     return { record };
   }
 
@@ -208,6 +268,67 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     const agent = await identifyAgent(token);
     if (!allowsBoard(agent.record, documentName)) throw new Unauthorised();
     return { user: agentUser(agent), readOnly: agent.record.access === "read" };
+  }
+
+  /** Checks a person or agent token for one board. New and renewed tokens share it. */
+  async function authorise(token: string, documentName: string): Promise<{ user: ConnectionUser; readOnly: boolean }> {
+    if (isAgentToken(token)) return checkAgent(token, documentName);
+    return { user: await checkToken(token), readOnly: false };
+  }
+
+  const sessions = new WeakMap<Connection, TokenSession>();
+  /** The token session of a connection. A token message can arrive before `connected` runs, so either may start it. */
+  function sessionOf(connection: Connection, socketId: string): TokenSession {
+    const existing = sessions.get(connection);
+    if (existing) return existing;
+    const documentName = connection.document.name;
+    const user = (connection.context as { user?: ConnectionUser }).user;
+    // A token stops working at its expiry, also on a socket that stays open (ADR-0083).
+    const session = createTokenSession({
+      expiresAt: user?.expiresAt,
+      async check(token) {
+        const next = await authorise(token, documentName);
+        // A renewal never switches the user, the agent token, or the access of a socket (ADR-0092).
+        const same =
+          next.user.userId === user?.userId && next.user.agentTokenId === user.agentTokenId && next.readOnly === connection.readOnly;
+        if (!same) throw new Unauthorised();
+        return next.user.expiresAt;
+      },
+      onExpired() {
+        logger.info({ documentName, socketId, reason: TOKEN_EXPIRED.reason }, "closed");
+        connection.close(TOKEN_EXPIRED);
+      },
+      onRefused() {
+        logger.warn({ documentName, socketId, reason: UNAUTHORISED.reason }, "closed");
+        connection.close(UNAUTHORISED);
+      },
+      onUnavailable: () => warnOnce(connection, "token renewal not checked", { documentName, reason: AUTH_UNAVAILABLE.reason }),
+    });
+    sessions.set(connection, session);
+    connection.onClose(() => session.end());
+    return session;
+  }
+
+  /** Closes an agent connection. The board close leaves the socket open, so the agent would not see it (ADR-0042). */
+  function closeAgent(connection: Connection, close: { code: number; reason: string }): void {
+    connection.close(close);
+    connection.webSocket.close(close.code, close.reason);
+  }
+
+  /**
+   * Checks an agent token again once its connection joined the board, since a revoke before that found no
+   * connection to close (ADR-0092). An outage closes it too, as on the event stream.
+   */
+  async function recheckAgent(connection: Connection, tokenId: string): Promise<void> {
+    let close = TOKEN_REVOKED;
+    try {
+      if (await liveRecord(tokenId)) return;
+    } catch {
+      close = AUTH_UNAVAILABLE;
+    }
+    if (!connection.document.hasConnection(connection)) return;
+    logger.warn({ documentName: connection.document.name, reason: close.reason }, "closed");
+    closeAgent(connection, close);
   }
 
   /** Board reads and edits for the agent routes (ADR-0023). */
@@ -249,9 +370,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     for (const document of hocuspocus.hocuspocus.documents.values()) {
       for (const connection of document.getConnections()) {
         if ((connection.context as { user?: ConnectionUser }).user?.agentTokenId !== tokenId) continue;
-        connection.close(TOKEN_REVOKED);
-        // The board close leaves the socket open, so the agent would not see the revoke (ADR-0042).
-        connection.webSocket.close(TOKEN_REVOKED.code, TOKEN_REVOKED.reason);
+        closeAgent(connection, TOKEN_REVOKED);
       }
     }
   }
@@ -266,11 +385,15 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const events = createEventStreams({
     routes: boardRoutes,
     logger,
-    async follow(documentName, agent) {
-      // A direct connection keeps the board loaded while the stream follows it.
-      const connection = await hocuspocus.hocuspocus.openDirectConnection(documentName, { user: agentUser(agent) });
-      if (!connection.document) throw new Error("direct connection closed");
-      return { doc: connection.document, close: () => connection.disconnect() };
+    isResetting: (documentName) => history.resetting.has(documentName),
+    follow(documentName, agent) {
+      const open = async () => {
+        // A direct connection keeps the board loaded while the stream follows it.
+        const connection = await hocuspocus.hocuspocus.openDirectConnection(documentName, { user: agentUser(agent) });
+        if (!connection.document) throw new Error("direct connection closed");
+        return { doc: connection.document, close: () => connection.disconnect() };
+      };
+      return followUnlessResetting(open, () => history.resetting.has(documentName));
     },
   });
 
@@ -290,14 +413,21 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
           await storeBoard(documentName, state);
           const document = hocuspocus.hocuspocus.documents.get(documentName);
           if (document) {
-            history.afterStore(documentName, document).catch((err: unknown) => {
+            history.afterStore(documentName, document, state.byteLength).catch((err: unknown) => {
               logger.error({ documentName, reason: err instanceof Error ? err.message : "unknown" }, "history check failed");
             });
           }
         },
       }),
     ],
+    afterLoadDocument({ document }) {
+      // Runs before any client or agent reaches the board, so the record is still the stored one (ADR-0092).
+      history.retiredOf(document);
+      return Promise.resolve();
+    },
     beforeUnloadDocument({ documentName }) {
+      // A reset may still fail, and only the live document holds the edits since the last store (ADR-0092).
+      if (history.isStoring(documentName)) return Promise.reject(new Error("board resets"));
       // Hocuspocus drops a failed store on unload, so an unstored board stays until a retry works.
       if (!stopping && unstored.has(documentName)) return Promise.reject(new Error("board not stored"));
       return Promise.resolve();
@@ -367,11 +497,10 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       }
       try {
         // Runs before the document loads, so a refused client never reaches it.
-        if (!isAgentToken(token)) return { user: await checkToken(token) };
-        const agent = await checkAgent(token, documentName);
+        const { user, readOnly } = await authorise(token, documentName);
         // Hocuspocus drops every document update from a read-only connection.
-        if (agent.readOnly) connectionConfig.readOnly = true;
-        return { user: agent.user };
+        if (readOnly) connectionConfig.readOnly = true;
+        return { user };
       } catch (err) {
         const reason = err instanceof AuthUnavailable ? "auth-unavailable" : "unauthorised";
         logger.warn({ reason }, "refused");
@@ -414,12 +543,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     connected({ connection, documentName, socketId, context }) {
       const user = (context as { user?: ConnectionUser }).user;
       logger.info({ documentName, socketId, userId: user?.userId }, "connect");
-      // A token stops working at its expiry, also on a socket that stays open (ADR-0083).
-      const cancel = closeAtExpiry(user?.expiresAt, () => {
-        logger.info({ documentName, socketId, reason: TOKEN_EXPIRED.reason }, "closed");
-        connection.close(TOKEN_EXPIRED);
-      });
-      connection.onClose(() => cancel());
+      // A queued message may have closed the connection already. Then no close would end the session.
+      if (!connection.document.hasConnection(connection)) return Promise.resolve();
       // Each socket and each person hold a capped number of board connections (ADR-0090).
       const person = user === undefined || user.userId === ANONYMOUS.userId ? undefined : (user.ownerId ?? user.userId);
       const socketFits = socketConnections.open(socketId);
@@ -431,7 +556,14 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       if (!socketFits || !personFits) {
         logger.warn({ documentName, socketId, reason: "too-many-connections" }, "refused");
         connection.close({ code: RATE_LIMITED_CODE, reason: "too-many-connections" });
+        return Promise.resolve();
       }
+      sessionOf(connection, socketId);
+      if (user?.agentTokenId) void recheckAgent(connection, user.agentTokenId);
+      return Promise.resolve();
+    },
+    onTokenSync({ connection, socketId, token }) {
+      if (connection.document.hasConnection(connection)) sessionOf(connection, socketId).renew(token);
       return Promise.resolve();
     },
     onDisconnect({ documentName, socketId, clientsCount }) {
@@ -440,7 +572,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     },
   });
 
-  const retry = setInterval(() => hocuspocus.hocuspocus.retryFailedStores(), options.storeRetryMs ?? STORE_RETRY_MS);
+  const retry = setInterval(() => void storeUnstored().catch(logRetryFailure), options.storeRetryMs ?? STORE_RETRY_MS);
   retry.unref();
 
   return {
@@ -455,6 +587,10 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       stopping = true;
       clearInterval(retry);
       events.closeAll();
+      // A running reset may fail, and its live document then still needs a store (ADR-0092).
+      await history.close();
+      // The Hocuspocus stop unloads a board without a store when no store is due.
+      await storeUnstored().catch(logRetryFailure);
       await hocuspocus.destroy();
       return [...unstored];
     },

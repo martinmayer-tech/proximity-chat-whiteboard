@@ -16,12 +16,12 @@ summary: "Unit and end-to-end test counts, the commands that produce them, and t
 
 `pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor. ADR-0087 raised the floors to the measured figures.
 
-| Metric | Measured on 2026-12-20 | Floor |
+| Metric | Measured on 2026-12-26 | Floor |
 |--------|------------------------|-------|
-| Lines | 59.6% | 59% |
-| Branches | 63.12% | 63% |
-| Functions | 57.66% | 57% |
-| Statements | 58.93% | 58% |
+| Lines | 76.71% | 76% |
+| Branches | 70.44% | 70% |
+| Functions | 71.99% | 71% |
+| Statements | 74.85% | 74% |
 
 Counts from the run on 2026-12-12.
 

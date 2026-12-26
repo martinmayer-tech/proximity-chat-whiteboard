@@ -93,6 +93,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 79 | 0000079-idle-board-unload | Idle board unload | `sync-server` unloads a board with no connection once its last store succeeds. | planned | - |
 | 80 | 0000088-multi-replica-revoke | Multi-replica revoke | A revoke closes agent sockets on every instance through PostgreSQL notifications. | planned | - |
 | 81 | 0000080-accept-yjs-history-growth | Accept Yjs history growth | Closed with no change. The history reset of row 62 holds heap flat, so this fallback has no use. | dropped | - |
+| 82 | 0000098-audit-fixes | Audit fixes | Calls and views survive a token refresh, failed resets keep edits, and note drags stay smooth. | active | - |
 
 ## Change log
 
@@ -258,3 +259,5 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-25T09:49:52Z: 0000092-relay-peer-limits set to active (first planned row).
 - 2026-12-25T10:17:26Z: 0000092-relay-peer-limits set to shipped (PR 91 squashed into main).
 - 2026-12-25T10:17:55Z: 0000093-sync-request-caps set to active (first planned row).
+- 2026-12-26T16:45:02Z: row 82 added for the ninth goal in the north star (ADR-0092).
+- 2026-12-26T16:45:03Z: 0000098-audit-fixes set to active (first planned row).
