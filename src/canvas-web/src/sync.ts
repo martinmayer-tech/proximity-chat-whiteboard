@@ -38,6 +38,8 @@ export interface SyncAuth {
   token: () => Promise<string>;
   /** Runs when sync-server refuses the token. */
   onRefused: () => void;
+  /** Runs `listener` after each token renewal, and returns a remover (ADR-0088). */
+  onRenewed?: (listener: () => void) => () => void;
   /** The signed-in account's subject, which names its offline copy (ADR-0049). */
   subject: string;
 }
@@ -56,6 +58,30 @@ export function applyPending(doc: Y.Doc, pending: Note[]): number {
 // The wait before a page asks again for a board that is mid-reset.
 const RESET_RETRY_MS = 1000;
 
+/**
+ * Sends each renewed token over the open socket, so the server moves its expiry and the board stays (ADR-0088).
+ * A renewal before the server accepts the socket waits for that. Returns a remover.
+ */
+function sendRenewedTokens(provider: HocuspocusProvider, auth: SyncAuth): () => void {
+  let stopped = false;
+  let due = false;
+  const send = async () => {
+    due = !provider.isAuthenticated;
+    if (due) return;
+    // The provider would send an empty token, and the server would close the socket.
+    const token = await auth.token().catch(() => "");
+    if (token && !stopped && provider.isAuthenticated) await provider.sendToken();
+  };
+  provider.on("authenticated", () => {
+    if (due) void send();
+  });
+  const unsubscribe = auth.onRenewed?.(() => void send());
+  return () => {
+    stopped = true;
+    unsubscribe?.();
+  };
+}
+
 export function createSync(
   boardName: string,
   auth?: SyncAuth,
@@ -65,6 +91,7 @@ export function createSync(
   const offlineCopy = new IndexeddbPersistence(offlineCopyName(boardName, auth?.subject), doc);
   const refusal = createRefusal();
   let resetHandled = false;
+  let resetRetry: ReturnType<typeof setTimeout> | undefined;
   let reappliedCount: number | null = recovery?.pending?.length ? null : 0;
   const reappliedListeners = new Set<() => void>();
   const setReapplied = (count: number) => {
@@ -91,7 +118,7 @@ export function createSync(
         if (!resetHandled) {
           resetHandled = true;
           const pending = recovery?.pending?.length ? recovery.pending : listNotes(doc);
-          setTimeout(() => void offlineCopy.clearData().finally(() => recovery?.onReset?.(pending)), RESET_RETRY_MS);
+          resetRetry = setTimeout(() => void offlineCopy.clearData().finally(() => recovery?.onReset?.(pending)), RESET_RETRY_MS);
         }
         return;
       }
@@ -109,6 +136,7 @@ export function createSync(
       setReapplied(applyPending(doc, pending));
     });
   }
+  const stopRenewals = auth ? sendRenewedTokens(provider, auth) : () => {};
   // The provider's pagehide removes the own presence, so a return from the cache restores it (ADR-0032).
   const stopReturn = provider.awareness && typeof window !== "undefined" ? restorePresenceOnReturn(provider.awareness, window) : () => {};
   const flushes = new Set<() => void>();
@@ -136,6 +164,8 @@ export function createSync(
         }
       }
       flushes.clear();
+      clearTimeout(resetRetry);
+      stopRenewals();
       stopReturn();
       provider.destroy();
       void offlineCopy.destroy();

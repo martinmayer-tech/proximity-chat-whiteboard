@@ -63,6 +63,8 @@ interface PeerLink {
   panner?: PannerNode;
   /** Fades the voice to silence at the hearing radius (ADR-0011). */
   range?: GainNode;
+  /** Closes the link if its offer gets no answer (ADR-0088). */
+  answerTimer?: ReturnType<typeof setTimeout>;
 }
 
 /** One audio graph per page in voice: each panner feeds the master gain, and a probe reads each ear. */
@@ -87,6 +89,9 @@ export const MAX_REBUILDS = 3;
 
 /** The window that `MAX_REBUILDS` counts over. */
 export const REBUILD_WINDOW_MS = 60_000;
+
+/** An offer waits this long for its answer. Then the link rebuilds within the budget (ADR-0088). */
+export const ANSWER_TIMEOUT_MS = 10_000;
 
 export interface EarLevels {
   left: number;
@@ -621,21 +626,26 @@ export class VoiceMesh {
     connection.onicecandidate = (event) => this.send(clientId, { candidate: event.candidate ? (event.candidate.toJSON() as SignalCandidate) : null });
     connection.onconnectionstatechange = () => {
       // A failed link closes, and the sync builds a fresh one (ADR-0032).
-      if (connection.connectionState === "failed" && this.links.get(clientId) === link) {
-        this.noteRebuild(clientId);
-        this.closeLink(clientId);
-        this.syncPeers();
-      }
+      if (connection.connectionState === "failed") this.rebuildLink(clientId, link);
       this.notify();
     };
     this.links.set(clientId, link);
     return link;
   }
 
+  /** Closes a link that is still current, spends one rebuild, and syncs again (ADR-0085). */
+  private rebuildLink(clientId: number, link: PeerLink): void {
+    if (this.links.get(clientId) !== link) return;
+    this.noteRebuild(clientId);
+    this.closeLink(clientId);
+    this.syncPeers();
+  }
+
   private closeLink(clientId: number): void {
     const link = this.links.get(clientId);
     if (!link) return;
     this.links.delete(clientId);
+    clearTimeout(link.answerTimer);
     // Signals still queued for the old link would reach the peer after a rebuild (ADR-0046).
     this.pacer.drop(clientId);
     this.peerTargets.delete(clientId);
@@ -655,6 +665,10 @@ export class VoiceMesh {
       await link.connection.setLocalDescription(offer);
       if (this.links.get(clientId) !== link) return;
       this.send(clientId, { description: { type: "offer", sdp: offer.sdp ?? "" } });
+      // An answerer out of range or over its budget drops the offer without a word (ADR-0088).
+      link.answerTimer = setTimeout(() => {
+        if (!link.connection.remoteDescription) this.rebuildLink(clientId, link);
+      }, ANSWER_TIMEOUT_MS);
     } catch {
       if (this.links.get(clientId) === link) this.closeLink(clientId);
     }
@@ -682,6 +696,8 @@ export class VoiceMesh {
     }
     if (!link) return;
     const { connection } = link;
+    // Each wait below can outlast the link, and a closed link sends and applies nothing (ADR-0088).
+    const closed = () => this.links.get(signal.from) !== link;
     try {
       if ("description" in signal.data) {
         const { type, sdp } = signal.data.description;
@@ -689,10 +705,17 @@ export class VoiceMesh {
         // Only a link that waits for an answer takes one. A stale or unasked answer drops (ADR-0085).
         if (type === "answer" && connection.signalingState !== "have-local-offer") return;
         await connection.setRemoteDescription({ type, sdp });
-        for (const candidate of link.pendingCandidates.splice(0)) await connection.addIceCandidate(candidate);
+        clearTimeout(link.answerTimer);
+        for (const candidate of link.pendingCandidates.splice(0)) {
+          if (closed()) return;
+          await connection.addIceCandidate(candidate);
+        }
         if (type === "offer") {
+          if (closed()) return;
           const answer = await connection.createAnswer();
+          if (closed()) return;
           await connection.setLocalDescription(answer);
+          if (closed()) return;
           this.send(signal.from, { description: { type: "answer", sdp: answer.sdp ?? "" } });
         }
       } else if (signal.data.candidate) {

@@ -18,11 +18,15 @@ async function joinWith(source: () => Promise<IceGrant | null>): Promise<VoiceMe
   const awareness = new FakeAwareness(1);
   awareness.setLocalState({ cursor: { x: 0, y: 0 } });
   awareness.setRemote(2, peerState("peer"));
-  const mesh = new VoiceMesh(new FakeProvider(awareness) as unknown as HocuspocusProvider, STATIC);
+  const provider = new FakeProvider(awareness);
+  const mesh = new VoiceMesh(provider as unknown as HocuspocusProvider, STATIC);
   mesh.iceSource = source;
   const joined = mesh.join();
   microphone[0]!(fakeStream());
   await joined;
+  await settle();
+  // A live link has its answer, so the answer timeout leaves it alone (ADR-0088).
+  provider.deliver(2, { description: { type: "answer", sdp: "answer" } });
   await settle();
   return mesh;
 }

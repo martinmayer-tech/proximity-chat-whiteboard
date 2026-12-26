@@ -10,6 +10,7 @@ vi.mock("react", () => ({
     if (hooks.state === "unset") hooks.state = initial;
     return [hooks.state, (next: unknown) => (hooks.state = next)];
   },
+  useMemo: (make: () => unknown) => make(),
   useEffect: (effect: () => () => void) => {
     if (!hooks.cleanup) hooks.cleanup = effect();
   },
