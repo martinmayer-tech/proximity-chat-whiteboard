@@ -2,7 +2,7 @@
 title: "Requirement: REQ-001 - Voice roster"
 summary: "The voice bar lists each other person in voice, with marks for muted and off-board people."
 status: "active"
-version: "0.73.0"
+version: "0.75.0"
 ---
 # Requirement: REQ-001 - Voice roster
 

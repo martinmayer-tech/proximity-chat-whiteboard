@@ -2,12 +2,12 @@
 title: "Risk Register - Voice listener visibility"
 summary: "Technical, operational, and security risks with their mitigations."
 status: "active"
-version: "0.73.0"
+version: "0.75.0"
 ---
 # Risk Register - Voice listener visibility
 
 **Feature:** 0000094-voice-listener-visibility
-**Version:** 0.73.0
+**Version:** 0.75.0
 **Overall Risk Level:** low
 
 ## Risks

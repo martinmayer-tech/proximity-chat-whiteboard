@@ -1,8 +1,8 @@
 # Changelog (0000094-voice-listener-visibility, 25 Dec 2026)
 
 **Feature:** Voice listener visibility
-**Version:** 0.73.0
-**PR:** pending. The north-star skill sets the link in its post-merge commit
+**Version:** 0.75.0
+**PR:** pending
 
 ## What changed
 
@@ -18,6 +18,8 @@ The 2026-12-25 security scan found that a peer could listen with no cursor and n
 
 - The browser test ran in CI only, because another project held the local test ports.
 - CI timed out `test-req-001-measure-rarely` twice under load. Its fill loop now takes 500-character steps with a 20-second timeout.
+- PR 94 landed first, so the agent brought `main` in on 2026-12-26 and moved the version from 0.73.0 to 0.75.0.
+- The run stood still from 2026-12-25 to 2026-12-26, so its P3 time spans both days.
 
 ## Validation results
 

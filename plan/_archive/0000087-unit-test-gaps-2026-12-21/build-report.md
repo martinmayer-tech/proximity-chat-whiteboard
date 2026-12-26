@@ -32,7 +32,8 @@
 
 ## Parallelism
 
-- U1 and U2 ran as parallel subagents. The agent wrote U3 inline while they ran.
+- U1, U2, and U3 ran as 3 parallel subagents.
+- The agent logged the RED and GREEN marks after each unit ended. They do not prove a failing run.
 - In P3, the clean clone run, a security subagent, and the `agent-mcp` mutation run ran side by side.
 
 ## Self-corrections

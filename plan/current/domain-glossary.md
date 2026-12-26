@@ -2,12 +2,12 @@
 title: "Domain Glossary - Voice listener visibility"
 summary: "Definitions of domain terms used within this feature."
 status: "active"
-version: "0.73.0"
+version: "0.75.0"
 ---
 # Domain Glossary - Voice listener visibility
 
 **Feature:** 0000094-voice-listener-visibility
-**Version:** 0.73.0
+**Version:** 0.75.0
 
 ## Terms
 

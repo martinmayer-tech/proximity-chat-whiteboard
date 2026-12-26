@@ -2,12 +2,12 @@
 title: "Scope - Voice listener visibility"
 summary: "Defines explicit boundaries of what is in scope and out of scope."
 status: "active"
-version: "0.73.0"
+version: "0.75.0"
 ---
 # Scope - Voice listener visibility
 
 **Feature:** 0000094-voice-listener-visibility
-**Version:** 0.73.0
+**Version:** 0.75.0
 
 ## In Scope
 

@@ -23,12 +23,12 @@ The first run scored 78.15%. Tests in `test-req-002-*-survivors.test.ts` raised 
 
 `pnpm run test` in this package measures V8 coverage of `src/` (ADR-0081). It fails below the floor.
 
-| Metric | Measured on 2026-12-20 | Floor |
+| Metric | Measured on 2026-12-26 | Floor |
 |--------|------------------------|-------|
-| Lines | 97.82% | 97% |
-| Branches | 89.38% | 89% |
-| Functions | 98.36% | 98% |
-| Statements | 93.63% | 93% |
+| Lines | 100% | 99% |
+| Branches | 98.73% | 98% |
+| Functions | 100% | 99% |
+| Statements | 99.76% | 99% |
 
 The suite has 54 unit tests in 11 files. Run it with `pnpm exec vitest run` from `src/board-model`. All 54 tests pass.
 

@@ -46,6 +46,10 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - The voice load spec runs in its own `chromium-voice-load` project, after the `chromium` project ends. With 2 workers, 16 software-drawn pages at once failed to show a canvas (ADR-0071).
 - With `TURN_TRANSPORT=tls`, the relay suite offers only `turns:127.0.0.1:5349?transport=tcp` and checks for a `tls` relay. `scripts/test-relay-certs.sh` signs the relay certificate with a one-day test CA and adds the CA to the NSS store, so Chromium checks the chain. A real host needs a trusted certificate (ADR-0073, ADR-0079).
 - coturn keeps a live allocation past its credential expiry. A link opened after expiry needs fresh credentials. The relay suite mints 60-second credentials, and CI caps allocations at 30 seconds, so the long relay spec takes about 80 seconds (ADR-0074).
+- The page sends each renewed token over its open board socket, so a call and the view outlive the token. If the server closes the socket first, the page rebuilds the board and leaves voice (ADR-0092).
+- The sign-in suite cuts the realm's access token lifespan to 75 seconds, so every page in it renews early. Run it against a throwaway Keycloak (ADR-0092).
+- A voice offer with no answer goes out again every 10 seconds on the same link. The answerer repeats its answer, so a late answer still fits (ADR-0092).
+- The grid redraws in a PixiJS ticker callback, before the frame renders. A moved note shifts its container and keeps its drawn text (ADR-0092).
 
 ## Relay check needs a relay
 

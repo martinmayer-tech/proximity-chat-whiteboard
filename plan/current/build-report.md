@@ -20,6 +20,7 @@ Self-corrections: 4.
 
 - Stops: none.
 - Rework: none.
+- The first session ended in P3 with green CI. A second session brought in PR 94 and closed the run.
 
 ## Inherited failures
 

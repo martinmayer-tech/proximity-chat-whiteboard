@@ -1,6 +1,6 @@
 import pino from "pino";
 import { createSyncServer } from "./server.ts";
-import { allowedOriginsFrom, authSettings, historyOverrides, turnSettings } from "./startup.ts";
+import { allowedOriginsFrom, authSettings, historyOverrides, stopOnce, turnSettings } from "./startup.ts";
 import { readSettings, type Settings } from "./settings.ts";
 import { openBoardStore, type BoardStore } from "./storage.ts";
 import { exitCodeAfterStop } from "./stop.ts";
@@ -22,13 +22,13 @@ const allowedOrigins = allowedOriginsFrom(env);
 let store: BoardStore | undefined;
 let server: ReturnType<typeof createSyncServer> | undefined;
 
-async function stop(signal: string): Promise<void> {
+const stop = stopOnce(async (signal) => {
   logger.info({ signal }, "stopping");
   // Destroy stores every open board before the pool closes.
   const unstored = (await server?.destroy()) ?? [];
   await store?.close();
   process.exit(exitCodeAfterStop(unstored, logger));
-}
+});
 
 function fail(err: unknown): never {
   logger.error({ err }, "error");

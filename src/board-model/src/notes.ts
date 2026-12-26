@@ -88,7 +88,7 @@ function assertText(text: string, allowed = MAX_TEXT_LENGTH): void {
  * Turns each lone surrogate into U+FFFD. Yjs sends text as UTF-8, which does the same on the
  * wire only, so a writer that stores the raw text would read differently from its peers (ADR-0033).
  */
-function wellFormed(text: string): string {
+export function wellFormed(text: string): string {
   let out = "";
   for (let i = 0; i < text.length; i++) {
     const code = text.charCodeAt(i);
@@ -103,7 +103,7 @@ function wellFormed(text: string): string {
 }
 
 /** True only for a `Y.Text` itself. A subclass such as `Y.XmlText` writes markup in `toString()` (ADR-0033). */
-function isNoteText(value: unknown): value is Y.Text {
+export function isNoteText(value: unknown): value is Y.Text {
   return value instanceof Y.Text && value.constructor === Y.Text;
 }
 
@@ -128,14 +128,9 @@ function getNote(doc: Y.Doc, id: string): Y.Map<unknown> {
   return note;
 }
 
-export function createNote(doc: Y.Doc, input: NewNote): string {
-  const w = input.w ?? DEFAULT_WIDTH;
-  const h = input.h ?? DEFAULT_HEIGHT;
-  const text = wellFormed(input.text ?? "");
-  const colour = input.colour ?? DEFAULT_COLOUR;
-  const id = input.id ?? generateId();
-
-  assertPosition(input.x, input.y);
+/** Throws unless every field of a whole note fits the schema (ADR-0092). */
+export function assertNote({ id, x, y, w, h, text, colour }: Note): void {
+  assertPosition(x, y);
   if (!isSize(w) || !isSize(h)) {
     throw new BoardModelError(`w and h must be finite numbers from ${MIN_SIZE} to ${MAX_SIZE}`);
   }
@@ -146,6 +141,16 @@ export function createNote(doc: Y.Doc, input: NewNote): string {
   if (!ID_PATTERN.test(id)) {
     throw new BoardModelError("id must be 1 to 64 characters of A-Z a-z 0-9 _ -");
   }
+}
+
+export function createNote(doc: Y.Doc, input: NewNote): string {
+  const w = input.w ?? DEFAULT_WIDTH;
+  const h = input.h ?? DEFAULT_HEIGHT;
+  const text = wellFormed(input.text ?? "");
+  const colour = input.colour ?? DEFAULT_COLOUR;
+  const id = input.id ?? generateId();
+
+  assertNote({ id, x: input.x, y: input.y, w, h, text, colour });
   if (notesRoot(doc).has(id)) {
     throw new BoardModelError(`note already exists: ${id}`);
   }
@@ -222,7 +227,7 @@ export function changedRange(before: string, after: string): { start: number; ol
 }
 
 /** Cuts text to the limit without leaving the high half of a pair at the end. */
-function cutText(text: string): string {
+export function cutText(text: string): string {
   if (text.length <= MAX_TEXT_LENGTH) return text;
   const end = isHighSurrogate(text.charCodeAt(MAX_TEXT_LENGTH - 1)) ? MAX_TEXT_LENGTH - 1 : MAX_TEXT_LENGTH;
   return text.slice(0, end);
@@ -239,7 +244,7 @@ export function deleteNote(doc: Y.Doc, id: string): boolean {
   return true;
 }
 
-function readNote(id: string, note: Y.Map<unknown>): Note | undefined {
+export function readNote(id: string, note: Y.Map<unknown>): Note | undefined {
   const x = note.get("x");
   const y = note.get("y");
   const w = note.get("w");

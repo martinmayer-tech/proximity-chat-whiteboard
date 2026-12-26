@@ -247,8 +247,11 @@ function SignedInApp({ config }: { config: AuthConfig }) {
   const signedIn = auth.status === "signed-in" ? auth : null;
   const [tokensOpen, setTokensOpen] = useState(false);
   const syncAuth = useMemo<SyncAuth | undefined>(
-    () => (signedIn ? { token: signedIn.accessToken, onRefused: signedIn.expire, subject: signedIn.user.profile.sub } : undefined),
-    // A new user object after silent renewal keeps the same socket.
+    () =>
+      signedIn
+        ? { token: signedIn.accessToken, onRefused: signedIn.expire, onRenewed: signedIn.onRenewed, subject: signedIn.user.profile.sub }
+        : undefined,
+    // A new user object after silent renewal keeps the same socket, which sends the new token (ADR-0092).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the user id on purpose
     [signedIn?.user.profile.sub],
   );

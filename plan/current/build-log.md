@@ -87,12 +87,49 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-25T11:02:20Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-26T19:50:54Z` |
+| Wall clock | `1968` |
+| Wall clock (s) | `118114` |
 | Model tier | primary |
 | Skills loaded | ravintio-validate-and-accept |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Tests run: merged code with PR 94: 153 board-model, 227 canvas-web, 228 sync-server, and the voice roster browser test (2026-12-26T19:50:54Z)
+- Note: the run stood still from 2026-12-25 to 2026-12-26, and a second session closed it, so the P3 time spans both days (2026-12-26T19:50:54Z)
+- Complete: P3 (2026-12-26T19:50:54Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-26T19:50:54Z` |
+| End | `2026-12-26T19:50:54Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `0` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-corrections: 4 (2026-12-26T19:50:54Z)
+- Complete: P4 (2026-12-26T19:50:54Z)
+
+---
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Total phases completed | `5` |
+| Total wall clock | `1972` |
+| Total wall clock (s) | `118359` |
+| Total agents spawned | `0` |
+| Total MCP calls | `0` |
+| Phases using parallelism | `0` |
+| Primary tier agent calls | `0` |
+| Cheaper tier agent calls | `0` |
+| Self-corrections | `4` |
+| Phases skipped | `none` |

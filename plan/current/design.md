@@ -5,7 +5,7 @@
 - Adoption mode: standard-iterative (signal: `src/` holds four components and seventy-two archived runs)
 - Feature ID: 0000094-voice-listener-visibility
 - Discovery: see `plan/current/discovery.md`
-- Version: 0.73.0 (minor)
+- Version: 0.75.0 (minor)
 
 ## Product Layer
 - User stories: US-001: As a person in voice, I want to see everyone who can hear the board voice. Then nobody listens unseen.

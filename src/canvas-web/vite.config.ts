@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => ({
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.test.ts"],
       reporter: ["text-summary", "json-summary"],
-      thresholds: { lines: 59, branches: 63, functions: 57, statements: 58 },
+      thresholds: { lines: 76, branches: 70, functions: 71, statements: 74 },
     },
   },
 }));

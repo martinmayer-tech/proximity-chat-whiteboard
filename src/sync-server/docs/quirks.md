@@ -58,6 +58,18 @@ Each cap counts messages in fixed windows per connection, or per socket for sync
 
 `main.ts` logs one JSON line with `msg` `error` at level 50 for a failed listen, an uncaught exception, or an unhandled rejection. Then the process exits with code 1.
 
+## History checks run rarely
+
+A board under `minBytes` never measures its history. A larger board measures at most once in 30 seconds, because each measure rebuilds the board (ADR-0092).
+
+## A reset keeps its board loaded
+
+A board can't unload while its history reset waits for the store. A failed reset then stores the live document, so no edit goes missing (ADR-0092).
+
+## Clients can't change the retired clocks
+
+The server reads the retired-clock record at load and restores it after any client edit. It can't repair a record that a client forged before version 0.74.0 (ADR-0092).
+
 ## Upgrade sockets need their own error listener
 
 Node removes the socket's error listener when it passes the socket to an upgrade handler. `onUpgrade` adds one first, so a client that resets a refused upgrade can't stop the process.

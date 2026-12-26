@@ -13,8 +13,8 @@ summary: "Checks, security findings, and execution evidence for the voice roster
 | Library audit | No new dependency |
 | Lint | pass |
 | Typecheck | pass |
-| Unit tests | pass locally for `board-model` and `canvas-web`. CI `unit` runs on PR 93 |
-| E2E | CI `e2e` runs the new Chromium test on PR 93 |
+| Unit tests | 153 `board-model`, 227 `canvas-web`, and 228 `sync-server` tests passed on the merged code |
+| E2E | The new Chromium test passed locally on the merged code. CI runs the full suite |
 | Archetype gates | none installed |
 | Self-correction | 4 |
 
@@ -31,7 +31,7 @@ No critical or high finding. The security report accepts two low findings.
 
 ## Execution evidence
 
-- `board-model` passed 130 tests and `canvas-web` 194 tests with coverage on.
+- Before the merge, `board-model` passed 130 tests and `canvas-web` 194 tests with coverage on.
 
 ## Docs edit pass
 

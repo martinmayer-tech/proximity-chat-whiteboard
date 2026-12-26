@@ -3,7 +3,7 @@ title: "ADR 0091: Voice listener visibility"
 summary: "The voice bar lists every other person in voice and marks people off the board. Presence names lose characters that reorder or hide text."
 status: "accepted"
 component: "canvas-web"
-version: "0.73.0"
+version: "0.75.0"
 ---
 # ADR-0091 - Voice listener visibility
 

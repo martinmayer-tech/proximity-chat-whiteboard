@@ -2,7 +2,7 @@
 title: "Requirement: REQ-002 - Printable names"
 summary: "Presence names lose control, format, surrogate, and separator characters."
 status: "active"
-version: "0.73.0"
+version: "0.75.0"
 ---
 # Requirement: REQ-002 - Printable names
 

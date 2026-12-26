@@ -13,6 +13,7 @@ import {
   NOTE_FONT_SIZE,
   NOTE_PADDING,
   noteAt,
+  sameLook,
   selectAt,
   selectionKey,
   startDrag,
@@ -79,7 +80,14 @@ export class BoardView {
   /** Runs with true when the browser takes the WebGL context back, and false when it returns it. */
   onSurfaceLost: ((lost: boolean) => void) | undefined;
   private readonly onDocUpdate = () => this.refreshNotes();
+  /** True when the camera has changed since the grid was last drawn (ADR-0092). */
+  private gridStale = false;
+  /** Runs once a frame, before the render, so the grid never lags the notes (ADR-0092). */
+  private readonly onFrame = () => {
+    if (this.gridStale) this.drawGrid();
+  };
   private readonly onResize = () => {
+    // PixiJS renders straight after a resize, so the grid cannot wait for the next frame (ADR-0092).
     this.drawGrid();
     this.positionEditor();
     this.positionSelection();
@@ -128,6 +136,7 @@ export class BoardView {
     this.selection.remove();
     this.doc.off("update", this.onDocUpdate);
     this.app.renderer.off("resize", this.onResize);
+    this.app.ticker.remove(this.onFrame);
     this.app.destroy(true, { children: true });
   }
 
@@ -165,6 +174,8 @@ export class BoardView {
     canvas.addEventListener("webglcontextrestored", () => this.onSurfaceLost?.(false));
     // The renderer fires resize after it applies the new size, so the grid reads the new screen.
     this.app.renderer.on("resize", this.onResize);
+    // PixiJS renders at low priority, so this normal priority callback runs first (ADR-0092).
+    this.app.ticker.add(this.onFrame);
     this.doc.on("update", this.onDocUpdate);
     // A browser zoom or a move to another monitor changes the ratio, so the renderer follows it (ADR-0060).
     this.stopRatio = watchPixelRatio(window, (ratio) => {
@@ -250,7 +261,7 @@ export class BoardView {
     this.world.scale.set(this.camera.zoom);
     this.world.position.set(-this.camera.x * this.camera.zoom, -this.camera.y * this.camera.zoom);
     this.applyTextResolution();
-    this.drawGrid();
+    this.gridStale = true;
     this.positionEditor();
     this.positionSelection();
     this.onCameraChange?.();
@@ -269,6 +280,7 @@ export class BoardView {
 
   /** Draws dots in screen space for the visible part only, so the grid has no edge. */
   private drawGrid(): void {
+    this.gridStale = false;
     const { width, height } = this.app.screen;
     const { first, step, radius } = gridLayout(this.camera);
     this.grid.clear();
@@ -283,12 +295,21 @@ export class BoardView {
   private refreshNotes(): void {
     const next = listNotes(this.doc);
     const { added, changed, removed } = diffNotes(this.notes, next);
+    const before = new Map(this.notes.map((note) => [note.id, note]));
+    const after = new Map(next.map((note) => [note.id, note]));
+    // A move only shifts the container, so its text does not redraw (ADR-0092).
+    const redrawn = changed.filter((id) => {
+      const [old, note, view] = [before.get(id), after.get(id), this.noteViews.get(id)];
+      if (!old || !note || !view || !sameLook(old, note)) return true;
+      view.position.set(note.x, note.y);
+      return false;
+    });
     this.notes = next;
-    for (const id of [...removed, ...changed]) {
+    for (const id of [...removed, ...redrawn]) {
       this.noteViews.get(id)?.destroy({ children: true });
       this.noteViews.delete(id);
     }
-    const redraw = new Set([...added, ...changed]);
+    const redraw = new Set([...added, ...redrawn]);
     this.notes.forEach((note, index) => {
       if (redraw.has(note.id)) {
         const view = this.drawNote(note);

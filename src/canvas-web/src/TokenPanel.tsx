@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { apiBaseFrom, createTokenClient, TokenApiError, type AgentTokenRecord } from "./agent-tokens.ts";
 import { boardIdOf } from "./board-name.ts";
 import { syncUrlFrom } from "./settings.ts";
@@ -35,8 +35,18 @@ export function TokenPanel({ accessToken, boardName }: { accessToken: () => Prom
   const [access, setAccess] = useState<"read" | "write">("read");
   const [days, setDays] = useState(30);
 
+  // Only the newest list request may write, so a slow older one changes nothing (ADR-0092).
+  const newest = useRef(0);
   const refresh = useCallback(() => {
-    client.list().then(setRecords, (e: unknown) => setError(refusalText(e)));
+    const request = ++newest.current;
+    client.list().then(
+      (list) => {
+        if (request === newest.current) setRecords(list);
+      },
+      (e: unknown) => {
+        if (request === newest.current) setError(refusalText(e));
+      },
+    );
   }, [client]);
   useEffect(refresh, [refresh]);
 

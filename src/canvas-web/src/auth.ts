@@ -1,5 +1,5 @@
 import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { clientIdFrom } from "./settings.ts";
 import { boardNameFromHash } from "./board-name.ts";
 import { clearOfflineCopies } from "./offline-copy.ts";
@@ -28,6 +28,8 @@ export function createUserManager(config: AuthConfig): UserManager {
     automaticSilentRenew: true,
     // Session storage ends with the tab, so a shared computer keeps no session.
     userStore: new WebStorageStateStore({ store: sessionStorage }),
+    // The sign-in state holds the PKCE verifier, so it stays in the tab too (ADR-0092).
+    stateStore: new WebStorageStateStore({ store: sessionStorage }),
   });
 }
 
@@ -46,14 +48,36 @@ function isCallback(): boolean {
   return query.has("code") && query.has("state");
 }
 
+/** The session calls. They stay the same objects across renders and renewals (ADR-0092). */
+interface SessionCalls {
+  /** Reads the current token, so a renewal needs no new callback. */
+  accessToken: () => Promise<string>;
+  expire: () => void;
+  /** Runs `listener` after each token renewal. Returns a remover. */
+  onRenewed: (listener: () => void) => () => void;
+}
+
 export type AuthState =
   | { status: "loading" }
   | { status: "signed-out"; signIn: () => void }
-  | { status: "signed-in"; user: User; signOut: () => void; accessToken: () => Promise<string>; expire: () => void };
+  | ({ status: "signed-in"; user: User; signOut: () => void } & SessionCalls);
+
+function sessionCalls(manager: UserManager): SessionCalls {
+  return {
+    accessToken: async () => (await manager.getUser())?.access_token ?? "",
+    expire: () => void manager.removeUser(),
+    onRenewed: (listener) => {
+      const onLoaded = () => listener();
+      manager.events.addUserLoaded(onLoaded);
+      return () => manager.events.removeUserLoaded(onLoaded);
+    },
+  };
+}
 
 /** Signs the person in and out and keeps the user current through silent renewal. */
 export function useAuth(manager: UserManager): AuthState {
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  const calls = useMemo(() => sessionCalls(manager), [manager]);
 
   useEffect(() => {
     let active = true;
@@ -98,7 +122,6 @@ export function useAuth(manager: UserManager): AuthState {
     user,
     // Sign-out deletes this account's offline copies before it leaves the page (ADR-0049).
     signOut: () => void clearOfflineCopies(user.profile.sub, boardNameFromHash(location.hash), indexedDB).finally(() => void manager.signoutRedirect()),
-    accessToken: async () => (await manager.getUser())?.access_token ?? "",
-    expire: () => void manager.removeUser(),
+    ...calls,
   };
 }

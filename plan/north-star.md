@@ -89,6 +89,13 @@ Fix the findings of the security scan, and clear the backlog. The human approved
 - **Board access:** only members open a board, and the owner invites them.
 - **Backlog:** each open backlog entry ships or closes with a recorded reason.
 
+### Ninth goal (2026-12-26)
+
+Scan every component again for quality, performance, and security. The human set this goal on 2026-12-26.
+
+- **Serious findings:** each one gets a fix with a test.
+- **Other findings:** each one gets a backlog entry.
+
 ## Quality bar
 
 Pack defaults.

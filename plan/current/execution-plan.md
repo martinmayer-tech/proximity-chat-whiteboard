@@ -3,7 +3,7 @@
 > Every requirement must be traceable to a user story or acceptance criterion.
 
 **Feature:** 0000094-voice-listener-visibility
-**Version:** 0.73.0
+**Version:** 0.75.0
 **Status:** active
 
 ## Active Skills
@@ -63,7 +63,7 @@ flowchart LR
 |------|-----------|--------|-------|-------------------|------------------|
 | U1 voice roster | none | src/canvas-web/src/ | 1 | none | none |
 | U2 printable names | none | src/board-model/src/presence.ts | 1 | none | none |
-| U3 living docs | U1, U2 | docs/, src/*/docs/, product.yml | 2 | It describes what the units built | none |
+| U3 living docs | U1 voice roster, U2 printable names | docs/, src/*/docs/, product.yml | 2 | It describes what the units built | none |
 
 ## Assumptions
 

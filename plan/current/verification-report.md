@@ -8,7 +8,8 @@ summary: "Each acceptance criterion checked by running the software or reading t
 
 - Unit tests of `voiceRoster`, the roster markup, and `cutName` through `stampPresence` and `readPresence`.
 - A Chromium test with two pages in the App CI `e2e` job of PR 93.
-- This host serves another project on ports 5173 and 1234, so the browser test ran in CI only.
+- On 2026-12-26, the same Chromium test in a second session, on the code merged with PR 94. It passed.
+- The first host serves another project on ports 5173 and 1234, so its browser test ran in CI only.
 
 ## Results
 
