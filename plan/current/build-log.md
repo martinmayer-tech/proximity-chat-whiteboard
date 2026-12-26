@@ -99,14 +99,50 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-26T17:07:44Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-26T17:38:08Z` |
+| Wall clock | `30` |
+| Wall clock (s) | `1824` |
 | Model tier | primary |
 | Skills loaded | ravintio-validate-and-accept |
-| Agents spawned | `0` |
+| Agents spawned | `3` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Self-correction: P3 reviews found 6 faults, and each got a failing test and a fix (2026-12-26T17:33:00Z)
 - Tests run: P3 fixes: 227 sync-server tests with PostgreSQL and 222 canvas-web (2026-12-26T17:33:00Z)
+- Tests run: P3 clean clone: exit 0, 622 unit and 53 e2e passed. The earlier clone run failed the 8-page voice load test on time (2026-12-26T17:38:08Z)
+- Complete: P3 (2026-12-26T17:38:08Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-26T17:38:08Z` |
+| End | `2026-12-26T17:38:08Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `0` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-corrections: 2 (2026-12-26T17:38:08Z)
+- Complete: P4 (2026-12-26T17:38:08Z)
+
+---
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Total phases completed | `5` |
+| Total wall clock | `53` |
+| Total wall clock (s) | `3185` |
+| Total agents spawned | `16` |
+| Total MCP calls | `0` |
+| Phases using parallelism | `0` |
+| Primary tier agent calls | `16` |
+| Cheaper tier agent calls | `0` |
+| Self-corrections | `2` |
+| Phases skipped | `none` |
