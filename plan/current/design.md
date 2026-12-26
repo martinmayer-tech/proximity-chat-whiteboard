@@ -35,6 +35,7 @@
 - The Hocuspocus `onTokenSync` hook takes a renewed token on the open socket.
 - The rebuild on `token-expired` stays as the fallback.
 - History resets keep their flow. The failure path gains a store.
+- Failed stores retry while people are on the board. A review found this gap in P3.
 - Latency, availability, and scalability targets: unchanged.
 - Security: a refresh never switches the user on a socket.
 - Cost boundary: none.

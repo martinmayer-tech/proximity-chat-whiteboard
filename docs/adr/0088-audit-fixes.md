@@ -1,7 +1,7 @@
 ---
 title: "ADR 0088: Audit fixes"
 summary: "Nine audits ran for the eighth goal. One row fixes the serious findings, and the backlog holds the rest."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.71.0"
 ---
@@ -19,6 +19,7 @@ The human asked for a full scan of quality, performance, and security. Nine read
 
 - **Token refresh:** the page sends each renewed token over the open socket. The server checks it, requires the same user, and moves the expiry timer. A socket with no fresh token still closes at expiry.
 - **Resets:** a failed history reset stores the live document. An event stream gets a refusal while its board resets.
+- **Failed stores:** the server retries a failed store while people are on the board, and once more at a stop. A reset that works clears an earlier failed store.
 - **Revokes:** the server checks an agent token again once its socket joins the board.
 - **Shutdown:** a second stop signal waits for the first stop.
 - **History check:** a board under the size floor skips the rebuild, and a larger board rebuilds at most once in 30 seconds.
