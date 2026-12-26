@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import { WebSocketServer, type WebSocket } from "ws";
 import type * as Y from "yjs";
 import { matchBoardRoute } from "./board-api.ts";
+import { AuthUnavailable } from "./auth.ts";
 import { closeAtExpiry } from "./expiry.ts";
 import { authoriseAgent, type AgentIdentity, type BoardRouteOptions } from "./board-routes.ts";
 import { bearer, pathOf, refuseUpgrade, RouteError } from "./http.ts";
@@ -22,10 +23,25 @@ export interface BoardFollow {
   close(): Promise<void>;
 }
 
+/**
+ * Opens a follow, and closes it again if a reset began meanwhile (ADR-0088).
+ * A stream that holds the old document would keep the board from unloading.
+ */
+export async function followUnlessResetting(open: () => Promise<BoardFollow>, isResetting: () => boolean): Promise<BoardFollow> {
+  const refusal = () => new RouteError(409, "board-reset");
+  if (isResetting()) throw refusal();
+  const follow = await open();
+  if (!isResetting()) return follow;
+  await follow.close();
+  throw refusal();
+}
+
 export interface EventStreamOptions {
   routes: BoardRouteOptions;
   logger: Logger;
   follow(documentName: string, agent: AgentIdentity): Promise<BoardFollow>;
+  /** True while a history reset replaces the board. */
+  isResetting(documentName: string): boolean;
 }
 
 export interface EventStreams {
@@ -98,6 +114,7 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
         sendNotes();
       })
       .catch((err: unknown) => {
+        if (err instanceof RouteError) return socket.close(4000 + err.status, err.code);
         options.logger.error({ err }, "agent stream failed");
         socket.close(1011, "internal");
       });
@@ -110,6 +127,8 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
       let agent: AgentIdentity;
       try {
         agent = await authoriseAgent(request, route.boardId, options.routes);
+        // A stream on a board that resets would hold its old document loaded (ADR-0088).
+        if (options.isResetting(`board:${route.boardId}`)) throw new RouteError(409, "board-reset");
       } catch (err) {
         refuseUpgrade(socket, err instanceof RouteError ? err : new RouteError(500, "internal"));
         return true;
@@ -135,13 +154,12 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
         release();
         start(ws, agent, `board:${route.boardId}`);
         // A revoke between the first check and the registration closed nothing, so check again (ADR-0053).
-        void options.routes
-          .identify(bearer(request) ?? "")
-          .then(() => true)
-          .catch(() => false)
-          .then((live) => {
-            if (!live && ws.readyState === ws.OPEN) ws.close(4401, "token-revoked");
-          });
+        options.routes.identify(bearer(request) ?? "").catch((err: unknown) => {
+          if (ws.readyState !== ws.OPEN) return;
+          // An outage also closes the stream, but it never claims a revoke (ADR-0088).
+          if (err instanceof AuthUnavailable) ws.close(4503, "auth-unavailable");
+          else ws.close(4401, "token-revoked");
+        });
       });
       return true;
     },

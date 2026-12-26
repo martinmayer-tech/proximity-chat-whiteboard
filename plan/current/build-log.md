@@ -83,3 +83,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Note: the subagents saw the U2 and U3 fix tests fail first, and some guard tests never failed. The agent logged those marks at hand-back (2026-12-26T16:58:24Z)
 - Baseline: clean clone passed lint, typecheck, unit, and 53 e2e tests (2026-12-26T16:58:24Z)
 - Tests run: REQ-001: the token expiry browser test failed on main at e319a3f and passes on the branch, with Keycloak 26.4 (2026-12-26T16:58:24Z)
+- RED: U1 (2026-12-26T16:58:44Z)
+- GREEN: U1 (2026-12-26T16:58:45Z)
+- Done: U1 (content, subagent, none, 2026-12-26T16:58:45Z)
+- Note: the subagent saw the U1 fix tests fail first, 4 items against a stub of the old behaviour. The agent logged the U1 marks at hand-back (2026-12-26T16:58:45Z)
