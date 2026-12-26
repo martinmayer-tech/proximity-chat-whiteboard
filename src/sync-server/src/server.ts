@@ -156,6 +156,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
 
   /** Closes a board's sockets and event streams with the reset code, then unloads it (ADR-0078). */
   function closeBoard(documentName: string): void {
+    // The reset wrote the new state, so an earlier failed store no longer holds the board (ADR-0088).
+    unstored.delete(documentName);
     const document = hocuspocus.hocuspocus.documents.get(documentName);
     for (const connection of document?.getConnections() ?? []) connection.close(BOARD_RESET);
     events.closeBoard(documentName, BOARD_RESET.code, BOARD_RESET.reason);
@@ -163,14 +165,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       void hocuspocus.hocuspocus.unloadDocument(document).catch(() => undefined);
     }
   }
-  /** Stores the live document after a failed reset, since stores during it wrote nothing (ADR-0088). */
-  function storeLive(documentName: string): void {
+  /** Stores a loaded board now. The Hocuspocus queue keeps it in order, and a failure adds it to `unstored`. */
+  async function storeLive(documentName: string): Promise<void> {
     const instance = hocuspocus.hocuspocus;
-    // The board stays loaded during a reset, so this holds every edit.
     const document = instance.documents.get(documentName);
     if (!document) return;
-    // The Hocuspocus queue keeps this in order with other stores, and a failure joins the retries.
-    void instance.storeDocumentHooks(
+    await instance.storeDocumentHooks(
       document,
       {
         instance,
@@ -183,12 +183,28 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       true,
     );
   }
+  const retrying = new Map<string, Promise<void>>();
+  /**
+   * Stores each board whose last store failed, and waits for the retries that already run. The Hocuspocus
+   * retry skips a board with people on it, and their edits would wait for the last one to leave (ADR-0088).
+   */
+  async function storeUnstored(): Promise<void> {
+    for (const name of unstored) {
+      if (retrying.has(name) || history.resetting.has(name)) continue;
+      retrying.set(name, storeLive(name).finally(() => retrying.delete(name)));
+    }
+    await Promise.all(retrying.values());
+  }
+  function logRetryFailure(err: unknown): void {
+    logger.error({ reason: err instanceof Error ? err.message : "unknown" }, "store retry failed");
+  }
   const history = createHistoryReset({
     settings: { ...DEFAULT_HISTORY, ...options.history },
     boards,
     logger,
     closeBoard,
-    onFailed: storeLive,
+    // Stores during the reset wrote nothing, and the board stayed loaded, so its document holds every edit.
+    onFailed: (documentName) => void storeLive(documentName).catch(logRetryFailure),
   });
 
   /** Reads an agent token record. Undefined means revoked, expired, or gone. Throws AuthUnavailable. */
@@ -503,7 +519,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     },
   });
 
-  const retry = setInterval(() => hocuspocus.hocuspocus.retryFailedStores(), options.storeRetryMs ?? STORE_RETRY_MS);
+  const retry = setInterval(() => void storeUnstored().catch(logRetryFailure), options.storeRetryMs ?? STORE_RETRY_MS);
   retry.unref();
 
   return {
@@ -520,6 +536,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       events.closeAll();
       // A running reset may fail, and its live document then still needs a store (ADR-0088).
       await history.close();
+      // The Hocuspocus stop unloads a board without a store when no store is due.
+      await storeUnstored().catch(logRetryFailure);
       await hocuspocus.destroy();
       return [...unstored];
     },
