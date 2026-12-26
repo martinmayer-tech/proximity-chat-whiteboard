@@ -46,7 +46,7 @@ Agents read and edit notes with an agent token as a bearer token (ADR-0023). A p
 - A list reads a loaded board from memory, and an unloaded board from its stored state.
 - Each token may make 20 requests per second on these routes and stream upgrades. The next gets 429.
 - Bodies may hold 16 KiB.
-- The event stream needs the same checks on its upgrade, and refuses with an HTTP error and a JSON code. Once it registers, it checks the token again and closes with 4401 if a revoke landed meanwhile (ADR-0053).
+- The event stream needs the same checks on its upgrade, and refuses with an HTTP error and a JSON code. Once it registers, it checks the token again and closes with 4401 if a revoke landed meanwhile (ADR-0053). An outage closes it with 4503 `auth-unavailable`. A board in a history reset refuses the stream with 409 `board-reset` (ADR-0088).
 - It sends `{ "type": "notes", "notes": [...] }` on open and after changes, at most 10 times per second. It takes no messages. Any data frame closes it with 1008 `no-messages`, and a frame over 1 KiB with 1009.
 - A token holds at most 5 open streams (ADR-0029). The next upgrade gets 429 `too-many-streams`.
 - A socket error closes only its own stream and logs `agent stream error` at `warn`.
@@ -68,6 +68,10 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - The connection user is `{ userId: "agent:{id}", name, agentTokenId }`.
 - A revoke closes each open WebSocket of the token with code 4401 and reason `token-revoked` (ADR-0042).
 - A token past its expiry closes each WebSocket and event stream it opened, with code 4401 and reason `token-expired`. The page reconnects with a fresh token (ADR-0083).
+- An open WebSocket takes a renewed token and moves its expiry, so the socket stays open (ADR-0088). The token must name the same user, agent token, and access.
+- A renewed token that fails its check closes the board with code 4401 and reason `unauthorised`. If the check can't run, the old expiry stays, and the log holds `token renewal not checked`.
+- The server checks one renewed token at a time on each connection, at most once a second. It keeps only the newest one that waits.
+- An agent WebSocket gets a second token check once it joins the board. A revoked token closes it with 4401, and an outage with 4503 `auth-unavailable` (ADR-0088).
 - A note write checks the token again after its body arrives. A revoke during the upload gets 401.
 
 ## TURN credentials

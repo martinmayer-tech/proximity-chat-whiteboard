@@ -57,3 +57,15 @@ Each cap counts messages in fixed one-second windows per connection. A burst acr
 ## Error log
 
 `main.ts` logs one JSON line with `msg` `error` at level 50 for a failed listen, an uncaught exception, or an unhandled rejection. Then the process exits with code 1.
+
+## History checks run rarely
+
+A board under `minBytes` never measures its history. A larger board measures at most once in 30 seconds, because each measure rebuilds the board (ADR-0088).
+
+## A reset keeps its board loaded
+
+A board can't unload while its history reset waits for the store. A failed reset then stores the live document, so no edit goes missing (ADR-0088).
+
+## Clients can't change the retired clocks
+
+The server reads the retired-clock record at load and restores it after any client edit. It can't repair a record that a client forged before version 0.71.0 (ADR-0088).

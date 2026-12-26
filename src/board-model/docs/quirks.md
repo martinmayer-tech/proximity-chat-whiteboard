@@ -39,3 +39,7 @@ Concurrent inserts can push a stored text past 2,000 characters. `listNotes` ret
 ## Colours can repeat
 
 `colourForUser` maps every id onto 12 colours. Two people on one board can share a colour. Their name labels still differ.
+
+## A rebuild drops what no page can show
+
+`rebuildBoard` copies only the known note fields. It drops a note that `listNotes` skips, and any embed or nested type (ADR-0088).
