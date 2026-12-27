@@ -105,9 +105,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-25T11:02:40Z` |
-| End | `2026-12-26T19:50:54Z` |
-| Wall clock | `1968` |
-| Wall clock (s) | `118094` |
+| End | `2026-12-27T21:28:13Z` |
+| Wall clock | `3505` |
+| Wall clock (s) | `210333` |
 | Model tier | primary |
 | Skills loaded | ravintio-ship |
 | Agents spawned | `0` |
@@ -118,6 +118,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Complete: P4 (2026-12-26T19:50:54Z)
 - Note: the first session logged no P4 start. The human approved the P4 start above on 2026-12-27. It is the Git time of commit 00bcd1a, which added the build report. P3 and P4 overlap in the log (2026-12-27T21:04:58Z)
 
+- P4 closed: 2026-12-27T21:28:13Z
 ---
 
 ## Summary
@@ -125,8 +126,8 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Metric | Value |
 |--------|-------|
 | Total phases completed | `5` |
-| Total wall clock | `3940` |
-| Total wall clock (s) | `236453` |
+| Total wall clock | `3509` |
+| Total wall clock (s) | `210598` |
 | Total agents spawned | `0` |
 | Total MCP calls | `0` |
 | Phases using parallelism | `0` |
@@ -134,3 +135,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Cheaper tier agent calls | `0` |
 | Self-corrections | `4` |
 | Phases skipped | `none` |
+- CI duration: 28s (run 52172774873, 2026-12-27T21:28:19Z)
+- Merged: PR #100 (2026-12-27T21:28:13Z)

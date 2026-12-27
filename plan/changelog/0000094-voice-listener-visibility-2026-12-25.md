@@ -2,7 +2,7 @@
 
 **Feature:** Voice listener visibility
 **Version:** 0.75.0
-**PR:** pending
+**PR:** [#100](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/100)
 
 ## What changed
 
