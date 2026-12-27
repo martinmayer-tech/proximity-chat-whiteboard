@@ -81,8 +81,11 @@ export function parseVoice(value: unknown): Voice | null | undefined {
 }
 
 /** Cuts a name to the limit and drops a trailing surrogate half. */
+// Visible text only, as for agent token names (ADR-0052). A name cannot reorder or hide its letters (ADR-0091).
+const HIDDEN_CHARACTERS = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu;
+
 function cutName(name: string): string {
-  return name.slice(0, MAX_NAME_LENGTH).replace(/[\uD800-\uDBFF]$/, "");
+  return name.replace(HIDDEN_CHARACTERS, "").slice(0, MAX_NAME_LENGTH).replace(/[\uD800-\uDBFF]$/, "");
 }
 
 /** Picks a stable colour for a user id with a 32-bit FNV-1a hash. */

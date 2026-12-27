@@ -70,7 +70,7 @@ Presence holds the short-lived state of one person on a board. It travels as Yjs
 - `Presence`: `user`, `cursor`, and `voice`. `cursor` holds a `Cursor` or `null`. `voice` holds a `Voice`, or `null` for a person out of voice.
 - `PRESENCE_MAX_BYTES` is 1024. sync-server drops a state whose JSON text takes more than 1024 bytes in UTF-8.
 - `POSITION_LIMIT` is 1e9, the largest absolute world coordinate of a cursor or note. `CURSOR_LIMIT` names the same value.
-- `MAX_NAME_LENGTH` is 64. `stampPresence` and `readPresence` cut a longer name, and drop a trailing surrogate half (ADR-0084).
+- `MAX_NAME_LENGTH` is 64. `stampPresence` and `readPresence` cut a longer name, and drop a trailing surrogate half (ADR-0084). First they remove control, format, surrogate, and line and paragraph separator characters (ADR-0091).
 - `MAX_ID_LENGTH` is 128. A longer user id gives `undefined`.
 - `ID_PATTERN`, `COLOUR_PATTERN`, `MIN_SIZE`, `MAX_SIZE`, and `MAX_TEXT_LENGTH` export the note limits for other components.
 - `USER_COLOURS` holds 12 colours. White text on each has a contrast ratio of at least 4.5.

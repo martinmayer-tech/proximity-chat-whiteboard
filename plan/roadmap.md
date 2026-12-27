@@ -83,8 +83,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 69 | 0000086-web-and-container-hardening | Web and container hardening | The web host sends `frame-ancestors` as a header, builds need a sync URL, images run unprivileged and pinned by digest, and Dependabot runs. | shipped | [#78](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/78) |
 | 70 | 0000087-unit-test-gaps | Unit test gaps | Unit tests cover `sync.ts`, `auth.ts`, `signal.ts`, and `main.ts`, and CI runs the PostgreSQL tests. | shipped | [#88](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/88) |
 | 71 | 0000092-relay-peer-limits | Relay peer limits | The relay refuses loopback, private, and other special peer addresses, with no TCP relay and with quotas. | shipped | [#91](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/91) |
-| 72 | 0000093-sync-request-caps | Sync request caps | `sync-server` caps sync requests per connection and board connections per socket and per user. | active | - |
-| 73 | 0000094-voice-listener-visibility | Voice listener visibility | Everyone in voice is visible on the page, and person names lose control and bidirectional characters. | planned | - |
+| 72 | 0000093-sync-request-caps | Sync request caps | `sync-server` caps sync requests per connection and board connections per socket and per user. | shipped | [#92](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/92) |
+| 73 | 0000094-voice-listener-visibility | Voice listener visibility | Everyone in voice is visible on the page, and person names lose control and bidirectional characters. | active | - |
 | 74 | 0000095-board-membership | Board membership | Each board has an owner and members. Only members open the board or issue its agent tokens. | planned | - |
 | 75 | 0000096-registration-policy | Registration policy | The realm checks email, sets a password policy, and slows repeated failed sign-ins. | planned | - |
 | 76 | 0000081-archive-retention | Archive retention | The history archive keeps a bounded number of rows per board. | planned | - |
@@ -93,7 +93,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 79 | 0000079-idle-board-unload | Idle board unload | `sync-server` unloads a board with no connection once its last store succeeds. | planned | - |
 | 80 | 0000088-multi-replica-revoke | Multi-replica revoke | A revoke closes agent sockets on every instance through PostgreSQL notifications. | planned | - |
 | 81 | 0000080-accept-yjs-history-growth | Accept Yjs history growth | Closed with no change. The history reset of row 62 holds heap flat, so this fallback has no use. | dropped | - |
-| 82 | 0000098-audit-fixes | Audit fixes | Calls and views survive a token refresh, failed resets keep edits, and note drags stay smooth. | active | - |
+| 82 | 0000098-audit-fixes | Audit fixes | Calls and views survive a token refresh, failed resets keep edits, and note drags stay smooth. | shipped | [#94](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/94) |
 
 ## Change log
 
@@ -259,5 +259,8 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-25T09:49:52Z: 0000092-relay-peer-limits set to active (first planned row).
 - 2026-12-25T10:17:26Z: 0000092-relay-peer-limits set to shipped (PR 91 squashed into main).
 - 2026-12-25T10:17:55Z: 0000093-sync-request-caps set to active (first planned row).
+- 2026-12-25T10:58:10Z: 0000093-sync-request-caps set to shipped (PR 92 squashed into main).
+- 2026-12-25T10:58:15Z: 0000094-voice-listener-visibility set to active (first planned row).
 - 2026-12-26T16:45:02Z: row 82 added for the ninth goal in the north star (ADR-0092).
 - 2026-12-26T16:45:03Z: 0000098-audit-fixes set to active (first planned row).
+- 2026-12-26T19:11:07Z: 0000098-audit-fixes set to shipped (PR 94 squashed into main).
