@@ -5,7 +5,7 @@ const REASONS: Record<string, string> = {
   "not-a-member": "You are not a member of this board. Ask its owner for an invite link.",
   "too-many-boards": "You own 200 boards, which is the limit. Open one of your boards, or ask for an invite link.",
   "invite-invalid": "This invite link was used, cancelled, or is out of date. Ask the owner for a new one.",
-  "board-full": "This board has 100 members, which is the limit. Ask its owner to make room.",
+  "board-full": "This board has 100 members, which is the limit. Ask its owner to make room, then for a new invite link.",
   offline: "The page can't check your invite right now. Reload the page to try again.",
 };
 

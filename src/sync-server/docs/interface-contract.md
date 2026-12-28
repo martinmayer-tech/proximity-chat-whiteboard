@@ -24,7 +24,8 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - The hook refuses a missing or invalid access token with reason `unauthorised`, before the document loads.
 - If the check can't run, the reason is `auth-unavailable` (ADR-0041). A key server error or a token store error causes it.
 - A person who is not a member of the board gets reason `not-a-member`. A person who owns 200 boards and opens an unowned one gets `too-many-boards` (ADR-0093).
-- A removal closes the person's connections to that board, and those of their agent tokens, with code 4403 and reason `not-a-member`.
+- A removal closes the person's connections to that board, and those of their agent tokens, with code 4403 and reason `not-a-member`. An agent socket stays open for its other boards.
+- The server checks the membership again after a connection joins. If the check can't run, it tries twice more within a second, then closes with `auth-unavailable`.
 - A refused client lists no notes.
 
 ## HTTP

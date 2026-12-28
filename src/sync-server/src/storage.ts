@@ -129,9 +129,9 @@ async function transact<T>(pool: pg.Pool, work: (client: pg.PoolClient) => Promi
   }
 }
 
-/** Waits for the board's other invite and member changes. The lock lasts until the transaction ends. */
-async function lockBoard(client: pg.PoolClient, board: string): Promise<void> {
-  await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [board]);
+/** Waits for other changes under the same key, a board name or an account. The lock lasts until the transaction ends. */
+async function lockKey(client: pg.PoolClient, key: string): Promise<void> {
+  await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [key]);
 }
 
 function postgresMembership(pool: pg.Pool): MembershipStore {
@@ -146,15 +146,20 @@ function postgresMembership(pool: pg.Pool): MembershipStore {
       const known = await role(board, person.userId);
       if (known) return known;
       // The unique owner index lets one of two parallel claims in, and the other inserts nothing.
-      const claimed = await pool.query(
-        `INSERT INTO board_members (board, user_id, name, role)
-         SELECT $1, $2, $3, 'owner'
-         WHERE NOT EXISTS (SELECT 1 FROM board_members WHERE board = $1)
-           AND (SELECT count(*) FROM board_members WHERE user_id = $2 AND role = 'owner') < $4
-         ON CONFLICT DO NOTHING`,
-        [board, person.userId, memberName(person.name), MAX_OWNED_BOARDS],
-      );
-      if (claimed.rowCount === 1) return "owner";
+      const claimed = await transact(pool, async (client) => {
+        // The account lock makes parallel claims of one person count one at a time.
+        await lockKey(client, person.userId);
+        const inserted = await client.query(
+          `INSERT INTO board_members (board, user_id, name, role)
+           SELECT $1, $2, $3, 'owner'
+           WHERE NOT EXISTS (SELECT 1 FROM board_members WHERE board = $1)
+             AND (SELECT count(*) FROM board_members WHERE user_id = $2 AND role = 'owner') < $4
+           ON CONFLICT DO NOTHING`,
+          [board, person.userId, memberName(person.name), MAX_OWNED_BOARDS],
+        );
+        return { commit: true, result: inserted.rowCount === 1 };
+      });
+      if (claimed) return "owner";
       // Another tab of the same person may have claimed the board meanwhile.
       const first = await pool.query<{ user_id: string; role: BoardRole }>(
         "SELECT user_id, role FROM board_members WHERE board = $1 ORDER BY (user_id = $2) DESC LIMIT 1",
@@ -180,7 +185,7 @@ function postgresMembership(pool: pg.Pool): MembershipStore {
     },
     remove(board, userId) {
       return transact(pool, async (client) => {
-        await lockBoard(client, board);
+        await lockKey(client, board);
         const removed = await client.query("DELETE FROM board_members WHERE board = $1 AND user_id = $2 AND role = 'member'", [board, userId]);
         if (removed.rowCount !== 1) return { commit: false, result: false };
         await client.query("DELETE FROM board_invites WHERE board = $1", [board]);
@@ -189,7 +194,7 @@ function postgresMembership(pool: pg.Pool): MembershipStore {
     },
     createInvite(board, codeHash, expiresAt) {
       return transact(pool, async (client) => {
-        await lockBoard(client, board);
+        await lockKey(client, board);
         await client.query("DELETE FROM board_invites WHERE board = $1 AND expires_at <= $2", [board, new Date()]);
         const open = await client.query<{ count: string }>("SELECT count(*) FROM board_invites WHERE board = $1", [board]);
         if (Number(open.rows[0]?.count) >= MAX_OPEN_INVITES) return { commit: false, result: false };
@@ -202,7 +207,7 @@ function postgresMembership(pool: pg.Pool): MembershipStore {
     },
     acceptInvite(board, codeHash, person) {
       return transact<BoardRole | "invite-invalid" | "board-full">(pool, async (client) => {
-        await lockBoard(client, board);
+        await lockKey(client, board);
         const known = await client.query<{ role: BoardRole }>(roleSql, [board, person.userId]);
         if (known.rows[0]) return { commit: false, result: known.rows[0].role };
         const used = await client.query("DELETE FROM board_invites WHERE code_hash = $1 AND board = $2 AND expires_at > $3", [
@@ -212,7 +217,7 @@ function postgresMembership(pool: pg.Pool): MembershipStore {
         ]);
         if (used.rowCount !== 1) return { commit: false, result: "invite-invalid" };
         const members = await client.query<{ count: string }>("SELECT count(*) FROM board_members WHERE board = $1", [board]);
-        // The rollback keeps the invite open for when the owner makes room.
+        // The rollback keeps the invite open, so a full board doesn't spend it.
         if (Number(members.rows[0]?.count) >= MAX_MEMBERS) return { commit: false, result: "board-full" };
         await client.query("INSERT INTO board_members (board, user_id, name, role) VALUES ($1, $2, $3, 'member')", [
           board,

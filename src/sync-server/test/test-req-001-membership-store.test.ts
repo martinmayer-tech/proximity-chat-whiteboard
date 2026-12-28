@@ -74,6 +74,14 @@ function contract(open: () => Promise<MembershipStore>): void {
     expect(await store.open(extra, person("grace"))).toBe("owner");
   });
 
+  it("REQ-001: parallel claims of one account hold the cap", async () => {
+    const ada = person("ada");
+    for (let i = 1; i < MAX_OWNED_BOARDS; i += 1) await store.open(freshBoard(), ada);
+    const results = await Promise.all(Array.from({ length: 8 }, () => store.open(freshBoard(), ada)));
+    expect(results.filter((result) => result === "owner")).toHaveLength(1);
+    expect(results.filter((result) => result === "too-many-boards")).toHaveLength(7);
+  });
+
   it("REQ-002 AC-1: of many people who use one invite at once, one joins", async () => {
     const board = freshBoard();
     await store.open(board, person("ada"));

@@ -35,7 +35,7 @@ As a board owner, I want to invite and remove people from the page. Then my team
 - [ ] AC-3: Removal
   - Given a member with an open board, an agent socket, and an event stream
   - When the owner removes them
-  - Then all three close with `not-a-member`, and their other boards stay open
+  - Then all three close with `not-a-member`, and their other boards stay open, also on a shared agent socket
 
 ## Non-Functional Requirements
 - None.

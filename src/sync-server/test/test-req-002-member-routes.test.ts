@@ -1,3 +1,5 @@
+import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
+import WebSocket from "ws";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAX_OPEN_INVITES } from "../src/membership.ts";
 import { startAgentHarness, type AgentHarness } from "./agent-harness.ts";
@@ -109,6 +111,37 @@ describe("req-002-invites-and-members: the owner decides who joins", () => {
     expect(await stream.closed).toEqual({ code: 4403, reason: "not-a-member" });
     expect([own, ...other].map((visit) => visit.closed())).toEqual(["", "", ""]);
     await expect(visitBoard(h, "alpha", grace)).rejects.toThrow("not-a-member");
+  });
+
+  it("AC-3: an agent socket that holds two boards keeps the other one", async () => {
+    const { ada, grace } = await start();
+    await h.admit(grace);
+    await h.admit(grace, "beta");
+    const { token } = await h.issue(grace, "write", ["alpha", "beta"]);
+    const websocketProvider = new HocuspocusProviderWebsocket({ url: `ws://127.0.0.1:${h.server.port}`, WebSocketPolyfill: WebSocket });
+    const closes: string[] = [];
+    const synced: string[] = [];
+    const providers = ["alpha", "beta"].map((board) => {
+      const provider = new HocuspocusProvider({
+        name: `board:${board}`,
+        websocketProvider,
+        token,
+        onSynced: () => void synced.push(board),
+        onClose: ({ event }) => void closes.push(`${board}:${event.reason}`),
+      });
+      provider.attach();
+      return provider;
+    });
+    try {
+      await vi.waitFor(() => expect(synced.sort()).toEqual(["alpha", "beta"]), { timeout: 1500 });
+      expect((await call("DELETE", "alpha/members/grace", ada)).status).toBe(204);
+      await vi.waitFor(() => expect(closes).toContain("alpha:not-a-member"), { timeout: 1500 });
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(closes).toEqual(["alpha:not-a-member"]);
+    } finally {
+      for (const provider of providers) provider.destroy();
+      websocketProvider.destroy();
+    }
   });
 
   it("an account id with reserved characters can be removed", async () => {

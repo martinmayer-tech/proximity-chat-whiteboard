@@ -31,9 +31,8 @@ test("req-004-member-page AC-1 to AC-3: an invite lets one person in, and a remo
   await expect(member).toHaveURL(new RegExp(`#${board}$`));
   await expect.poll(() => notesOn(member)).toEqual(["for members only"]);
 
-  // The link worked once, so the stranger can't use it.
+  // The link worked once, so the stranger can't use it. Only the fragment changes, so the open page tries it at once.
   await stranger.goto(link);
-  await stranger.reload();
   await expect(stranger.getByTestId("refused-page")).toContainText("This invite link was used");
 
   await owner.getByTestId("members-toggle").click();
@@ -46,9 +45,13 @@ test("req-004-member-page AC-1 to AC-3: an invite lets one person in, and a remo
   await expect(member.getByTestId("board-canvas")).toHaveCount(0);
   await expect(owner.getByTestId("board-canvas")).toBeVisible();
 
-  // The way on is a board of their own.
+  // The way on is a board of their own. An open member panel follows them there as its owner.
+  await member.getByTestId("members-toggle").click();
+  await expect(member.getByTestId("members-panel")).toContainText("You are not a member of this board");
   await member.getByTestId("new-board").click();
   await expect(member).toHaveURL(/#board-[0-9a-f]{16}$/);
   await expect(member.getByTestId("board-canvas")).toBeVisible();
   await expect(member.getByTestId("connection-banner")).toBeHidden({ timeout: 10_000 });
+  await expect(member.getByTestId("members-panel").getByRole("button", { name: "Create invite link" })).toBeVisible();
+  await expect(member.getByTestId("members-panel").getByRole("alert")).toHaveCount(0);
 });

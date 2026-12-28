@@ -215,7 +215,14 @@ function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
   );
 }
 
-function BoardPage({ boardName, auth }: { boardName: string; auth?: SyncAuth }) {
+interface BoardPageProps {
+  boardName: string;
+  auth?: SyncAuth;
+  /** Runs with the board name each time the server lets the person in. */
+  onOpened?: (boardName: string) => void;
+}
+
+function BoardPage({ boardName, auth, onOpened }: BoardPageProps) {
   const [sync, setSync] = useState<Sync | null>(null);
   const [reset, setReset] = useState<{ generation: number; pending: Note[]; renewed: boolean } | null>(null);
   useEffect(() => {
@@ -225,11 +232,12 @@ function BoardPage({ boardName, auth }: { boardName: string; auth?: SyncAuth }) 
       // An expired token rebuilds the provider with no banner (ADR-0083).
       onRenew: (pending) => setReset((r) => ({ generation: (r?.generation ?? 0) + 1, pending, renewed: true })),
     });
+    if (onOpened) created.provider.on("authenticated", () => onOpened(boardName));
     // The effect owns the socket's lifetime, so it hands the new sync to render.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one update per board, auth or reset change
     setSync(created);
     return () => created.destroy();
-  }, [boardName, auth, reset?.generation, reset?.pending]);
+  }, [boardName, auth, onOpened, reset?.generation, reset?.pending]);
   return sync ? <OpenBoard sync={sync} reset={reset !== null && !reset.renewed} /> : null;
 }
 
@@ -263,6 +271,7 @@ function SignedInApp({ config }: { config: AuthConfig }) {
   const invite = inviteFromHash(hash);
   const signedIn = auth.status === "signed-in" ? auth : null;
   const [panel, setPanel] = useState<"members" | "tokens" | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
   const syncAuth = useMemo<SyncAuth | undefined>(
     () =>
       signedIn
@@ -295,7 +304,7 @@ function SignedInApp({ config }: { config: AuthConfig }) {
       {invite !== null && memberClient ? (
         <JoinBoard key={hash} client={memberClient} invite={invite} onJoined={readHash} onNewBoard={startNewBoard} />
       ) : (
-        <BoardPage key={boardName} boardName={boardName} auth={syncAuth} />
+        <BoardPage key={boardName} boardName={boardName} auth={syncAuth} onOpened={setOpened} />
       )}
       <div className="account-bar" data-testid="account-bar">
         <span data-testid="user-name">{displayName(auth.user)}</span>
@@ -309,7 +318,10 @@ function SignedInApp({ config }: { config: AuthConfig }) {
           Sign out
         </button>
       </div>
-      {panel === "members" && memberClient && <MembersPanel key={boardName} client={memberClient} boardName={boardName} />}
+      {panel === "members" && memberClient && (
+        // A list from before the person claimed or joined the board is a refusal, so an opened board loads it again.
+        <MembersPanel key={`members:${boardName}:${opened === boardName}`} client={memberClient} boardName={boardName} />
+      )}
       {panel === "tokens" && <TokenPanel accessToken={auth.accessToken} boardName={boardName} />}
     </>
   );

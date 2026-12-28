@@ -78,6 +78,20 @@ describe("req-001-board-access: only members open a board", () => {
     await vi.waitFor(() => expect(page.closed()).toMatch(/:auth-unavailable$/), { timeout: 1500 });
   });
 
+  it("one failed second check keeps the member on the board", async () => {
+    const memory = createMemoryMembership();
+    let checks = 0;
+    const members: MembershipStore = {
+      ...memory,
+      memberOf: (...args) => (++checks === 1 ? Promise.reject(new Error("pool timeout")) : memory.memberOf(...args)),
+    };
+    const h = await start({ members });
+    const page = await visit(h, "alpha", await h.issuer.token("ada"));
+    await vi.waitFor(() => expect(checks).toBe(2), { timeout: 1500 });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(page.closed()).toBe("");
+  });
+
   it("with auth off, no board records a member", async () => {
     const h = await start({ auth: { disabled: true } });
     await visit(h, "alpha", "");

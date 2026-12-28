@@ -24,7 +24,7 @@ describe("req-004-member-page: the page for a refused person", () => {
 
   it("AC-1: a failed invite names its own reason", () => {
     expect(page("invite-invalid")).toContain("This invite link was used, cancelled, or is out of date. Ask the owner for a new one.");
-    expect(page("board-full")).toContain("This board has 100 members, which is the limit. Ask its owner to make room.");
+    expect(page("board-full")).toContain("This board has 100 members, which is the limit. Ask its owner to make room, then for a new invite link.");
     expect(page("offline")).toContain("The page can&#x27;t check your invite right now. Reload the page to try again.");
     expect(page("<b>x</b>")).toContain("You can&#x27;t open this board.");
     expect(page("<b>x</b>")).not.toContain("<b>");

@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { Database } from "@hocuspocus/extension-database";
 import { Server, type Connection } from "@hocuspocus/server";
 import type { Duplex } from "node:stream";
@@ -56,6 +57,8 @@ export interface SyncServerOptions {
   history?: Partial<HistorySettings>;
 }
 
+/** The waits before a membership check that can't run tries again. */
+const RECHECK_RETRY_MS: readonly number[] = [200, 600];
 // A board whose store failed retries this often until a store works (ADR-0038).
 const STORE_RETRY_MS = 5000;
 const DEFAULT_ALLOWED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"];
@@ -347,9 +350,10 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
 
   /**
    * Checks the agent token and the membership again once a connection joined the board, since a revoke or a
-   * removal before that found no connection to close (ADR-0092, ADR-0093). An outage closes it too.
+   * removal before that found no connection to close (ADR-0092, ADR-0093). A check that can't run gets two more
+   * tries, since a page joins a closed board again only on a reload. A lasting outage then closes it too.
    */
-  async function recheck(connection: Connection, user: ConnectionUser): Promise<void> {
+  async function recheck(connection: Connection, user: ConnectionUser, retries = RECHECK_RETRY_MS): Promise<void> {
     let close = TOKEN_REVOKED;
     try {
       if (user.agentTokenId === undefined || (await liveRecord(user.agentTokenId))) {
@@ -360,13 +364,15 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       close = err instanceof BoardRefused ? NOT_A_MEMBER : AUTH_UNAVAILABLE;
     }
     if (!connection.document.hasConnection(connection)) return;
+    const [wait, ...later] = retries;
+    if (close === AUTH_UNAVAILABLE && wait !== undefined) {
+      await delay(wait, undefined, { ref: false });
+      if (connection.document.hasConnection(connection)) await recheck(connection, user, later);
+      return;
+    }
     logger.warn({ documentName: connection.document.name, reason: close.reason }, "closed");
-    closeUser(connection, close);
-  }
-
-  /** Closes a person's board connection, or the whole socket of an agent. */
-  function closeUser(connection: Connection, close: { code: number; reason: string }): void {
-    if ((connection.context as { user?: ConnectionUser }).user?.agentTokenId === undefined) connection.close(close);
+    // A lost membership ends one board, so an agent keeps its other boards on the same socket.
+    if (user.agentTokenId === undefined || close === NOT_A_MEMBER) connection.close(close);
     else closeAgent(connection, close);
   }
 
@@ -375,7 +381,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     events.closeOwner(documentName, userId, NOT_A_MEMBER.code, NOT_A_MEMBER.reason);
     for (const connection of hocuspocus.hocuspocus.documents.get(documentName)?.getConnections() ?? []) {
       const user = (connection.context as { user?: ConnectionUser }).user;
-      if ((user?.ownerId ?? user?.userId) === userId) closeUser(connection, NOT_A_MEMBER);
+      if ((user?.ownerId ?? user?.userId) === userId) connection.close(NOT_A_MEMBER);
     }
   }
 

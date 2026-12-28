@@ -90,6 +90,8 @@ COMMIT;
 
 The board's notes stay. The new owner invites the other members again.
 
+Memory mode loses membership at a restart. The first person to reconnect then owns the board, which may not be the old owner.
+
 ## A removal reaches one instance
 
 A removal closes connections on the server that handles it. With several servers, a socket on another one stays open until it renews its token or reconnects.
