@@ -148,6 +148,8 @@ export interface SyncServer {
   destroy(): Promise<string[]>;
   /** Board history resets run since start (ADR-0078). */
   historyResets(): number;
+  /** Boards in memory now. A board leaves once nobody uses it and its last store succeeded (ADR-0098). */
+  openBoards(): number;
 }
 
 export function createSyncServer(options: SyncServerOptions): SyncServer {
@@ -484,6 +486,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     quiet: true,
     debounce: DEBOUNCE_MS,
     maxDebounce: MAX_DEBOUNCE_MS,
+    // The last person to leave stores the board at once, and it leaves memory (ADR-0098).
+    unloadImmediately: true,
     extensions: [
       new Database({
         fetch: ({ documentName }) => boards.fetch(documentName),
@@ -666,6 +670,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       await hocuspocus.listen();
     },
     historyResets: () => history.count(),
+    openBoards: () => hocuspocus.hocuspocus.getDocumentsCount(),
     async destroy() {
       stopping = true;
       clearInterval(retry);
