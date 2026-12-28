@@ -2,6 +2,13 @@
 {
 	local_certs
 	skip_install_trust
+	log {
+		format filter {
+			request>uri query {
+				replace access_token REDACTED
+			}
+		}
+	}
 }
 
 (common) {

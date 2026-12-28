@@ -233,6 +233,40 @@ describe("req-001-shared-server: Caddy", () => {
 
 describe("req-001-shared-server: the example and the guides", () => {
   const guide = read("event-storming.md");
+
+  it("AC-2: both Caddy texts hide the audio token, in the global options that also cover the error log", () => {
+    const wanted = ["log {", "format filter {", "request>uri query {", "replace access_token REDACTED", "}", "}", "}"];
+    const commented = [...read("Caddyfile.snippet").matchAll(/^#\t(.*)$/gm)].map(([, line = ""]) => line);
+    expect(commented.map((line) => line.trim())).toEqual(wanted);
+    // The guide's diff puts the same lines after the last global option.
+    const after = guide.slice(guide.indexOf(" \t{$CADDY_GLOBAL_OPTION}\n")).split("\n").slice(2, 2 + wanted.length);
+    expect(after).toEqual(commented.map((line) => `+\t${line}`));
+  });
+
+  it("AC-1: the guide's commands leave one new audio secret in a private file, and no process gets it as an argument", () => {
+    const step = /^4\. [^]*?```sh\n([^]*?)```/m.exec(read("README.md").split("\n## Install\n")[1] ?? "")?.[1] ?? "";
+    expect(step).toMatch(/^ *printf /m);
+    expect(step).not.toMatch(/sed[^\n]*\$\(/);
+    const file = join(folder, "guide.env");
+    writeFileSync(file, read(".env.example"), { mode: 0o600 });
+    const secrets = () => readFileSync(file, "utf8").match(/^LIVEKIT_API_SECRET=.*$/gm) ?? [];
+    const seen = new Set<string>();
+    // The second run is the change of a secret that "Daily use" describes.
+    for (let run = 0; run < 2; run += 1) {
+      execFileSync("sh", ["-c", step.replaceAll("deploy/shared-server/.env", file)]);
+      expect(secrets()).toHaveLength(1);
+      expect(secrets()[0]).toMatch(/^LIVEKIT_API_SECRET=[0-9a-f]{64}$/);
+      seen.add(secrets()[0] ?? "");
+    }
+    expect(seen.size).toBe(2);
+    expect(statSync(file).mode & 0o777).toBe(0o600);
+  });
+
+  it("AC-3: a command that replaces coturn also replaces the service that shares its process space", () => {
+    const commands = [...(guide + read("README.md")).matchAll(/^.*compose\.sh up .*\bcoturn\b.*$/gm)].map(([line]) => line);
+    expect(commands).toHaveLength(2);
+    for (const line of commands) expect(line).toMatch(/--force-recreate coturn coturn-cert-reload$/);
+  });
   const FILES = ["compose.yml", "compose.sh", ".env.example", ".gitignore", "apps.example.json", "Caddyfile.snippet", "setup-keycloak.sh", "README.md", "event-storming.md"];
 
   it("AC-2: the example uses the clients of Event Storming, by ticket, and one origin", () => {

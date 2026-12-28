@@ -1,4 +1,13 @@
 # Add these blocks to the end of the Caddyfile of the server (ADR-0104). Caddy gets a certificate for each name.
+# Also add these lines to the global options, the first block of that Caddyfile. Without them, Caddy logs the
+# audio token of each person who joins while LiveKit is down. No site block can filter that log.
+#	log {
+#		format filter {
+#			request>uri query {
+#				replace access_token REDACTED
+#			}
+#		}
+#	}
 
 # The two public hosts of the proximity service.
 chat.{$DOMAIN} {

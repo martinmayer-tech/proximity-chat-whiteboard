@@ -90,10 +90,11 @@ Run the commands on the server, unless a step says otherwise.
    install -m 600 deploy/shared-server/.env.example deploy/shared-server/.env
    ```
 
-4. Fill in the secret of the audio server.
+4. Replace the empty secret of the audio server with a new one, at the end of the file.
 
    ```sh
-   sed -i "s/^LIVEKIT_API_SECRET=$/&$(openssl rand -hex 32)/" deploy/shared-server/.env
+   sed -i '/^LIVEKIT_API_SECRET=/d' deploy/shared-server/.env
+   printf '\nLIVEKIT_API_SECRET=%s\n' "$(openssl rand -hex 32)" >> deploy/shared-server/.env
    ```
 
 5. Fill in the other empty values. A comment explains each one.
@@ -255,7 +256,7 @@ Before the next update, run `git switch main`.
 
 - **Changed `apps.json`:** run `deploy/shared-server/compose.sh restart proximity-server`.
 - **Changed `.env`, or the relay secret of the other app:** run `deploy/shared-server/compose.sh up -d --wait`.
-- **New audio secret:** empty `LIVEKIT_API_SECRET`, then repeat steps 4, 8, and 11 of "Install".
+- **New audio secret:** repeat steps 4, 8, and 11 of "Install".
 - **After a restart of the server:** both projects start on their own.
 - **Before a `down` of the other app:** run `deploy/shared-server/compose.sh down` first. Its network can't go while this project uses it. Start the other app first afterwards.
 - **Monitoring:** the monitor of the other app doesn't watch this service. Watch `https://chat.example.com/api/v1/me`, and expect 401.
@@ -287,7 +288,7 @@ All apps share one realm, because the service trusts one `OIDC_ISSUER`.
 
 The other stack needs these parts:
 
-- a Caddyfile that takes the blocks of `Caddyfile.snippet`, and `DOMAIN` in the environment of Caddy
+- a Caddyfile that takes the blocks and the global log filter of `Caddyfile.snippet`, and `DOMAIN` in the environment of Caddy
 - a Docker network with a configured subnet, and a free fixed address in it
 - a Keycloak that this network reaches
 - a coturn with `use-auth-secret`, on port 3478 for UDP and port 5349 for TLS
@@ -302,5 +303,20 @@ Set `SHARED_NETWORK`, `LIVEKIT_PRIVATE_IP`, and `SHARED_ENV_FILE` to match. Use 
 - **The other direction:** these two containers can reach the other app's database port. Its password still protects it.
 - **Secrets:** anyone who may run Docker on this server can read them with `docker inspect`.
 - **Browsers see one private address:** LiveKit offers `172.30.90.250` beside the public address, because the relay needs it.
-- **Relay places:** Event Storming's coturn has 41 relay ports, for its own voice too. A person who needs the relay took two in tests, one for each relay address. Past about 20 such people, new ones get no sound.
+- **Relay places:** Event Storming's coturn gives out 40 relays at once. A person who needs the relay takes about two, one for each relay address. That leaves room for about 20 such people. Until Event Storming moves its voice to this service, its own voice shares the 40.
+- **One person can take every relay:** see the next section.
 - **Processor and memory:** the limits in `compose.yml` are estimates. Watch them with `docker stats` during the first busy meeting.
+
+### One person can take every relay
+
+- **Who:** a person who signed in and may enter a space. coturn allows 12 relays per user name, but LiveKit makes a new name at each join. Each name works for an hour, so four joins are enough.
+- **What breaks:** new people who need the relay get no sound. Everyone who reaches ports 7881 or 7882 directly still talks, and text still works.
+- **How to see it:** coturn answers `error 486: Allocation Quota Reached`. Its log shows that only with the option `--verbose`, which Event Storming leaves out. Add the option to its coturn `command` while you look, and take it out afterwards.
+- **How to end it:** remove the person from the app. Then replace coturn, which ends every relay:
+
+  ```sh
+  /srv/event-storming/deploy/server/compose.sh up -d --wait --force-recreate coturn coturn-cert-reload
+  ```
+
+  The names that the person already has work until their hour ends. To stop those at once, change `TURN_SECRET` in the settings of Event Storming. Then run `up -d --wait` in both projects.
+- **The way out:** give this service a coturn of its own, with its own ports and quota. This guide doesn't cover it. The present setup shares one relay to keep the server small.

@@ -30,7 +30,9 @@ These edits prepare the server. The page of Event Storming doesn't call the serv
 
 Check the DNS records of `chat` and `media` first. Caddy asks for both certificates as soon as it starts.
 
-1. On the server, save a backup.
+**Deploy every pending release of Event Storming on its own, before you merge these edits.** A release can change the database, and older code may not run on the changed one. The undo is safe only when these edits are the one thing that `git pull` brings.
+
+1. On the server, save a backup, and write down the name that it prints.
 
    ```sh
    cd /srv/event-storming
@@ -95,11 +97,28 @@ If step 7 fails, follow "Undo everything" at the end of this page.
 
 **Reason:** Caddy owns port 443, so it must pass the two new names on. The blocks keep the webhook, the health check, and the admin API of LiveKit private.
 
+The `log` lines hide the audio token in every log line of Caddy. Without them, Caddy logs the token of each person who joins while LiveKit is down. That log belongs to the whole server, so the lines go into the global options.
+
 ```diff
 diff --git a/deploy/server/Caddyfile b/deploy/server/Caddyfile
 --- a/deploy/server/Caddyfile
 +++ b/deploy/server/Caddyfile
-@@ -39,3 +39,25 @@ auth.{$DOMAIN} {
+@@ -3,6 +3,14 @@
+ 	email {$ACME_EMAIL}
+ 	https_port {$HTTPS_PORT:443}
+ 	{$CADDY_GLOBAL_OPTION}
++	# Hides the audio token of the media host in every log line.
++	log {
++		format filter {
++			request>uri query {
++				replace access_token REDACTED
++			}
++		}
++	}
+ }
+
+ (common) {
+@@ -39,3 +47,25 @@ auth.{$DOMAIN} {
  turn.{$DOMAIN} {
  	respond 404
  }
@@ -127,7 +146,7 @@ diff --git a/deploy/server/Caddyfile b/deploy/server/Caddyfile
 +}
 ```
 
-**Undo:** delete both blocks, then run `deploy/server/compose.sh restart proxy`. The restart closes open connections for a moment.
+**Undo:** delete both blocks and the `log` lines, then run `deploy/server/compose.sh restart proxy`. The restart closes open connections for a moment.
 
 ### 2. A fixed subnet
 
@@ -182,7 +201,13 @@ diff --git a/deploy/coturn/compose.production.yml b/deploy/coturn/compose.produc
        - --total-quota=40
 ```
 
-**Undo:** delete the four lines, then run `deploy/server/compose.sh up -d --wait coturn`. The restart ends relayed calls.
+**Undo:** delete the four lines, then run this command. It ends relayed calls.
+
+```sh
+deploy/server/compose.sh up -d --wait --force-recreate coturn coturn-cert-reload
+```
+
+Always name both services. `coturn-cert-reload` runs inside the process space of coturn. If you replace coturn alone, it no longer reloads renewed certificates.
 
 ### 4. The test of the relay rule
 
@@ -302,10 +327,18 @@ Open 7881/TCP and 7882/UDP by hand. If you manage the firewall with `deploy/aws/
    sed -i '/^VITE_CONNECT_ORIGINS=/d' /srv/event-storming/deploy/server/.env
    ```
 
-3. Go back to the version that you wrote down.
+3. Go back to the version that you wrote down. First list what this takes back. The command must print nothing.
 
    ```sh
    cd /srv/event-storming
+   git diff --name-only <the version from step 2> HEAD -- src/sync-server
+   ```
+
+   If it prints a file, another release came along, perhaps with a change of the database. Don't check out the old version. Undo the edits one by one instead, as each section shows.
+
+   If it prints nothing, go back:
+
+   ```sh
    git checkout <the version from step 2>
    ```
 
@@ -321,4 +354,10 @@ Open 7881/TCP and 7882/UDP by hand. If you manage the firewall with `deploy/aws/
    deploy/server/compose.sh up -d --build --wait
    ```
 
-6. Revert the merge in the Event Storming repository. Then run `git switch main` and `git pull` on the server.
+6. If the old version doesn't start, put the backup back. This loses everything that people saved since then.
+
+   ```sh
+   deploy/server/restore.sh <the name of the backup>
+   ```
+
+7. Revert the merge in the Event Storming repository. Then run `git switch main` and `git pull` on the server.
