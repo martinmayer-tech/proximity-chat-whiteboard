@@ -66,9 +66,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T01:43:54Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-28T01:45:00Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `66` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
@@ -79,3 +79,23 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Correction: the limit is 9 rows, since the newest row is also the last of its day (2026-12-28T01:44:19Z)
 - GREEN: U1 (2026-12-28T01:44:51Z)
 - Done: U1 (content, inline, none, 2026-12-28T01:44:51Z)
+- RED: U2 (docs, 2026-12-28T01:44:52Z)
+- GREEN: U2 (docs, 2026-12-28T01:45:00Z)
+- Done: U2 (docs, inline, none, 2026-12-28T01:45:00Z)
+- Tests run: REQ-001: 6 archive tests with PostgreSQL 16, and the storage fault suite (2026-12-28T01:45:00Z)
+- Complete: P2 (2026-12-28T01:45:00Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T01:45:00Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |

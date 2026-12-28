@@ -62,6 +62,10 @@ Each cap counts messages in fixed windows per connection, or per socket for sync
 
 A board under `minBytes` never measures its history. A larger board measures at most once in 30 seconds, because each measure rebuilds the board (ADR-0092).
 
+## A reset trims the archive for good
+
+Each reset deletes the board's archive rows past the limit (ADR-0095). To keep a state for longer, copy its row to a table of your own. A board that never resets again keeps its rows.
+
 ## A reset keeps its board loaded
 
 A board can't unload while its history reset waits for the store. A failed reset then stores the live document, so no edit goes missing (ADR-0092).

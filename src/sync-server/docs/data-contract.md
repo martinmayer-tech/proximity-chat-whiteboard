@@ -41,7 +41,7 @@ Each board is one Yjs document. PostgreSQL stores its encoded state in `board_do
 - Primary key on `id`.
 - `board_history_archive_name` on `(name, archived_at)`.
 
-A history reset writes the archive row and the new `board_documents` state in one transaction (ADR-0077, ADR-0078). An operator restores a board by copying an archived state back by SQL. No retention runs, so the table grows by one row per reset.
+A history reset writes the archive row and the new `board_documents` state in one transaction (ADR-0077, ADR-0078). An operator restores a board by copying an archived state back by SQL. The same transaction trims the board's rows (ADR-0095). It keeps the 3 newest rows, and the last row of each of the 7 latest UTC days with a reset. A board holds at most 9 rows of up to 4 MiB.
 
 ### Table `schema_migrations`
 

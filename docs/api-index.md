@@ -15,7 +15,7 @@
 | MCP over stdio | `list_notes`, `add_note`, `update_note`, `delete_note` | `agent-mcp` | Note tools (ADR-0024, ADR-0034, ADR-0084) | Agent token |
 | OPTIONS, GET, POST, DELETE | `/api/v1/boards/{id}/members[/{userId}]`, `/invites` | `sync-server` | Board members and invites (ADR-0093) | Keycloak bearer token |
 | SQL | `board_documents` table | `sync-server` | Board state for `sync-server` only (ADR-0038) | private network only |
-| SQL | `board_history_archive`, `board_members`, `board_invites` | `sync-server` | Old states and membership (ADR-0077, ADR-0093) | private network only |
+| SQL | `board_history_archive`, `board_members`, `board_invites` | `sync-server` | Old states (ADR-0095) and members (ADR-0093) | private network only |
 
 `canvas-web` has no endpoint. It redraws only touched notes (ADR-0014). It edits (ADR-0019, ADR-0026, ADR-0036, ADR-0043, ADR-0045, ADR-0055). It names refusals (ADR-0020). Resets (ADR-0078). Input (ADR-0057 to ADR-0060). Offline copies are per account (ADR-0049). Cursors place voices (ADR-0010). It plays voices in range (ADR-0011), pairs 8 nearest peers (ADR-0015, ADR-0046, ADR-0067, ADR-0071). It skips own tabs (ADR-0056) and lists voices (ADR-0091), relays only (ADR-0065, ADR-0074, ADR-0079). nginx and a meta tag set the CSP (ADR-0017, ADR-0050, ADR-0086). Tokens renew (ADR-0092). Registration keeps the invite (ADR-0094).
 
