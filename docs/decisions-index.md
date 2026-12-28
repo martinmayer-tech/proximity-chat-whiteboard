@@ -111,6 +111,7 @@
 | [ADR-0105](adr/0105-service-load-check.md) | Service load check | accepted |
 | [ADR-0105](adr/0105-service-load-check.md) | Service load check | accepted |
 | [ADR-0106](adr/0106-sdk-package.md) | SDK package | proposed |
+| [ADR-0106](adr/0106-sdk-package.md) | SDK package | proposed |
 
 ## Status key
 

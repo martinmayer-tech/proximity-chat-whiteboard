@@ -60,7 +60,8 @@ flowchart LR
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U1 package and guide | none | src/proximity-client/, .github/ | 1 | none | none |
+| U1 package | none | src/proximity-client/, .github/ | 1 | none | none |
+| U2 guide | none | docs/, src/proximity-client/docs/ | 1 | none | none |
 
 ## Assumptions
 

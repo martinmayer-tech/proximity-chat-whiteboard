@@ -9,7 +9,7 @@ version: "0.88.0"
 
 **Feature:** 0000126-sdk-package
 **Decided by:** agent
-**Date:** 2026-12-28T11:39:09Z
+**Date:** 2026-12-28T11:39:19Z
 
 ## Context
 
