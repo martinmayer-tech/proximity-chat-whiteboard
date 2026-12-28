@@ -38,7 +38,7 @@ describe("req-002-protected-main: the ruleset that the human imports", () => {
   it("AC-2: it requires exactly the jobs that run on each pull request", () => {
     const required = rule("required_status_checks")?.parameters?.required_status_checks as { context: string; integration_id: number }[];
     const jobs = [".github/workflows/app-ci.yml", ".github/workflows/ravintio.yml"].flatMap(pullRequestChecks);
-    expect(jobs).toEqual(expect.arrayContaining(["audit", "secrets", "unit", "compose", "mutation (canvas-web)", "squash-before-main"]));
+    expect(jobs).toEqual(expect.arrayContaining(["audit", "secrets", "unit", "compose", "mutation (canvas-web)", "shared-server", "squash-before-main"]));
     expect(required.map((check) => check.context).sort()).toEqual([...jobs].sort());
     // 15368 is GitHub Actions, so no other app can report a check by the same name.
     expect(new Set(required.map((check) => check.integration_id))).toEqual(new Set([15368]));
