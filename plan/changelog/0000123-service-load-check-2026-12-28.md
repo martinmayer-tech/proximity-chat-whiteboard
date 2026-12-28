@@ -2,7 +2,7 @@
 
 **Feature:** Service load check
 **Version:** 0.87.0
-**PR:** pending
+**PR:** [#114](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/114)
 
 ## What changed
 
