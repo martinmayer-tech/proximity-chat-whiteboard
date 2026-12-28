@@ -1,0 +1,128 @@
+# RAVINTIO Component Manifest
+id: "proximity-server"
+name: "Proximity Server"
+feature: "0000115-proximity-server"
+version: "0.84.0"
+status: "active"
+type: "microservice"
+domain: "proximity"
+summary: "Checks Keycloak tokens and tickets, holds live spaces with positions and messages, and hands out LiveKit audio tokens."
+systemContext: "The service that every app's pages and backends reach for proximity chat. LiveKit carries the audio beside it."
+
+responsibilities:
+  - "Check the token, the app, and the origin of each caller"
+  - "Issue and take one-time tickets, and remove people"
+  - "Hold live positions, presence, and voice places"
+  - "Hand out audio tokens, and remove participants from LiveKit"
+  - "Keep and send recent messages of people and agents"
+
+exceptions:
+    - "Decide who may enter a space"
+    - "Carry audio"
+    - "Store data on disk"
+
+purpose:
+  notResponsibleFor:
+    - "Decide who may enter a space"
+    - "Carry audio"
+    - "Store data on disk"
+
+stack:
+  language: "typescript"
+  runtime: "node"
+  framework: "ws"
+  frontend: "none"
+  styling: "vanilla-css"
+  componentLibrary: "none"
+  database: "none"
+  orm: "none"
+  testing: "vitest"
+  iac: "none"
+  cloud: "none"
+  compute: "none"
+  ci: "github-actions"
+
+contract:
+  apiSpec: "src/proximity-server/docs/openapi.yaml"
+  inputs:
+    - name: "/api/v1/me"
+      type: "http"
+      description: "Shows which app and role a token has"
+    - name: "/api/v1/spaces/{space}/tickets, /people, /messages"
+      type: "http"
+      description: "Routes for app backends (ADR-0102)"
+    - name: "/api/v1/spaces/{space}/live"
+      type: "websocket"
+      description: "Frames of a person in a space. See live-protocol.md"
+    - name: "/api/v1/livekit/webhook"
+      type: "http"
+      description: "Signed events from LiveKit"
+    - name: "APPS_FILE"
+      type: "env"
+      description: "Path of the list of apps"
+    - name: "OIDC_ISSUER, LIVEKIT_API_SECRET, and others"
+      type: "env"
+      description: "See interface-contract.md"
+  outputs:
+    - name: "GET /healthz"
+      type: "http"
+      description: "Returns ok while the server runs"
+    - name: "LiveKit room API"
+      type: "http"
+      description: "Creates rooms and removes participants"
+  consumedBy:
+    - "proximity-client"
+  consumes: ["proximity-model"]
+  breakingChangePolicy: "requires-adr"
+
+data:
+  ownsData: true
+  dataContract: "none"
+  tables: []
+  schemaVersion: "0.1.0"
+  migrationPath: "src/proximity-server/docs/migrations/"
+
+scope:
+  inScope:
+  - "Check the token, the app, and the origin of each caller"
+  - "Issue and take one-time tickets, and remove people"
+  - "Hold live positions, presence, and voice places"
+  - "Hand out audio tokens, and remove participants from LiveKit"
+  - "Keep and send recent messages of people and agents"
+  outOfScope:
+    - "Video and recording"
+    - "More than one instance"
+    - "Private areas inside a space"
+  deferred:
+    - "The whiteboard's move, row 90"
+    - "The shared server, row 91"
+    - "The load check, row 92"
+
+risk:
+  level: "medium"
+  items: []
+
+quality:
+  testCoverage:
+    unit: 289
+    integration: 0
+    e2e: 0
+  techDebt: []
+  quirks:
+    - "A restart clears spaces, tickets, and messages"
+    - "LiveKit needs token_revocation on and room.auto_create off"
+    - "There is no mode without sign-in"
+
+pipeline:
+  templateVersion: "1.0.0"
+  featureMode: "greenfield"
+  domainKnowledgePath: "plan/_archive/0000115-proximity-server-2026-12-28"
+
+metadata:
+  createdAt: "2026-12-28T05:52:00Z"
+  updatedAt: "2026-12-28T05:52:00Z"
+  createdBy: "agent"
+  lastModifiedBy: "agent"
+  skill: "ravintio-plan"
+  tool: "claude-code"
+  model: "primary tier"

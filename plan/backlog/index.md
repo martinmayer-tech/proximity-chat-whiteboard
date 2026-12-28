@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "15 backlog entries across 4 themes."
+summary: "16 backlog entries across 4 themes."
 ---
 # Backlog index
 
@@ -26,6 +26,7 @@ summary: "15 backlog entries across 4 themes."
 |----|-------|----------|--------|-------|
 | 0000102 | Page test gaps | medium | open | 2026-12-26 |
 | 0000112 | Mutation run time | medium | open | 2026-12-28 |
+| 0000124 | Chromium audio address | medium | open | 2026-12-28 |
 | 0000103 | Shared limit imports | low | open | 2026-12-26 |
 | 0000106 | Token table growth | low | open | 2026-12-26 |
 

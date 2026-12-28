@@ -94,13 +94,13 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 80 | 0000088-multi-replica-revoke | Multi-replica revoke | A revoke closes agent sockets on every instance through PostgreSQL notifications. | shipped | [#107](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/107) |
 | 81 | 0000080-accept-yjs-history-growth | Accept Yjs history growth | Closed with no change. The history reset of row 62 holds heap flat, so this fallback has no use. | dropped | - |
 | 82 | 0000098-audit-fixes | Audit fixes | Calls and views survive a token refresh, failed resets keep edits, and note drags stay smooth. | shipped | [#94](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/94) |
-| 83 | 0000114-proximity-model | Proximity model | A package holds the distance rules, position checks, and audio placement, and the whiteboard uses it with no change in behaviour. | active | - |
-| 84 | 0000115-proximity-server | Proximity server | A new service checks Keycloak tokens for its own audience, and refuses a token made for another one. | planned | - |
-| 85 | 0000116-spaces-and-tickets | Spaces and tickets | Each app owns its spaces, and its backend issues a one-time ticket for one person and one space. | planned | - |
-| 86 | 0000117-live-positions | Live positions | People in a space see who is there and where, and nobody outside it does. | planned | - |
-| 87 | 0000118-livekit-audio | LiveKit audio | The service issues audio tokens, speakers allow only listeners in range, and a removed person stays out. | planned | - |
-| 88 | 0000119-space-messages | Space messages | People and agents send text from a point, with the limits that Event Storming's chat has today. | planned | - |
-| 89 | 0000120-proximity-client | Proximity client | A browser SDK gives any app voice and text in a few calls. A sample page on another origin uses it in three browsers. | planned | - |
+| 83 | 0000114-proximity-model | Proximity model | A package holds the distance rules, position checks, and audio placement, and the whiteboard uses it with no change in behaviour. | shipped | [#109](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/109) |
+| 84 | 0000115-proximity-server | Proximity service and SDK | Any app with Keycloak gets voice, positions, and text from one service and one SDK, and no one enters a space that the app didn't open to them. | active | - |
+| 85 | 0000116-spaces-and-tickets | Spaces and tickets | Each app owns its spaces, and its backend issues a one-time ticket for one person and one space. | dropped | merged into row 84 |
+| 86 | 0000117-live-positions | Live positions | People in a space see who is there and where, and nobody outside it does. | dropped | merged into row 84 |
+| 87 | 0000118-livekit-audio | LiveKit audio | The service issues audio tokens, speakers allow only listeners in range, and a removed person stays out. | dropped | merged into row 84 |
+| 88 | 0000119-space-messages | Space messages | People and agents send text from a point, with the limits that Event Storming's chat has today. | dropped | merged into row 84 |
+| 89 | 0000120-proximity-client | Proximity client | A browser SDK gives any app voice and text in a few calls. A sample page on another origin uses it in three browsers. | dropped | merged into row 84 |
 | 90 | 0000121-whiteboard-on-service | Whiteboard on the service | The whiteboard's voice runs on the service, and sync-server holds no voice code. | planned | - |
 | 91 | 0000122-shared-server-deployment | Shared server deployment | Compose files run the service beside another app's Caddy, Keycloak, and coturn. | planned | - |
 | 92 | 0000123-service-load-check | Service load check | 20 people talk in one space, and a security review and measured limits land in the docs. | planned | - |
@@ -292,3 +292,6 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-28T03:54:56Z: 0000088-multi-replica-revoke set to shipped (PR 107 squashed into main).
 - 2026-12-28T05:49:30Z: the human approved the tenth goal. Rows 83 to 92 turn proximity chat into a service (ADR-0100).
 - 2026-12-28T05:49:45Z: 0000114-proximity-model set to active (first planned row).
+- 2026-12-28T06:11:08Z: 0000114-proximity-model set to shipped (PR 109 squashed into main).
+- 2026-12-28T06:11:18Z: rows 85 to 89 moved into row 84. The human asked for speed and several subagents, and these parts share one contract (ADR-0102).
+- 2026-12-28T06:11:18Z: 0000115-proximity-server set to active (first planned row).

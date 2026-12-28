@@ -6,8 +6,8 @@ version: "0.1.0"
 status: "active"
 type: "component-pack"
 domain: "proximity"
-summary: "Holds the distance rules of proximity chat as pure functions that take the app's own distances."
-systemContext: "A library that canvas-web imports, and that the proximity service and SDK will import, so each one agrees on who is in range."
+summary: "Holds the distance rules and the message types of proximity chat, for the page and the service."
+systemContext: "A library that canvas-web, proximity-server, and proximity-client import, so each one agrees on who is in range."
 
 responsibilities:
   - "Check points and distances that come from outside"
@@ -44,11 +44,19 @@ contract:
       type: "function"
       description: "Check a value from outside. A bad value gives undefined (ADR-0101)"
   outputs:
+    - name: "nearestInRange"
+      type: "function"
+      description: "The people one person hears, nearest first and capped (ADR-0102)"
+    - name: "ClientFrame, ServerFrame, CLOSE_CODES"
+      type: "type"
+      description: "The messages between the SDK and the service (ADR-0102)"
     - name: "distanceBetween, inRange, rangeGain, audioPosition"
       type: "function"
       description: "The rules, for the distances that the caller passes (ADR-0101)"
   consumedBy:
     - "canvas-web"
+    - "proximity-server"
+    - "proximity-client"
   consumes: []
   breakingChangePolicy: "requires-adr"
 
@@ -63,12 +71,13 @@ scope:
   inScope:
   - "Check points and distances that come from outside"
   - "Give the volume, the range, and the audio place of a voice"
+  - "Choose the nearest voices"
+  - "Name the messages of the live socket"
   outOfScope:
     - "The distances of an app"
     - "Audio playback"
     - "Sending or storing positions"
-  deferred:
-    - "The choice of the nearest voices, which row 87 adds"
+  deferred: []
 
 risk:
   level: "low"
@@ -76,7 +85,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 5
+    unit: 9
     integration: 0
     e2e: 0
   techDebt: []

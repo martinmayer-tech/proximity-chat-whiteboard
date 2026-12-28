@@ -1,0 +1,75 @@
+import { EventEmitter } from "node:events";
+import { DisconnectReason, RoomEvent, Track } from "livekit-client";
+import { vi } from "vitest";
+import { FakeTrack } from "./fake-audio.ts";
+
+export class FakePublication {
+  setSubscribed = vi.fn();
+  track: { mediaStreamTrack: FakeTrack; getRTCStatsReport: () => Promise<Map<string, unknown> | undefined> } | undefined;
+}
+
+export class FakeLocalTrack {
+  readonly mic: FakeTrack;
+  muted = false;
+  constructor(mic: FakeTrack) {
+    this.mic = mic;
+  }
+  mute = vi.fn(() => Promise.resolve(void (this.muted = true)));
+  unmute = vi.fn(() => Promise.resolve(void (this.muted = false)));
+}
+
+/** Records the order of the calls, because the allowlist must go out before the voice. */
+export class FakeRoom extends EventEmitter {
+  static all: FakeRoom[] = [];
+  /** A test sets this to hold or fail the next connect. */
+  static onConnect: () => Promise<void> = () => Promise.resolve();
+  readonly options: unknown;
+  calls: string[] = [];
+  address: unknown[] = [];
+  allowlists: string[][] = [];
+  published: { track: FakeLocalTrack; mutedAtPublish: boolean; options: unknown } | null = null;
+  remoteParticipants = new Map<string, { identity: string; trackPublications: Map<string, FakePublication> }>();
+  disconnect = vi.fn(() => Promise.resolve());
+  localParticipant = {
+    setTrackSubscriptionPermissions: (everyone: boolean, list: { participantIdentity: string; allowAll: boolean }[]) => {
+      this.calls.push(`allow ${String(everyone)}`);
+      this.allowlists.push(list.filter(({ allowAll }) => allowAll).map(({ participantIdentity }) => participantIdentity));
+    },
+    publishTrack: (track: FakeLocalTrack, options: unknown) => {
+      this.calls.push("publish");
+      this.published = { track, mutedAtPublish: track.muted, options };
+      return Promise.resolve();
+    },
+  };
+  constructor(options: unknown) {
+    super();
+    this.options = options;
+    FakeRoom.all.push(this);
+  }
+  static get last(): FakeRoom {
+    return FakeRoom.all.at(-1)!;
+  }
+  connect(...address: unknown[]): Promise<void> {
+    this.address = address;
+    this.calls.push("connect");
+    return FakeRoom.onConnect();
+  }
+  /** Another peer publishes a voice. */
+  peer(identity: string): FakePublication {
+    const publication = new FakePublication();
+    this.remoteParticipants.set(identity, { identity, trackPublications: new Map([["mic", publication]]) });
+    this.emit(RoomEvent.TrackPublished, publication, { identity });
+    return publication;
+  }
+  /** LiveKit starts to deliver a voice. */
+  deliver(identity: string): FakeTrack {
+    const mediaStreamTrack = new FakeTrack();
+    const publication = this.remoteParticipants.get(identity)?.trackPublications.get("mic");
+    const track = { mediaStreamTrack, getRTCStatsReport: () => Promise.resolve(undefined) };
+    if (publication) publication.track = track;
+    this.emit(RoomEvent.TrackSubscribed, track, publication, { identity });
+    return mediaStreamTrack;
+  }
+}
+
+export const fakeLiveKit = { Room: FakeRoom, LocalAudioTrack: FakeLocalTrack, RoomEvent, DisconnectReason, Track };

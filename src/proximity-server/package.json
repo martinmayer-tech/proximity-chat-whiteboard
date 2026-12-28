@@ -1,0 +1,30 @@
+{
+  "name": "proximity-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "livekit-check": "vitest run --config vitest.livekit.config.ts",
+    "mutation": "stryker run"
+  },
+  "dependencies": {
+    "jose": "6.3.1",
+    "livekit-server-sdk": "2.21.0",
+    "pino": "10.4.0",
+    "proximity-model": "workspace:*",
+    "ws": "8.23.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
+    "@types/node": "^22",
+    "@types/ws": "8.18.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

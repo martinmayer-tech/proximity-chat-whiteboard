@@ -1,0 +1,102 @@
+# RAVINTIO Component Manifest
+id: "proximity-client"
+name: "Proximity Client"
+feature: "0000115-proximity-server"
+version: "0.84.0"
+status: "active"
+type: "component-pack"
+domain: "proximity"
+summary: "The browser SDK of proximity chat. A page joins a space, moves, talks, and types with a few calls."
+systemContext: "A library for the pages of any app. It speaks to proximity-server, and to LiveKit once a person joins voice."
+
+responsibilities:
+  - "Join a space, and join again after a drop"
+  - "Send positions and messages, and report the others"
+  - "Publish the microphone, and allow only listeners in range"
+  - "Place each voice by the distances of the app"
+
+exceptions:
+    - "Sign people in"
+    - "Draw people on the page"
+    - "Decide who may enter a space"
+
+purpose:
+  notResponsibleFor:
+    - "Sign people in"
+    - "Draw people on the page"
+    - "Decide who may enter a space"
+
+stack:
+  language: "typescript"
+  runtime: "browser"
+  framework: "none"
+  frontend: "none"
+  styling: "vanilla-css"
+  componentLibrary: "none"
+  database: "none"
+  orm: "none"
+  testing: "vitest"
+  iac: "none"
+  cloud: "none"
+  compute: "none"
+  ci: "github-actions"
+
+contract:
+  apiSpec: "none"
+  inputs:
+    - name: "joinSpace"
+      type: "function"
+      description: "Joins a space with the page's token and ticket"
+  outputs:
+    - name: "chat object"
+      type: "function"
+      description: "move, unmute, mute, send, on, and leave. See interface-contract.md"
+  consumedBy: []
+  consumes: ["proximity-model", "proximity-server"]
+  breakingChangePolicy: "requires-adr"
+
+data:
+  ownsData: false
+  dataContract: "none"
+  tables: []
+  schemaVersion: "0.1.0"
+  migrationPath: "src/proximity-client/docs/migrations/"
+
+scope:
+  inScope:
+  - "Join a space, and join again after a drop"
+  - "Send positions and messages, and report the others"
+  - "Publish the microphone, and allow only listeners in range"
+  - "Place each voice by the distances of the app"
+  outOfScope:
+    - "Video and screen sharing"
+    - "A public package on npm"
+  deferred:
+    - "The whiteboard's use of the SDK, row 90"
+
+risk:
+  level: "medium"
+  items: []
+
+quality:
+  testCoverage:
+    unit: 202
+    integration: 0
+    e2e: 0
+  techDebt: []
+  quirks:
+    - "It loads livekit-client only when a person joins voice"
+
+pipeline:
+  templateVersion: "1.0.0"
+  featureMode: "greenfield"
+  domainKnowledgePath: "plan/_archive/0000115-proximity-server-2026-12-28"
+
+metadata:
+  createdAt: "2026-12-28T05:52:00Z"
+  updatedAt: "2026-12-28T05:52:00Z"
+  createdBy: "agent"
+  lastModifiedBy: "agent"
+  skill: "ravintio-plan"
+  tool: "claude-code"
+  model: "primary tier"

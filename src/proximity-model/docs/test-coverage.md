@@ -10,9 +10,13 @@ summary: "The unit tests, the coverage, and the mutation score of proximity-mode
 
 | Measured on 2026-12-28 | Break threshold |
 |------------------------|-----------------|
-| 98.59% | 95% |
+| 96.77% | 95% |
 
-One mutant survives. At the fade start, both forms of the check give a volume of 1.
+Three mutants survive, and none changes a result:
+
+- At the fade start, both forms of the check give a volume of 1.
+- An unknown distance is out of range with or without its own check.
+- Two people never share an id, so `<` and `<=` sort them alike.
 
 ## Measured coverage
 
@@ -25,4 +29,4 @@ One mutant survives. At the fade start, both forms of the check give a volume of
 | Functions | 100% | 99% |
 | Statements | 100% | 99% |
 
-`test/test-req-001-distance-rules.test.ts` holds 5 tests. They check the two parsers, and the rules at two sets of distances. The voice tests of `canvas-web` check the rules at the whiteboard's distances.
+The package has 9 tests. `test/test-req-003-nearest.test.ts` checks the choice of the nearest voices with 4 of them. `test/test-req-001-distance-rules.test.ts` holds the other 5. They check the two parsers, and the rules at two sets of distances. The voice tests of `canvas-web` check the rules at the whiteboard's distances.

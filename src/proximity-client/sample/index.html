@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Proximity chat sample</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Proximity chat sample</h1>
+      <form id="join">
+        <label>Service <input name="url" type="url" value="http://127.0.0.1:1300" required /></label>
+        <label>Space <input name="space" value="floor-2" required /></label>
+        <label>Access token <input name="accessToken" type="password" autocomplete="off" required /></label>
+        <label>Ticket, if the app needs one <input name="ticket" type="password" autocomplete="off" /></label>
+        <button id="enter">Join the space</button>
+      </form>
+      <section id="room" hidden>
+        <p>Click the floor to move. You hear the people near you.</p>
+        <svg id="floor" viewBox="0 0 2000 1200" role="img" aria-label="Floor plan">
+          <path d="M700 0V450M700 700V1200M1300 0V450M1300 700V1200" />
+          <g id="people"></g>
+        </svg>
+        <p>
+          <button id="talk" type="button">Talk</button>
+          <button id="mute" type="button" hidden>Mute</button>
+          <button id="leave-voice" type="button" hidden>Leave voice</button>
+          <span id="hearing"></span>
+        </p>
+        <ol id="messages" aria-live="polite"></ol>
+        <form id="say">
+          <label>Message <input name="text" autocomplete="off" required /></label>
+          <button>Send</button>
+        </form>
+        <button id="leave" type="button">Leave the space</button>
+      </section>
+      <p id="status" role="status"></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

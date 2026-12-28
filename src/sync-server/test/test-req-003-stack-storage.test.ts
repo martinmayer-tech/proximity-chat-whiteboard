@@ -19,7 +19,7 @@ function composeConfig(): { services: Record<string, ComposeService>; volumes?: 
       cwd: ROOT,
       encoding: "utf8",
       // The Keycloak service needs an admin password. A placeholder renders the file.
-      env: { ...process.env, KEYCLOAK_ADMIN_PASSWORD: "placeholder" },
+      env: { ...process.env, KEYCLOAK_ADMIN_PASSWORD: "placeholder", WHITEBOARD_BACKEND_SECRET: "placeholder", LIVEKIT_API_SECRET: "placeholder" },
     });
     return JSON.parse(json) as { services: Record<string, ComposeService>; volumes?: Record<string, unknown> };
   } catch {

@@ -73,6 +73,8 @@ services:
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_FROM: ${SMTP_FROM:-whiteboard@example.test}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      # No default: with no value here, Keycloak would import a client whose secret anyone can guess (ADR-0102).
+      WHITEBOARD_BACKEND_SECRET: ${WHITEBOARD_BACKEND_SECRET:?set WHITEBOARD_BACKEND_SECRET}
     volumes:
       # A new account id loses its boards, so accounts outlive the container (ADR-0093, ADR-0094).
       - keycloakdata:/opt/keycloak/data
@@ -120,6 +122,65 @@ services:
       postgres:
         condition: service_healthy
       keycloak:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Carries the audio of proximity chat (ADR-0100). Browsers on this host reach it on loopback.
+  livekit:
+    image: livekit/livekit-server:v1.14.1@sha256:d5156d09b1053fd51a11d4cb568031185813044ea6a93a19363705fa270b1b3c
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["--config", "/etc/livekit.yaml", "--node-ip", "127.0.0.1"]
+    environment:
+      # The key name is public. The secret has no default.
+      LIVEKIT_KEYS: "proximity: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET to 32 or more characters}"
+    volumes:
+      - ./deploy/livekit/livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Voice, positions, and text for any app in the list (ADR-0100).
+  proximity-server:
+    build:
+      context: .
+      dockerfile: src/proximity-server/Dockerfile
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    environment:
+      PORT: "1300"
+      HOST: "0.0.0.0"
+      OIDC_ISSUER: http://localhost:8080/realms/whiteboard
+      OIDC_JWKS_URL: http://keycloak:8080/realms/whiteboard/protocol/openid-connect/certs
+      APPS_FILE: /etc/proximity/apps.json
+      LIVEKIT_API_URL: http://livekit:7880
+      LIVEKIT_PUBLIC_URL: ws://localhost:7880
+      LIVEKIT_API_KEY: proximity
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET to 32 or more characters}
+    volumes:
+      - ./deploy/proximity/apps.json:/etc/proximity/apps.json:ro
+    ports:
+      - "127.0.0.1:1300:1300"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1300/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      livekit:
         condition: service_healthy
     restart: unless-stopped
 

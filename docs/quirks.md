@@ -5,7 +5,7 @@
 - The repo has no `.npmrc`. The `gate-write` hook blocks it for the same reason. The `engines` field in `package.json` states the Node.js range instead.
 - Local storage tests run on a host PostgreSQL 16 cluster. User `postgres` starts it, because `initdb` refuses to run as root.
 - Local sign-in tests run Keycloak 26.4 from its release archive on Java 21. The session has no Docker daemon.
-- Compose needs `KEYCLOAK_ADMIN_PASSWORD` in the environment. It refuses to start without it, so the repo holds no admin password.
+- Compose needs `KEYCLOAK_ADMIN_PASSWORD`, `WHITEBOARD_BACKEND_SECRET`, and `LIVEKIT_API_SECRET` in the environment (ADR-0102). It refuses to start without them, so the repo holds no secret.
 - Each account opens a mail link before its first sign-in. The local stack catches all mail at `http://localhost:8025` (ADR-0094).
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, and `SMTP_STARTTLS` name another mail server. If it needs a password, set it in the Keycloak admin console, under **Realm settings**, **Email**.
 - Keycloak reads the realm file, the `SMTP_*` values, and `KEYCLOAK_ADMIN_PASSWORD` only for an empty volume. Later, change the realm and the password in the admin console.
