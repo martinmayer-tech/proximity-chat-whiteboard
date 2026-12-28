@@ -4,7 +4,7 @@ summary: "Checks, security findings, and execution evidence for the registration
 ---
 # Acceptance evidence - 0000096-registration-policy
 
-**Decision:** accepted by the agent, once the CI Compose job proves the inbox and the kept accounts.
+**Decision:** accepted by the agent. The CI Compose job proves the inbox, the kept accounts, and the upgrade steps.
 
 ## Checks
 
@@ -17,9 +17,9 @@ summary: "Checks, security findings, and execution evidence for the registration
 | PostgreSQL | 307 `sync-server` tests passed with PostgreSQL 16 |
 | E2E | 54 passed in the same clone |
 | Sign-in suite | 10 specs passed in Chromium with Keycloak 26.4, on the final code |
-| Compose | CI only, because this session has no Docker |
+| Compose | CI job `compose` passed on commit 512bea2, because this session has no Docker |
 | Archetype gates | none installed |
-| Self-correction | 3 |
+| Self-correction | 4 |
 
 ## Coverage
 

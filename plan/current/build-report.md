@@ -21,11 +21,13 @@
 
 ## Self-corrections
 
-Self-corrections: 3.
+Self-corrections: 4.
 
 - The review found 8 faults in the row's own code and docs. Avoidable in part: a claim about Keycloak needs a probe, not a reading of the policy string.
 - A browser check could not fail. Once it could, it found that a second sign-in tab breaks the first one. Avoidable: wait for the page that proves the point.
 - A mailbox helper used an array method outside the project's language level. Avoidable: run the type check before the browser.
+- The WebKit mute test failed CI twice in one run. It also failed on an unrelated branch on 2026-12-27. It now polls for silence, with the same 10 dB limit, and still fails when mute does nothing. The cause, slow audio buffers, is an inference from the level numbers.
+- The agent first edited that test after the archive, with no design in place. It then reopened the run and checked the edit under the design. Avoidable: reopen the run first.
 
 ## Stops and rework
 
@@ -47,7 +49,7 @@ Inherited failures: none.
 |--------|-------|-----------|--------|
 | Rework loops per requirement (highest) | 0 | 2 | ok |
 | `Blocked:` stops | 0 | 1 | ok |
-| Mid-pipeline design changes | 0 | 1 | ok |
+| Mid-pipeline design changes | 1 | 1 | ok |
 | Human corrections at gates | 0 | 2 | ok |
 | Longest CI run (seconds) | not measured | 420 | ok |
 

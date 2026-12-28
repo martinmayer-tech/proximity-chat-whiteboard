@@ -119,6 +119,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - Self-corrections: 3 (2026-12-28T01:15:47Z)
 - Complete: P4 (2026-12-28T01:15:47Z)
+- Self-corrections: 4, after the CI failure in the WebKit mute test (2026-12-28T01:31:02Z)
 
 ---
 
@@ -134,5 +135,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Phases using parallelism | `0` |
 | Primary tier agent calls | `1` |
 | Cheaper tier agent calls | `0` |
-| Self-corrections | `3` |
+| Self-corrections | `4` |
 | Phases skipped | `none` |
