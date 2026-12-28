@@ -18,7 +18,7 @@ summary: "Checks, security findings, and execution evidence for the limits per t
 | E2E | 54 passed in the same clone |
 | Mutation | CI runs it for `agent-mcp`, `board-model`, and `canvas-web`. The nightly job covers `sync-server` |
 | Archetype gates | none installed |
-| Self-correction | 0 |
+| Self-correction | 1 |
 
 ## Coverage
 

@@ -20,9 +20,8 @@
 
 ## Self-corrections
 
-Self-corrections: 0.
-
-- None.
+Self-corrections: 1.
+- The 3 MiB test passed its 5-second limit on the CI runner. Avoidable: run a heavy test once on a single core, and load its board from a store.
 
 ## Stops and rework
 
