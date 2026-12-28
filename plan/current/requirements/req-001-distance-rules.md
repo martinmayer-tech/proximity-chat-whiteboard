@@ -16,7 +16,7 @@ As an app developer, I want one set of rules that takes my own numbers.
 
 ## Functional Requirements
 - `parsePoint` and `parseDistances` return a clean copy, or `undefined` for a bad value.
-- `rangeGain`, `distanceGain`, `inRange`, `distanceBetween`, and `audioPosition` give the results of today for the whiteboard's numbers.
+- `rangeGain`, `inRange`, `distanceBetween`, and `audioPosition` give the results of today for the whiteboard's numbers.
 - CI runs the unit and mutation tests of the package, and the ruleset lists the new check.
 
 ## Acceptance Criteria

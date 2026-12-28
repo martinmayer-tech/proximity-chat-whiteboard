@@ -4,16 +4,17 @@
 
 ## System summary
 
-The system is an infinite whiteboard in the browser. Each board is one live Yjs document. PostgreSQL stores up to 4 MiB per board (ADR-0030, ADR-0039), and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Only a board's owner and invited members open it (ADR-0093). Each person sees the others' named cursors. People can join a board voice mesh. Audio flows peer to peer over WebRTC, and `sync-server` relays call signals. Each voice plays from its speaker's cursor and fades with distance. Voices fall silent beyond 2000 world units. Each browser links to at most 8 voices. The page sets a CSP, and images run locked (ADR-0017, ADR-0050, ADR-0086). Agents edit notes through `/api/v1` or the `agent-mcp` tools (ADR-0024). A page panel issues agent tokens (ADR-0061, ADR-0063). The page names failures (ADR-0020). 
+The system is an infinite whiteboard in the browser. Each board is one live Yjs document. PostgreSQL stores up to 4 MiB per board (ADR-0030, ADR-0039), and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Only its owner and invited members open it (ADR-0093). Each person sees the others' named cursors. People can join a board voice mesh. Audio flows peer to peer over WebRTC, and `sync-server` relays call signals. Each voice plays from its speaker's cursor and fades with distance. Each browser links to at most 8 voices. The page sets a CSP, and images run locked (ADR-0017, ADR-0050, ADR-0086). Agents edit notes through `/api/v1` or the `agent-mcp` tools (ADR-0024). A page panel issues agent tokens (ADR-0061, ADR-0063). The page names failures (ADR-0020).
 
 ## Components
 
 | Component | Type | Purpose | Status |
 |-----------|------|---------|--------|
 | `board-model` | component-pack | Defines the `notes` root, presence and signal schemas, and user colours (ADR-0051). Merges and repairs edits, and bounds peer values (ADR-0026, ADR-0033, ADR-0043, ADR-0084) | active |
+| `proximity-model` | component-pack | Holds the distance rules of voice (ADR-0101) | active |
 | `sync-server` | microservice | Hosts and stores boards over a Hocuspocus WebSocket (ADR-0038). Checks tokens, outages, and settings (ADR-0035, ADR-0041, ADR-0052), serves agents (ADR-0022, ADR-0023, ADR-0096, ADR-0053, ADR-0054, ADR-0029, ADR-0042), stamps presence (ADR-0031), and relays voice. Closes expired sockets (ADR-0083) | active |
 | `agent-mcp` | microservice | Gives MCP clients four stdio note tools over `sync-server` routes (ADR-0024, ADR-0034, ADR-0044, ADR-0084) | active |
-| `canvas-web` | microfrontend | Signs people in. Renders with PixiJS, zooming on any wheel (ADR-0058). Edits notes (ADR-0036, ADR-0045, ADR-0055), draws cursors over overlays (ADR-0057), and keeps an offline copy per account (ADR-0049). Runs voice with each voice at its cursor, linking at most 8 voices in hearing range. Rebuilds failed links on a budget, skipping own tabs (ADR-0032, ADR-0046, ADR-0056, ADR-0085). Redraws only touched notes and clips and sharpens their text (ADR-0014, ADR-0059, ADR-0060). Splits its bundle (ADR-0021). | active |
+| `canvas-web` | microfrontend | Signs people in. Renders with PixiJS, zooming on any wheel (ADR-0058). Edits notes (ADR-0036, ADR-0045, ADR-0055), draws cursors over overlays (ADR-0057), and keeps an offline copy per account (ADR-0049). Runs voice with each voice at its cursor, linking at most 8 voices in hearing range. Rebuilds failed links on a budget, skipping own tabs (ADR-0032, ADR-0046, ADR-0056, ADR-0085). Redraws only touched notes and sharpens their text (ADR-0014, ADR-0059, ADR-0060). Splits its bundle (ADR-0021). | active |
 
 ## Communication patterns
 
@@ -24,6 +25,7 @@ flowchart LR
     W <-->|voice signals as stateless messages| S
     W <-.->|WebRTC audio, peer to peer| W2[canvas-web peer]
     W -->|imports| M[board-model]
+    W -->|imports| X[proximity-model]
     S -->|imports| M
     S -->|pg, private network| P[(PostgreSQL 16)]
     W -->|y-indexeddb| I[(IndexedDB)]
