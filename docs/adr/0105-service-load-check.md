@@ -1,7 +1,7 @@
 ---
 title: "ADR 0105: Service load check"
 summary: "A check puts 20 people in one space through the SDK, measures what they hear and cost, and runs in CI with limits."
-status: "proposed"
+status: "accepted"
 component: "proximity-client"
 version: "0.87.0"
 ---
