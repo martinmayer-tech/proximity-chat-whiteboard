@@ -114,3 +114,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Self-correction: the first clean clone missed the sync-server floors without PostgreSQL, so 9 storage fault tests joined the suite (2026-12-28T00:35:20Z)
