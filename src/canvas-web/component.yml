@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000096-registration-policy"
-version: "0.77.0"
+feature: "0000097-repo-safeguards"
+version: "0.80.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
