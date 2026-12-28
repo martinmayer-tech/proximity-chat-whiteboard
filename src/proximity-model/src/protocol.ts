@@ -37,7 +37,9 @@ export type ClientFrame =
   | { type: "move"; position: Point }
   | { type: "voice"; state: VoiceState }
   | { type: "audio" }
-  | { type: "say"; text: string; ref: string; position?: Point };
+  | { type: "say"; text: string; ref: string; position?: Point }
+  /** A page can't see the pings of the socket itself, so it asks for a `pong` to learn that its path is dead. */
+  | { type: "ping" };
 
 export type RefusedCode = "rate-limited" | "invalid-text" | "no-position" | "voice-full" | "no-voice" | "audio-unavailable";
 
@@ -65,7 +67,8 @@ export type ServerFrame =
   | { type: "moved"; moves: { peerId: string; position: Point }[] }
   | { type: "message"; message: SpaceMessage; ref?: string }
   | { type: "audio"; url: string; token: string }
-  | { type: "refused"; code: RefusedCode; ref?: string };
+  | { type: "refused"; code: RefusedCode; ref?: string }
+  | { type: "pong" };
 
 /** Why the service closed a socket. */
 export const CLOSE_CODES = {
