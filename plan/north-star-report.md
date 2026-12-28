@@ -4,7 +4,7 @@ summary: "What the agent built towards the north star, and what remains open."
 ---
 # North Star Report
 
-**Achieved:** 2026-12-21T00:16:47Z (seventh goal. Earlier: 2026-12-20T15:02:47Z, 2026-12-19T06:47:01Z, 2026-12-18T03:35:54Z, 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
+**Achieved:** 2026-12-28T03:55:29Z (eighth and ninth goals. Earlier: 2026-12-21T00:16:47Z, 2026-12-20T15:02:47Z, 2026-12-19T06:47:01Z, 2026-12-18T03:35:54Z, 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
 **North star:** `plan/north-star.md`
 
 ## Summary
@@ -53,6 +53,21 @@ The seventh goal covered code quality, unit test coverage, and security across e
 - Row 68 drops stale voice answers, caps queued candidates, and limits link rebuilds per peer (ADR-0085).
 - Row 69 pins images by digest, runs them unprivileged and read-only, and adds Dependabot (ADR-0086).
 - Row 70 adds unit tests for sign-in, sync, and both process entry points, and raises the floors (ADR-0087).
+
+The eighth goal covered the security scan of 2026-12-25 and the backlog (ADR-0088). Rows 71 to 80 shipped, and row 81 closed with no change:
+
+- Row 71 keeps the relay off loopback, private, and other special addresses (ADR-0089).
+- Row 72 caps sync requests and board connections (ADR-0090).
+- Row 73 lists everyone in voice, and cleans person names (ADR-0091).
+- Row 74 gives each board an owner and members. Only they open it (ADR-0093).
+- Row 75 checks email at registration, sets a password policy, and slows repeated failed sign-ins (ADR-0094).
+- Row 76 keeps at most 9 old states per board (ADR-0095).
+- Row 77 limits all agents of one person together. In a flood test, another person's median wait fell from 829 ms to 3 ms (ADR-0096).
+- Row 78 checks libraries and scans for secrets in CI. A ruleset for `main` waits for the human (ADR-0097).
+- Row 79 proves that idle boards leave memory. A probe of 10,387 random visits left none loaded (ADR-0098).
+- Row 80 carries a revoke or a removal to every server on the database (ADR-0099).
+
+The ninth goal scanned every component again. Row 82 fixed the serious findings, such as calls that dropped at each token renewal (ADR-0092). The other findings became 10 backlog entries.
 
 ## Shipped features
 
@@ -128,6 +143,17 @@ The seventh goal covered code quality, unit test coverage, and security across e
 | 68 | 0000085-voice-signalling-hardening | Voice signalling hardening | [#77](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/77) | 0.68.0 |
 | 69 | 0000086-web-and-container-hardening | Web and container hardening | [#78](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/78) | 0.69.0 |
 | 70 | 0000087-unit-test-gaps | Unit test gaps | [#88](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/88) | 0.70.0 |
+| 71 | 0000092-relay-peer-limits | Relay peer limits | [#91](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/91) | 0.71.0 |
+| 72 | 0000093-sync-request-caps | Sync request caps | [#92](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/92) | 0.72.0 |
+| 73 | 0000094-voice-listener-visibility | Voice listener visibility | [#100](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/100) | 0.75.0 |
+| 74 | 0000095-board-membership | Board membership | [#101](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/101) | 0.76.0 |
+| 75 | 0000096-registration-policy | Registration policy | [#102](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/102) | 0.77.0 |
+| 76 | 0000081-archive-retention | Archive retention | [#103](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/103) | 0.78.0 |
+| 77 | 0000089-owner-edit-rate-cap | Owner edit rate cap | [#104](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/104) | 0.79.0 |
+| 78 | 0000097-repo-safeguards | Repository safeguards | [#105](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/105) | 0.80.0 |
+| 79 | 0000079-idle-board-unload | Idle board unload | [#106](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/106) | 0.81.0 |
+| 80 | 0000088-multi-replica-revoke | Multi-replica revoke | [#107](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/107) | 0.82.0 |
+| 82 | 0000098-audit-fixes | Audit fixes | [#94](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/94) | 0.74.0 |
 
 ## Decisions
 
@@ -220,6 +246,18 @@ The seventh goal covered code quality, unit test coverage, and security across e
 | ADR-0085 | Voice signal bounds | agent |
 | ADR-0086 | Locked images | agent |
 | ADR-0087 | Unit test gaps | agent |
+| ADR-0088 | Eighth goal rows | agent |
+| ADR-0089 | Relay peer limits | agent |
+| ADR-0090 | Sync request caps | agent |
+| ADR-0091 | Voice listener visibility | agent |
+| ADR-0092 | Audit fixes | agent |
+| ADR-0093 | Board membership | agent |
+| ADR-0094 | Registration policy | agent |
+| ADR-0095 | Archive retention | agent |
+| ADR-0096 | Owner edit rate cap | agent |
+| ADR-0097 | Repository safeguards | agent |
+| ADR-0098 | Idle board unload | agent |
+| ADR-0099 | Multi-replica revoke | agent |
 
 ## Stops
 
@@ -232,8 +270,25 @@ The seventh goal covered code quality, unit test coverage, and security across e
 
 | Entry | Priority | Item |
 |-------|----------|------|
-| 0000081 | medium | Archive retention or a reset rate cap per board |
-| 0000079 | low | Idle board unload, a fallback for row 62 |
-| 0000089 | medium | Owner edit rate cap |
-| 0000080 | low | Accept Yjs history growth, a fallback for row 62 |
-| 0000088 | low | Multi-replica revoke |
+| 0000099 | medium | Agent edit cost |
+| 0000100 | medium | Sync message cap |
+| 0000101 | medium | Cursor and pairing cost |
+| 0000102 | medium | Page test gaps |
+| 0000105 | medium | Compose production profile |
+| 0000107 | medium | Shared computer copy |
+| 0000109 | medium | Ownership transfer |
+| 0000111 | medium | Event stream limits |
+| 0000112 | medium | Mutation run time |
+| 0000103 | low | Shared limit imports |
+| 0000104 | low | Web header hardening |
+| 0000106 | low | Token table growth |
+| 0000108 | low | Voice address privacy |
+| 0000110 | low | Board list |
+| 0000113 | low | Scan value cleanup |
+
+Two items need the human:
+
+- The settings of the GitHub repository. `main` has no protection, and GitHub's secret scanning is off. The steps are in `.github/rulesets/README.md`.
+- 14 open Dependabot pull requests, #79 to #87 and #95 to #99. The check `squash-before-main` refuses their branches.
+
+Row 81 (0000080, accept Yjs history growth) closed with no change, because the history reset of row 62 holds the heap flat.
