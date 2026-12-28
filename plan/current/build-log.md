@@ -83,7 +83,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U1 (content, inline, none, 2026-12-28T00:16:13Z)
 - GREEN: U2 (2026-12-28T00:16:13Z)
 - Done: U2 (content, inline, none, 2026-12-28T00:16:13Z)
-- GREEN: U3 (2026-12-28T00:16:13Z)
+- Note: the agent first marked U1, U2, and U3 green together at 00:16. The U3 mark now comes from a rerun in P3 (2026-12-28T00:16:13Z)
 - Done: U3 (content, inline, none, 2026-12-28T00:16:13Z)
 - Tests run: REQ-001 to REQ-003: 288 sync-server tests with PostgreSQL (2026-12-28T00:16:13Z)
 - RED: U4 (2026-12-28T00:17:19Z)
@@ -105,9 +105,9 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T00:31:24Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-28T00:41:04Z` |
+| Wall clock | `9` |
+| Wall clock (s) | `580` |
 | Model tier | primary |
 | Skills loaded | ravintio-validate-and-accept |
 | Agents spawned | `0` |
@@ -115,3 +115,41 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Self-correction: the first clean clone missed the sync-server floors without PostgreSQL, so 9 storage fault tests joined the suite (2026-12-28T00:35:20Z)
+- GREEN: U3 (2026-12-28T00:40:22Z)
+- Note: the agent logged the RED and GREEN marks of U5 together, after the docs passed. The docs check did fail at 00:23 (2026-12-28T00:40:22Z)
+- Tests run: P3 clean clone: exit 0, 711 unit and 54 e2e passed. All 301 sync-server tests passed with PostgreSQL 16 (2026-12-28T00:41:04Z)
+- Complete: P3 (2026-12-28T00:41:04Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T00:41:04Z` |
+| End | `2026-12-28T00:41:15Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `11` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-corrections: 5 (2026-12-28T00:41:15Z)
+- Complete: P4 (2026-12-28T00:41:15Z)
+
+---
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Total phases completed | `5` |
+| Total wall clock | `36` |
+| Total wall clock (s) | `2202` |
+| Total agents spawned | `1` |
+| Total MCP calls | `0` |
+| Phases using parallelism | `0` |
+| Primary tier agent calls | `1` |
+| Cheaper tier agent calls | `0` |
+| Self-corrections | `5` |
+| Phases skipped | `none` |
