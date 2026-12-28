@@ -41,6 +41,8 @@
 
 ## Component Paths
 - src/sync-server/
+- src/canvas-web/
+- .github/
 - docs/
 - plan/
 - product.yml
