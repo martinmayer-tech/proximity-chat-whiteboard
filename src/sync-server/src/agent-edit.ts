@@ -5,6 +5,10 @@ import { RouteError } from "./http.ts";
 export interface AgentEditGuards {
   /** True while a history reset replaces the board. */
   isResetting: () => boolean;
+  /** Runs before the copy. Throws once the owner's byte budget is spent (ADR-0096). */
+  beforeCopy?: () => void;
+  /** Gets the size of the board state that the edit copies. */
+  onCopy?: (bytes: number) => void;
   /** Checks the size cap and, on a yes, counts the update into the board's estimate. */
   allowsSize: (document: Y.Doc, update: Uint8Array) => boolean;
   /** Runs the callback inside one transaction on the live board. */
@@ -20,9 +24,13 @@ export interface AgentEditGuards {
  * No reset can start between them and the write, so a 200 reply always means the edit stays.
  */
 export async function applyAgentEdit<T>(document: Y.Doc, change: (copy: Y.Doc) => T, guards: AgentEditGuards): Promise<T> {
+  // No await runs between the check and the charge, so parallel edits can't all pass on one budget.
+  guards.beforeCopy?.();
+  const state = Y.encodeStateAsUpdate(document);
+  guards.onCopy?.(state.byteLength);
   const copy = new Y.Doc();
   try {
-    Y.applyUpdate(copy, Y.encodeStateAsUpdate(document));
+    Y.applyUpdate(copy, state);
     const before = Y.encodeStateVector(copy);
     const result = change(copy);
     const update = Y.encodeStateAsUpdate(copy, before);

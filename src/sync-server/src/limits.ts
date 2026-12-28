@@ -67,6 +67,34 @@ export function createSyncRequestCheck(options: {
   };
 }
 
+/** A budget of handled bytes per key in each fixed window (ADR-0096). */
+export interface ByteBudget {
+  /** True while the key has budget left. A call that starts may then pass the budget once. */
+  open(key: string): boolean;
+  charge(key: string, bytes: number): void;
+  size(): number;
+}
+
+export function createByteBudget(bytesPerWindow: number, windowMs = 1000, now: () => number = Date.now): ByteBudget {
+  const windows = new Map<string, { start: number; bytes: number }>();
+  const spent = (key: string): number => {
+    const window = windows.get(key);
+    return window && now() - window.start < windowMs ? window.bytes : 0;
+  };
+  return {
+    open: (key) => spent(key) < bytesPerWindow,
+    charge(key, bytes) {
+      const time = now();
+      // Old windows go, so the map holds only keys charged in the last window.
+      for (const [other, entry] of windows) if (time - entry.start >= windowMs) windows.delete(other);
+      const window = windows.get(key);
+      if (window) window.bytes += bytes;
+      else windows.set(key, { start: time, bytes });
+    },
+    size: () => windows.size,
+  };
+}
+
 /** Counts open connections per key. `open` returns false once the key holds more than `limit` (ADR-0090). */
 export function createConnectionCount(limit: number): { open(key: string): boolean; close(key: string): void; size(): number } {
   const counts = new Map<string, number>();
