@@ -83,8 +83,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U1 (content, inline, none, 2026-12-28T00:16:13Z)
 - GREEN: U2 (2026-12-28T00:16:13Z)
 - Done: U2 (content, inline, none, 2026-12-28T00:16:13Z)
-- Note: the agent first marked U1, U2, and U3 green together at 00:16. The U3 mark now comes from a rerun in P3 (2026-12-28T00:16:13Z)
-- Done: U3 (content, inline, none, 2026-12-28T00:16:13Z)
+- Note: the agent first marked U1, U2, and U3 green and done together at 00:16. The U3 marks now come from a rerun in P3 (2026-12-28T00:16:13Z)
 - Tests run: REQ-001 to REQ-003: 288 sync-server tests with PostgreSQL (2026-12-28T00:16:13Z)
 - RED: U4 (2026-12-28T00:17:19Z)
 - GREEN: U4 (2026-12-28T00:21:55Z)
@@ -116,6 +115,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - Self-correction: the first clean clone missed the sync-server floors without PostgreSQL, so 9 storage fault tests joined the suite (2026-12-28T00:35:20Z)
 - GREEN: U3 (2026-12-28T00:40:22Z)
+- Done: U3 (content, inline, none, 2026-12-28T00:41:26Z)
 - Note: the agent logged the RED and GREEN marks of U5 together, after the docs passed. The docs check did fail at 00:23 (2026-12-28T00:40:22Z)
 - Tests run: P3 clean clone: exit 0, 711 unit and 54 e2e passed. All 301 sync-server tests passed with PostgreSQL 16 (2026-12-28T00:41:04Z)
 - Complete: P3 (2026-12-28T00:41:04Z)
