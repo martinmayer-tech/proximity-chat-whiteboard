@@ -35,3 +35,10 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Self-check: meshLinks stays in canvas-web until row 90 [source: agent] (2026-12-28T05:50:22Z)
+- Self-check: board-model keeps its own cursor check, so it gains no dependency [source: agent] (2026-12-28T05:50:22Z)
+- Scope Lock (happy path): an app passes its distances, and gets volume, range, and audio place [source: agent] (2026-12-28T05:50:22Z)
+- Scope Lock (first-run path): the whiteboard passes its four numbers and sounds the same [source: agent] (2026-12-28T05:50:22Z)
+- Scope Lock (cross-session continuity): the package keeps no state [source: agent] (2026-12-28T05:50:22Z)
+- Scope Lock (error path): a bad point or bad distances give undefined [source: agent] (2026-12-28T05:50:22Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-28T05:50:22Z)
