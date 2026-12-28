@@ -2,7 +2,7 @@
 
 **Feature:** Registration policy
 **Version:** 0.77.0
-**PR:** pending
+**PR:** [#102](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/102)
 
 ## Before you upgrade the local stack
 
