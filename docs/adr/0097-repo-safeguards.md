@@ -1,7 +1,7 @@
 ---
 title: "ADR 0097: Repository safeguards"
 summary: "CI audits libraries and scans for secrets. The human imports a ruleset file and turns on GitHub's scanning."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.80.0"
 ---

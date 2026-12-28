@@ -100,7 +100,7 @@
 | [ADR-0094](adr/0094-registration-policy.md) | Registration policy | accepted |
 | [ADR-0095](adr/0095-archive-retention.md) | Archive retention | accepted |
 | [ADR-0096](adr/0096-owner-edit-rate-cap.md) | Owner edit rate cap | accepted |
-| [ADR-0097](adr/0097-repo-safeguards.md) | Repository safeguards | proposed |
+| [ADR-0097](adr/0097-repo-safeguards.md) | Repository safeguards | accepted |
 
 ## Status key
 

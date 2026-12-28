@@ -17,4 +17,4 @@ Critical: 0 | High: 0 | Medium: 1 | Low: 1
 ## Open
 
 - **Medium, for the owner:** `main` has no protection, and GitHub's secret scanning is off. The steps are in `.github/rulesets/README.md`.
-- **Low:** a pull request can change the workflow that checks it. The review of each change covers that.
+- **Low:** a pull request can change the workflow that checks it. No rule stops that, so whoever merges must read workflow changes.
