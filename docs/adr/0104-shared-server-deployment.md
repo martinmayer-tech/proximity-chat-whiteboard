@@ -37,4 +37,4 @@ The human has one server, which runs Event Storming with Caddy, Keycloak, and co
 
 **Negative:** the other stack needs a fixed subnet, two hosts, and a relay rule.
 
-**Risks:** CI runs a stub, so the real server can still differ.
+**Risks:** CI runs a stub, so the real server can still differ. One signed-in person can take every place on the shared relay (backlog 0000125).
