@@ -1,7 +1,7 @@
 ---
 title: "ADR 0093: Board membership"
 summary: "The first signed-in person to open a board owns it. The owner invites members with one-time links, and only members get in."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.76.0"
 ---
