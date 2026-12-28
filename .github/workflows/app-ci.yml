@@ -307,6 +307,18 @@ jobs:
           echo "LIVEKIT_BIN=$RUNNER_TEMP/livekit/livekit-server" >> "$GITHUB_ENV"
       - name: Audio rules
         run: pnpm --filter proximity-server run livekit-check
+      # npm installs the SDK's package file in an app outside the workspace (ADR-0106).
+      - name: Package check
+        run: pnpm --filter proximity-client run package-check
+      - name: Build the package file
+        run: pnpm --filter proximity-client run package
+      - name: Keep the package file
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: proximity-client-package
+          path: src/proximity-client/dist/proximity-client-*.tgz
+          if-no-files-found: error
+          retention-days: 30
       - name: Sample page tests
         run: pnpm --filter proximity-client run e2e
         env:

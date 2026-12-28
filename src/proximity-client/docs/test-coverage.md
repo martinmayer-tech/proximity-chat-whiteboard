@@ -6,7 +6,7 @@ summary: "The unit tests, the browser tests, the coverage, and the mutation scor
 
 ## Unit tests
 
-`pnpm run test` runs 240 tests with a fake socket and a fake LiveKit room. It measures V8 coverage of `src/` (ADR-0081), and fails below the floor.
+`pnpm run test` runs 249 tests, most with a fake socket and a fake LiveKit room. Five build the package file, and four compare the guide with the OpenAPI file. It measures V8 coverage of `src/` (ADR-0081), and fails below the floor.
 
 | Metric | Measured on 2026-12-28 | Floor |
 |--------|------------------------|-------|
@@ -22,6 +22,10 @@ summary: "The unit tests, the browser tests, the coverage, and the mutation scor
 | Measured on 2026-12-28 | Break threshold |
 |------------------------|-----------------|
 | 90.15%, and 88.44% for `voice.ts` after the track limit | 85% |
+
+## Package check
+
+`pnpm run package-check` installs the package file with npm in a new app outside the workspace. Its 4 tests check the installed files, the types under two strict settings, and the built page. That page loads no LiveKit code before a voice join. The check takes about 10 seconds and needs the npm registry. The `proximity` job of App CI runs it.
 
 ## Browser tests
 

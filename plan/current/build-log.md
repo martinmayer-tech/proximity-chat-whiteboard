@@ -75,3 +75,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: U1 (2026-12-28T11:40:18Z)
+- GREEN: U1 (2026-12-28T11:40:36Z)
+- RED: U2 (2026-12-28T11:40:41Z)
+- GREEN: U2 (2026-12-28T11:41:39Z)

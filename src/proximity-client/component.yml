@@ -14,6 +14,7 @@ responsibilities:
   - "Send positions and messages, and report the others"
   - "Publish the microphone, and allow only listeners in range"
   - "Place each voice by the distances of the app"
+  - "Build one package file for apps in other repositories"
 
 exceptions:
     - "Sign people in"
@@ -51,7 +52,10 @@ contract:
     - name: "chat object"
       type: "function"
       description: "move, unmute, mute, send, on, and leave. See interface-contract.md"
-  consumedBy: []
+    - name: "proximity-client-{version}.tgz"
+      type: "file"
+      description: "The package file that an app in another repository installs (ADR-0106)"
+  consumedBy: ["canvas-web"]
   consumes: ["proximity-model", "proximity-server"]
   breakingChangePolicy: "requires-adr"
 
@@ -68,11 +72,11 @@ scope:
   - "Send positions and messages, and report the others"
   - "Publish the microphone, and allow only listeners in range"
   - "Place each voice by the distances of the app"
+  - "Build one package file for apps in other repositories"
   outOfScope:
     - "Video and screen sharing"
     - "A public package on npm"
-  deferred:
-    - "The whiteboard's use of the SDK, row 90"
+  deferred: []
 
 risk:
   level: "medium"
@@ -80,7 +84,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 240
+    unit: 249
     integration: 0
     e2e: 0
   techDebt: []
