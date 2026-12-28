@@ -10,7 +10,7 @@ summary: "Checks, security findings, and execution evidence for the CI safeguard
 
 | Check | Result |
 |-------|--------|
-| Library audit | no dependency change |
+| Library audit | `hono` moves to 4.13.26. `pnpm audit` finds no known fault |
 | Lint | pass |
 | Typecheck | pass |
 | Unit tests | 740 passed in a clean clone, and 30 PostgreSQL tests skipped there |
