@@ -1,0 +1,98 @@
+# RAVINTIO Component Manifest
+id: "proximity-client"
+name: "Proximity Client"
+feature: "0000115-proximity-server"
+version: "0.1.0"
+status: "active"
+type: "component-pack"
+domain: "proximity"
+summary: "Under construction in row 84."
+systemContext: "A library that canvas-web imports, and that the proximity service and SDK will import, so each one agrees on who is in range."
+
+responsibilities:
+  - "Check points and distances that come from outside"
+  - "Give the volume, the range, and the audio place of a voice"
+
+exceptions:
+    - "Hold live data"
+    - "Play or carry audio"
+
+purpose:
+  notResponsibleFor:
+    - "Hold live data"
+    - "Play or carry audio"
+
+stack:
+  language: "typescript"
+  runtime: "node"
+  framework: "none"
+  frontend: "none"
+  styling: "vanilla-css"
+  componentLibrary: "none"
+  database: "none"
+  orm: "none"
+  testing: "vitest"
+  iac: "none"
+  cloud: "none"
+  compute: "none"
+  ci: "github-actions"
+
+contract:
+  apiSpec: "none"
+  inputs:
+    - name: "parsePoint, parseDistances"
+      type: "function"
+      description: "Check a value from outside. A bad value gives undefined (ADR-0101)"
+  outputs:
+    - name: "distanceBetween, inRange, rangeGain, audioPosition"
+      type: "function"
+      description: "The rules, for the distances that the caller passes (ADR-0101)"
+  consumedBy:
+    - "canvas-web"
+  consumes: []
+  breakingChangePolicy: "requires-adr"
+
+data:
+  ownsData: false
+  dataContract: "none"
+  tables: []
+  schemaVersion: "0.1.0"
+  migrationPath: "src/proximity-client/docs/migrations/"
+
+scope:
+  inScope:
+  - "Check points and distances that come from outside"
+  - "Give the volume, the range, and the audio place of a voice"
+  outOfScope:
+    - "The distances of an app"
+    - "Audio playback"
+    - "Sending or storing positions"
+  deferred:
+    - "The choice of the nearest voices, which row 87 adds"
+
+risk:
+  level: "low"
+  items: []
+
+quality:
+  testCoverage:
+    unit: 5
+    integration: 0
+    e2e: 0
+  techDebt: []
+  quirks:
+    - "An open voice stays past silence up to close, at volume 0"
+
+pipeline:
+  templateVersion: "1.0.0"
+  featureMode: "greenfield"
+  domainKnowledgePath: "plan/_archive/0000115-proximity-server-2026-12-28"
+
+metadata:
+  createdAt: "2026-12-28T05:52:00Z"
+  updatedAt: "2026-12-28T05:52:00Z"
+  createdBy: "agent"
+  lastModifiedBy: "agent"
+  skill: "ravintio-plan"
+  tool: "claude-code"
+  model: "primary tier"

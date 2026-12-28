@@ -75,3 +75,4 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Note: the agent built U1 with its test in one step, so it has no RED or GREEN marker (2026-12-28T06:13:22Z)
