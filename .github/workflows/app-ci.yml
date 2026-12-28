@@ -48,6 +48,36 @@ jobs:
       - name: Board soak
         run: pnpm --filter sync-server run soak
 
+  # Fails at a known fault rated high or critical in any library, dev tools included (ADR-0097).
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      - run: pnpm audit --audit-level=high
+
+  # Scans each commit of the branch and of main, so a secret that a later commit removes still fails (ADR-0097).
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Gitleaks
+        run: |
+          docker run --rm --network none -v "$PWD:/repo:ro" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo \
+            --config /repo/.github/gitleaks.toml --log-opts="HEAD" --redact --no-banner --verbose
+
   # Stryker mutates each package and fails below its score floor (ADR-0082).
   # sync-server runs in mutation-nightly.yml, because its run takes about an hour.
   mutation:
