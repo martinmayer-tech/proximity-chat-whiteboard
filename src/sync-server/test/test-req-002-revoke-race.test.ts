@@ -4,6 +4,7 @@ import WebSocket from "ws";
 import * as Y from "yjs";
 import type { AgentTokenRecord } from "../src/agent-tokens.ts";
 import { createMemoryTokenStore, type AgentTokenStore } from "../src/token-store.ts";
+import { createMemoryMembership } from "../src/membership.ts";
 import { startAgentHarness, type AgentHarness } from "./agent-harness.ts";
 import { openStream } from "./stream-client.ts";
 
@@ -22,6 +23,7 @@ async function startRacing(after: (tokens: AgentTokenStore, record: AgentTokenRe
       fetch: () => Promise.resolve(null),
       store: () => Promise.resolve(),
       close: () => Promise.resolve(),
+      members: createMemoryMembership(),
       agentTokens: {
         ...tokens,
         async get(id) {

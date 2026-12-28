@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../e2e/boards.ts";
-import { boardId, signedInPage, user } from "./sign-in.ts";
+import { boardId, inviteFrom, signedInPage, user } from "./sign-in.ts";
 
 type PeerStats = { clientId: number; connectionState: string; bytesReceived: number };
 type VoiceHook = { peers: () => Promise<PeerStats[]>; clientId: () => number };
@@ -31,7 +31,7 @@ test("req-003-signed-in-voice AC-1 and AC-2: two people link, and one person's t
   const barbara = await browser.newContext();
   const tabOne = await signedInPage(barbara, board, user(6));
   const tabTwo = await signedInPage(barbara, board, user(6));
-  const ken = await signedInPage(await browser.newContext(), board, user(7));
+  const ken = await signedInPage(await browser.newContext(), await inviteFrom(tabOne), user(7));
 
   for (const page of [tabOne, tabTwo, ken]) await joinVoice(page);
   const [one, two, other] = await Promise.all([clientId(tabOne), clientId(tabTwo), clientId(ken)]);

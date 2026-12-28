@@ -76,6 +76,7 @@ describe("req-003-memory-boards: memory boards last until a restart", () => {
     first.leave();
     await new Promise((resolve) => setTimeout(resolve, 300));
     const grace = await harness.issuer.token("user-grace");
+    await harness.admit(grace);
     const second = await visit(harness, "alpha", grace);
     expect(await waitFor(() => listNotes(second.doc).length === 1, 1000)).toBe(true);
     expect(listNotes(second.doc)[0]?.text).toBe("kept");

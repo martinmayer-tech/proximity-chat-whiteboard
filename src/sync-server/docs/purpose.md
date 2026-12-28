@@ -6,7 +6,7 @@ summary: "States what sync-server does and what it does not do."
 
 `sync-server` hosts one Yjs document for each board. It runs a Hocuspocus WebSocket server, so every browser that opens a board shares the same document.
 
-The server checks each board name and each access token before it accepts a client. It stamps each presence state with the connection user, so nobody can pose as another person. It relays voice signals between voice peers on one board, and caps the message rate of each connection. It stores each board in PostgreSQL. It also serves a health endpoint and writes JSON logs.
+The server checks each board name and each access token before it accepts a client. It admits only the owner and members of a board, and serves the routes that manage them (ADR-0093). It stamps each presence state with the connection user, so nobody can pose as another person. It relays voice signals between voice peers on one board, and caps the message rate of each connection. It stores each board in PostgreSQL. It also serves a health endpoint and writes JSON logs.
 
 ## Not responsible for
 

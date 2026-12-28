@@ -1,13 +1,17 @@
 import { listNotes, setNoteText } from "board-model";
 import type { Note } from "board-model";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { apiBaseFrom } from "./agent-tokens.ts";
 import { authConfig, createUserManager, displayName, useAuth, type AuthConfig } from "./auth.ts";
-import { boardNameFromHash } from "./board-name.ts";
+import { createMemberClient } from "./board-members.ts";
+import { boardNameFromHash, inviteFromHash, newBoardHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
 import { screenToWorld, type Camera } from "./camera.ts";
 import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
+import { JoinBoard } from "./JoinBoard.tsx";
+import { MembersPanel } from "./MembersPanel.tsx";
 import { BOARD_START_FAILED, BOARD_START_LIMIT_MS, BOARD_STOPPED, connectionNotice, resetNoticeText, startWithin } from "./notices.ts";
+import { keepsOff, RefusedPage } from "./RefusedPage.tsx";
 import { syncUrlFrom } from "./settings.ts";
 import { createSync, useConnectionStatus, useRefusal } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
@@ -211,7 +215,14 @@ function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
   );
 }
 
-function BoardPage({ boardName, auth }: { boardName: string; auth?: SyncAuth }) {
+interface BoardPageProps {
+  boardName: string;
+  auth?: SyncAuth;
+  /** Runs with the board name each time the server lets the person in. */
+  onOpened?: (boardName: string) => void;
+}
+
+function BoardPage({ boardName, auth, onOpened }: BoardPageProps) {
   const [sync, setSync] = useState<Sync | null>(null);
   const [reset, setReset] = useState<{ generation: number; pending: Note[]; renewed: boolean } | null>(null);
   useEffect(() => {
@@ -221,31 +232,46 @@ function BoardPage({ boardName, auth }: { boardName: string; auth?: SyncAuth }) 
       // An expired token rebuilds the provider with no banner (ADR-0083).
       onRenew: (pending) => setReset((r) => ({ generation: (r?.generation ?? 0) + 1, pending, renewed: true })),
     });
+    if (onOpened) created.provider.on("authenticated", () => onOpened(boardName));
     // The effect owns the socket's lifetime, so it hands the new sync to render.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one update per board, auth or reset change
     setSync(created);
     return () => created.destroy();
-  }, [boardName, auth, reset?.generation, reset?.pending]);
-  return sync ? <Board sync={sync} reset={reset !== null && !reset.renewed} /> : null;
+  }, [boardName, auth, onOpened, reset?.generation, reset?.pending]);
+  return sync ? <OpenBoard sync={sync} reset={reset !== null && !reset.renewed} /> : null;
 }
 
-function useBoardName(): string {
-  const [boardName, setBoardName] = useState(() => boardNameFromHash(location.hash));
+function startNewBoard(): void {
+  location.hash = newBoardHash();
+}
+
+/** The board, or the page for a person whom the server keeps off it (ADR-0093). */
+function OpenBoard({ sync, reset }: { sync: Sync; reset: boolean }) {
+  const refusal = useRefusal(sync.refusal);
+  if (keepsOff(refusal)) return <RefusedPage reason={refusal} onNewBoard={startNewBoard} />;
+  return <Board sync={sync} reset={reset} />;
+}
+
+function useHash(): [string, () => void] {
+  const [hash, setHash] = useState(() => location.hash);
+  const read = useCallback(() => setHash(location.hash), []);
   useEffect(() => {
-    const onHashChange = () => setBoardName(boardNameFromHash(location.hash));
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
-  return boardName;
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [read]);
+  return [hash, read];
 }
 
 /** The board behind sign-in. Shows a Sign in button until the person has a session. */
 function SignedInApp({ config }: { config: AuthConfig }) {
   const manager = useMemo(() => createUserManager(config), [config]);
   const auth = useAuth(manager);
-  const boardName = useBoardName();
+  const [hash, readHash] = useHash();
+  const boardName = boardNameFromHash(hash);
+  const invite = inviteFromHash(hash);
   const signedIn = auth.status === "signed-in" ? auth : null;
-  const [tokensOpen, setTokensOpen] = useState(false);
+  const [panel, setPanel] = useState<"members" | "tokens" | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
   const syncAuth = useMemo<SyncAuth | undefined>(
     () =>
       signedIn
@@ -254,6 +280,11 @@ function SignedInApp({ config }: { config: AuthConfig }) {
     // A new user object after silent renewal keeps the same socket, which sends the new token (ADR-0092).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the user id on purpose
     [signedIn?.user.profile.sub],
+  );
+
+  const memberClient = useMemo(
+    () => (syncAuth ? createMemberClient(apiBaseFrom(syncUrlFrom(import.meta.env.VITE_SYNC_URL, location.hostname)), boardName, syncAuth.token) : null),
+    [syncAuth, boardName],
   );
 
   if (auth.status === "loading") return null;
@@ -267,27 +298,44 @@ function SignedInApp({ config }: { config: AuthConfig }) {
       </div>
     );
   }
+  const toggle = (name: "members" | "tokens") => setPanel(panel === name ? null : name);
   return (
     <>
-      <BoardPage key={boardName} boardName={boardName} auth={syncAuth} />
-      <div className="account-bar">
+      {invite !== null && memberClient ? (
+        <JoinBoard key={hash} client={memberClient} invite={invite} onJoined={readHash} onNewBoard={startNewBoard} />
+      ) : (
+        <BoardPage key={boardName} boardName={boardName} auth={syncAuth} onOpened={setOpened} />
+      )}
+      <div className="account-bar" data-testid="account-bar">
         <span data-testid="user-name">{displayName(auth.user)}</span>
-        <button type="button" data-testid="token-toggle" aria-expanded={tokensOpen} onClick={() => setTokensOpen(!tokensOpen)}>
+        <button type="button" data-testid="members-toggle" aria-expanded={panel === "members"} onClick={() => toggle("members")}>
+          Members
+        </button>
+        <button type="button" data-testid="token-toggle" aria-expanded={panel === "tokens"} onClick={() => toggle("tokens")}>
           Agent tokens
         </button>
         <button type="button" data-testid="sign-out" onClick={auth.signOut}>
           Sign out
         </button>
       </div>
-      {tokensOpen && <TokenPanel accessToken={auth.accessToken} boardName={boardName} />}
+      {panel === "members" && memberClient && (
+        // A list from before the person claimed or joined the board is a refusal, so an opened board loads it again.
+        <MembersPanel key={`members:${boardName}:${opened === boardName}`} client={memberClient} boardName={boardName} />
+      )}
+      {panel === "tokens" && <TokenPanel accessToken={auth.accessToken} boardName={boardName} />}
     </>
   );
 }
 
 const config = authConfig();
 
-export function App() {
-  const boardName = useBoardName();
-  if (config) return <SignedInApp config={config} />;
+/** The board with sign-in off, for local use. */
+function OpenApp() {
+  const [hash] = useHash();
+  const boardName = boardNameFromHash(hash);
   return <BoardPage key={boardName} boardName={boardName} />;
+}
+
+export function App() {
+  return config ? <SignedInApp config={config} /> : <OpenApp />;
 }

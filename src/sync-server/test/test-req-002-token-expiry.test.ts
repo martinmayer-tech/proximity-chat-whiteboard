@@ -4,6 +4,7 @@ import WebSocket from "ws";
 import * as Y from "yjs";
 import { closeAtExpiry, MAX_TIMER_MS } from "../src/expiry.ts";
 import { createMemoryTokenStore } from "../src/token-store.ts";
+import { createMemoryMembership } from "../src/membership.ts";
 import { startAgentHarness, type AgentHarness } from "./agent-harness.ts";
 import { openStream } from "./stream-client.ts";
 
@@ -78,6 +79,7 @@ describe("req-002-token-expiry: live connections close when their token expires"
           memory.set(name, state);
           return Promise.resolve();
         },
+        members: createMemoryMembership(),
         agentTokens: shortLivedTokens(),
         close: () => Promise.resolve(),
       },

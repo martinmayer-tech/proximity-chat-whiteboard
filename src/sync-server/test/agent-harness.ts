@@ -2,7 +2,9 @@ import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/pro
 import pino from "pino";
 import WebSocket from "ws";
 import * as Y from "yjs";
+import { createMemoryMembership, type MembershipStore } from "../src/membership.ts";
 import { createSyncServer, type SyncServer, type SyncServerOptions } from "../src/server.ts";
+import { admit } from "./admit.ts";
 import { startPersonIssuer, testSecret, type PersonIssuer } from "./person-tokens.ts";
 
 /** A sync server with agent tokens on, a stand-in for Keycloak, and helpers for people and agents. */
@@ -10,6 +12,10 @@ export interface AgentHarness {
   server: SyncServer;
   issuer: PersonIssuer;
   base: string;
+  members: MembershipStore;
+  /** Makes the person a member of the board, or its owner when it has none, as an invite does. */
+  admit(person: string, board?: string): Promise<void>;
+  /** Issues a token after `admit` for each board, since only a member may issue one (ADR-0093). */
   issue(person: string, access: "read" | "write", boards?: string[]): Promise<{ id: string; token: string }>;
   revoke(person: string, id: string): Promise<number>;
   join(board: string, token: string): Promise<Y.Doc>;
@@ -18,8 +24,10 @@ export interface AgentHarness {
 
 export async function startAgentHarness(options: Partial<SyncServerOptions> = {}): Promise<AgentHarness> {
   const issuer = await startPersonIssuer();
+  const members = options.members ?? options.store?.members ?? createMemoryMembership();
   const server = createSyncServer({
     port: 0,
+    members,
     logger: pino({ level: "silent" }),
     auth: issuer.settings,
     agentTokenSecret: testSecret(),
@@ -32,7 +40,10 @@ export async function startAgentHarness(options: Partial<SyncServerOptions> = {}
     server,
     issuer,
     base,
+    members,
+    admit: (person, board) => admit(members, person, board),
     async issue(person, access, boards = ["alpha"]) {
+      for (const board of boards) await admit(members, person, board);
       const response = await fetch(`${base}/api/v1/agent-tokens`, {
         method: "POST",
         headers: { Authorization: `Bearer ${person}`, "Content-Type": "application/json" },

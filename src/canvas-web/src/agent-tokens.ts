@@ -16,7 +16,7 @@ export interface AgentTokenRequest {
   expiresInDays: number;
 }
 
-/** A refusal from the token routes, named by the server's error code. */
+/** A refusal from a route under `/api/v1`, named by the server's error code. */
 export class TokenApiError extends Error {
   constructor(readonly code: string) {
     super(code);
@@ -24,7 +24,7 @@ export class TokenApiError extends Error {
   }
 }
 
-type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
+export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
 const PATH = "/api/v1/agent-tokens";
 
@@ -40,15 +40,22 @@ async function refusal(response: Response): Promise<TokenApiError> {
   return new TokenApiError(typeof body?.error === "string" ? body.error : `http-${response.status}`);
 }
 
-/** Calls the agent token routes with the person's sign-in token. */
-export function createTokenClient(base: string, accessToken: () => Promise<string>, fetchFn: FetchFn = (url, init) => fetch(url, init)) {
-  const call = async (path: string, method: string, body?: unknown): Promise<Response> => {
+const browserFetch: FetchFn = (url, init) => fetch(url, init);
+
+/** Builds a call to the `sync-server` routes with the person's sign-in token. A refusal throws TokenApiError. */
+export function createApiCall(base: string, accessToken: () => Promise<string>, fetchFn: FetchFn = browserFetch) {
+  return async (path: string, method: string, body?: unknown): Promise<Response> => {
     const headers: Record<string, string> = { Authorization: `Bearer ${await accessToken()}` };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     const response = await fetchFn(`${base}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     if (!response.ok) throw await refusal(response);
     return response;
   };
+}
+
+/** Calls the agent token routes with the person's sign-in token. */
+export function createTokenClient(base: string, accessToken: () => Promise<string>, fetchFn?: FetchFn) {
+  const call = createApiCall(base, accessToken, fetchFn);
   return {
     async list(): Promise<AgentTokenRecord[]> {
       return ((await (await call(PATH, "GET")).json()) as { tokens: AgentTokenRecord[] }).tokens;

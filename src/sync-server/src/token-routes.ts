@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { bearer, pathOf, readJson, refuseCheck, RouteError, send, sendError } from "./http.ts";
+import { allowPage, bearer, pathOf, readJson, refuseCheck, RouteError, send, sendError, sendPreflight } from "./http.ts";
 import type { Logger } from "pino";
 import {
   isAgentToken,
@@ -15,12 +15,6 @@ const BASE_PATH = "/api/v1/agent-tokens";
 const ID_PATH = /^\/api\/v1\/agent-tokens\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 export const MAX_BODY_BYTES = 4096;
 export const MAX_LIVE_TOKENS = 50;
-const PREFLIGHT_HEADERS = {
-  "Access-Control-Allow-Methods": "GET, POST, DELETE",
-  "Access-Control-Allow-Headers": "authorization, content-type",
-  "Access-Control-Max-Age": "600",
-  "Cache-Control": "no-store",
-};
 
 export interface TokenRouteOptions {
   /** Without a secret, agent tokens are off and every route answers 503. */
@@ -29,6 +23,8 @@ export interface TokenRouteOptions {
   checkPerson: TokenCheck;
   allowedOrigins: ReadonlySet<string>;
   logger: Logger;
+  /** Throws when the person is not a member of every board (ADR-0093). */
+  checkBoards(userId: string, boards: readonly string[]): Promise<void>;
   /** Runs after a revoke, so the server can close the token's open connections. */
   onRevoke(tokenId: string): void;
 }
@@ -55,16 +51,10 @@ export async function handleTokenRoute(
   const idMatch = ID_PATH.exec(path);
   if (path !== BASE_PATH && !idMatch && !path.startsWith(`${BASE_PATH}/`)) return false;
   try {
-    const origin = request.headers.origin;
-    if (origin !== undefined && !options.allowedOrigins.has(origin)) throw new RouteError(403, "origin-not-allowed");
-    // The board page lives on another origin, so an allowed origin may read the answers (ADR-0061).
-    if (origin !== undefined) {
-      response.setHeader("Access-Control-Allow-Origin", origin);
-      response.setHeader("Vary", "Origin");
-    }
+    // The board page lives on another origin (ADR-0061).
+    allowPage(request, response, options.allowedOrigins);
     if (request.method === "OPTIONS" && (path === BASE_PATH || idMatch)) {
-      response.writeHead(204, PREFLIGHT_HEADERS);
-      response.end();
+      sendPreflight(response);
       return true;
     }
     if (!options.secret) throw new RouteError(503, "agent-tokens-off");
@@ -78,6 +68,7 @@ export async function handleTokenRoute(
     } else if (path === BASE_PATH && request.method === "POST") {
       const parsed = tokenRequest.safeParse(await readJson(request, MAX_BODY_BYTES));
       if (!parsed.success) throw new RouteError(400, "invalid-request");
+      await options.checkBoards(person.userId, parsed.data.boards).catch(refuseCheck);
       const record = newTokenRecord(person.userId, parsed.data);
       if (!(await options.store.createUnderCap(record, MAX_LIVE_TOKENS))) throw new RouteError(409, "too-many-tokens");
       options.logger.info({ userId: person.userId, tokenId: record.id }, "agent token issued");

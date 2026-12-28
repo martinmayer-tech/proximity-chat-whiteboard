@@ -9,6 +9,7 @@ canvas-web is the browser app that people use to work on a board. It renders one
 canvas-web does these things:
 
 - Signs people in and out through Keycloak, and shows the user's name.
+- Shows a board's members, lets its owner invite and remove people, and joins a board through an invite link (ADR-0093).
 - Renders the board with pan and zoom on one full-window canvas.
 - Adds, edits, and moves notes.
 - Shows a banner while the sync connection is down.

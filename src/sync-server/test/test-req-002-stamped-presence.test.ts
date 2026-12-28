@@ -6,7 +6,9 @@ import { exportJWK, generateKeyPair, SignJWT, type CryptoKey } from "jose";
 import pino from "pino";
 import WebSocket from "ws";
 import * as Y from "yjs";
+import { createMemoryMembership } from "../src/membership.ts";
 import { createSyncServer, type SyncServer } from "../src/server.ts";
+import { admit } from "./admit.ts";
 
 const ISSUER = "http://issuer.test/realms/whiteboard";
 const AUDIENCE = "sync-server";
@@ -51,10 +53,14 @@ function token(sub: string, name: string): Promise<string> {
     .sign(signingKey);
 }
 
+let members = createMemoryMembership();
+
 async function startServer(disabled = false): Promise<SyncServer> {
+  members = createMemoryMembership();
   const sink = { write: (line: string) => void logLines.push(line) };
   const server = createSyncServer({
     port: 0,
+    members,
     logger: pino({ level: "info" }, sink),
     auth: disabled ? { disabled: true } : { issuer: ISSUER, audience: AUDIENCE, jwksUrl },
   });
@@ -66,6 +72,7 @@ async function startServer(disabled = false): Promise<SyncServer> {
 }
 
 async function connect(server: SyncServer, tokenValue: string | null): Promise<HocuspocusProvider> {
+  if (tokenValue) await admit(members, tokenValue, "alpha");
   const websocket = new HocuspocusProviderWebsocket({ url: `ws://127.0.0.1:${server.port}`, WebSocketPolyfill: WebSocket });
   cleanups.push(() => websocket.destroy());
   const provider = new HocuspocusProvider({

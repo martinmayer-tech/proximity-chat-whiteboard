@@ -10,7 +10,8 @@ export interface TokenSessionOptions {
   /** Checks a renewed token, and resolves with its expiry. Throws AuthUnavailable when it can't run. */
   check(token: string): Promise<number | undefined>;
   onExpired: () => void;
-  onRefused: () => void;
+  /** Gets the error of the check that refused the token. */
+  onRefused: (err: unknown) => void;
   onUnavailable: () => void;
 }
 
@@ -58,7 +59,7 @@ export function createTokenSession(options: TokenSessionOptions): TokenSession {
         options.onUnavailable();
       } else {
         end();
-        options.onRefused();
+        options.onRefused(err);
         return;
       }
     }

@@ -74,6 +74,7 @@ describe("req-001-weighted-estimate: scattered deletes count towards the cap", (
     // Hocuspocus 4 closes the document, so the reason arrives on the provider (see test-req-002-size-refusal).
     expect(writer.closed()).toMatch(/:board-too-large$/);
     const grace = await harness.issuer.token("user-grace");
+    await harness.admit(grace, "amp");
     const reader = await visitBoard(harness, "amp", grace);
     visits.push(reader);
     expect(sizeOf(reader.doc)).toBeLessThanOrEqual(CAP);

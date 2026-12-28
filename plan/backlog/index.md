@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "17 backlog entries across 4 themes."
+summary: "18 backlog entries across 5 themes."
 ---
 # Backlog index
 
@@ -12,6 +12,13 @@ summary: "17 backlog entries across 4 themes."
 |----|-------|----------|--------|-------|
 | 0000081 | Archive retention | medium | open | 2026-12-20 |
 | 0000079 | Idle board unload | low | open | 2026-12-20 |
+
+## membership
+
+| Id | Entry | Priority | Status | Filed |
+|----|-------|----------|--------|-------|
+| 0000109 | Ownership transfer | medium | open | 2026-12-28 |
+| 0000110 | Board list | low | open | 2026-12-28 |
 
 ## performance
 
@@ -33,7 +40,6 @@ summary: "17 backlog entries across 4 themes."
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
 | 0000089 | Owner edit rate cap | medium | open | 2026-12-20 |
-| 0000095 | Board membership | medium | open | 2026-12-25 |
 | 0000096 | Registration policy | medium | open | 2026-12-25 |
 | 0000100 | Sync message cap | medium | open | 2026-12-26 |
 | 0000105 | Compose production profile | medium | open | 2026-12-26 |

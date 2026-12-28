@@ -33,7 +33,7 @@ describe("req-001-mutation-gate: each package runs Stryker with a floor", () => 
     expect(ci).toContain("run mutation");
     const nightly = read("../../../.github/workflows/mutation-nightly.yml");
     expect(nightly).toContain("schedule:");
-    expect(nightly).toContain("timeout-minutes: 90");
+    expect(nightly).toContain("timeout-minutes: 180");
     expect(nightly).toContain("pnpm --filter sync-server run mutation");
   });
 });

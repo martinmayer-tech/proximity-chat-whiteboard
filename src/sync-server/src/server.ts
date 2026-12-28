@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { Database } from "@hocuspocus/extension-database";
 import { Server, type Connection } from "@hocuspocus/server";
 import type { Duplex } from "node:stream";
@@ -14,6 +15,8 @@ import { pathOf, refuseUpgrade, RouteError, sendError } from "./http.ts";
 import { applyAgentEdit } from "./agent-edit.ts";
 import { ANONYMOUS, AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
 import { createConnectionCount, createSizeCap, createSyncRequestCheck, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
+import { BoardRefused, createMemoryMembership, type MembershipStore } from "./membership.ts";
+import { handleMemberRoute } from "./member-routes.ts";
 import { createPresenceStamp } from "./presence.ts";
 import { createSignalRelay } from "./signals.ts";
 import type { BoardStore } from "./storage.ts";
@@ -38,6 +41,8 @@ export interface SyncServerOptions {
   auth: AuthSettings;
   /** PostgreSQL board store. Without one, boards live only in memory. */
   store?: BoardStore;
+  /** Who may open each board (ADR-0093). Defaults to the store's records, or to memory. */
+  members?: MembershipStore;
   /** Largest encoded board state in bytes. Defaults to MAX_BOARD_BYTES. Tests set a small cap. */
   maxBoardBytes?: number;
   /** Sync requests per socket in each 10-second window. Defaults to 10. A test raises it to reach the slow-reader check. */
@@ -52,6 +57,8 @@ export interface SyncServerOptions {
   history?: Partial<HistorySettings>;
 }
 
+/** The waits before a membership check that can't run tries again. */
+const RECHECK_RETRY_MS: readonly number[] = [200, 600];
 // A board whose store failed retries this often until a store works (ADR-0038).
 const STORE_RETRY_MS = 5000;
 const DEFAULT_ALLOWED_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"];
@@ -103,6 +110,8 @@ const TOKEN_EXPIRED = { code: 4401, reason: "token-expired" };
 const UNAUTHORISED = { code: 4401, reason: "unauthorised" };
 /** Close code for a token check that can't run, after HTTP 503 (ADR-0092). */
 const AUTH_UNAVAILABLE = { code: 4503, reason: "auth-unavailable" };
+/** Close code for a person who is not a member of the board, or no longer one, after HTTP 403 (ADR-0093). */
+const NOT_A_MEMBER = { code: 4403, reason: "not-a-member" };
 /** Requests per second per agent token on the board routes (ADR-0023). */
 const AGENT_REQUESTS_PER_SECOND = 20;
 
@@ -156,6 +165,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const personConnections = createConnectionCount(MAX_CONNECTIONS_PER_PERSON);
   // Without PostgreSQL, token records live in memory, so a restart voids every agent token.
   const agentTokens = store?.agentTokens ?? createMemoryTokenStore();
+  // With auth off, every client is one anonymous user, so nobody owns a board (ADR-0093).
+  const members = "disabled" in options.auth ? undefined : (options.members ?? store?.members ?? createMemoryMembership());
   // Without PostgreSQL, board states live in a map until the process ends (ADR-0027).
   const boards: BoardStates = store ?? createMemoryBoardStates();
   // Boards whose last store failed. They stay loaded until a store works (ADR-0038).
@@ -263,17 +274,38 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     };
   }
 
+  /** Opens a board for a person, who becomes its owner when it has no member (ADR-0093). Throws BoardRefused. */
+  async function openAsPerson(person: ConnectionUser, documentName: string): Promise<void> {
+    if (!members) return;
+    const result = await members.open(documentName, person).catch(() => {
+      throw new AuthUnavailable();
+    });
+    if (result === "not-a-member" || result === "too-many-boards") throw new BoardRefused(result);
+  }
+
+  /** Throws BoardRefused unless the person belongs to every board. Never claims one. */
+  async function checkMember(userId: string, documentNames: readonly string[]): Promise<void> {
+    if (!members) return;
+    const boardsOfPerson = await members.memberOf(userId, documentNames).catch(() => {
+      throw new AuthUnavailable();
+    });
+    if (boardsOfPerson.length !== documentNames.length) throw new BoardRefused("not-a-member");
+  }
+
   /** Checks an agent token for one board on the Hocuspocus WebSocket. */
   async function checkAgent(token: string, documentName: string): Promise<{ user: ConnectionUser; readOnly: boolean }> {
     const agent = await identifyAgent(token);
     if (!allowsBoard(agent.record, documentName)) throw new Unauthorised();
+    await checkMember(agent.record.ownerId, [documentName]);
     return { user: agentUser(agent), readOnly: agent.record.access === "read" };
   }
 
   /** Checks a person or agent token for one board. New and renewed tokens share it. */
   async function authorise(token: string, documentName: string): Promise<{ user: ConnectionUser; readOnly: boolean }> {
     if (isAgentToken(token)) return checkAgent(token, documentName);
-    return { user: await checkToken(token), readOnly: false };
+    const user = await checkToken(token);
+    await openAsPerson(user, documentName);
+    return { user, readOnly: false };
   }
 
   const sessions = new WeakMap<Connection, TokenSession>();
@@ -298,9 +330,10 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         logger.info({ documentName, socketId, reason: TOKEN_EXPIRED.reason }, "closed");
         connection.close(TOKEN_EXPIRED);
       },
-      onRefused() {
-        logger.warn({ documentName, socketId, reason: UNAUTHORISED.reason }, "closed");
-        connection.close(UNAUTHORISED);
+      onRefused(err) {
+        const close = err instanceof BoardRefused ? NOT_A_MEMBER : UNAUTHORISED;
+        logger.warn({ documentName, socketId, reason: close.reason }, "closed");
+        connection.close(close);
       },
       onUnavailable: () => warnOnce(connection, "token renewal not checked", { documentName, reason: AUTH_UNAVAILABLE.reason }),
     });
@@ -316,19 +349,40 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   }
 
   /**
-   * Checks an agent token again once its connection joined the board, since a revoke before that found no
-   * connection to close (ADR-0092). An outage closes it too, as on the event stream.
+   * Checks the agent token and the membership again once a connection joined the board, since a revoke or a
+   * removal before that found no connection to close (ADR-0092, ADR-0093). A check that can't run gets two more
+   * tries, since a page joins a closed board again only on a reload. A lasting outage then closes it too.
    */
-  async function recheckAgent(connection: Connection, tokenId: string): Promise<void> {
+  async function recheck(connection: Connection, user: ConnectionUser, retries = RECHECK_RETRY_MS): Promise<void> {
     let close = TOKEN_REVOKED;
     try {
-      if (await liveRecord(tokenId)) return;
-    } catch {
-      close = AUTH_UNAVAILABLE;
+      if (user.agentTokenId === undefined || (await liveRecord(user.agentTokenId))) {
+        await checkMember(user.ownerId ?? user.userId, [connection.document.name]);
+        return;
+      }
+    } catch (err) {
+      close = err instanceof BoardRefused ? NOT_A_MEMBER : AUTH_UNAVAILABLE;
     }
     if (!connection.document.hasConnection(connection)) return;
+    const [wait, ...later] = retries;
+    if (close === AUTH_UNAVAILABLE && wait !== undefined) {
+      await delay(wait, undefined, { ref: false });
+      if (connection.document.hasConnection(connection)) await recheck(connection, user, later);
+      return;
+    }
     logger.warn({ documentName: connection.document.name, reason: close.reason }, "closed");
-    closeAgent(connection, close);
+    // A lost membership ends one board, so an agent keeps its other boards on the same socket.
+    if (user.agentTokenId === undefined || close === NOT_A_MEMBER) connection.close(close);
+    else closeAgent(connection, close);
+  }
+
+  /** Closes a former member's connections to one board, and those of their agent tokens (ADR-0093). */
+  function closeMember(documentName: string, userId: string): void {
+    events.closeOwner(documentName, userId, NOT_A_MEMBER.code, NOT_A_MEMBER.reason);
+    for (const connection of hocuspocus.hocuspocus.documents.get(documentName)?.getConnections() ?? []) {
+      const user = (connection.context as { user?: ConnectionUser }).user;
+      if ((user?.ownerId ?? user?.userId) === userId) connection.close(NOT_A_MEMBER);
+    }
   }
 
   /** Board reads and edits for the agent routes (ADR-0023). */
@@ -379,6 +433,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     allowedOrigins,
     logger,
     identify: identifyAgent,
+    checkOwner: (agent, documentName) => checkMember(agent.record.ownerId, [documentName]),
     allowRequest: allowAgentRequest,
     boards: boardAccess,
   };
@@ -459,9 +514,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         checkPerson: checkToken,
         allowedOrigins,
         logger,
+        checkBoards: (userId, boardIds) => checkMember(userId, boardIds.map((id) => `board:${id}`)),
         onRevoke: closeAgentConnections,
       });
       if (handled) return responseSent();
+      const memberRoutes = { members, checkPerson: checkToken, allowedOrigins, logger, onRemove: closeMember };
+      if (await handleMemberRoute(request, response, memberRoutes)) return responseSent();
       if (await handleTurnRoute(request, response, { turn: options.turn, checkPerson: checkToken, allowedOrigins, logger })) return responseSent();
       if (await handleBoardRoute(request, response, boardRoutes)) return responseSent();
       // No route took the path. Under /api/, a client gets JSON, not the Hocuspocus welcome text.
@@ -502,8 +560,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         if (readOnly) connectionConfig.readOnly = true;
         return { user };
       } catch (err) {
-        const reason = err instanceof AuthUnavailable ? "auth-unavailable" : "unauthorised";
-        logger.warn({ reason }, "refused");
+        const reason = err instanceof AuthUnavailable ? "auth-unavailable" : err instanceof BoardRefused ? err.reason : "unauthorised";
+        logger.warn({ documentName, reason }, "refused");
         throw new Refusal({ reason });
       }
     },
@@ -559,7 +617,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         return Promise.resolve();
       }
       sessionOf(connection, socketId);
-      if (user?.agentTokenId) void recheckAgent(connection, user.agentTokenId);
+      if (user) void recheck(connection, user);
       return Promise.resolve();
     },
     onTokenSync({ connection, socketId, token }) {

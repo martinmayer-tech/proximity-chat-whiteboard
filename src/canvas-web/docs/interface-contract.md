@@ -11,7 +11,18 @@ summary: "Inputs, outputs, cursors, voice, positional audio, the hearing radius,
 - `#team-a` gives `board:team-a`.
 - An empty hash gives `board:lobby`.
 
+- `#team-a?invite={code}` names the same board and carries an invite code (ADR-0093).
+
 A `hashchange` event remounts the board with the new name.
+
+## Board members
+
+- With sign-in on, an invite link joins the board before it opens. The code leaves the address once the server answers. If no answer comes, the code stays, so a reload tries again.
+- The code sits in the address fragment, so no request line and no server log holds it.
+- **Members** opens a panel with the member list. The owner also gets **Create invite link**, **Cancel open invites**, and a **Remove** button per member.
+- The server sends each new code once, so the panel shows the link until the panel closes, a removal, or a cancel.
+- A person who may not open the board sees the refused page in place of the board. It names the cause and offers **Start a new board**, which opens a random board id.
+- The refused page draws no note from the offline copy. The copy stays in the browser until sign-out.
 
 ## Sync URL
 
@@ -144,6 +155,12 @@ On each voice join, the page fetches `GET /api/v1/turn-credentials` from the syn
 | `sign-in` | **Sign in** button | Sign-in is on and the person has no session |
 | `user-name` | The signed-in person's name | The person has a session |
 | `sign-out` | **Sign out** button | The person has a session |
+| `account-bar` | Name, **Members**, **Agent tokens**, and **Sign out** | The person has a session and a board is open |
+| `members-toggle` | **Members** button with `aria-expanded` | The account bar shows |
+| `members-panel` | Member list, and the owner's invite buttons | The person opened **Members** |
+| `invite-link` | The new invite link | The owner created an invite |
+| `refused-page` | Alert with the refusal sentence | The server refused the person, or refused their invite |
+| `new-board` | **Start a new board** button | The refused page shows |
 | `remote-cursor` | Arrow and name label of another person | A peer has a cursor on the board |
 | `voice-join` | **Join voice** button, disabled while it joins | The person is out of voice |
 | `voice-mute` | **Mute** or **Unmute** button with `aria-pressed` | The person is in voice |

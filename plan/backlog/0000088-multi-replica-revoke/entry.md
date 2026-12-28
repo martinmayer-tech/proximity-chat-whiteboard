@@ -28,3 +28,7 @@ Broadcast revokes through PostgreSQL LISTEN and NOTIFY in `src/sync-server/src/s
 ## Why Deferred
 
 The product runs as one instance today. Row 65 closes sockets at token expiry, which bounds the gap.
+
+## Note from 0000095
+
+A member removal also closes connections on one instance only. Carry removals on the same notifications (ADR-0093).

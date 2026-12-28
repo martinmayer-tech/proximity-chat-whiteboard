@@ -73,3 +73,29 @@ The server reads the retired-clock record at load and restores it after any clie
 ## Upgrade sockets need their own error listener
 
 Node removes the socket's error listener when it passes the socket to an upgrade handler. `onUpgrade` adds one first, so a client that resets a refused upgrade can't stop the process.
+
+## The first person to open a board owns it
+
+A board from before version 0.76.0 has no recorded member, so the first signed-in person to open it owns it (ADR-0093). `board:lobby` follows the same rule. An agent token can't claim a board, so it stops until its owner opens the board.
+
+An operator lists the owners with `SELECT board, name, user_id FROM board_members WHERE role = 'owner'`. If the wrong person claimed a board, give it to the right one, then restart the server to close open sockets. The Keycloak admin console shows the user id.
+
+```sql
+BEGIN;
+DELETE FROM board_members WHERE board = 'board:team-a';
+DELETE FROM board_invites WHERE board = 'board:team-a';
+INSERT INTO board_members (board, user_id, name, role) VALUES ('board:team-a', '{user id}', '{name}', 'owner');
+COMMIT;
+```
+
+The board's notes stay. The new owner invites the other members again.
+
+Memory mode loses membership at a restart. The first person to reconnect then owns the board, which may not be the old owner.
+
+## A removal reaches one instance
+
+A removal closes connections on the server that handles it. With several servers, a socket on another one stays open until it renews its token or reconnects.
+
+## Member names are a snapshot
+
+`board_members.name` holds the name from the token at the join. A later change in Keycloak doesn't reach it.

@@ -4,7 +4,7 @@
 
 ## System summary
 
-The system is an infinite whiteboard in the browser. Each board is one live Yjs document. People edit notes together. PostgreSQL stores each board up to 4 MiB (ADR-0030, ADR-0039), and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Each person sees the others' named cursors, which travel as Yjs awareness. People can join a board voice mesh. Audio flows peer to peer over WebRTC, and `sync-server` relays only call signals. Each voice plays from its speaker's cursor and fades with distance. Voices fall silent beyond 2000 world units. Each browser links to at most 8 voices. The page sets a CSP, and images run locked (ADR-0017, ADR-0050, ADR-0086). Agents edit notes through `/api/v1` or the `agent-mcp` tools (ADR-0024). A page panel issues agent tokens (ADR-0061, ADR-0063). The page names failures (ADR-0020). Startup has unit tests (ADR-0087).
+The system is an infinite whiteboard in the browser. Each board is one live Yjs document. People edit notes. PostgreSQL stores up to 4 MiB per board (ADR-0030, ADR-0039), and each browser keeps an offline copy. People sign in through Keycloak, and `sync-server` checks each access token. Only a board's owner and invited members open it (ADR-0093). Each person sees the others' named cursors. People can join a board voice mesh. Audio flows peer to peer over WebRTC, and `sync-server` relays call signals. Each voice plays from its speaker's cursor and fades with distance. Voices fall silent beyond 2000 world units. Each browser links to at most 8 voices. The page sets a CSP, and images run locked (ADR-0017, ADR-0050, ADR-0086). Agents edit notes through `/api/v1` or the `agent-mcp` tools (ADR-0024). A page panel issues agent tokens (ADR-0061, ADR-0063). The page names failures (ADR-0020). 
 
 ## Components
 
@@ -38,7 +38,7 @@ flowchart LR
 | Data Store | Owner | Consumers |
 |------------|-------|-----------|
 | Board Yjs documents, in memory while open, or until restart without PostgreSQL | `sync-server` | `canvas-web` holds a replica and writes through `board-model` |
-| PostgreSQL tables `board_documents`, `board_history_archive`, `agent_tokens`, and `schema_migrations` | `sync-server` | none |
+| PostgreSQL tables `board_documents`, `board_history_archive`, `agent_tokens`, `board_members`, `board_invites`, and `schema_migrations` | `sync-server` | none |
 | IndexedDB offline copy per account and board (ADR-0049) | `canvas-web` | none, browser-local |
 | Awareness state of each board, in memory only (ADR-0008) | `sync-server` | `canvas-web` sends its own cursor and voice state, and draws and places the others |
 | User accounts in realm `whiteboard` | Keycloak, external | `canvas-web` signs in, `sync-server` reads token claims |

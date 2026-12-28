@@ -42,6 +42,7 @@ describe("req-004-token-cap-race: the token cap holds under parallel issues", ()
   it("AC-1: the memory store holds the cap", async () => {
     harness = await startAgentHarness();
     const ada = await harness.issuer.token("user-ada");
+    await harness.admit(ada);
     expect(await burst(harness, ada)).toEqual({ 201: MAX_LIVE_TOKENS, 409: 80 - MAX_LIVE_TOKENS });
     expect(await listed(harness, ada)).toBe(MAX_LIVE_TOKENS);
   });
@@ -70,6 +71,7 @@ describe.skipIf(ADMIN_URL === undefined)("req-004-token-cap-race: the PostgreSQL
   it("AC-2: PostgreSQL holds the cap", async () => {
     harness = await startAgentHarness({ store });
     const ada = await harness.issuer.token("user-ada");
+    await harness.admit(ada);
     expect(await burst(harness, ada)).toEqual({ 201: MAX_LIVE_TOKENS, 409: 80 - MAX_LIVE_TOKENS });
     expect(await store?.agentTokens.countLive("user-ada")).toBe(MAX_LIVE_TOKENS);
   });

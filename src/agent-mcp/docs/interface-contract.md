@@ -30,7 +30,7 @@ Each result is one text block that holds JSON. The input shapes follow the limit
 
 A failed call returns `isError` true and the text `Error: {code}`.
 
-- A refusal from `sync-server` gives its code, such as `read-only`, `out-of-scope`, or `unauthorised`.
+- A refusal from `sync-server` gives its code, such as `read-only`, `out-of-scope`, `not-a-member`, or `unauthorised`.
 - An answer without a code gives `http-{status}`. A redirect gives `http-{status}` too, since the client never follows one (ADR-0034).
 - No answer within 10 seconds gives `unreachable`. A body that stalls or breaks off gives the same code.
 - A success body that doesn't match its schema in `openapi.yaml` gives `bad-response`.

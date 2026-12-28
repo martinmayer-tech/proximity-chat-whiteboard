@@ -7,8 +7,9 @@ import type * as Y from "yjs";
 import { matchBoardRoute } from "./board-api.ts";
 import { AuthUnavailable } from "./auth.ts";
 import { closeAtExpiry } from "./expiry.ts";
-import { authoriseAgent, type AgentIdentity, type BoardRouteOptions } from "./board-routes.ts";
-import { bearer, pathOf, refuseUpgrade, RouteError } from "./http.ts";
+import { BoardRefused } from "./membership.ts";
+import { authoriseAgent, recheckAgent, type AgentIdentity, type BoardRouteOptions } from "./board-routes.ts";
+import { pathOf, refuseUpgrade, RouteError } from "./http.ts";
 
 /** At most 10 stream messages per second. The last change in a window always goes out (ADR-0023). */
 export const STREAM_INTERVAL_MS = 100;
@@ -49,6 +50,8 @@ export interface EventStreams {
   upgrade(request: IncomingMessage, socket: Duplex, head: Buffer): Promise<boolean>;
   closeToken(tokenId: string, code: number, reason: string): void;
   closeBoard(documentName: string, code: number, reason: string): void;
+  /** Closes the board's streams of every token that the person owns. */
+  closeOwner(documentName: string, ownerId: string, code: number, reason: string): void;
   closeAll(): void;
 }
 
@@ -56,7 +59,8 @@ export interface EventStreams {
 export function createEventStreams(options: EventStreamOptions): EventStreams {
   const server = new WebSocketServer({ noServer: true, maxPayload: MAX_INBOUND_BYTES });
   const byToken = new Map<string, Set<WebSocket>>();
-  const byBoard = new Map<string, Set<WebSocket>>();
+  // Each stream of a board, with the person who owns its token.
+  const byBoard = new Map<string, Map<WebSocket, string>>();
   // Upgrades past the checks but not yet open, so parallel upgrades count towards the cap.
   const pending = new Map<string, number>();
 
@@ -65,9 +69,9 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
     const sockets = byToken.get(tokenId) ?? new Set<WebSocket>();
     byToken.set(tokenId, sockets);
     sockets.add(socket);
-    const boardSockets = byBoard.get(documentName) ?? new Set<WebSocket>();
+    const boardSockets = byBoard.get(documentName) ?? new Map<WebSocket, string>();
     byBoard.set(documentName, boardSockets);
-    boardSockets.add(socket);
+    boardSockets.set(socket, agent.record.ownerId);
     options.logger.info({ tokenId, documentName }, "agent stream open");
 
     let follow: BoardFollow | undefined;
@@ -153,11 +157,12 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
       server.handleUpgrade(request, socket, head, (ws) => {
         release();
         start(ws, agent, `board:${route.boardId}`);
-        // A revoke between the first check and the registration closed nothing, so check again (ADR-0053).
-        options.routes.identify(bearer(request) ?? "").catch((err: unknown) => {
+        // A revoke or removal between the first check and the registration closed nothing, so check again (ADR-0053).
+        recheckAgent(request, `board:${route.boardId}`, options.routes).catch((err: unknown) => {
           if (ws.readyState !== ws.OPEN) return;
           // An outage also closes the stream, but it never claims a revoke (ADR-0092).
           if (err instanceof AuthUnavailable) ws.close(4503, "auth-unavailable");
+          else if (err instanceof BoardRefused) ws.close(4403, err.reason);
           else ws.close(4401, "token-revoked");
         });
       });
@@ -167,7 +172,10 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
       for (const socket of byToken.get(tokenId) ?? []) socket.close(code, reason);
     },
     closeBoard(documentName, code, reason) {
-      for (const socket of byBoard.get(documentName) ?? []) socket.close(code, reason);
+      for (const socket of byBoard.get(documentName)?.keys() ?? []) socket.close(code, reason);
+    },
+    closeOwner(documentName, ownerId, code, reason) {
+      for (const [socket, owner] of byBoard.get(documentName) ?? []) if (owner === ownerId) socket.close(code, reason);
     },
     closeAll() {
       for (const sockets of byToken.values()) for (const socket of sockets) socket.terminate();
