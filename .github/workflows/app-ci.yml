@@ -304,6 +304,19 @@ jobs:
           node --experimental-strip-types scripts/account-smoke.ts read
         env:
           AUTH_DISABLED: "true"
+      - name: The upgrade steps carry accounts into a fresh volume
+        run: |
+          copy="$RUNNER_TEMP/keycloak-h2"
+          docker compose stop keycloak
+          docker compose cp -a keycloak:/opt/keycloak/data/h2 "$copy"
+          docker compose rm --force keycloak
+          docker volume rm "$(docker volume ls --quiet --filter name=keycloakdata)"
+          docker compose up --no-start --no-deps keycloak
+          docker compose cp -a "$copy" keycloak:/opt/keycloak/data/h2
+          docker compose up --detach --wait --no-deps keycloak
+          node --experimental-strip-types src/sync-server/scripts/account-smoke.ts read
+        env:
+          AUTH_DISABLED: "true"
       - name: Stop the stack
         if: always()
         run: docker compose down
