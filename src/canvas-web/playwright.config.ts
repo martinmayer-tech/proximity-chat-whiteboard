@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { chromiumProject, crossProjects, voiceLoadProject } from "./e2e/cross-browser.ts";
+import { chromiumProject, crossProjects } from "./e2e/cross-browser.ts";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -10,9 +10,8 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:5173",
     trace: "off",
   },
-  // The positional voice specs need Chromium's fake audio file, so other engines run the core voice and cursor specs.
-  // The voice load spec runs alone once the other Chromium specs end (ADR-0071).
-  projects: [chromiumProject(), voiceLoadProject(), ...crossProjects(["**/test-req-003-voice-mesh.spec.ts", "**/test-req-003-live-cursors.spec.ts"])],
+  // Voice has its own suite, because it needs LiveKit (playwright.voice.config.ts, ADR-0103).
+  projects: [chromiumProject(), ...crossProjects(["**/test-req-003-live-cursors.spec.ts"])],
   webServer: [
     {
       command: "node --experimental-strip-types src/main.ts",
