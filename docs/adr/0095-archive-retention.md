@@ -1,7 +1,7 @@
 ---
 title: "ADR 0095: Archive retention"
 summary: "Each history reset trims the board's archive to its 3 newest states and one state for each of 7 days."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.78.0"
 ---
