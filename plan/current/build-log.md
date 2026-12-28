@@ -92,3 +92,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Self-correction: the coverage floor failed at 74.57% of lines, so the panel and the invite join gained unit tests (2026-12-28T00:21:55Z)
 - Tests run: REQ-004: 247 canvas-web tests, and the board members browser test with Keycloak 26.4 (2026-12-28T00:21:55Z)
 - Baseline: clean clone passed lint, typecheck, unit, and 53 e2e tests (2026-12-28T00:21:55Z)
+- Self-correction: a test pinned the nightly limit at 90 minutes, and the design changes that limit to 180 (2026-12-28T00:25:03Z)
+- Tests run: 288 sync-server tests with PostgreSQL 16, 247 canvas-web, 34 agent-mcp, all passed (2026-12-28T00:25:03Z)
