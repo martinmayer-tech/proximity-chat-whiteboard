@@ -17,7 +17,8 @@
 | File | Requirement |
 |------|------------|
 | [req-001-twenty-voices.md](requirements/req-001-twenty-voices.md) | Twenty voices |
-| [req-002-sizing-guide.md](requirements/req-002-sizing-guide.md) | Sizing guide and review |
+| [req-002-shared-limits.md](requirements/req-002-shared-limits.md) | Shared limits |
+| [req-003-sizing-guide.md](requirements/req-003-sizing-guide.md) | Sizing guide and review |
 
 ## Non-Functional Requirements
 

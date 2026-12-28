@@ -109,6 +109,7 @@
 | [ADR-0103](adr/0103-whiteboard-voice-on-service.md) | Whiteboard on the service | accepted |
 | [ADR-0104](adr/0104-shared-server-deployment.md) | Shared server deployment | accepted |
 | [ADR-0105](adr/0105-service-load-check.md) | Service load check | proposed |
+| [ADR-0105](adr/0105-service-load-check.md) | Service load check | proposed |
 
 ## Status key
 

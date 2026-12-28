@@ -79,7 +79,8 @@ None
 | Requirement | Best-fit Skill | Rationale |
 |-------------|----------------|-----------|
 | REQ-001 - twenty-voices | ravintio-orchestrator | Inline: new check |
-| REQ-002 - sizing-guide | ravintio-orchestrator | Inline: docs and review |
+| REQ-002 - shared-limits | ravintio-orchestrator | Inline: review findings |
+| REQ-003 - sizing-guide | ravintio-orchestrator | Inline: docs and review |
 
 ## Repo Instructions: None
 
