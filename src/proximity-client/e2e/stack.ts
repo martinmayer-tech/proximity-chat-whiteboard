@@ -34,10 +34,18 @@ export interface Stack {
   stop(): Promise<void>;
 }
 
-/** Firefox drops loopback media paths, so LiveKit offers an address of this machine if there is one. */
-function mediaAddress(): string {
-  const addresses = Object.values(networkInterfaces()).flatMap((list) => list ?? []);
-  return addresses.find(({ family, internal }) => family === "IPv4" && !internal)?.address ?? "127.0.0.1";
+/**
+ * The address LiveKit offers for audio. Firefox drops loopback paths, so it gets an address of this machine, on that
+ * interface alone. The other engines keep the loopback: on a CI runner, Chromium did not always reach the other address.
+ */
+function mediaNetwork(browser: string): string {
+  const loopback = "node_ip: 127.0.0.1, enable_loopback_candidate: true";
+  if (browser !== "firefox") return loopback;
+  for (const [name, addresses] of Object.entries(networkInterfaces())) {
+    const found = addresses?.find(({ family, internal }) => family === "IPv4" && !internal);
+    if (found) return `node_ip: ${found.address}, interfaces: { includes: ["${name}"] }`;
+  }
+  return loopback;
 }
 
 async function freeTcpPort(): Promise<number> {
@@ -89,7 +97,7 @@ async function end(child: ChildProcess): Promise<void> {
 }
 
 /** Runs the whole service on this machine: key server, LiveKit, proximity-server, and the built sample page. */
-export async function startStack(): Promise<Stack> {
+export async function startStack(browser: string): Promise<Stack> {
   const binary = process.env.LIVEKIT_BIN;
   if (!binary) throw new Error("set LIVEKIT_BIN to the path of livekit-server 1.14.1");
   const [mediaPort, tcpPort, udpPort, port] = await Promise.all([freeTcpPort(), freeTcpPort(), freeUdpPort(), freeTcpPort()]);
@@ -112,7 +120,7 @@ export async function startStack(): Promise<Stack> {
     LIVEKIT_CONFIG: `
 port: ${mediaPort}
 bind_addresses: ["127.0.0.1"]
-rtc: { tcp_port: ${tcpPort}, udp_port: ${udpPort}, use_external_ip: false, node_ip: ${mediaAddress()}, enable_loopback_candidate: true }
+rtc: { tcp_port: ${tcpPort}, udp_port: ${udpPort}, use_external_ip: false, ${mediaNetwork(browser)} }
 room: { auto_create: false }
 token_revocation: { enabled: true, ttl: 15m }
 webhook: { api_key: ${apiKey}, urls: ["${service}/api/v1/livekit/webhook"] }

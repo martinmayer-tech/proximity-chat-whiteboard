@@ -22,15 +22,14 @@ function record(context: BrowserContext): void {
 
 export const test = base.extend<{ space: string; diagnosis: void }, { stack: Stack }>({
   stack: [
-    // Playwright reads the fixtures from this pattern, so it stays empty.
-    // eslint-disable-next-line no-empty-pattern
-    async ({}, provide) => {
-      const stack = await startStack();
+    async ({ browserName }, provide) => {
+      const stack = await startStack(browserName);
       await provide(stack);
       await stack.stop();
     },
     { scope: "worker", timeout: 60_000 },
   ],
+  // Playwright reads the fixtures from this pattern, so it stays empty.
   // eslint-disable-next-line no-empty-pattern
   space: async ({}, provide) => {
     await provide(`e2e-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`);
