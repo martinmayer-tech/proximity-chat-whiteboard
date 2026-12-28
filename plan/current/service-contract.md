@@ -63,7 +63,7 @@ A reply for an error is `{"error": "code"}`. A backend route takes a token whose
 | `POST /api/v1/spaces/{space}/messages` `{agent: {id, name}, text, position}` | backend | 201 `SpaceMessage` |
 | `POST /api/v1/livekit/webhook` | LiveKit | 200, or 401 for a bad signature |
 
-Shared refusals: 400 `invalid-request`, 401 `unauthorised`, 403 `unknown-app`, 403 `origin-not-allowed`, 404 `not-found`, 405 `method-not-allowed`, 413 `body-too-large`, 415 `unsupported-media-type`, 429 `rate-limited`, 503 `auth-unavailable`.
+Shared refusals: 400 `invalid-request`, 401 `unauthorised`, 403 `unknown-app`, 403 `origin-not-allowed`, 404 `not-found`, 405 `method-not-allowed`, 413 `body-too-large`, 415 `unsupported-media-type`, 429 `rate-limited`, 500 `internal-error`, 503 `auth-unavailable`.
 
 ## Socket `/api/v1/spaces/{space}/live`
 
@@ -75,9 +75,10 @@ From the page:
 |---|---|
 | `{type: "join", accessToken, ticket?, position?}` | First frame, within 10 seconds |
 | `{type: "token", accessToken}` | Renews the token, for the same person and app |
-| `{type: "move", position}` | At most 30 a second. The service keeps the newest and drops the rest |
+| `{type: "move", position}` | Each batch carries the newest only. All frames together may reach 60 a second, with bursts of 240 |
 | `{type: "voice", state}` | `off`, `muted`, or `live`. Leaving `off` takes a voice place and gets an `audio` frame |
 | `{type: "audio"}` | Asks for a new audio token, while voice is not `off` |
+| `{type: "ping"}` | Asks for a `pong`, so a page notices a dead path |
 | `{type: "say", text, ref, position?}` | Sends a message from the point, or from the person's own position |
 
 From the service:
@@ -88,6 +89,7 @@ From the service:
 | `{type: "joined", person}`, `{type: "changed", person}`, `{type: "left", peerId}` | Presence |
 | `{type: "moved", moves: [{peerId, position}]}` | One batch every 50 ms at most |
 | `{type: "message", message, ref?}` | `ref` goes only to the sender |
+| `{type: "pong"}` | Answers a `ping` |
 | `{type: "audio", url, token}` | Where and how to join the audio |
 | `{type: "refused", code, ref?}` | One frame failed. The socket stays open. Codes: `rate-limited`, `invalid-text`, `no-position`, `voice-full`, `no-voice`, `audio-unavailable` |
 
@@ -95,7 +97,8 @@ Close codes:
 
 | Code | Meaning | The SDK |
 |---|---|---|
-| 4400 | Bad frame | stops |
+| 1009 | A frame over 16 KiB | stops |
+| 4400 | Bad frame, or too many frames | stops |
 | 4401 | Bad or expired token | gets a new token and joins once more |
 | 4403 | No valid ticket, wrong origin, unknown app, or removed. The reason text holds `ticket`, `origin`, `app`, or `removed` | stops on all but `ticket`, which it tries once more |
 | 4408 | No join within 10 seconds | joins again |
@@ -128,7 +131,7 @@ export interface SpaceMessage { id: string; at: string; from: Author; text: stri
 - In a space with entry `open`, a removed person can come back.
 - When a socket ends or its voice goes `off`, the service removes its peer from LiveKit. The same call revokes the peer's audio tokens (`revokeTokenTs`).
 - LiveKit runs with `token_revocation` on and `room.auto_create` off, so the service creates the room before each audio token.
-- When LiveKit reports a participant who is not a live peer with voice on, the service removes them. This is a second guard.
+- When LiveKit reports a participant who is not a live peer with voice on, the service removes them. Every 15 seconds and at startup, it also removes anyone else in the rooms who has no voice place.
 - An audio token lasts 30 seconds, for one room and one peer, with microphone and listening rights only.
 - The logs hold ids and codes, never text, positions, names, or tokens.
 - The service holds at most 1,000 spaces per app, 10 connections per person, and 5 open tickets per person and space.
