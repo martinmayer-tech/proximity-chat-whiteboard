@@ -66,12 +66,12 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T00:08:17Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-28T00:31:24Z` |
+| Wall clock | `23` |
+| Wall clock (s) | `1387` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
-| Agents spawned | `0` |
+| Agents spawned | `1` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
@@ -91,6 +91,26 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U4 (content, inline, none, 2026-12-28T00:21:55Z)
 - Self-correction: the coverage floor failed at 74.57% of lines, so the panel and the invite join gained unit tests (2026-12-28T00:21:55Z)
 - Tests run: REQ-004: 247 canvas-web tests, and the board members browser test with Keycloak 26.4 (2026-12-28T00:21:55Z)
-- Baseline: clean clone passed lint, typecheck, unit, and 53 e2e tests (2026-12-28T00:21:55Z)
+- Baseline: clean clone passed lint, typecheck, unit, and 54 e2e tests (2026-12-28T00:21:55Z)
 - Self-correction: a test pinned the nightly limit at 90 minutes, and the design changes that limit to 180 (2026-12-28T00:25:03Z)
 - Tests run: 288 sync-server tests with PostgreSQL 16, 247 canvas-web, 34 agent-mcp, all passed (2026-12-28T00:25:03Z)
+- RED: U5 (docs, 2026-12-28T00:31:23Z)
+- GREEN: U5 (docs, 2026-12-28T00:31:24Z)
+- Done: U5 (docs, inline, none, 2026-12-28T00:31:24Z)
+- Self-correction: a review found 6 faults. 5 got a fix, 3 of them after a failing test, and the docs record the sixth (2026-12-28T00:31:24Z)
+- Complete: P2 (2026-12-28T00:31:24Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T00:31:24Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
