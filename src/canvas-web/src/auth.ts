@@ -51,9 +51,16 @@ function isCallback(): boolean {
 }
 
 /** Takes the callback query out of the address and puts the board address back. */
-function restoreHash(hash = ""): void {
+function restoreHash(hash: string): void {
   history.replaceState(null, "", `${location.pathname}${hash}`);
   window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
+/** What this tab stored when it started the sign-in, or null when another tab started it. */
+async function startedHere(manager: UserManager): Promise<RedirectState | null> {
+  // The library deletes this entry during the callback, and a failed code exchange doesn't hand it back.
+  const stored = await manager.settings.stateStore.get(new URLSearchParams(location.search).get("state") ?? "");
+  return stored ? ((JSON.parse(stored) as { data?: RedirectState }).data ?? {}) : null;
 }
 
 /** A callback for a sign-in that another tab started, such as the tab of a mail link (ADR-0094). */
@@ -63,20 +70,19 @@ const STARTED_ELSEWHERE = "started-elsewhere";
  * Handles a callback that brought no session. Keycloak ends the first tab's sign-in as expired once a second tab
  * used the mail link, so that sign-in starts again, once (ADR-0094).
  */
-async function recoverSignIn(manager: UserManager, error: unknown): Promise<null | undefined | typeof STARTED_ELSEWHERE> {
-  const { state, error_description: reason } = error as { state?: RedirectState; error_description?: string };
-  restoreHash(state?.hash);
-  if (reason === "authentication_expired" && state && !state.retried) {
-    try {
-      await manager.signinRedirect({ state: { hash: state.hash, retried: true } });
-      // The page is on its way to Keycloak, so it keeps loading.
-      return undefined;
-    } catch {
-      return null;
-    }
+async function recoverSignIn(manager: UserManager, started: RedirectState | null, error: unknown): Promise<User | null | typeof STARTED_ELSEWHERE> {
+  if (!started) {
+    // The query proves nothing here, so a session and a board address that the tab already has both stay.
+    restoreHash(location.hash);
+    const stored = await manager.getUser();
+    return stored && !stored.expired ? stored : STARTED_ELSEWHERE;
   }
-  // The library gives this case no error class of its own.
-  return error instanceof Error && error.message.startsWith("No matching state") ? STARTED_ELSEWHERE : null;
+  restoreHash(started.hash ?? "");
+  if ((error as { error_description?: string }).error_description === "authentication_expired" && !started.retried) {
+    // This settles only if Keycloak can't be reached, or if the person comes back to this page.
+    await manager.signinRedirect({ state: { hash: started.hash, retried: true } }).catch(() => undefined);
+  }
+  return null;
 }
 
 /** The session calls. They stay the same objects across renders and renewals (ADR-0092). */
@@ -115,12 +121,13 @@ export function useAuth(manager: UserManager): AuthState {
     let active = true;
     const load = async (): Promise<typeof user> => {
       if (isCallback()) {
+        const started = await startedHere(manager);
         try {
           const signedIn = await manager.signinRedirectCallback();
-          restoreHash((signedIn.state as RedirectState | undefined)?.hash);
+          restoreHash(started?.hash ?? "");
           return signedIn;
         } catch (error) {
-          return recoverSignIn(manager, error);
+          return recoverSignIn(manager, started, error);
         }
       }
       const stored = await manager.getUser();

@@ -46,7 +46,7 @@ test("req-001-account-policy and req-003-sign-up-return: an invited person regis
   const second = await context.newPage();
   await second.goto(`/#${board}`);
   await second.getByTestId("sign-in").click();
-  await expect(second.getByTestId("account-bar")).toHaveCount(0);
+  await expect(second.getByRole("heading", { name: "Sign in to your account" })).toBeVisible();
   await second.close();
 
   // A mail program opens the link in a new tab. That tab points back, and the first tab joins the board.

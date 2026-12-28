@@ -36,8 +36,8 @@ The image serves the page from `nginx-unprivileged` as user 101. Compose runs it
 
 - oidc-client-ts runs the code flow with PKCE. Its redirect and sign-out return URL is the page origin.
 - The sign-in state keeps the board hash, so the person returns to the same board.
-- An error callback also takes its query out of the address and puts the board hash back. After `authentication_expired`, the page starts sign-in again, once (ADR-0094).
-- A tab that gets the answer to another tab's sign-in says so and offers **Sign in**. The tab of a mail link lands there.
+- A callback that fails takes its query out of the address and puts the board hash back. The hash comes from the sign-in that this tab stored. After `authentication_expired`, the page starts sign-in again, once (ADR-0094).
+- A tab that gets the answer to another tab's sign-in says so and offers **Sign in**. The tab of a mail link lands there. If the tab already has a session, it keeps that session and its board address.
 - The session lives in session storage. oidc-client-ts renews the token in the background.
 - If sync-server refuses the token with `unauthorised`, the page drops the session and offers sign-in. Other refusals keep the session and show the banner (ADR-0036). For `auth-unavailable`, the banner says the server can't check sign-ins right now (ADR-0041).
 
