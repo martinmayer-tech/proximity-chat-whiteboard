@@ -22,13 +22,14 @@ for id in $("$1" get clients -r eventstorming -q clientId=event-storming-backend
 done
 STEPS
 
-# Writes the realm to a file, one sorted line for each value. Keycloak keeps no fixed order in its lists.
+# Writes the realm to a file, one sorted line for each value. Keycloak keeps no fixed order in its lists, so a list
+# starts on a line of its own. Otherwise its first value would stay with the name of the list.
 look() {
   if [ -n "${KCADM:-}" ]; then
     bash -c "$snapshot" snapshot "$KCADM" "${KEYCLOAK_URL:-http://localhost:8080}"
   else
     "$here/stub.sh" exec -T identity bash -c "$snapshot" snapshot /opt/keycloak/bin/kcadm.sh http://localhost:8080
-  fi | tr -d ' []' | tr ',' '\n' | sort > "$dir/realm-$1"
+  fi | tr -d ' ]' | tr ',[' '\n\n' | sort > "$dir/realm-$1"
 }
 # Names the settings that differ, and never their values.
 same() {

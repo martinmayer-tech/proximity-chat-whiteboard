@@ -25,11 +25,15 @@ Nothing to do. A busy app can lose old messages before their 24 hours end, once 
 
 - The plan had one set of limits. On a CI machine, the browsers of 20 people use every core, so five numbers that they measure have a wider limit there. The servers' limits stay the same.
 - The first voice has the planned limit of 3 seconds. All 19 voices have 5 seconds.
+- The `shared-server` job compared Keycloak's lists by their order in one case, and failed once on an unchanged realm. It now ignores the order in every case.
 - The bit rate of speech was not in the plan. The check showed that LiveKit's default suits music.
 
 ## Validation results
 
-pending
+- 1,454 unit tests and 59 browser tests passed in a clean clone, and 466 `sync-server` tests with PostgreSQL 16.
+- The load check passed there and in CI. LiveKit used 0.27 cores and 237 MB, and lost no packet.
+- The memory attack from the review reached 1,454 MB before, and 216 MB at most after.
+- The security review of the whole service found two problems. Both have a fix with tests.
 
 ## Skipped phases
 
