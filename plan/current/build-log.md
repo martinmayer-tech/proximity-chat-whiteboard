@@ -26,11 +26,51 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T02:36:47Z` |
+| End | `2026-12-28T02:39:10Z` |
+| Wall clock | `2` |
+| Wall clock (s) | `143` |
+| Model tier | primary |
+| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-check: the settings stay with the human, since the pack docs say that the agent never changes them [source: agent] (2026-12-28T02:39:09Z)
+- Self-check: the ruleset gets no bypass, since the agent works with an admin's access [source: agent] (2026-12-28T02:39:09Z)
+- Scope Lock (happy path): a clean pull request passes both jobs [source: agent] (2026-12-28T02:39:09Z)
+- Scope Lock (first-run path): the full history passes the scan with two made-up values allowed [source: agent] (2026-12-28T02:39:09Z)
+- Scope Lock (cross-session continuity): each pull request and each push to main runs both jobs [source: agent] (2026-12-28T02:39:09Z)
+- Scope Lock (error path): a faulty library or a secret fails the job by name [source: agent] (2026-12-28T02:39:09Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-28T02:39:09Z)
+- Design confirmed: agent (2026-12-28T02:39:09Z)
+- Complete: P0 (2026-12-28T02:39:10Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T02:39:10Z` |
+| End | `2026-12-28T02:39:10Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `0` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Complete: P1 (2026-12-28T02:39:10Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T02:39:10Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
