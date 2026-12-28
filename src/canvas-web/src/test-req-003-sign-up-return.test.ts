@@ -63,6 +63,13 @@ describe("req-003-sign-up-return: a sign-in that a mail step interrupted", () =>
     expect(page.view().status).toBe("loading");
   });
 
+  it("AC-1: a code that Keycloak refuses starts sign-in again with the invite", async () => {
+    // Keycloak mixes up the PKCE challenges when two tabs sign in at once.
+    const refused = new ErrorResponse({ error: "invalid_grant", error_description: "PKCE verification failed: Code mismatch" });
+    const page = await returnWith({ error: refused, started: { hash: INVITE }, search: "?code=a&state=s" });
+    expect(page.signinRedirect).toHaveBeenCalledExactlyOnceWith({ state: { hash: INVITE, retried: true } });
+  });
+
   it("Back from the second sign-in shows Sign in, not an empty page", async () => {
     const page = await returnWith({ error: expired, started: { hash: INVITE }, redirect: () => Promise.resolve() });
     expect(page.view().status).toBe("signed-out");

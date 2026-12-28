@@ -68,7 +68,8 @@ const STARTED_ELSEWHERE = "started-elsewhere";
 
 /**
  * Handles a callback that brought no session. Keycloak ends the first tab's sign-in as expired once a second tab
- * used the mail link, so that sign-in starts again, once (ADR-0094).
+ * used the mail link. With a third tab at the sign-in form, it sends the first tab a code that fails its PKCE check.
+ * Both sign-ins start again, once (ADR-0094).
  */
 async function recoverSignIn(manager: UserManager, started: RedirectState | null, error: unknown): Promise<User | null | typeof STARTED_ELSEWHERE> {
   if (!started) {
@@ -78,7 +79,8 @@ async function recoverSignIn(manager: UserManager, started: RedirectState | null
     return stored && !stored.expired ? stored : STARTED_ELSEWHERE;
   }
   restoreHash(started.hash ?? "");
-  if ((error as { error_description?: string }).error_description === "authentication_expired" && !started.retried) {
+  const { error: code, error_description: reason } = error as { error?: string; error_description?: string };
+  if ((reason === "authentication_expired" || code === "invalid_grant") && !started.retried) {
     // This settles only if Keycloak can't be reached, or if the person comes back to this page.
     await manager.signinRedirect({ state: { hash: started.hash, retried: true } }).catch(() => undefined);
   }

@@ -19,6 +19,7 @@ Critical: 0 | High: 0 | Medium: 0 | Low: 1
 |---------|-----|
 | A crafted callback link hid the session and wiped the board address | The tab keeps both |
 | A failed code exchange lost the invite | The page reads the stored sign-in before the exchange |
+| With two sign-in tabs, Keycloak refused the first tab's code and the page stopped at **Sign in** | The page starts sign-in again, once |
 | Upgrade steps could lock out accounts with no mail server | The changelog orders the steps |
 | Two documents overstated the password and wait rules | ADR-0094 and the changelog state what Keycloak does |
 
