@@ -38,6 +38,7 @@
 ## Component Paths
 - src/proximity-model/
 - src/canvas-web/
+- src/sync-server/
 - .github/
 - pnpm-lock.yaml
 - docs/
