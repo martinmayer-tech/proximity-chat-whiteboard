@@ -19,6 +19,8 @@ export interface VoiceLine {
   grant(give: (token: string) => void, fail: () => void): void;
   /** Removes the peer from the audio, now and again after a token call that still runs. */
   leave(): void;
+  /** Removes a peer whose voice is off, once. Waits for a removal that runs already. Rejects when LiveKit fails. */
+  dropLeftover(): Promise<void>;
 }
 
 export interface Voice {
@@ -74,6 +76,17 @@ export function createVoice(options: VoiceOptions): Voice {
         else give(token);
       };
 
+      /** Makes later tokens wait for the removal, and a restart too. */
+      const track = (work: Promise<unknown>) => {
+        const settle = () => {
+          readyAt = performance.now() + regrantMs;
+          running.delete(done);
+        };
+        const done = work.then(settle, settle);
+        running.add(done);
+        removing = done;
+      };
+
       return {
         grant(give, fail) {
           // The answer that is already on its way serves this ask too.
@@ -85,12 +98,13 @@ export function createVoice(options: VoiceOptions): Voice {
           pending = undefined;
           const all = [removing, remove(app, space, peerId)];
           if (late) all.push(late.then(() => remove(app, space, peerId)));
-          const done = Promise.all(all).then(() => {
-            readyAt = performance.now() + regrantMs;
-            running.delete(done);
-          });
-          running.add(done);
-          removing = done;
+          track(Promise.all(all));
+        },
+        dropLeftover() {
+          if (running.has(removing)) return removing;
+          const work = audio.remove(app, space, peerId);
+          track(work);
+          return work;
         },
       };
     },

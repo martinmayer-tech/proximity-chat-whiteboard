@@ -2,7 +2,7 @@ import type { Author } from "proximity-model";
 import { describe, expect, it } from "vitest";
 import { cleanText, createMessageIds, createMessageRing } from "../src/messages.ts";
 import { Refusal } from "../src/types.ts";
-import { makeApp, startLive } from "./live-harness.ts";
+import { makeApp, startLive, until } from "./live-harness.ts";
 
 const POINT = { x: 1, y: 2 };
 const LIMITS = makeApp().messages;
@@ -73,8 +73,49 @@ describe("req-005-messages", () => {
     expect(spaces.messages(app, "hall", { limit: 200 }).map(({ text }) => text)).toEqual(["beep", "mine", "other"]);
   });
 
+  it("drops the space that stood empty longest when the app is full", async () => {
+    const { enter, connect, spaces, app } = await startLive({ maxSpaces: 3 });
+    const texts = (space: string) => spaces.messages(app, space, { limit: 10 }).map(({ text }) => text);
+    const ann = await enter("ann", { space: "busy", position: POINT });
+    spaces.post(app, "busy", agent, "kept", POINT);
+    const bob = await enter("bob", { space: "second" });
+    spaces.post(app, "second", agent, "newer", POINT);
+    spaces.post(app, "third", agent, "older", POINT);
+    bob.socket.close();
+    await until(() => spaces.people(app, "second").length === 0);
+
+    await enter("cat", { space: "fourth" });
+    expect([texts("busy"), texts("second"), texts("third")]).toEqual([["kept"], ["newer"], []]);
+    // A new message makes an empty space the newest again, but here it is the only empty one.
+    spaces.post(app, "fifth", agent, "last", POINT);
+    expect([texts("busy"), texts("second"), texts("fifth")]).toEqual([["kept"], [], ["last"]]);
+    await enter("dan", { space: "fifth" });
+    const late = await connect("sixth");
+    late.send({ type: "join", accessToken: "eve" });
+    expect(await late.closed).toEqual({ code: 1013, reason: "spaces" });
+    expect(spaces.count(app.id)).toBe(3);
+    expect(ann.socket.readyState).toBe(ann.socket.OPEN);
+  });
+
+  it("counts a new message as use of an empty space", async () => {
+    const { spaces, app } = await startLive({ maxSpaces: 2 });
+    for (const space of ["first", "second", "first", "third"]) spaces.post(app, space, agent, space, POINT);
+    expect(spaces.messages(app, "first", { limit: 10 })).toHaveLength(2);
+    expect(spaces.messages(app, "second", { limit: 10 })).toEqual([]);
+  });
+
+  it("drops no space for a join without a valid ticket", async () => {
+    const { connect, spaces, app } = await startLive({ maxSpaces: 1, app: makeApp({ entry: "ticket" }) });
+    spaces.post(app, "hall", agent, "one", POINT);
+    const eve = await connect("yard");
+    eve.send({ type: "join", accessToken: "eve", ticket: "made-up" });
+    expect((await eve.closed).reason).toBe("ticket");
+    expect(spaces.messages(app, "hall", { limit: 10 })).toHaveLength(1);
+  });
+
   it("opens no space past the cap for an agent", async () => {
-    const { spaces, app } = await startLive({ maxSpaces: 1 });
+    const { enter, spaces, app } = await startLive({ maxSpaces: 1 });
+    await enter("ann");
     spaces.post(app, "hall", agent, "one", POINT);
     expect(() => spaces.post(app, "yard", agent, "two", POINT)).toThrow(refused(429, "rate-limited"));
     spaces.post(app, "hall", agent, "three", POINT);

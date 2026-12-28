@@ -103,7 +103,10 @@ describe("req-001-token-check", () => {
     expect(cleanName("A\u0000d\u202ea\u2066\u200f\u061c\u007f\u0085")).toBe("Ada");
     expect(cleanName("  Ada L  ")).toBe("Ada L");
     expect(cleanName("a\u2028b\u2029c\ud800d")).toBe("abcd");
-    expect(cleanName("👩‍💻".repeat(1))).toBe("👩‍💻");
+    expect(cleanName("A\u200bd\u200da\ufeff")).toBe("Ada");
+    expect(cleanName("\u200b\u2060")).toBe("");
+    // A joined emoji falls apart, since its joiner could also hide in a name.
+    expect(cleanName("👩\u200d💻")).toBe("👩💻");
     expect(cleanName("x".repeat(101))).toBe("x".repeat(100));
     expect(cleanName("😀".repeat(101))).toBe("😀".repeat(100));
     expect(cleanName(undefined)).toBe("");

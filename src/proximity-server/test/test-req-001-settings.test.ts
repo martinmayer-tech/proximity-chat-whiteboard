@@ -53,6 +53,14 @@ describe("req-001-settings", () => {
     expect(() => readSettings(env)).toThrow(new SettingsError([name]));
   });
 
+  it("trusts a proxy only when told to", () => {
+    expect(readSettings(least).TRUST_PROXY).toBe(false);
+    expect(readSettings({ ...least, TRUST_PROXY: "" }).TRUST_PROXY).toBe(false);
+    expect(readSettings({ ...least, TRUST_PROXY: "false" }).TRUST_PROXY).toBe(false);
+    expect(readSettings({ ...least, TRUST_PROXY: "true" }).TRUST_PROXY).toBe(true);
+    expect(() => readSettings({ ...least, TRUST_PROXY: "1" })).toThrow(new SettingsError(["TRUST_PROXY"]));
+  });
+
   it("accepts the last port", () => {
     expect(readSettings({ ...least, PORT: "65535" }).PORT).toBe(65535);
   });

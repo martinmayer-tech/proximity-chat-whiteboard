@@ -17,6 +17,7 @@ summary: "Where the routes, the socket, and the settings of proximity-server are
 | `OIDC_AUDIENCE` | Default `proximity-chat` |
 | `OIDC_JWKS_URL` | Default from the issuer |
 | `APPS_FILE` | Needed. Path of the list of apps |
+| `TRUST_PROXY` | `false` by default. Set `true` only behind a proxy that adds the client address to `X-Forwarded-For`. The service then takes the last entry to cap silent sockets, at 50 per client. Behind a proxy with `false`, all clients share one cap |
 | `LIVEKIT_API_URL`, `LIVEKIT_PUBLIC_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | All four or none |
 
 A bad setting stops the start. The log names the setting and never its value.

@@ -245,6 +245,35 @@ describe("req-003-join", () => {
     expect(ends).toEqual([expect.objectContaining({ code: 1006 })]);
   });
 
+  it("ends a refused socket that never answers the close frame", async () => {
+    const { connect, serverSockets } = await startLive({ joinTimeoutMs: 20, refusedGraceMs: 40, joinedGraceMs: 60_000 });
+    const silent = await connect();
+    silent.socket.pause();
+    const server = serverSockets[0];
+    await until(() => server?.readyState === server?.CLOSING);
+    await until(() => server?.readyState === server?.CLOSED, 1000);
+  });
+
+  it("gives a joined socket longer to answer the close frame", async () => {
+    const { enter, serverSockets, spaces, app } = await startLive({ refusedGraceMs: 1, joinedGraceMs: 80 });
+    const ann = await enter("ann");
+    ann.socket.pause();
+    const server = serverSockets[0];
+    spaces.remove(app, "hall", "ann");
+    await tick(30);
+    expect(server?.readyState).toBe(server?.CLOSING);
+    await until(() => server?.readyState === server?.CLOSED, 1000);
+  });
+
+  it("frees the place at once when the socket library refuses a frame", async () => {
+    const { enter, serverSockets, spaces, app } = await startLive();
+    const ann = await enter("ann");
+    ann.socket.pause();
+    // The library reports a broken frame as an error, while the page may never answer.
+    serverSockets[0]?.emit("error", new Error("private words"));
+    expect(spaces.people(app, "hall")).toEqual([]);
+  });
+
   it("logs ids and codes only", async () => {
     const harness = await startLive();
     const ann = await harness.enter("ann", { position: { x: 12345, y: 2 } });

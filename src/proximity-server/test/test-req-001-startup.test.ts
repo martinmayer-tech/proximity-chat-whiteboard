@@ -12,6 +12,7 @@ import { buildService, stopOnce } from "../src/startup.ts";
 import type { App } from "../src/types.ts";
 import { APPS_JSON, BOARD_ORIGIN, closeCode, marker, OPEN_ORIGIN, recordingLogger, upgrade } from "./http-harness.ts";
 import { startIssuer, type Issuer } from "./issuer.ts";
+import { TwirpStub } from "./twirp-stub.ts";
 
 const MAIN = fileURLToPath(new URL("../src/main.ts", import.meta.url));
 
@@ -90,6 +91,59 @@ describe("req-001-startup", () => {
       expect(logs.join("")).not.toContain(voice.LIVEKIT_API_SECRET);
     } finally {
       await server.close();
+    }
+  });
+
+  const voiceEnv = (address: string) => ({
+    LIVEKIT_API_URL: address,
+    LIVEKIT_PUBLIC_URL: "ws://voice.test",
+    LIVEKIT_API_KEY: "devkey",
+    LIVEKIT_API_SECRET: randomBytes(32).toString("hex"),
+  });
+
+  it.each([
+    ["true", 101],
+    ["false", 429],
+  ])("counts clients by the proxy's header with TRUST_PROXY=%s", async (value, status) => {
+    const server = await buildService({ ...env, TRUST_PROXY: value }, recordingLogger([]));
+    await server.listen();
+    const open = async (client: string) => (await upgrade(server.port, "/api/v1/spaces/s1/live", { "X-Forwarded-For": client })).status;
+    try {
+      const first = await Promise.all(Array.from({ length: 50 }, () => open("198.51.100.1")));
+      expect(new Set(first)).toEqual(new Set([101]));
+      expect(await open("198.51.100.1")).toBe(429);
+      expect(await open("198.51.100.2")).toBe(status);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("clears the audio of an earlier run before it takes joins", async () => {
+    const stub = new TwirpStub();
+    const address = await stub.start();
+    stub.replies.set("ListRooms", { status: 200, body: JSON.stringify({ rooms: [{ name: "board/s1" }] }) });
+    stub.replies.set("ListParticipants", { status: 200, body: JSON.stringify({ participants: [{ identity: "leftover" }] }) });
+    try {
+      const server = await buildService({ ...env, ...voiceEnv(address) }, recordingLogger([]));
+      expect(stub.calls.at(-1)).toMatchObject({ method: "RemoveParticipant", body: { room: "board/s1", identity: "leftover" } });
+      await server.listen();
+      await server.close();
+    } finally {
+      await stub.stop();
+    }
+  });
+
+  it("starts although the audio server never answers", async () => {
+    const stub = new TwirpStub();
+    const address = await stub.start();
+    stub.replies.set("ListRooms", "hang");
+    try {
+      const server = await buildService({ ...env, ...voiceEnv(address) }, recordingLogger([]), { firstSweepMs: 50 });
+      await server.listen();
+      expect((await fetch(`http://127.0.0.1:${server.port}/healthz`)).status).toBe(200);
+      await server.close();
+    } finally {
+      await stub.stop();
     }
   });
 

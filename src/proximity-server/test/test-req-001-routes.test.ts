@@ -262,6 +262,9 @@ describe("req-001-rate-cap", () => {
       const people = async (token: string) => (await h.call("GET", "/api/v1/spaces/s1/people", { token })).status;
       expect([await people(board), await people(board), await people(board), await people(lobby)]).toEqual([200, 200, 429, 200]);
       expect((await h.call("GET", "/api/v1/me", { token: board })).status).toBe(200);
+      const remove = async (token: string) => (await h.call("DELETE", "/api/v1/spaces/s1/people/ada", { token })).status;
+      // Removals have a budget of their own, so other calls never hold one back.
+      expect([await remove(board), await remove(board), await remove(board)]).toEqual([204, 204, 429]);
       now += 59_999;
       expect(await people(board)).toBe(429);
       now += 1;

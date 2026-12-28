@@ -70,6 +70,19 @@ export interface Audio {
   removeById(appId: string, space: string, peerId: string): Promise<void>;
 }
 
+/** One participant in a room of the audio server. */
+export interface Participant {
+  appId: string;
+  space: string;
+  peerId: string;
+}
+
+/** What the audio server holds now, for the sweep that clears leftovers. */
+export interface AudioRooms {
+  /** Everyone in the rooms of these apps. Leaves out a room that fails. Throws a Refusal 503 when no room can be listed. */
+  participants(appIds: readonly string[]): Promise<Participant[]>;
+}
+
 /** The live spaces, as the HTTP routes see them. */
 export interface Spaces {
   people(app: App, space: string): Person[];

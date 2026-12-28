@@ -18,6 +18,8 @@ const schema = z.object({
   OIDC_AUDIENCE: blank(z.string().default("proximity-chat")),
   OIDC_JWKS_URL: blank(webUrl.optional()),
   APPS_FILE: blank(z.string()),
+  // Off by default, because without a proxy the client writes X-Forwarded-For itself.
+  TRUST_PROXY: blank(z.enum(["true", "false"]).default("false").transform((value) => value === "true")),
   LIVEKIT_API_URL: blank(webUrl.optional()),
   LIVEKIT_PUBLIC_URL: blank(z.url({ protocol: /^wss?$/ }).optional()),
   LIVEKIT_API_KEY: blank(z.string().optional()),

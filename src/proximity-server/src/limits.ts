@@ -51,3 +51,22 @@ export function createWindowCap(now: () => number = Date.now): WindowCap {
     size: () => keys.size,
   };
 }
+
+/** The most calls to the audio server that one task makes at once. */
+const LANES = 8;
+/** After this many failures the server counts as gone, so a long list doesn't wait for each timeout. */
+const MAX_FAILURES = 3;
+
+/** Runs the work for each item, a few at a time. Leaves out an item that fails, and stops after three failures. */
+export async function forEachBounded<T>(items: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+  const left = items.values();
+  let failures = 0;
+  const lane = async () => {
+    // The lanes share one iterator, so each item goes to one lane.
+    for (const item of left) {
+      await work(item).catch(() => (failures += 1));
+      if (failures >= MAX_FAILURES) return;
+    }
+  };
+  await Promise.all(Array.from({ length: LANES }, lane));
+}

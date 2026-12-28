@@ -46,7 +46,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 | `rate-limited` | Too many messages, or too many voice and audio frames |
 | `voice-full` | The app's `maxVoice` people have voice on |
 | `no-voice` | The service has no audio, or an `audio` frame came while voice is `off` |
-| `audio-unavailable` | The audio server gave no token. After a `voice` frame, the person goes back to `off` |
+| `audio-unavailable` | The audio server gave no token. After a `voice` frame the place goes back, and `changed` says `off`. The page then sends `voice` again, not `audio` |
 
 ## Positions
 
@@ -58,6 +58,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 - A new audio token waits until an earlier removal has ended, plus 2 seconds. That removal would otherwise revoke the new token.
 - An `audio` frame gets no second answer while a token is on its way.
 - When a person leaves voice or the socket ends, the service removes the peer from the audio. It tries 5 times, with a growing wait.
+- At the start and every 15 seconds, the service also removes each participant without voice on. So an outage or a crash leaves nobody behind.
 
 ## Messages
 
@@ -76,7 +77,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 | Messages of one person or agent in one app | The app's `perWindow` and `windowSeconds` | `rate-limited` |
 | Connections of one person in one app | 10 | 4429 `connections` |
 | Connections in one space | The app's `maxPeople` | 4409 `full` |
-| Spaces of one app | 1,000 | 1013 `spaces` |
+| Spaces of one app | 1,000. A new one takes the place of the one that stood empty longest, whose messages go | 1013 `spaces`, when every space has people |
 | Unread bytes of one reader | 1 MiB on top of its welcome | 1013 `slow` |
 | Missed pings | One, every 30 seconds | The socket ends with no close frame |
 
@@ -90,8 +91,10 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 | 4408 | `join` | No finished join within 10 seconds |
 | 4409 | `full` | The space is full |
 | 4429 | `connections` | Too many connections of one person |
-| 1013 | `auth`, `slow`, `spaces` | No token check can run now, the reader is too slow, or the app has too many spaces |
+| 1013 | `auth`, `slow`, `spaces` | No token check can run now, the reader is too slow, or every space of a full app has people |
 | 1012 | `restart` | The service restarts |
 | 1009 | None | The frame is over 16 KiB. The socket library closes before the service reads it |
+
+A page has 5 seconds to answer the close frame, or 1 second if it never joined. The service then cuts the connection.
 
 When the sign-in is down, a renewal closes nothing. The old token counts until it ends, and the socket then closes with 4401.

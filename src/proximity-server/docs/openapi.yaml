@@ -7,7 +7,7 @@ info:
     The app's backend admits a person with a one-time ticket. Each app sees only its own spaces.
     A page connects to the WebSocket at /api/v1/spaces/{space}/live and sends its token in the first frame.
     The upgrade answers 404 not-found for a bad path or space name, 403 origin-not-allowed for an origin that no app lists,
-    and 429 rate-limited while too many sockets wait for their first frame. The contract of its frames is in live-protocol.md.
+    and 429 rate-limited while 50 sockets of one client, or 1,000 in all, wait for their first frame. The contract of its frames is in live-protocol.md.
 servers:
   - url: http://127.0.0.1:1300
 paths:
@@ -54,6 +54,7 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "405": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/spaces/{space}/tickets:
     parameters: [{ $ref: "#/components/parameters/Space" }]
@@ -88,6 +89,7 @@ paths:
         "413": { $ref: "#/components/responses/Error" }
         "415": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/spaces/{space}/people:
     parameters: [{ $ref: "#/components/parameters/Space" }]
@@ -109,6 +111,7 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "405": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/spaces/{space}/people/{userId}:
     parameters:
@@ -130,6 +133,7 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "405": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/spaces/{space}/messages:
     parameters: [{ $ref: "#/components/parameters/Space" }]
@@ -159,10 +163,14 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "405": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
     post:
       summary: Send a message as an agent of the app
       operationId: postMessage
+      description: >-
+        The answer is 429 rate-limited when the agent writes too fast, or when the app already holds 1,000 spaces
+        and this one is new.
       requestBody:
         required: true
         content:
@@ -199,6 +207,7 @@ paths:
         "413": { $ref: "#/components/responses/Error" }
         "415": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/livekit/webhook:
     post:
@@ -233,7 +242,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: A token whose azp is the backendClientId of a listed app. Each backend gets 600 calls a minute.
+      description: A token whose azp is the backendClientId of a listed app. Each backend gets 600 calls a minute, and 600 removals apart from those.
     livekitSignature:
       type: apiKey
       in: header
@@ -251,7 +260,8 @@ components:
       description: >-
         An error code. 400 invalid-request, 401 unauthorised, 403 unknown-app, origin-not-allowed, or backend-only,
         404 not-found, 405 method-not-allowed, 413 body-too-large, 415 unsupported-media-type, 429 rate-limited,
-        500 internal-error, 503 auth-unavailable, or audio-unavailable on the webhook.
+        500 internal-error for an unexpected fault, 503 auth-unavailable while the key server is down,
+        503 audio-unavailable on the webhook while LiveKit is down.
       content:
         application/json:
           schema:

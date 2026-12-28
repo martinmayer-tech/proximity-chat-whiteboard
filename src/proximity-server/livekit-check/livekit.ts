@@ -6,7 +6,7 @@ import { createServer, type Server } from "node:http";
 import { type AddressInfo, createServer as createTcpServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import { createAudio } from "../src/audio.ts";
-import type { App, Audio } from "../src/types.ts";
+import type { App, Audio, AudioRooms } from "../src/types.ts";
 
 const CONFIG = fileURLToPath(new URL("../../../deploy/livekit/livekit.yaml", import.meta.url));
 /** The name in the shipped file. The secret is new in each run. */
@@ -19,7 +19,7 @@ export interface LiveKit {
   publicUrl: string;
   apiKey: string;
   apiSecret: string;
-  audio: Audio;
+  audio: Audio & AudioRooms;
   /** Every newcomer that LiveKit reported. */
   joined: Joined[];
   /** Failures of the webhook's signature check. */

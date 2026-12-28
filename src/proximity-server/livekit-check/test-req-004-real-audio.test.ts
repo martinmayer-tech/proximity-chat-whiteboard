@@ -1,5 +1,8 @@
 import { RoomServiceClient } from "livekit-server-sdk";
+import pino from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createSpaces } from "../src/spaces.ts";
+import { createAudioSweep } from "../src/sweep.ts";
 import { type Heard, openVoices, type Voices } from "./browser.ts";
 import { app, type LiveKit, startLiveKit } from "./livekit.ts";
 
@@ -152,5 +155,25 @@ describe("req-004-space-audio: a real LiveKit server", () => {
       await voices.ask("listener", peerId);
     }
     for (const peerId of speakers) await untilHeard("listener", peerId);
+  });
+});
+
+describe("req-004-audio-sweep: a real LiveKit server", () => {
+  it("removes a peer that an earlier run of the service left behind", async () => {
+    await enter("leftover", "ghost", true);
+    const logger = pino({ level: "silent" });
+    // New spaces know nobody, as after a crash.
+    const tickets = { issue: () => ({ ticket: "", expiresAt: "" }), take: () => false, void: () => undefined };
+    const spaces = createSpaces({ audio: live.audio, tickets, logger });
+    const foreign = createAudioSweep({ rooms: live.audio, appIds: ["other"], spaces, logger });
+    await foreign.run();
+    expect(await live.audio.participants(["whiteboard"])).toContainEqual({ appId: "whiteboard", space: "leftover", peerId: "ghost" });
+    expect(await voices.ended("ghost")).toBeNull();
+
+    const sweep = createAudioSweep({ rooms: live.audio, appIds: ["whiteboard"], spaces, logger });
+    await sweep.run();
+    await expect.poll(() => voices.ended("ghost")).toBe("PARTICIPANT_REMOVED");
+    await expect.poll(() => live.audio.participants(["whiteboard"])).toEqual([]);
+    await spaces.close();
   });
 });

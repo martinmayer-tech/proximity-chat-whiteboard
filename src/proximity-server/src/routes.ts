@@ -37,7 +37,7 @@ export interface RouteOptions {
   tickets: Tickets;
   audio?: Audio;
   logger: Logger;
-  /** The most calls of one backend in a minute. */
+  /** The most calls of one backend in a minute. Removals count apart, up to the same number. */
   backendPerMinute?: number;
   now?: () => number;
 }
@@ -73,6 +73,8 @@ function createCallCap(limit: number, now: () => number): (app: App) => void {
 export function createRoutes(options: RouteOptions): (request: IncomingMessage, response: ServerResponse) => Promise<void> {
   const { origins, checkToken, spaces, tickets, audio, logger, backendPerMinute = 600, now = Date.now } = options;
   const countCall = createCallCap(backendPerMinute, now);
+  // Ticket traffic can use up the first budget, and a removal can't wait for the next minute.
+  const countRemoval = createCallCap(backendPerMinute, now);
 
   function health(request: IncomingMessage, response: ServerResponse): void {
     allowMethods(request, response, ["GET", "HEAD"]);
@@ -113,10 +115,10 @@ export function createRoutes(options: RouteOptions): (request: IncomingMessage, 
   }
 
   /** Checks the token and the rate, then the name of the space, before a route reads a body. */
-  async function backendCall(request: IncomingMessage, part: string): Promise<{ app: App; space: string }> {
+  async function backendCall(request: IncomingMessage, part: string, count = countCall): Promise<{ app: App; space: string }> {
     const { app, role } = await checkToken(bearer(request));
     if (role !== "backend") throw new Refusal(403, "backend-only");
-    countCall(app);
+    count(app);
     const space = spaceName(part);
     if (space === undefined) throw invalidRequest();
     return { app, space };
@@ -137,7 +139,7 @@ export function createRoutes(options: RouteOptions): (request: IncomingMessage, 
 
   async function removePerson(request: IncomingMessage, response: ServerResponse, part: string, person: string): Promise<void> {
     allowMethods(request, response, ["DELETE"]);
-    const { app, space } = await backendCall(request, part);
+    const { app, space } = await backendCall(request, part, countRemoval);
     const id = parsed(userId, decodePart(person));
     // The tickets go first, so the page can't come back with one when its socket closes.
     tickets.void(app, space, id);

@@ -4,7 +4,7 @@ import type { Logger } from "pino";
 import { CLOSE_CODES, type Author, type Person, type Point, type RefusedCode, type ServerFrame, type SpaceMessage, type VoiceState } from "proximity-model";
 import { MAX_CONNECTIONS, MAX_SPACES, createWindowCap } from "./limits.ts";
 import { cleanText, createMessageIds, createMessageRing, type MessageRing } from "./messages.ts";
-import { Refusal, type App, type Audio, type Caller, type Spaces, type Tickets } from "./types.ts";
+import { Refusal, type App, type Audio, type Caller, type Participant, type Spaces, type Tickets } from "./types.ts";
 import { createVoice, type VoiceLine, type VoiceOptions } from "./voice.ts";
 
 /** The way back to one page. Neither call throws, and `send` never ends the peer at once. */
@@ -44,6 +44,8 @@ export interface LiveSpaces extends Spaces {
   /** Sends a new audio token. */
   renewAudio(peer: Peer): RefusedCode | undefined;
   say(peer: Peer, text: string, ref: string, position?: Point): RefusedCode | undefined;
+  /** Removes a participant from the audio, unless they have voice on. Gives whether it did. Rejects when LiveKit fails. */
+  dropLeftover(participant: Participant): Promise<boolean>;
   /** Drops old messages, empty spaces, and old rate windows. A timer calls it. */
   sweep(): void;
   /** How many spaces the app holds now. */
@@ -101,12 +103,32 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
 
   const find = (appId: string, space: string) => apps.get(appId)?.get(space);
 
-  const isFull = (app: App) => (apps.get(app.id)?.size ?? 0) >= maxSpaces;
+  /** The space that stood empty longest. `rest` keeps the map in that order. */
+  const spare = (app: App) => [...(apps.get(app.id)?.values() ?? [])].find((room) => room.peers.size === 0);
+
+  /** Messages without people must not keep people out, so an empty space gives way to a new one. */
+  const canOpen = (app: App) => (apps.get(app.id)?.size ?? 0) < maxSpaces || spare(app) !== undefined;
+
+  const drop = (room: Room) => {
+    clearTimeout(room.batch);
+    apps.get(room.app.id)?.delete(room.name);
+  };
+
+  /** Moves a space without people to the end of the map. */
+  const rest = (room: Room) => {
+    const rooms = apps.get(room.app.id);
+    if (room.peers.size > 0 || !rooms?.delete(room.name)) return;
+    rooms.set(room.name, room);
+  };
 
   const open = (app: App, name: string): Room => {
     const rooms = apps.get(app.id) ?? new Map<string, Room>();
     apps.set(app.id, rooms);
-    const room = rooms.get(name) ?? {
+    const known = rooms.get(name);
+    if (known) return known;
+    const oldest = rooms.size >= maxSpaces ? spare(app) : undefined;
+    if (oldest) drop(oldest);
+    const room: Room = {
       app,
       name,
       peers: new Map(),
@@ -121,10 +143,7 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
 
   const dropIfEmpty = (room: Room) => {
     if (room.peers.size > 0 || room.messages.list().length > 0) return;
-    clearTimeout(room.batch);
-    const rooms = apps.get(room.app.id);
-    rooms?.delete(room.name);
-    if (rooms?.size === 0) apps.delete(room.app.id);
+    drop(room);
   };
 
   const broadcast = (room: Room, frame: ServerFrame, except?: LivePeer) => {
@@ -191,8 +210,12 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
     else connections.delete(key);
     if (person.voice !== "off") turnOff(peer);
     broadcast(room, { type: "left", peerId: person.peerId });
+    rest(room);
     dropIfEmpty(room);
   };
+
+  const inVoice = (appId: string, space: string, peerId: string) =>
+    (find(appId, space)?.peers.get(peerId)?.person.voice ?? "off") !== "off";
 
   const sweep = () => {
     rates.prune();
@@ -218,7 +241,7 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
       if (mine >= maxConnections) return { code: CLOSE_CODES.tooMany, reason: "connections" };
       const found = find(app.id, attempt.space);
       if (found && found.peers.size >= app.maxPeople) return { code: CLOSE_CODES.spaceFull, reason: "full" };
-      if (!found && isFull(app)) return { code: CLOSE_CODES.tryLater, reason: "spaces" };
+      if (!found && !canOpen(app)) return { code: CLOSE_CODES.tryLater, reason: "spaces" };
       // The ticket goes last, so a join that a cap refuses can use it again.
       if (app.entry === "ticket" && !tickets.take(app, attempt.space, userId, ticket ?? "")) return noTicket;
 
@@ -317,10 +340,11 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
     post(app, space, from, text, position): SpaceMessage {
       const clean = cleanText(text, app.messages.maxLength);
       if (clean === undefined) throw new Refusal(400, "invalid-request");
-      if (!find(app.id, space) && isFull(app)) throw new Refusal(429, "rate-limited");
+      if (!find(app.id, space) && !canOpen(app)) throw new Refusal(429, "rate-limited");
       if (!allowMessage(app, from)) throw new Refusal(429, "rate-limited");
       const room = open(app, space);
       const message = room.messages.add(from, clean, position);
+      rest(room);
       broadcast(room, { type: "message", message });
       return message;
     },
@@ -335,7 +359,15 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
       }
     },
 
-    inVoice: (appId, space, peerId) => (find(appId, space)?.peers.get(peerId)?.person.voice ?? "off") !== "off",
+    inVoice,
+
+    async dropLeftover({ appId, space, peerId }) {
+      if (!audio || inVoice(appId, space, peerId)) return false;
+      // The line of a live peer keeps a new token behind this removal.
+      const line = find(appId, space)?.peers.get(peerId)?.line;
+      await (line ? line.dropLeftover() : audio.removeById(appId, space, peerId));
+      return true;
+    },
 
     sweep,
     count: (appId) => apps.get(appId)?.size ?? 0,

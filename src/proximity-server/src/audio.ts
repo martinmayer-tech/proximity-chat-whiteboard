@@ -2,7 +2,8 @@
 import { setTimeout as wait } from "node:timers/promises";
 import { AccessToken, RoomServiceClient, ServerError, TrackSource, WebhookReceiver } from "livekit-server-sdk";
 import type { Logger } from "pino";
-import { type Audio, Refusal } from "./types.ts";
+import { forEachBounded } from "./limits.ts";
+import { type Audio, type AudioRooms, type Participant, Refusal } from "./types.ts";
 
 export interface AudioSettings {
   /** The internal address of LiveKit's room API. */
@@ -24,7 +25,15 @@ const DEPARTURE_SECONDS = 20;
 /** Neither an app id nor a space holds a slash, so the name splits one way only. */
 const roomName = (appId: string, space: string): string => `${appId}/${space}`;
 
-export function createAudio(settings: AudioSettings): Audio {
+/** Gives nothing for a room that this service didn't name. */
+function splitRoom(name: string | undefined): { appId: string; space: string } | undefined {
+  const [appId, space, ...rest] = name?.split("/") ?? [];
+  return appId && space && rest.length === 0 ? { appId, space } : undefined;
+}
+
+const statusOf = (err: unknown): number | undefined => (err instanceof ServerError ? err.status : undefined);
+
+export function createAudio(settings: AudioSettings): Audio & AudioRooms {
   const { apiUrl, publicUrl, apiKey, apiSecret, logger, timeoutMs = 5000 } = settings;
   // Failover asks LiveKit Cloud for other regions, and this service has one server.
   const rooms = new RoomServiceClient(apiUrl, apiKey, apiSecret, { requestTimeout: timeoutMs / 1000, failover: false });
@@ -34,8 +43,7 @@ export function createAudio(settings: AudioSettings): Audio {
 
   /** Logs ids and the status only, because an error text can hold more. */
   function unavailable(err: unknown, appId: string, space: string, peerId: string, message: string): Refusal {
-    const status = err instanceof ServerError ? err.status : undefined;
-    logger.warn({ app: appId, space, peerId, status }, message);
+    logger.warn({ app: appId, space, peerId, status: statusOf(err) }, message);
     return new Refusal(503, "audio-unavailable");
   }
 
@@ -95,8 +103,26 @@ export function createAudio(settings: AudioSettings): Audio {
       });
       if (event.event !== "participant_joined") return undefined;
       const peerId = event.participant?.identity;
-      const [appId, space, ...rest] = event.room?.name.split("/") ?? [];
-      return appId && space && peerId && rest.length === 0 ? { appId, space, peerId } : undefined;
+      const room = splitRoom(event.room?.name);
+      return room && peerId ? { ...room, peerId } : undefined;
+    },
+
+    async participants(appIds) {
+      const listed = await rooms.listRooms().catch((err: unknown) => {
+        logger.warn({ status: statusOf(err) }, "audio rooms not listed");
+        throw new Refusal(503, "audio-unavailable");
+      });
+      const ours = listed.map(({ name }) => splitRoom(name)).filter((room) => room !== undefined && appIds.includes(room.appId));
+      const found: Participant[] = [];
+      await forEachBounded(ours as { appId: string; space: string }[], async ({ appId, space }) => {
+        try {
+          for (const { identity } of await rooms.listParticipants(roomName(appId, space))) found.push({ appId, space, peerId: identity });
+        } catch (err) {
+          logger.warn({ app: appId, space, status: statusOf(err) }, "audio peers not listed");
+          throw err;
+        }
+      });
+      return found;
     },
   };
 }

@@ -20,6 +20,10 @@ export interface LiveOptions {
   maxBufferedBytes?: number;
   /** How long a restart waits for the pages and for the audio removals. */
   closeGraceMs?: number;
+  /** How long a page that never joined may take to answer the close frame. */
+  refusedGraceMs?: number;
+  /** The same for a page that joined. It may have frames to read first. */
+  joinedGraceMs?: number;
   framesPerSecond?: number;
   frameBurst?: number;
 }
@@ -53,11 +57,12 @@ const asText = (data: RawData): string => {
 export function createLive(options: LiveOptions): Live {
   const { checkToken, spaces, logger, now = Date.now, joinTimeoutMs = 10_000, pingMs = 30_000 } = options;
   const { maxBufferedBytes = 1024 * 1024, closeGraceMs = 3000, framesPerSecond = 60, frameBurst = 240 } = options;
+  const { refusedGraceMs = 1000, joinedGraceMs = 5000 } = options;
   const sockets = new Map<WebSocket, Connection>();
   let closing = false;
 
   const accept = (socket: WebSocket, space: string, origin: string | undefined) => {
-    // Without a listener, one bad frame would crash the process. The close event follows each error.
+    // Without a listener, one bad frame would crash the process. This one also covers a socket that never gets in.
     socket.on("error", () => undefined);
     if (closing) return socket.close(CLOSE_CODES.restart, "restart");
     if (socket.readyState !== WebSocket.OPEN) return undefined;
@@ -69,6 +74,7 @@ export function createLive(options: LiveOptions): Live {
     let answered = true;
     let maxUnread = maxBufferedBytes;
     let cancelExpiry = () => {};
+    let cutOff: NodeJS.Timeout | undefined;
     const early: ClientFrame[] = [];
     const allowFrame = createBucket(framesPerSecond, frameBurst, now);
     const audioAsks = createWindowCap(now);
@@ -79,6 +85,11 @@ export function createLive(options: LiveOptions): Live {
       clearTimeout(joinTimer);
       cancelExpiry();
       socket.close(code, reason);
+      if (socket.readyState !== WebSocket.CLOSED) {
+        // The library waits 30 seconds for the answer, and a silent client would hold its place that long.
+        cutOff = setTimeout(() => socket.terminate(), peer ? joinedGraceMs : refusedGraceMs);
+        cutOff.unref();
+      }
       if (peer) spaces.leave(peer);
       logger.info({ app: peer?.app.id, space, peerId: peer?.person.peerId, code }, "socket-ended");
     };
@@ -193,7 +204,10 @@ export function createLive(options: LiveOptions): Live {
       early.push(frame);
     });
     socket.on("pong", () => (answered = true));
+    // The library has sent its own close code by now, such as 1009. This only frees the place.
+    socket.on("error", () => end(CLOSE_CODES.badFrame, "frame"));
     socket.on("close", (code) => {
+      clearTimeout(cutOff);
       sockets.delete(socket);
       end(code, "");
     });

@@ -15,8 +15,8 @@ const COMPACT_JWS = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 export const USER_ID = /^[\x20-\x7e]{1,128}$/;
 
 const MAX_NAME_LENGTH = 100;
-/** Controls, line breaks, halves of a pair, and marks that reorder the text around a name. */
-const UNSAFE_IN_NAME = /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}\p{Bidi_Control}]/gu;
+/** Controls, line breaks, halves of a pair, and every invisible mark, so two names that look alike are alike. */
+const UNSAFE_IN_NAME = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu;
 
 /** jose errors that speak to the token itself. Every other error means the check couldn't run. */
 const TOKEN_FAULTS = [

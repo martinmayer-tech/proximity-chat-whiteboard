@@ -3,7 +3,7 @@ import { decodeJwt, jwtVerify } from "jose";
 import { AccessToken } from "livekit-server-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAudio } from "../src/audio.ts";
-import { type App, type Audio, Refusal } from "../src/types.ts";
+import { type App, type Audio, type AudioRooms, Refusal } from "../src/types.ts";
 import { TwirpStub } from "./twirp-stub.ts";
 
 const app: App = {
@@ -29,7 +29,7 @@ interface VideoClaims {
 let apiSecret: string;
 let stub: TwirpStub;
 let apiUrl: string;
-let audio: Audio;
+let audio: Audio & AudioRooms;
 const warn = vi.fn();
 
 const open = (options: { apiUrl?: string; timeoutMs?: number } = {}) =>
@@ -214,6 +214,40 @@ describe("req-004-space-audio: removal", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("req-004-space-audio: participants", () => {
+  const json = (body: unknown) => ({ status: 200, body: JSON.stringify(body) });
+  const down = { status: 503, body: JSON.stringify({ code: "unavailable", msg: "private words" }) };
+
+  it("lists the peers of the named apps only", async () => {
+    stub.replies.set("ListRooms", json({ rooms: ["whiteboard/a:1", "whiteboard/b", "foreign/a", "no-slash", "whiteboard/a/b", "whiteboard/"].map((name) => ({ name })) }));
+    stub.replies.set("ListParticipants", json({ participants: [{ identity: "peer-1" }, { identity: "peer-2" }] }));
+    expect(await audio.participants(["whiteboard", "other"])).toEqual(
+      ["a:1", "b"].flatMap((space) => ["peer-1", "peer-2"].map((peerId) => ({ appId: "whiteboard", space, peerId }))),
+    );
+    const asked = stub.calls.filter(({ method }) => method === "ListParticipants").map(({ body }) => body.room);
+    expect(asked).toEqual(["whiteboard/a:1", "whiteboard/b"]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("refuses when the rooms can't be listed", async () => {
+    stub.replies.set("ListRooms", down);
+    expect(await refusal(audio.participants(["whiteboard"]))).toEqual({ status: 503, code: "audio-unavailable" });
+    expect(warn).toHaveBeenCalledExactlyOnceWith({ status: 503 }, "audio rooms not listed");
+  });
+
+  it("leaves out a room that fails, and stops once the server fails again and again", async () => {
+    const names = Array.from({ length: 40 }, (_, index) => ({ name: `whiteboard/${index}` }));
+    stub.replies.set("ListRooms", json({ rooms: names }));
+    stub.replies.set("ListParticipants", down);
+    expect(await audio.participants(["whiteboard"])).toEqual([]);
+    const asked = stub.calls.filter(({ method }) => method === "ListParticipants").length;
+    expect(asked).toBeGreaterThanOrEqual(3);
+    // Eight calls run at once, so a few more may be on their way at the third failure.
+    expect(asked).toBeLessThanOrEqual(11);
+    expect(warn).toHaveBeenCalledWith({ app: "whiteboard", space: "0", status: 503 }, "audio peers not listed");
   });
 });
 

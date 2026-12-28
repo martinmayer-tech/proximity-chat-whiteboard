@@ -160,9 +160,9 @@ export interface UpgradeAnswer {
 }
 
 /** Asks for an upgrade. Gives the HTTP answer, or 101 and the open socket. */
-export function upgrade(port: number, path: string, headers: Record<string, string> = {}): Promise<UpgradeAnswer> {
+export function upgrade(port: number, path: string, headers: Record<string, string> = {}, localAddress = "127.0.0.1"): Promise<UpgradeAnswer> {
   return new Promise((resolve) => {
-    const socket = new WebSocketClient(`ws://127.0.0.1:${port}${path}`, { headers });
+    const socket = new WebSocketClient(`ws://127.0.0.1:${port}${path}`, { headers, localAddress });
     socket.on("error", () => undefined);
     socket.once("open", () => resolve({ status: 101, body: "", socket }));
     socket.once("unexpected-response", (_request, response) => {

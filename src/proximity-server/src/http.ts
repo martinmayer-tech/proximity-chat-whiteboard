@@ -1,4 +1,5 @@
 import { STATUS_CODES, type IncomingMessage, type ServerResponse } from "node:http";
+import { isIP } from "node:net";
 import type { Duplex } from "node:stream";
 import { Refusal } from "./types.ts";
 
@@ -77,13 +78,35 @@ export async function readJson(request: IncomingMessage, maxBytes: number): Prom
   }
 }
 
-/** Answers a refused upgrade with an HTTP error and a JSON code, then closes the socket. */
+/** Answers a refused upgrade with an HTTP error and a JSON code, then ends the connection. */
 export function refuseUpgrade(socket: Duplex, refusal: Refusal): void {
   const body = JSON.stringify({ error: refusal.code });
   socket.end(
     `HTTP/1.1 ${refusal.status} ${STATUS_CODES[refusal.status]}\r\n` +
       `Content-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: ${Buffer.byteLength(body)}\r\nConnection: close\r\n\r\n${body}`,
+    // A client can keep its own side open for ever, so the service doesn't wait for it.
+    () => socket.destroy(),
   );
+}
+
+/** The first four groups of an IPv6 address. One client can use every address in that network. */
+function networkOf(address: string): string {
+  const [head = "", tail] = new URL(`http://[${address}]`).hostname.slice(1, -1).split("::");
+  const groups = (text: string) => (text === "" ? [] : text.split(":"));
+  const last = groups(tail ?? "");
+  const first = groups(head);
+  return [...first, ...Array<string>(8 - first.length - last.length).fill("0"), ...last].slice(0, 4).join(":");
+}
+
+/**
+ * Names the client behind a request, to count its connections. Behind a trusted proxy it is the last
+ * forwarded address, because the proxy added that one and the client could write the others.
+ */
+export function clientOf(request: IncomingMessage, trustProxy: boolean): string {
+  const forwarded = trustProxy ? String(request.headers["x-forwarded-for"] ?? "").split(",").at(-1)?.trim() : undefined;
+  const address = forwarded && isIP(forwarded) ? forwarded : String(request.socket.remoteAddress);
+  const bare = address.replace(/^::ffff:(?=\d+\.)/i, "").replace(/%.*$/, "");
+  return isIP(bare) === 6 ? networkOf(bare) : bare;
 }
 
 /** What a log may hold of an unexpected error: its kind and where it arose, but not its message, which can quote input. */
