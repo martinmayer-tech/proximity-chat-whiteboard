@@ -167,7 +167,7 @@ describe("req-004-audio-sweep: a real LiveKit server", () => {
     const spaces = createSpaces({ audio: live.audio, tickets, logger });
     const foreign = createAudioSweep({ rooms: live.audio, appIds: ["other"], spaces, logger });
     await foreign.run();
-    expect(await live.audio.participants(["whiteboard"])).toContainEqual({ appId: "whiteboard", space: "leftover", peerId: "ghost" });
+    expect(await live.audio.participants(["whiteboard"])).toContainEqual({ appId: "whiteboard", space: "leftover", peerId: "ghost", tracks: 1 });
     expect(await voices.ended("ghost")).toBeNull();
 
     const sweep = createAudioSweep({ rooms: live.audio, appIds: ["whiteboard"], spaces, logger });

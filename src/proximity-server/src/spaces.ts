@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
 import { CLOSE_CODES, type Author, type Person, type Point, type RefusedCode, type ServerFrame, type SpaceMessage, type VoiceState } from "proximity-model";
+import { MAX_MESSAGE_BYTES, createMessageBudget, messageBytes, type Holder, type MessageBudget } from "./budget.ts";
 import { MAX_CONNECTIONS, MAX_SPACES, createWindowCap } from "./limits.ts";
 import { cleanText, createMessageIds, createMessageRing, type MessageRing } from "./messages.ts";
 import { Refusal, type App, type Audio, type Caller, type Participant, type Spaces, type Tickets } from "./types.ts";
@@ -46,6 +47,10 @@ export interface LiveSpaces extends Spaces {
   say(peer: Peer, text: string, ref: string, position?: Point): RefusedCode | undefined;
   /** Removes a participant from the audio, unless they have voice on. Gives whether it did. Rejects when LiveKit fails. */
   dropLeftover(participant: Participant): Promise<boolean>;
+  /** Takes the voice place of a live peer away, and removes it from the audio. */
+  endVoice(participant: Participant): void;
+  /** How many bytes the messages of the app count now. */
+  messageBytes(appId: string): number;
   /** Drops old messages, empty spaces, and old rate windows. A timer calls it. */
   sweep(): void;
   /** How many spaces the app holds now. */
@@ -64,6 +69,10 @@ export interface SpacesOptions extends Omit<VoiceOptions, "audio"> {
   sweepMs?: number;
   maxSpaces?: number;
   maxConnections?: number;
+  /** The bytes of messages in the whole service. */
+  maxMessageBytes?: number;
+  /** How many apps share those bytes. Each app has its own part, so none can push out the messages of another. */
+  appCount?: number;
 }
 
 interface LivePeer extends Peer {
@@ -74,7 +83,7 @@ interface LivePeer extends Peer {
   shown: Point | null;
 }
 
-interface Room {
+interface Room extends Holder {
   readonly app: App;
   readonly name: string;
   readonly peers: Map<string, LivePeer>;
@@ -93,13 +102,21 @@ const personKey = (app: App, userId: string) => `${app.id}/${userId}`;
 export function createSpaces(options: SpacesOptions): LiveSpaces {
   const { audio, tickets, now = Date.now, batchMs = 50, sweepMs = 60_000 } = options;
   const { maxSpaces = MAX_SPACES, maxConnections = MAX_CONNECTIONS } = options;
+  const { maxMessageBytes = MAX_MESSAGE_BYTES, appCount = 1 } = options;
   // Keyed by app first, so two apps with the same space name stay apart.
   const apps = new Map<string, Map<string, Room>>();
+  const budgets = new Map<string, MessageBudget<Room>>();
   const connections = new Map<string, number>();
   const attempts = new Set<Attempt>();
   const rates = createWindowCap(now);
   const nextId = createMessageIds(now);
   const voice = audio && createVoice({ ...options, audio });
+
+  const budgetOf = (appId: string) => {
+    const budget = budgets.get(appId) ?? createMessageBudget<Room>(maxMessageBytes / appCount);
+    budgets.set(appId, budget);
+    return budget;
+  };
 
   const find = (appId: string, space: string) => apps.get(appId)?.get(space);
 
@@ -111,6 +128,7 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
 
   const drop = (room: Room) => {
     clearTimeout(room.batch);
+    room.messages.clear();
     apps.get(room.app.id)?.delete(room.name);
   };
 
@@ -128,11 +146,17 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
     if (known) return known;
     const oldest = rooms.size >= maxSpaces ? spare(app) : undefined;
     if (oldest) drop(oldest);
+    const peers = new Map<string, LivePeer>();
+    const messages = createMessageRing(app.messages, nextId, now, budgetOf(app.id).count);
     const room: Room = {
       app,
       name,
-      peers: new Map(),
-      messages: createMessageRing(app.messages, nextId, now),
+      peers,
+      messages,
+      get empty() {
+        return peers.size === 0;
+      },
+      oldest: messages.oldest,
       moved: new Set(),
       batch: undefined,
       lastBatch: -Infinity,
@@ -147,8 +171,10 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
   };
 
   const broadcast = (room: Room, frame: ServerFrame, except?: LivePeer) => {
+    const others = [...room.peers.values()].filter((peer) => peer !== except);
+    if (others.length === 0) return;
     const bytes = encode(frame);
-    for (const peer of room.peers.values()) if (peer !== except) peer.link.send(bytes);
+    for (const peer of others) peer.link.send(bytes);
   };
 
   const sendMoves = (room: Room) => {
@@ -199,6 +225,24 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
   const allowMessage = (app: App, from: Author) =>
     rates.allow(`${from.kind}:${personKey(app, from.id)}`, app.messages.perWindow, app.messages.windowSeconds * 1000);
 
+  /** Drops old messages until the new one fits. It runs before the new one goes in, so that one always stays. */
+  const makeSpace = (app: App, from: Author, text: string) => {
+    const budget = budgetOf(app.id);
+    const bytes = messageBytes(from, text);
+    while (budget.over(bytes)) {
+      const room = budget.next();
+      if (!room) return;
+      room.messages.dropOldest();
+      if (room.empty && room.oldest() === undefined) drop(room);
+    }
+  };
+
+  const keep = (room: Room, from: Author, text: string, position: Point) => {
+    const message = room.messages.add(from, text, position);
+    budgetOf(room.app.id).queue(room);
+    return message;
+  };
+
   const leave = (peer: LivePeer) => {
     if (!isIn(peer)) return;
     const { room, person } = peer;
@@ -212,6 +256,7 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
     broadcast(room, { type: "left", peerId: person.peerId });
     rest(room);
     dropIfEmpty(room);
+    if (room.empty) budgetOf(room.app.id).queue(room);
   };
 
   const inVoice = (appId: string, space: string, peerId: string) =>
@@ -220,6 +265,7 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
   const sweep = () => {
     rates.prune();
     for (const rooms of apps.values()) for (const room of rooms.values()) dropIfEmpty(room);
+    for (const budget of budgets.values()) budget.prune();
   };
   const sweeper = setInterval(sweep, sweepMs);
   sweeper.unref();
@@ -327,7 +373,8 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
       if (!from) return "no-position";
       const author: Author = { kind: "person", id: person.userId, name: person.name };
       if (!allowMessage(room.app, author)) return "rate-limited";
-      const message = room.messages.add(author, clean, from);
+      makeSpace(room.app, author, clean);
+      const message = keep(room, author, clean, from);
       peer.link.send(encode({ type: "message", message, ref }));
       broadcast(room, { type: "message", message }, peer);
       return undefined;
@@ -342,8 +389,9 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
       if (clean === undefined) throw new Refusal(400, "invalid-request");
       if (!find(app.id, space) && !canOpen(app)) throw new Refusal(429, "rate-limited");
       if (!allowMessage(app, from)) throw new Refusal(429, "rate-limited");
+      makeSpace(app, from, clean);
       const room = open(app, space);
-      const message = room.messages.add(from, clean, position);
+      const message = keep(room, from, clean, position);
       rest(room);
       broadcast(room, { type: "message", message });
       return message;
@@ -369,6 +417,14 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
       return true;
     },
 
+    endVoice({ appId, space, peerId }) {
+      const peer = find(appId, space)?.peers.get(peerId);
+      if (!peer) return;
+      turnOff(peer);
+      sendChanged(peer);
+    },
+
+    messageBytes: (appId) => budgetOf(appId).used(),
     sweep,
     count: (appId) => apps.get(appId)?.size ?? 0,
 

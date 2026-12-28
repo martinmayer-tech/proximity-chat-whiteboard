@@ -6,14 +6,14 @@ summary: "The unit tests, the browser tests, the coverage, and the mutation scor
 
 ## Unit tests
 
-`pnpm run test` runs 202 tests with a fake socket and a fake LiveKit room. It measures V8 coverage of `src/` (ADR-0081), and fails below the floor.
+`pnpm run test` runs 239 tests with a fake socket and a fake LiveKit room. It measures V8 coverage of `src/` (ADR-0081), and fails below the floor.
 
 | Metric | Measured on 2026-12-28 | Floor |
 |--------|------------------------|-------|
-| Lines | 99.16% | 95% |
-| Branches | 95.63% | 94% |
-| Functions | 95.63% | 94% |
-| Statements | 97.73% | 95% |
+| Lines | 99.17% | 95% |
+| Branches | 95.72% | 94% |
+| Functions | 95.67% | 94% |
+| Statements | 97.75% | 95% |
 
 ## Mutation score
 
@@ -21,7 +21,7 @@ summary: "The unit tests, the browser tests, the coverage, and the mutation scor
 
 | Measured on 2026-12-28 | Break threshold |
 |------------------------|-----------------|
-| 90.15% | 85% |
+| 90.15%, and 88.44% for `voice.ts` after the track limit | 85% |
 
 ## Browser tests
 

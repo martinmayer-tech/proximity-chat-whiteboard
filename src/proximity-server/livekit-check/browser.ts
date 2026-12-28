@@ -23,6 +23,7 @@ export type Join = { room: string; identity: string } | { refused: string };
 
 export interface Voices {
   join(peerId: string, url: string, token: string, speak: boolean): Promise<Join>;
+  publishMore(peerId: string, count: number): Promise<number>;
   heldToken(peerId: string): Promise<string>;
   ended(peerId: string): Promise<string | null>;
   dataCount(peerId: string): Promise<number>;

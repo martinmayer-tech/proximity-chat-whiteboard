@@ -82,6 +82,21 @@ describe("req-004-space-audio: the whole service on a real LiveKit server", () =
     expect(await voices.join("copy", live.publicUrl, token, false)).toEqual({ refused: "NotAllowed" });
   });
 
+  it("ends the voice of a person who publishes more than two tracks", async () => {
+    const ann = await service.enter("ann", "tracks");
+    const bob = await service.enter("bob", "tracks");
+    for (const client of [ann, bob]) {
+      client.send({ type: "voice", state: "live" });
+      await joinAudio(client, "tracks");
+    }
+    expect(await voices.publishMore(bob.peerId, 1)).toBe(2);
+    expect(await voices.publishMore(ann.peerId, 2)).toBe(3);
+    await expect.poll(() => voices.ended(ann.peerId), { timeout: 5000 }).toBe("PARTICIPANT_REMOVED");
+    await expect.poll(() => bob.all("changed").some(({ person }) => person.peerId === ann.peerId && person.voice === "off")).toBe(true);
+    await pause(1200);
+    expect(await voices.ended(bob.peerId)).toBeNull();
+  });
+
   it("removes a person after an outage that outlasts the quick tries", async () => {
     const ann = await service.enter("ann", "outage");
     ann.send({ type: "voice", state: "live" });

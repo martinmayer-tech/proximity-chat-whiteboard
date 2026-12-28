@@ -61,6 +61,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 - An `audio` frame gets no second answer while a token is on its way.
 - When a person leaves voice or the socket ends, the service removes the peer from the audio. It tries 5 times, with a growing wait.
 - At the start and every 15 seconds, the service also removes each participant without voice on. So an outage or a crash leaves nobody behind.
+- The same sweep ends the voice of a person who publishes more than 2 tracks. The others then get `changed` with `off`. The SDK publishes one, and takes one from each person.
 
 ## Messages
 
@@ -69,6 +70,8 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 - The service refuses control characters except the line break. It also refuses half surrogate pairs and the characters that override text direction.
 - An id sorts by time as plain text. The service never makes the same id twice, also after a restart.
 - A space keeps the newest messages in memory. A restart drops them.
+- The service refuses a raw text longer than four units for each allowed character, plus 100. Send the trimmed text.
+- When an app's share of the memory is full, its oldest messages go. Those of spaces without people go first.
 
 ## Limits
 
@@ -77,6 +80,8 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 | Frames of one connection | 60 a second on average, 240 at once | 4400 `too-many-frames` |
 | Voice and audio frames of one connection | 10 in 10 seconds. `off` always works | `rate-limited` |
 | Messages of one person or agent in one app | The app's `perWindow` and `windowSeconds` | `rate-limited` |
+| Memory of all messages | 8 MiB in the service, in equal shares for each app. A message counts its text, its names, and 640 bytes | The app's oldest messages go |
+| Tracks of one person in the audio | 2 | The service ends the voice within 15 seconds or so |
 | Connections of one person in one app | 10 | 4429 `connections` |
 | Connections in one space | The app's `maxPeople` | 4409 `full` |
 | Spaces of one app | 1,000. A new one takes the place of the one that stood empty longest, whose messages go | 1013 `spaces`, when every space has people |

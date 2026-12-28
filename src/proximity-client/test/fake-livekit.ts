@@ -1,9 +1,11 @@
 import { EventEmitter } from "node:events";
-import { DisconnectReason, RoomEvent, Track } from "livekit-client";
+import { AudioPresets, DisconnectReason, RoomEvent, Track } from "livekit-client";
 import { vi } from "vitest";
 import { FakeTrack } from "./fake-audio.ts";
 
 export class FakePublication {
+  kind = "audio";
+  source = "microphone";
   setSubscribed = vi.fn();
   track: { mediaStreamTrack: FakeTrack; getRTCStatsReport: () => Promise<Map<string, unknown> | undefined> } | undefined;
 }
@@ -61,6 +63,20 @@ export class FakeRoom extends EventEmitter {
     this.emit(RoomEvent.TrackPublished, publication, { identity });
     return publication;
   }
+  /** A peer that is there already publishes one more track. */
+  extra(identity: string, name: string, changes: { kind?: string; source?: string } = {}): FakePublication {
+    const publication = Object.assign(new FakePublication(), changes);
+    this.remoteParticipants.get(identity)!.trackPublications.set(name, publication);
+    this.emit(RoomEvent.TrackPublished, publication, { identity });
+    return publication;
+  }
+  /** LiveKit takes the track out of the list first, and then tells the page. */
+  unpublish(identity: string, name: string): void {
+    const { trackPublications } = this.remoteParticipants.get(identity)!;
+    const publication = trackPublications.get(name);
+    trackPublications.delete(name);
+    this.emit(RoomEvent.TrackUnpublished, publication, { identity });
+  }
   /** LiveKit starts to deliver a voice. */
   deliver(identity: string): FakeTrack {
     const mediaStreamTrack = new FakeTrack();
@@ -72,4 +88,4 @@ export class FakeRoom extends EventEmitter {
   }
 }
 
-export const fakeLiveKit = { Room: FakeRoom, LocalAudioTrack: FakeLocalTrack, RoomEvent, DisconnectReason, Track };
+export const fakeLiveKit = { Room: FakeRoom, LocalAudioTrack: FakeLocalTrack, AudioPresets, RoomEvent, DisconnectReason, Track };

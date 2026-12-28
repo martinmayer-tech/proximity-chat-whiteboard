@@ -116,7 +116,7 @@ export function createAudio(settings: AudioSettings): Audio & AudioRooms {
       const found: Participant[] = [];
       await forEachBounded(ours as { appId: string; space: string }[], async ({ appId, space }) => {
         try {
-          for (const { identity } of await rooms.listParticipants(roomName(appId, space))) found.push({ appId, space, peerId: identity });
+          for (const { identity, tracks } of await rooms.listParticipants(roomName(appId, space))) found.push({ appId, space, peerId: identity, tracks: tracks.length });
         } catch (err) {
           logger.warn({ app: appId, space, status: statusOf(err) }, "audio peers not listed");
           throw err;

@@ -19,4 +19,5 @@ summary: "Behaviours of proximity-server that operators and callers depend on."
 ## Spaces
 
 - A restart clears spaces, tickets, and messages.
+- A busy app can lose messages before they reach `keep` or `hours`, because all apps share 8 MiB. That holds about 11,000 short messages.
 - In a space with entry `open`, a removed person can come back.

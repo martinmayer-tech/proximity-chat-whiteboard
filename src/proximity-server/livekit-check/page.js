@@ -32,6 +32,14 @@ window.voices = {
     if (speak) await room.localParticipant.publishTrack(tone(), { source: "microphone", dtx: false });
     return { room: room.name, identity: room.localParticipant.identity };
   },
+  /** Publishes more voices, as a changed page could. Gives how many LiveKit took. */
+  async publishMore(peerId, count) {
+    const { localParticipant } = rooms.get(peerId).room;
+    for (let index = 0; index < count; index++) {
+      await localParticipant.publishTrack(tone(), { source: "microphone", name: `more-${index}`, dtx: false });
+    }
+    return localParticipant.trackPublications.size;
+  },
   /** The token that the client holds now. LiveKit replaces it soon after a join. */
   heldToken: (peerId) => rooms.get(peerId).room.engine.token,
   ended: (peerId) => rooms.get(peerId).ended ?? null,
