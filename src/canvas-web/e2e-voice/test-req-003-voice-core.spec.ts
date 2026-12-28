@@ -31,7 +31,7 @@ test.describe("req-002-board-voice: voice between browsers", () => {
     await expect(ada.getByTestId("voice-mute")).toHaveText("Unmute");
     // The click moved the pointer onto the voice bar. Back on the canvas, the cursor shows again.
     await ada.mouse.move(300, 300);
-    await expect.poll(async () => (await cursors(bo)).map(({ voice }) => voice), { timeout: 2000 }).toEqual(["muted"]);
+    await expect.poll(async () => (await cursors(bo)).map(({ voice }) => voice), { timeout: 1000 }).toEqual(["muted"]);
     // Audio in the jitter buffer still plays after the mute, and a busy WebKit takes over 500 ms to drain it.
     await expect.poll(() => loudness(bo), { message: "the mute silences Ada", timeout: 10_000 }).toBeLessThanOrEqual(loud - 10);
     const muted = await loudness(bo);
@@ -42,7 +42,7 @@ test.describe("req-002-board-voice: voice between browsers", () => {
 
     await ada.getByTestId("voice-leave").click();
     await expect(ada.getByTestId("voice-join")).toBeVisible();
-    await expect.poll(async () => (await stats(bo)).length, { timeout: 2000 }).toBe(0);
+    await expect.poll(async () => (await stats(bo)).length, { timeout: 1000 }).toBe(0);
     expect(await stats(ada)).toEqual([]);
   });
 
@@ -53,7 +53,7 @@ test.describe("req-002-board-voice: voice between browsers", () => {
     await joinVoice(bo);
     await expect.poll(() => heard(bo), { timeout: 10_000 }).toHaveLength(1);
     await ada.context().close();
-    await expect.poll(async () => (await stats(bo)).length, { timeout: 2000 }).toBe(0);
+    await expect.poll(async () => (await stats(bo)).length, { timeout: 1000 }).toBe(0);
     await expect.poll(async () => (await people(bo)).map(({ name }) => name)).toEqual(["Bo Tester"]);
   });
 
@@ -68,7 +68,7 @@ test.describe("req-002-board-voice: voice between browsers", () => {
     await expect(ada.getByTestId("voice-error")).toHaveText("Microphone blocked");
     await expect(ada.getByTestId("voice-join")).toBeVisible();
     await ada.mouse.move(200, 200);
-    await expect.poll(async () => (await cursors(bo)).map(({ voice }) => voice), { timeout: 2000 }).toEqual(["off"]);
+    await expect.poll(async () => (await cursors(bo)).map(({ voice }) => voice), { timeout: 1000 }).toEqual(["off"]);
     await expect(bo.getByTestId("voice-roster")).toBeHidden();
   });
 });

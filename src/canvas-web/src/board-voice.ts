@@ -1,6 +1,6 @@
 import { visibleName } from "board-model";
 import type { Chat, ChatError, JoinOptions, Person, Point, VoiceInfo } from "proximity-client";
-import { failureCode, isFinal, NEEDS_SIGN_IN, NO_SERVICE, noticeFor, OUT_OF_REACH, type VoiceNotice } from "./voice-notices.ts";
+import { CALL_ENDED, failureCode, isFinal, NEEDS_SIGN_IN, NO_SERVICE, noticeFor, OUT_OF_REACH, type VoiceNotice } from "./voice-notices.ts";
 import { VoicePosition } from "./voice-position.ts";
 
 /** The SDK gives up a first join by itself, so the page starts it again after these waits (ADR-0103). */
@@ -24,6 +24,8 @@ export interface VoiceView {
   offered: boolean;
   /** Whether a click on Join voice can do something now. */
   ready: boolean;
+  /** True while the connection to the space is down, so nobody knows who is in voice. */
+  away: boolean;
   notice: VoiceNotice | null;
   /** The other people in voice, sorted by name. */
   people: readonly VoicePerson[];
@@ -70,6 +72,10 @@ export class BoardVoice {
   private speakers: VoicePerson[] = [];
   private key = "";
   private notice: VoiceNotice | null = null;
+  /** True from the voice join until the person leaves, or voice fails with its own sentence. */
+  private inCall = false;
+  /** True after a lost call, so the reason stays until the person acts. */
+  private callLost = false;
   /** True once no later try can work. */
   private over = false;
   private connecting: Promise<Chat | null> | null = null;
@@ -104,6 +110,7 @@ export class BoardVoice {
     const click = {};
     this.click = click;
     this.notice = null;
+    this.callLost = false;
     if (!this.chat && !this.connecting) this.failures = 0;
     const entered = this.enter();
     this.publish();
@@ -123,6 +130,7 @@ export class BoardVoice {
 
   leave(): void {
     this.click = null;
+    this.inCall = false;
     this.chat?.leaveVoice();
     this.publish();
   }
@@ -152,6 +160,7 @@ export class BoardVoice {
     try {
       await chat.joinVoice();
     } catch (error) {
+      this.inCall = false;
       const code = failureCode(error);
       if (this.click === click && code !== "voice-cancelled") this.notice = noticeFor(code) ?? OUT_OF_REACH;
     }
@@ -191,9 +200,16 @@ export class BoardVoice {
   private entered(chat: Chat): void {
     this.chat = chat;
     this.enteredAt = Date.now();
-    this.notice = null;
+    if (!this.callLost) this.notice = null;
     chat.on("people", () => this.publish());
-    chat.on("voice", () => this.publish());
+    chat.on("voice", ({ status }) => {
+      if (status !== "off") this.inCall = true;
+      this.publish();
+    });
+    chat.on("status", (status) => {
+      if (status === "connected" && this.notice === OUT_OF_REACH) this.notice = null;
+      this.publish();
+    });
     chat.on("error", (error) => this.problem(chat, error));
     this.publish();
   }
@@ -208,17 +224,20 @@ export class BoardVoice {
     // The SDK still tries by itself, so a failed ticket or token is no news. Only the end of voice has a sentence here.
     const notice = noticeFor(error.code);
     if (!notice) return;
+    this.inCall = false;
     this.notice = notice;
     this.publish();
   }
 
   /** The page is out of the space. */
   private failed(code: string): void {
-    const notice = noticeFor(code) ?? OUT_OF_REACH;
-    if (isFinal(code)) this.stop(notice);
+    if (isFinal(code)) this.stop(noticeFor(code) ?? OUT_OF_REACH);
     else {
       this.chat = null;
-      this.notice = notice;
+      // A later try can fail for another reason, but the person still wants to know why the call ended.
+      if (!this.callLost) this.notice = noticeFor(code) ?? (this.inCall ? CALL_ENDED : OUT_OF_REACH);
+      if (this.inCall) this.callLost = true;
+      this.inCall = false;
       const wait = Math.min(LONGEST_WAIT_MS, FIRST_WAIT_MS * 2 ** this.failures++);
       // Half of the wait is random, so the pages of a restarted service don't all return at once.
       this.retryTimer = setTimeout(() => void this.enter(), wait / 2 + (this.parts.random() * wait) / 2);
@@ -243,6 +262,7 @@ export class BoardVoice {
       muted,
       offered: !this.over && available,
       ready: chat !== null || this.notice !== null,
+      away: chat?.status === "reconnecting",
       notice: available ? this.notice : NO_SERVICE,
       people: this.speakers.filter(({ userId }) => userId !== this.options.auth?.userId),
     };
@@ -250,7 +270,8 @@ export class BoardVoice {
 
   /** Tells the page about a change. Each move of a person also lands here, and changes nothing that shows. */
   private publish(): void {
-    this.speakers = this.chat ? speakers(this.chat.people) : [];
+    // During an outage the last list can hold people who left, so the page shows nobody (ADR-0091).
+    this.speakers = this.chat?.status === "connected" ? speakers(this.chat.people) : [];
     const view = this.currentView();
     const key = JSON.stringify([view, this.speakers]);
     if (key === this.key) return;

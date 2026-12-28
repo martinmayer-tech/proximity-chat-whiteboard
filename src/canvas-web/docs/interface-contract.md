@@ -93,8 +93,8 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 
 - **Join voice** joins voice in the space. The SDK then loads LiveKit and asks for the microphone. The button waits until the page is in the space, or until a first try failed.
 - **Mute** and **Unmute** change whether others hear the person. **Leave voice** turns the microphone off.
-- If the connection to the service drops, the bar shows "Reconnecting voice". The SDK brings voice back.
-- If the visit ends instead, voice stays off until the next click, so no microphone opens by itself.
+- If the connection to the service drops, the bar shows "Reconnecting voice" to everyone, and lists nobody. The SDK brings voice and the list back.
+- If the visit ends instead, voice stays off until the next click, so no microphone opens by itself. The reason stays in the bar until that click.
 
 The bar shows fixed sentences and never a text from a server.
 
@@ -107,7 +107,7 @@ The bar shows fixed sentences and never a text from a server.
 | The microphone went away | The microphone stopped during the call |
 | Voice is full right now | The service reached a limit of voices |
 | Voice has no audio right now | The media server did not answer |
-| The server ended your voice | The media server removed the person |
+| The server ended your voice | The media server removed the person, or the service ended the call with no other sentence |
 | Too many people are on this board for voice | The space is full |
 | You have too many boards open for voice. Close a tab. | The person reached the limit of connections |
 | The voice service refused your sign-in | The service refused the token or the ticket twice |
@@ -121,7 +121,7 @@ The bar shows fixed sentences and never a text from a server.
 `VoicePosition` in `src/voice-position.ts` picks where a person speaks and listens from (ADR-0010).
 
 - It is the own cursor, else the last own cursor, else the world point under the centre of the view.
-- Before the first cursor, each camera change moves the person.
+- Before the first cursor, the start of the view and each camera change move the person.
 - The page sends its position right before a voice join, and then only while in voice. People out of voice share no position with the service.
 
 The SDK places each voice and decides who hears whom. The distances of the board are in `deploy/proximity/apps.json`: full volume to 300 units, a fade from 1500 to 2000, and a close at 2400.
@@ -173,7 +173,7 @@ The SDK places each voice and decides who hears whom. The distances of the board
 | `voice-leave` | **Leave voice** button | The person is in voice |
 | `voice-error` | Alert with the sentence of a failure | Voice failed |
 | `voice-note` | Sentence that says why the page has no voice | The build has no sign-in, or no voice service exists |
-| `voice-status` | Text "Reconnecting voice" | The audio is away for a moment |
+| `voice-status` | Text "Reconnecting voice" | The audio or the connection to the space is away for a moment |
 | `voice-roster` | List of the other people in voice, with marks | Another person is in voice |
 
 ## Test hooks

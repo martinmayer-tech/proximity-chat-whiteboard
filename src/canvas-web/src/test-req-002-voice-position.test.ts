@@ -33,6 +33,7 @@ describe("req-002-voice-position: where a person speaks and listens from", () =>
     expect(send).not.toHaveBeenCalled();
     let x = 5;
     position.setViewCentre(() => ({ x, y: 0 }));
+    send.mockClear();
     position.cameraMoved();
     x = 9;
     position.cameraMoved();
@@ -41,6 +42,17 @@ describe("req-002-voice-position: where a person speaks and listens from", () =>
     position.pointer(null);
     position.cameraMoved();
     expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it("AC-1: a view that starts sends its centre, unless there is a cursor", () => {
+    const { send, position } = setUp();
+    position.setViewCentre(() => ({ x: 5, y: 6 }));
+    expect(send.mock.calls).toEqual([[{ x: 5, y: 6 }]]);
+    position.setViewCentre(null);
+    expect(send).toHaveBeenCalledTimes(1);
+    position.pointer({ x: 1, y: 1 });
+    position.setViewCentre(() => ({ x: 7, y: 7 }));
+    expect(send).toHaveBeenCalledTimes(2);
   });
 
   it("AC-1: a rebuilt view keeps the last cursor, and a view that is gone gives no centre", () => {

@@ -205,7 +205,7 @@ describe("req-002-board-voice: a failed connection", () => {
     await settle();
     // The microphone opens only on a click.
     expect(next.calls).toEqual([]);
-    expect(voice.view).toMatchObject({ status: "off", ready: true, notice: null });
+    expect(voice.view).toMatchObject({ status: "off", ready: true, notice: { text: "The voice service refused your sign-in" } });
   });
 
   it("a visit that ends at once keeps the longer wait, and one of a minute starts over", async () => {
@@ -422,6 +422,76 @@ describe("req-002-board-voice: who is in voice", () => {
     voice.subscribe(changed)();
     chat.setPeople(person("ada", { voice: "live" }));
     expect(changed).not.toHaveBeenCalled();
+  });
+});
+
+describe("req-002-board-voice: an outage of the service", () => {
+  it("AC-2: lists nobody while the space is away, and says so", async () => {
+    const { voice, chat } = await connected();
+    chat.setPeople(person("ada", { voice: "live" }));
+    expect(voice.view).toMatchObject({ away: false, people: [{ userId: "ada" }] });
+    chat.setStatus("reconnecting");
+    expect(voice.view).toMatchObject({ status: "off", away: true, people: [] });
+    expect(voice.voiceOf("ada")).toBe("off");
+    chat.setStatus("connected");
+    expect(voice.view).toMatchObject({ away: false, people: [{ userId: "ada" }] });
+  });
+
+  it("a failed click loses its sentence once the space is back", async () => {
+    const { voice, chat } = await connected();
+    chat.setStatus("reconnecting");
+    chat.voiceError = new ChatError("not-connected");
+    await voice.join();
+    expect(voice.view.notice?.text).toBe("Voice is out of reach right now");
+    chat.setStatus("connected");
+    expect(voice.view.notice).toBeNull();
+  });
+
+  it("a sentence about the microphone stays when the space is back", async () => {
+    const { voice, chat } = await connected();
+    chat.voiceError = new ChatError("microphone-blocked");
+    await voice.join();
+    chat.setStatus("reconnecting");
+    chat.setStatus("connected");
+    expect(voice.view.notice?.text).toBe("Microphone blocked");
+  });
+
+  it.each<[ChatErrorCode, string]>([
+    ["space-full", "Too many people are on this board for voice"],
+    // The space is back soon, so a sentence about its reach would be false by then.
+    ["bad-frame", "The server ended your voice"],
+  ])("a call that ends with %s keeps its reason until the next click", async (code, text) => {
+    const { joins, voice, chat } = await inVoice();
+    chat.end(new ChatError(code));
+    expect(voice.view.notice?.text).toBe(text);
+    await vi.advanceTimersByTimeAsync(5000);
+    joins[1]!.reject(new ChatError("unreachable"));
+    await vi.advanceTimersByTimeAsync(10_000);
+    const next = new FakeChat();
+    joins[2]!.resolve(next);
+    await settle();
+    expect(voice.view).toMatchObject({ status: "off", ready: true, notice: { text } });
+    await voice.join();
+    expect(voice.view).toMatchObject({ status: "on", notice: null });
+  });
+
+  it.each(["left", "never got in"])("a visit that ends after the person %s keeps no reason", async (how) => {
+    const { joins, voice, chat } = await connected();
+    if (how !== "left") chat.voiceError = new ChatError("microphone-blocked");
+    await voice.join();
+    if (how === "left") voice.leave();
+    chat.end(new ChatError("space-full"));
+    await vi.advanceTimersByTimeAsync(5000);
+    joins[1]!.resolve(new FakeChat());
+    await settle();
+    expect(voice.view.notice).toBeNull();
+  });
+
+  it("AC-1: a board that starts to draw during a call sends the centre of its view", async () => {
+    const { voice, chat } = await inVoice();
+    expect(chat.moves).toEqual([]);
+    voice.position.setViewCentre(() => ({ x: 5, y: 6 }));
+    expect(chat.moves).toEqual([{ x: 5, y: 6 }]);
   });
 });
 

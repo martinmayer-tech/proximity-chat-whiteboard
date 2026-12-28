@@ -5,7 +5,7 @@ import type { VoiceView } from "./board-voice.ts";
 import { find } from "./hook-runtime.ts";
 import { VoiceControls } from "./VoiceBar.tsx";
 
-const calm: VoiceView = { status: "off", muted: false, offered: true, ready: true, notice: null, people: [] };
+const calm: VoiceView = { status: "off", muted: false, offered: true, ready: true, away: false, notice: null, people: [] };
 
 function setUp(change: Partial<VoiceView> = {}) {
   const calls = { join: vi.fn(() => Promise.resolve()), leave: vi.fn(), setMuted: vi.fn() };
@@ -50,6 +50,12 @@ describe("req-002-voice-bar: the controls keep their names", () => {
   it("AC-1: a drop of the audio shows as reconnecting", () => {
     expect(setUp({ status: "reconnecting" }).html).toContain("Reconnecting voice");
     expect(setUp({ status: "on" }).html).not.toContain("Reconnecting voice");
+  });
+
+  it("AC-2: a person out of voice sees that the list is away", () => {
+    const { ids, html } = setUp({ away: true });
+    expect(ids).toEqual(["voice-join"]);
+    expect(html).toContain("Reconnecting voice");
   });
 
   it("AC-3: without voice, the bar shows the reason and no button", () => {

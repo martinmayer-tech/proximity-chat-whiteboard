@@ -14,6 +14,7 @@ const failure = (text: string): VoiceNotice => ({ text, error: true });
 const LOST_ACCESS = failure("You no longer have voice on this board");
 const UNKNOWN_PAGE = failure("The voice service does not know this page");
 const REFUSED_SIGN_IN = failure("The voice service refused your sign-in");
+export const CALL_ENDED = failure("The server ended your voice");
 export const OUT_OF_REACH = failure("Voice is out of reach right now");
 
 /** Fixed sentences per code. The page never shows text from a server. */
@@ -34,7 +35,7 @@ const NOTICES: Record<string, VoiceNotice> = {
   "microphone-blocked": failure("Microphone blocked"),
   "microphone-missing": failure("No free microphone"),
   "microphone-lost": failure("The microphone went away"),
-  "voice-removed": failure("The server ended your voice"),
+  "voice-removed": CALL_ENDED,
 };
 
 /** No later try can pass these, so the page stops asking (ADR-0103). */

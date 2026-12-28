@@ -29,7 +29,7 @@ interface VoiceControlsProps {
 }
 
 /** Join, mute, and leave buttons, the state of voice in words, and who else is in voice. */
-export function VoiceControls({ view: { status, muted, offered, ready, notice }, roster, calls }: VoiceControlsProps) {
+export function VoiceControls({ view: { status, muted, offered, ready, away, notice }, roster, calls }: VoiceControlsProps) {
   const inVoice = status === "on" || status === "reconnecting";
   return (
     <div className="voice-bar">
@@ -48,7 +48,7 @@ export function VoiceControls({ view: { status, muted, offered, ready, notice },
           Join voice
         </button>
       )}
-      {status === "reconnecting" && (
+      {(status === "reconnecting" || away) && (
         <span className="voice-note" data-testid="voice-status" role="status">
           Reconnecting voice
         </span>

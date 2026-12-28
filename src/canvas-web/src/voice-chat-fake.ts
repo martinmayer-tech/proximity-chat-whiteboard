@@ -38,11 +38,16 @@ export class FakeChat {
     this.emit("voice", this.voice);
   }
 
+  /** The connection drops or comes back. */
+  setStatus(status: Chat["status"]): void {
+    this.status = status;
+    this.emit("status", status);
+  }
+
   /** The service, or the SDK, ends the visit. */
   end(error: ChatEvents["error"]): void {
     this.setVoice({ status: "off" });
-    this.status = "closed";
-    this.emit("status", "closed");
+    this.setStatus("closed");
     this.emit("error", error);
   }
 

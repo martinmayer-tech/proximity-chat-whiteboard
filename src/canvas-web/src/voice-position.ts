@@ -14,9 +14,10 @@ export class VoicePosition {
     return this.last ?? this.viewCentre?.() ?? null;
   }
 
-  /** A rebuilt board sets its own view here. The last cursor stays. */
+  /** A rebuilt board sets its own view here. The last cursor stays. Voice can start before the view, so its centre goes out. */
   setViewCentre(viewCentre: (() => Point) | null): void {
     this.viewCentre = viewCentre;
+    this.cameraMoved();
   }
 
   /** `null` means that the pointer left the board, and the person stays at the last cursor. */
