@@ -8,18 +8,18 @@ rtc:
   # NODE_IP or `--node-ip` sets the address that browsers reach this server at. It must be a public one in production.
   # Without it, LiveKit offers the address of its own container, and no audio arrives.
   use_external_ip: false
-  # A browser that reaches neither port needs the coturn relay. Its secret is TURN_SECRET.
+  # A browser that reaches neither port needs a TURN relay. This stack runs none.
   # LiveKit reads no variable inside this file, so pass the whole file with these lines in LIVEKIT_CONFIG.
   # turn_servers:
   #   - host: turn.example.com
   #     port: 3478
   #     protocol: udp
-  #     secret: the value of TURN_SECRET
+  #     secret: the shared secret of the relay
   #     ttl: 3600
   #   - host: turn.example.com
   #     port: 5349
   #     protocol: tls
-  #     secret: the value of TURN_SECRET
+  #     secret: the shared secret of the relay
   #     ttl: 3600
 room:
   # proximity-server creates each room before it gives a token for it.
