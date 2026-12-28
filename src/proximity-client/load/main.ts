@@ -192,7 +192,7 @@ async function run(): Promise<{ measured: Measured; report: Record<string, unkno
 
 try {
   const { measured, report, busy } = await run();
-  const verdicts = judge(measured);
+  const verdicts = judge(measured, busy);
   const failed = verdicts.filter(({ ok }) => !ok);
   const totalSeconds = Math.round((Date.now() - started) / 1000);
   console.log(`${people} people talked and moved for ${seconds} seconds.\n`);
@@ -200,7 +200,7 @@ try {
   console.log("Measured without a limit:", report);
   mkdirSync(dirname(REPORT), { recursive: true });
   writeFileSync(REPORT, `${JSON.stringify({ at: new Date().toISOString(), people, seconds, fullPage, totalSeconds, passed: failed.length === 0, busy, measured, report }, null, 2)}\n`);
-  if (busy) console.log("The browsers used up this machine, so a bad number can be theirs and not the servers'.");
+  if (busy) console.log("The browsers used up this machine, so the wider limits of a full machine apply to what the pages measured.");
   for (const { label, value, unit, limit, atLeast } of failed) console.error(`Past its limit: ${label}: ${value} ${unit}, ${atLeast ? "at least" : "at most"} ${limit}`);
   console.log(`The check took ${totalSeconds} seconds. ${failed.length === 0 ? "Every number is within its limit." : `${failed.length} failed.`}`);
   process.exitCode = failed.length === 0 ? 0 : 1;

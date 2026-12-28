@@ -51,5 +51,6 @@ The browser used 0.44 of a core with 19 voices placed in 3D, and about 1 GB of m
 - Servers and browsers shared one machine and its loopback network.
 - The 20 listeners play voices without the 3D effect, because one machine can't place 380 voices.
 - The microphone is a steady test sound.
+- In CI, the browsers fill the machine. There the check allows late sound, and holds the servers to the same limits.
 
 Nobody measured real networks, lost packets, or calls through the relay. A relayed call also passes the relay, so its traffic counts there too.

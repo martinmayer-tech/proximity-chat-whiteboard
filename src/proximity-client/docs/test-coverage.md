@@ -6,7 +6,7 @@ summary: "The unit tests, the browser tests, the coverage, and the mutation scor
 
 ## Unit tests
 
-`pnpm run test` runs 239 tests with a fake socket and a fake LiveKit room. It measures V8 coverage of `src/` (ADR-0081), and fails below the floor.
+`pnpm run test` runs 240 tests with a fake socket and a fake LiveKit room. It measures V8 coverage of `src/` (ADR-0081), and fails below the floor.
 
 | Metric | Measured on 2026-12-28 | Floor |
 |--------|------------------------|-------|

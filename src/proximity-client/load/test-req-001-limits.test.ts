@@ -24,6 +24,17 @@ describe("req-001-twenty-voices: the limits", () => {
     expect(LIMITS.firstSound.limit).toBe(3000);
   });
 
+  it("AC-2: a full machine widens the numbers of the browsers, and none of the servers", () => {
+    const widened = names.filter((name) => LIMITS[name].whenBusy !== undefined);
+    expect(widened).toEqual(["firstSound", "allVoices", "packets", "concealed", "leave"]);
+    for (const name of names) {
+      const { atLeast, limit, whenBusy = limit, label } = LIMITS[name];
+      expect(judge({ ...good(), [name]: whenBusy }, true).filter(({ ok }) => !ok)).toEqual([]);
+      const failed = judge({ ...good(), [name]: atLeast ? whenBusy - 0.1 : whenBusy + 0.1 }, true).filter(({ ok }) => !ok);
+      expect(failed.map((row) => [row.label, row.limit])).toEqual([[label, whenBusy]]);
+    }
+  });
+
   it("AC-2: says when the browsers used up the machine", () => {
     expect(browsersWereBusy({ machineBusy: 0.8, pageLag: 100 })).toBe(false);
     expect(browsersWereBusy({ machineBusy: 0.91, pageLag: 100 })).toBe(true);
