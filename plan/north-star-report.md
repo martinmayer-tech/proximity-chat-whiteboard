@@ -78,6 +78,8 @@ The tenth goal turned proximity chat into a service for other apps (ADR-0100). R
 - Row 92 puts 20 people in one space for 60 seconds. LiveKit used 0.27 cores and lost no packet (ADR-0105).
 - Row 93 packs the SDK into one file that another repository can install (ADR-0106).
 
+The report PR also fixed two CI faults. A program of the runner held port 443 on one address, which stopped the shared server rehearsal. The load check had no wider limit for the return of a dropped person on a full machine.
+
 ## Shipped features
 
 | Order | Feature id | Title | PR | Version |

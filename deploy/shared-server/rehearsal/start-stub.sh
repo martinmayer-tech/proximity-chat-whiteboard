@@ -2,7 +2,7 @@
 # Starts the stand-in stack, and copies the certificates of its authority to REHEARSAL_DIR.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-# One CI runner said that port 443 was in use, and did not say by what. So a failure names the program, and a start has three tries.
+# A program of the CI runner can hold a port, so a failure names it, and a start has three tries.
 for try in 1 2 3; do
   if "$here/stub.sh" up --detach --wait --wait-timeout 240; then break; fi
   echo "Try $try did not start the stack. These programs hold its ports:" >&2

@@ -21,7 +21,7 @@ The next deployment may serve a company of 20 people. The service had tests for 
 - It measures what each person hears, not only what LiveKit sends.
 - It reads the processor and memory use of LiveKit and the service apart from the browsers.
 - CI runs it on each pull request in the `proximity` job.
-- Five numbers depend on the speed of the browsers. They have a wider limit when the machine is full, and the output says so.
+- Six numbers depend on the speed of the browsers. They have a wider limit when the machine is full, and the output says so.
 - The sizing page repeats the numbers, with the machine they came from.
 - Kept messages have a byte limit per app and in total. The oldest messages of empty spaces go first.
 - A listener takes one voice track per person.

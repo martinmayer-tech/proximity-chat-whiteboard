@@ -10,7 +10,7 @@ interface Limit {
 
 /**
  * The first one is the target of the plan. 20 people's browsers fill a CI runner with 4 cores, and then sound starts and
- * ends late in the page while the servers have time to spare. So five numbers have a second limit for a full machine.
+ * ends late in the page while the servers have time to spare. So six numbers have a second limit for a full machine.
  */
 const limits = {
   firstSound: { label: "first sound, 95th percentile", unit: "ms", limit: 3000, whenBusy: 6000 },
@@ -23,7 +23,7 @@ const limits = {
   lost: { label: "lost packets of the worst voice", unit: "%", limit: 1 },
   concealed: { label: "concealed sound of the worst voice", unit: "%", limit: 2, whenBusy: 10 },
   leave: { label: "everyone sees the leave", unit: "ms", limit: 1000, whenBusy: 3000 },
-  comeBack: { label: "everyone hears the returned person", unit: "ms", limit: 5000 },
+  comeBack: { label: "everyone hears the returned person", unit: "ms", limit: 5000, whenBusy: 10_000 },
   livekitCores: { label: "LiveKit processor", unit: "cores", limit: 1 },
   livekitMemory: { label: "LiveKit memory", unit: "MB", limit: 400 },
   serviceCores: { label: "proximity-server processor", unit: "cores", limit: 0.3 },
