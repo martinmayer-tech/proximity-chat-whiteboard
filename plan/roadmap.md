@@ -104,6 +104,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 90 | 0000121-whiteboard-on-service | Whiteboard on the service | The whiteboard's voice runs on the service, and sync-server holds no voice code. | shipped | [#111](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/111) |
 | 91 | 0000122-shared-server-deployment | Shared server deployment | Compose files run the service beside another app's Caddy, Keycloak, and coturn. | shipped | [#112](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/112) |
 | 92 | 0000123-service-load-check | Service load check | 20 people talk in one space, and a security review and measured limits land in the docs. | shipped | [#114](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/114) |
+| 93 | 0000126-sdk-package | SDK package | An app in another repository installs the SDK from one file and follows one guide to voice. | planned | - |
 
 ## Change log
 
@@ -302,3 +303,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-28T10:35:31Z: 0000122-shared-server-deployment set to shipped (PR 112 squashed into main).
 - 2026-12-28T10:35:31Z: 0000123-service-load-check set to active (first planned row).
 - 2026-12-28T11:39:08Z: 0000123-service-load-check set to shipped (PR 114 squashed into main).
+- 2026-12-28T11:39:08Z: row 93 added. The SDK was a private workspace package, so no other repository could install it.
