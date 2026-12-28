@@ -26,11 +26,51 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T02:04:38Z` |
+| End | `2026-12-28T02:06:17Z` |
+| Wall clock | `1` |
+| Wall clock (s) | `99` |
+| Model tier | primary |
+| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-check: a call cap needs a byte budget beside it, since one edit on a large board costs 20 to 59 ms [source: agent] (2026-12-28T02:06:17Z)
+- Self-check: event streams stay out and get entry 0000111 [source: agent] (2026-12-28T02:06:17Z)
+- Scope Lock (happy path): several agents of one person edit under the limits, as before [source: agent] (2026-12-28T02:06:17Z)
+- Scope Lock (first-run path): a new owner starts with a full budget [source: agent] (2026-12-28T02:06:17Z)
+- Scope Lock (cross-session continuity): the limits live in memory and reset each second [source: agent] (2026-12-28T02:06:17Z)
+- Scope Lock (error path): a call past a limit gets 429 and changes nothing [source: agent] (2026-12-28T02:06:17Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-28T02:06:17Z)
+- Design confirmed: agent (2026-12-28T02:06:17Z)
+- Complete: P0 (2026-12-28T02:06:17Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T02:06:21Z` |
+| End | `2026-12-28T02:06:22Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `1` |
+| Model tier | primary |
+| Skills loaded | ravintio-plan |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Complete: P1 (2026-12-28T02:06:22Z)
+
+### P2: Implement
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T02:06:22Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Skills loaded | ravintio-implement |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
