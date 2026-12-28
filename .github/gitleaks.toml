@@ -1,0 +1,14 @@
+# The secret scan of the CI job `secrets` (ADR-0097). It adds two exact values to the default rules.
+# Never allow a file, a folder, or a commit here. A real token in a test would then pass.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up values in tests"
+regexTarget = "line"
+regexes = [
+  # An agent token with the payload {"sub":"test"}. Nobody signed it.
+  '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiJ0ZXN0In0\.''',
+  # The sample nonce of the WebSocket standard, RFC 6455.
+  '''Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==''',
+]

@@ -64,7 +64,7 @@ flowchart LR
 
 | Unit | Depends on | Writes | Batch | Sequential reason | Shared resources |
 |------|-----------|--------|-------|-------------------|------------------|
-| U1 CI safeguards | none | .github/workflows/, .gitleaks.toml, package.json, pnpm-lock.yaml, src/canvas-web/src/ | 1 | U2 lists the jobs of U1 | none |
+| U1 CI safeguards | none | .github/workflows/, .github/gitleaks.toml, package.json, pnpm-lock.yaml, src/canvas-web/src/ | 1 | U2 lists the jobs of U1 | none |
 | U2 protected main | U1 CI safeguards | .github/rulesets/, src/canvas-web/src/ | 2 | It needs the final job names | none |
 | U3 docs | U2 protected main | docs/, src/canvas-web/component.yml, product.yml | 3 | It documents what the units built | none |
 

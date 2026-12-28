@@ -24,7 +24,7 @@
 ## Architecture Layer
 - `app-ci.yml` gains the job `audit` and the job `secrets`.
 - `secrets` runs the Gitleaks image, pinned to a digest, with no network and a read-only mount of the full history.
-- `.gitleaks.toml` allows two exact made-up values, not files or folders.
+- `.github/gitleaks.toml` allows two exact made-up values, not files or folders.
 - `.github/rulesets/main.json` holds the ruleset in the format that GitHub imports.
 - Latency, availability, and scalability targets: none.
 - Security: GitHub push protection stops a secret before it leaves a computer. The CI scan is the second check.
@@ -40,7 +40,6 @@
 
 ## Component Paths
 - .github/
-- .gitleaks.toml
 - package.json
 - pnpm-lock.yaml
 - src/canvas-web/
