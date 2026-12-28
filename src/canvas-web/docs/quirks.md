@@ -22,6 +22,7 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - The context loss test keeps the `WEBGL_lose_context` extension on `window`, because a lost context returns no extensions.
 - Vite bakes the OIDC settings into the build. The Compose image targets `http://localhost:8080`, so open the page from the same machine.
 - `PW_CROSS=1` adds Firefox and WebKit projects for the voice mesh, live cursor, and sign-in specs (ADR-0066). The positional specs need Chromium's fake audio file.
+- The mute test polls the output level for up to 10 seconds. A busy WebKit runner plays buffered audio for longer than 500 ms after a mute.
 - Firefox has no `AudioListener` position or orientation params. `aimListener` and `placeListener` fall back to `setOrientation` and `setPosition`, so the listener jumps instead of gliding.
 - Firefox can leave `getStats` unsettled on a link that closes during the read. The `__voice.peers()` hook gives up after a second and skips closed links.
 - The relay suite runs from `playwright.turn.config.ts` on ports 1236 and 5175. It needs coturn in `use-auth-secret` mode and its `TURN_SECRET`. The page holds no TURN credential (ADR-0069). A wrong-secret case would need a second coturn, so the suite has none.

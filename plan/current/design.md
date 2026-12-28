@@ -28,7 +28,7 @@
 - The realm file sets the email check, the password policy, the wait rules, and the mail settings.
 - The mail host, port, sender, and STARTTLS flag come from the environment. The file holds no password.
 - Compose adds `mailpit`, a local inbox on 127.0.0.1:8025, and the volume `keycloakdata`.
-- `auth.ts` handles an error callback. It restores the board address, and starts sign-in again after `authentication_expired`.
+- `auth.ts` handles an error callback. It restores the board address, and starts sign-in again after `authentication_expired` or `invalid_grant`.
 - Latency, availability, and scalability targets: none.
 - Security: mail links reach the local inbox only, which listens on the loopback address.
 - Cost boundary: none.
@@ -55,6 +55,7 @@
 
 ## Scope
 - In: the criteria above.
+- In, added during ship: the WebKit mute test waits for buffered audio, because it failed CI on this PR and on an unrelated branch.
 - Out: CAPTCHA, password reset, a list of leaked passwords, and mail servers that need a password.
 - Deferred: none.
 
