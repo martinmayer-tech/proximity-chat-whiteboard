@@ -28,6 +28,7 @@ Self-corrections: 1.
 
 - Stops: none.
 - Rework: none.
+- Log: the agent removed both markers of the docs unit, because it logged the first one after the work had begun. The build log says so.
 
 ## Inherited failures
 

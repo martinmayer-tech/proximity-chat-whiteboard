@@ -79,7 +79,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - RED: U2 (2026-12-28T05:51:13Z)
 - GREEN: U1 (2026-12-28T05:52:33Z)
 - GREEN: U2 (2026-12-28T05:52:33Z)
-- GREEN: U3 (docs, 2026-12-28T05:52:42Z)
 - Complete: P2 (2026-12-28T05:52:42Z)
 
 ### P3: Validate and Accept
@@ -114,6 +113,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - Self-corrections: 1 (2026-12-28T05:58:29Z)
 - Complete: P4 (2026-12-28T05:58:29Z)
+- Note: the agent removed both markers of the docs unit U3. It logged the first one after the work had begun, so they showed no real times (2026-12-28T05:59:35Z)
 
 ---
 
