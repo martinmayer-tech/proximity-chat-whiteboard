@@ -1,4 +1,5 @@
-import { AUDIBLE_DB, enter, expect, expectAudible, levels, talk, test, visit, walk } from "./visitors.ts";
+import type { Room } from "livekit-client";
+import { enter, expect, expectAudible, levels, talk, test, visit, walk } from "./visitors.ts";
 import { fakeVoiceFile } from "./fake-voice.ts";
 
 const executablePath = process.env.PW_CHROMIUM_PATH;
@@ -36,16 +37,32 @@ test.describe("req-006-proximity-sdk: voice in the browser", () => {
     expect(left.left - left.right).toBeGreaterThanOrEqual(6);
   });
 
-  test("people out of range receive no audio of each other at all", async ({ browser, stack, space }) => {
-    const ada = await visit(browser, stack, space, "Ada");
-    const bo = await visit(browser, stack, space, "Bo");
+  test("LiveKit sends no voice of a far person, even to a changed page that asks for it", async ({ browser, stack, space }) => {
+    const [ada, bo, cy] = [await visit(browser, stack, space, "Ada"), await visit(browser, stack, space, "Bo"), await visit(browser, stack, space, "Cy")];
     await walk(ada, 100, 600);
+    await walk(cy, 300, 600);
     await walk(bo, 1900, 600);
-    await talk(ada);
-    await talk(bo);
-    await ada.waitForTimeout(1500);
-    expect(await ada.evaluate(() => window.chat.debug!.stats())).toEqual([]);
-    expect((await levels(ada)).total).toBeLessThan(AUDIBLE_DB);
+    for (const page of [ada, bo, cy]) await talk(page);
+    const [boId, cyId] = [await bo.evaluate(() => window.chat.me.peerId), await cy.evaluate(() => window.chat.me.peerId)];
+    // The page goes around the SDK's choice, and asks LiveKit for each voice itself.
+    const askForAll = () =>
+      ada.evaluate(() => {
+        const { room } = (window.chat as unknown as { session: { stay: { link: { room: Room } } } }).session.stay.link;
+        const asked: string[] = [];
+        for (const { identity, trackPublications } of room.remoteParticipants.values()) {
+          for (const publication of trackPublications.values()) {
+            publication.setSubscribed(true);
+            asked.push(identity);
+          }
+        }
+        return asked.sort();
+      });
+    await expect.poll(askForAll).toEqual([boId, cyId].sort());
+    const received = () => ada.evaluate(async () => (await window.chat.debug!.stats()).filter(({ bytesReceived }) => bytesReceived > 0).map(({ peerId }) => peerId));
+    // The voice in range proves that the request and the measurement work.
+    await expect.poll(received).toEqual([cyId]);
+    await ada.waitForTimeout(2000);
+    expect(await received()).toEqual([cyId]);
   });
 
   test("a removal ends voice and the visit, and the others hear silence", async ({ browser, stack, space }) => {

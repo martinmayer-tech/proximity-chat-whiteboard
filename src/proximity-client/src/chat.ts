@@ -1,6 +1,6 @@
 import type { Distances, Person, Point, ServerFrame, SpaceMessage } from "proximity-model";
 import { parsePoint } from "proximity-model";
-import { Connection, type ConnectionParts } from "./connection.ts";
+import { Connection, type ConnectionParts, type SpaceFrame } from "./connection.ts";
 import { ChatError } from "./errors.ts";
 import { SpaceState } from "./space.ts";
 import { SpatialGraph, type EarLevels, type GraphParts, type SpatialTargets } from "./spatial.ts";
@@ -37,6 +37,8 @@ export interface JoinOptions {
   /** Gives a fresh one-time ticket from the app's backend. The SDK calls it on each join. */
   ticket?: () => string | Promise<string>;
   position?: Point;
+  /** Stops a join that still runs. After the welcome, `leave` ends the visit. */
+  signal?: AbortSignal;
   /** Changes the microphone settings. Echo cancellation, noise suppression, and gain control are on by default. */
   microphone?: MediaTrackConstraints;
   /** Adds `chat.debug`, which costs some work per voice. For tests. */
@@ -61,7 +63,7 @@ export interface Chat {
   /** The most characters in one message. */
   readonly maxLength: number;
   readonly debug: ChatDebug | undefined;
-  /** Call it as often as you like. It throws `invalid-position` for a point that isn't two finite numbers. */
+  /** Call it as often as you like. It ignores a point that isn't two finite numbers within a billion of zero. */
   move(point: Point): void;
   /** Resolves once others can hear this person. Call it inside a click. */
   joinVoice(options?: { muted?: boolean }): Promise<void>;
@@ -125,7 +127,7 @@ class SpaceChat implements Chat {
   private readonly heard = throttle(() => this.session.update(), HEARING_MS);
 
   constructor(options: JoinOptions, parts: BrowserParts) {
-    const { accessToken, ticket, position, microphone = {}, debug = false } = options;
+    const { accessToken, ticket, position, signal, microphone = {}, debug = false } = options;
     this.position = position ? checkedPoint(position) : null;
     let resolve: (chat: Chat) => void = () => undefined;
     let reject: (error: ChatError | null) => void = () => undefined;
@@ -133,15 +135,18 @@ class SpaceChat implements Chat {
       resolve = onJoined;
       reject = onFailed;
     });
+    const abort = (): void => this.connection.end(new ChatError("aborted", signal?.reason));
     this.connection = new Connection({ address: liveAddress(options.url, options.space), accessToken, ticket, position: () => this.position }, parts, {
       welcome: (frame) => {
+        signal?.removeEventListener("abort", abort);
         this.welcomed(frame);
         resolve(this);
       },
       frame: (frame) => this.receive(frame),
       dropped: (over) => this.dropped(over),
-      problem: (error) => this.emit("error", error),
+      problem: (error) => this.problem(error),
       ended: (error) => {
+        signal?.removeEventListener("abort", abort);
         this.ended(error);
         reject(error);
       },
@@ -157,7 +162,7 @@ class SpaceChat implements Chat {
           this.hearing = peerIds;
           this.emit("hearing", peerIds);
         },
-        problem: (error) => this.emit("error", error),
+        problem: (error) => this.problem(error),
       },
       microphone,
     );
@@ -168,7 +173,11 @@ class SpaceChat implements Chat {
         stats: () => this.session.stats(),
       };
     }
-    this.connection.start();
+    if (signal?.aborted) abort();
+    else {
+      signal?.addEventListener("abort", abort);
+      this.connection.start();
+    }
   }
 
   get me(): Person {
@@ -196,8 +205,10 @@ class SpaceChat implements Chat {
   }
 
   move(point: Point): void {
-    this.position = checkedPoint(point);
-    if (this.status === "closed") return;
+    const position = parsePoint(point);
+    // A bad point is a fault of one frame of the app, and a throw here could stop its whole drawing loop.
+    if (!position || this.status === "closed") return;
+    this.position = position;
     this.space.move(this.position);
     this.moved();
   }
@@ -221,12 +232,13 @@ class SpaceChat implements Chat {
   async send(text: string, position?: Point): Promise<SpaceMessage> {
     const point = position && checkedPoint(position);
     // The service closes a socket for a frame that is far too long, so the page stops such a text itself.
-    const length = [...text.trim()].length;
+    const trimmed = text.trim();
+    const { length } = [...trimmed];
     if (length === 0 || length > this.maxLength) throw new ChatError("invalid-text");
     const ref = String(++this.lastRef);
     // The latest place may still wait for its turn, and the message starts from there.
     const from = point ?? this.position;
-    if (!this.connection.send({ type: "say", text, ref, ...(from ? { position: from } : {}) })) throw new ChatError("not-connected");
+    if (!this.connection.send({ type: "say", text: trimmed, ref, ...(from ? { position: from } : {}) })) throw new ChatError("not-connected");
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => this.settle(ref)?.reject(new ChatError("no-reply")), REPLY_TIMEOUT_MS);
       this.pending.set(ref, { resolve, reject, timer });
@@ -250,8 +262,17 @@ class SpaceChat implements Chat {
     return this.state as SpaceState;
   }
 
+  /** A handler can leave or change something, and that news then went out first. */
+  private outdated(event: keyof ChatEvents, value: unknown): boolean {
+    if (event === "error") return false;
+    if (event === "status") return value !== this.status;
+    if (this.status === "closed") return true;
+    return event !== "message" && value !== this[event];
+  }
+
   private emit<E extends keyof ChatEvents>(event: E, value: ChatEvents[E]): void {
     for (const handler of [...(this.handlers.get(event) ?? [])] as ((value: ChatEvents[E]) => void)[]) {
+      if (this.outdated(event, value)) return;
       try {
         handler(value);
       } catch (error) {
@@ -263,15 +284,21 @@ class SpaceChat implements Chat {
     }
   }
 
+  /** After a leave, the app hears of no more problems. */
+  private problem(error: ChatError): void {
+    if (this.status !== "closed") this.emit("error", error);
+  }
+
   private setStatus(status: ChatStatus): void {
-    if (this.status === status) return;
+    // A closed visit stays closed.
+    if (this.status === status || this.status === "closed") return;
     this.status = status;
     this.emit("status", status);
   }
 
   private peopleChanged(): void {
     this.emit("people", this.people);
-    this.heard();
+    if (this.status !== "closed") this.heard();
   }
 
   private welcomed(frame: Extract<ServerFrame, { type: "welcome" }>): void {
@@ -280,13 +307,14 @@ class SpaceChat implements Chat {
     else this.state = new SpaceState(frame, this.position);
     this.setStatus("connected");
     // The person may have moved since the join frame went out.
+    if (this.status === "closed") return;
     if (this.position) this.moved();
     else this.peopleChanged();
     for (const message of missed) this.emit("message", message);
     this.session.welcomed(frame.voice);
   }
 
-  private receive(frame: Exclude<ServerFrame, { type: "welcome" }>): void {
+  private receive(frame: SpaceFrame): void {
     switch (frame.type) {
       case "joined":
       case "changed":

@@ -33,7 +33,8 @@ map.onpointermove = (event) => chat.move({ x: event.offsetX, y: event.offsetY })
 
 - `accessToken` returns a current token. The SDK calls it for each join and before the token ends, so refresh the token inside it.
 - `ticket` returns a new one-time ticket from your backend for each join. Leave it out if your app has open entry.
-- `move` sends about 20 positions a second. Call it as often as you like.
+- `move` sends about 20 positions a second. Call it as often as you like. It ignores a point whose coordinates aren't finite numbers, or lie past a billion.
+- `signal` takes an `AbortSignal`, such as for a view that closes while the join still runs. The abort rejects the join with `aborted`.
 - `people` and `messages` on the chat object hold the current lists. Each change makes a new array.
 
 Show names and messages as text, never as HTML, because other people write them.
@@ -64,7 +65,7 @@ await chat.send("Look at this one");
 await chat.send("From over there", { x: 900, y: 40 });
 ```
 
-The promise resolves once the service has sent the message. It rejects with a code, such as `rate-limited`.
+The SDK trims the text. The promise resolves once the service has sent the message. It rejects with a code, such as `rate-limited`.
 
 ## Events
 
@@ -83,6 +84,23 @@ The promise resolves once the service has sent the message. It rejects with a co
 
 After a drop, the SDK joins again on its own with the newest position, and brings voice back. After `closed`, call `joinSpace` again.
 
+The first join tells you about a failure instead. A failed `accessToken` or `ticket` rejects it at once. If each try fails, it rejects with `unreachable` after the fifth. Retry these yourself if your app should keep trying:
+
+```ts
+const RETRY = ["unreachable", "token-failed", "ticket-failed"];
+
+async function joinPatiently(options: JoinOptions, wait = 5000): Promise<Chat> {
+  try {
+    return await joinSpace(options);
+  } catch (error) {
+    const again = error instanceof ChatError && RETRY.includes(error.code) && !options.signal?.aborted;
+    if (!again) throw error;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    return joinPatiently(options, Math.min(wait * 2, 60_000));
+  }
+}
+```
+
 | Code | Meaning |
 |---|---|
 | `token-failed`, `ticket-failed` | Your own function failed. The error's `cause` holds the reason |
@@ -91,8 +109,16 @@ After a drop, the SDK joins again on its own with the newest position, and bring
 | `removed` | Your backend ended this person's access |
 | `space-full`, `too-many-connections`, `voice-full` | A limit of your app or of the service |
 | `unreachable` | The first join failed five times |
+| `aborted` | Your `signal` stopped the join |
+| `bad-frame` | The service could not read a frame. The SDK and the service may not match |
+| `invalid-url`, `invalid-space` | `joinSpace` got an address or a space name that can't work |
+| `invalid-position` | `joinSpace` or `send` got a point with bad coordinates |
+| `invalid-text` | The message is empty, too long, or holds characters that the service refuses |
+| `no-position` | The message has no point, and the person has no position yet |
+| `rate-limited` | Too many messages in a short time |
 | `connection-lost`, `no-reply`, `not-connected` | A message did not go through, or its fate is unknown. Voice also gives `not-connected` |
 | `microphone-blocked`, `microphone-missing`, `microphone-lost` | The person refused, there is no free microphone, or it went away |
+| `voice-cancelled` | The person left voice, or the space, while the voice join still ran |
 | `audio-unavailable`, `no-voice`, `voice-removed` | The service has no audio now, has none at all, or ended this person's audio |
 
 ## Leave

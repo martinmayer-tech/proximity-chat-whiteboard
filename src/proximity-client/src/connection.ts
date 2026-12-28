@@ -2,9 +2,11 @@ import { CLOSE_CODES, type ClientFrame, type Point, type ServerFrame } from "pro
 import { ChatError, type ChatErrorCode } from "./errors.ts";
 import { parseServerFrame } from "./frames.ts";
 import { backoff } from "./timing.ts";
-import { expiryOf } from "./token.ts";
+import { lifeLeft } from "./token.ts";
 
 type Welcome = Extract<ServerFrame, { type: "welcome" }>;
+/** The frames that the rest of the SDK reads. */
+export type SpaceFrame = Exclude<ServerFrame, { type: "welcome" | "pong" }>;
 
 /** A first join gives up after this many failed tries, so a wrong address shows up as an error. */
 const FIRST_JOIN_TRIES = 5;
@@ -14,6 +16,14 @@ const WELCOME_TIMEOUT_MS = 15_000;
 const HEALTHY_MS = 5000;
 /** The share of a token's remaining life after which the SDK asks for the next one. */
 const RENEW_AT = 0.8;
+/** After this long with no frame, the SDK asks whether the path still works. */
+const QUIET_MS = 15_000;
+/** The time for any frame to arrive after a ping. */
+const PONG_MS = 10_000;
+/** The same after the network returned, when the old path is probably gone. */
+const PONG_ONLINE_MS = 3000;
+/** A timer this late means that the browser held the page back, and a pong may wait behind the timer. */
+const LATE_MS = 1000;
 /** The longest delay that `setTimeout` takes. */
 const LONGEST_TIMER_MS = 2 ** 31 - 1;
 
@@ -32,7 +42,7 @@ export interface ConnectionParts {
 
 export interface ConnectionEvents {
   welcome(frame: Welcome): void;
-  frame(frame: Exclude<ServerFrame, Welcome>): void;
+  frame(frame: SpaceFrame): void;
   /** The socket went away. `ended` follows if the visit is over, else the SDK joins again on its own. */
   dropped(over: boolean): void;
   /** Something failed, but the SDK keeps trying. */
@@ -92,6 +102,9 @@ export class Connection {
   private welcomeTimer: ReturnType<typeof setTimeout> | undefined;
   private healthyTimer: ReturnType<typeof setTimeout> | undefined;
   private renewTimer: ReturnType<typeof setTimeout> | undefined;
+  private quietTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The newest token, and when it ends by the clock of this page. */
+  private token = { value: "", endsAt: 0 };
 
   constructor(options: ConnectionOptions, parts: ConnectionParts, events: ConnectionEvents) {
     this.options = options;
@@ -142,12 +155,14 @@ export class Connection {
   };
 
   private readonly onOnline = (): void => {
+    if (this.live) return this.ping(PONG_ONLINE_MS);
     if (this.retryTimer === undefined) return;
     this.failures = 0;
     void this.join();
   };
 
   private async join(): Promise<void> {
+    if (this.over) return;
     const attempt = ++this.attempt;
     clearTimeout(this.retryTimer);
     this.retryTimer = undefined;
@@ -163,7 +178,8 @@ export class Connection {
       // The first join tells the app at once. Later the page may be offline, so the SDK keeps trying.
       if (!this.everLive) return this.end(error as ChatError);
       this.events.problem(error as ChatError);
-      return this.retry();
+      // The app may leave inside its error handler.
+      return attempt === this.attempt ? this.retry() : undefined;
     }
     if (attempt !== this.attempt) return;
     this.open(accessToken, ticket);
@@ -187,9 +203,10 @@ export class Connection {
     });
     socket.addEventListener("message", ({ data }) => {
       if (this.socket !== socket) return;
+      if (this.live) this.watch();
       const frame = parseServerFrame(data);
       if (frame?.type === "welcome") this.welcomed(frame, accessToken);
-      else if (frame && this.live) this.events.frame(frame);
+      else if (frame && frame.type !== "pong" && this.live) this.events.frame(frame);
     });
     socket.addEventListener("close", ({ code, reason }) => {
       if (this.socket !== socket) return;
@@ -209,12 +226,15 @@ export class Connection {
       this.failures = 0;
       this.spent.clear();
     }, HEALTHY_MS);
+    this.watch();
     this.planRenewal(accessToken);
     this.events.welcome(frame);
   }
 
   private lose(next: "retry" | "now"): void {
     this.disconnect();
+    // The app may leave inside a handler of the drop.
+    if (this.over) return;
     if (next === "now") void this.join();
     else this.retry();
   }
@@ -227,6 +247,7 @@ export class Connection {
     clearTimeout(this.welcomeTimer);
     clearTimeout(this.healthyTimer);
     clearTimeout(this.renewTimer);
+    clearTimeout(this.quietTimer);
     const socket = this.socket;
     this.socket = null;
     socket?.close(1000);
@@ -241,9 +262,30 @@ export class Connection {
     this.retryTimer = setTimeout(() => void this.join(), wait);
   }
 
+  /** Any frame proves that the path works, so each one starts the quiet time again. */
+  private watch(): void {
+    clearTimeout(this.quietTimer);
+    this.quietTimer = setTimeout(() => this.ping(PONG_MS), QUIET_MS);
+  }
+
+  /** A browser never tells a page that the path behind an open socket died, so the page asks the service. */
+  private ping(limit: number, repeated = false): void {
+    clearTimeout(this.quietTimer);
+    this.send({ type: "ping" });
+    const askedAt = performance.now();
+    this.quietTimer = setTimeout(() => {
+      const late = performance.now() - askedAt - limit > LATE_MS;
+      // Only one repeat, because the timers of a page in the background can always run late.
+      if (late && !repeated) this.ping(limit, true);
+      else this.lose("retry");
+    }, limit);
+  }
+
   /** Each miss leaves 80% of a shorter rest, so the tries get closer together as the end nears. */
   private planRenewal(token: string): void {
-    const remaining = (expiryOf(token) ?? 0) - Date.now();
+    // A token that comes again keeps its end, because its life did not start over.
+    if (token !== this.token.value) this.token = { value: token, endsAt: Date.now() + (lifeLeft(token) ?? 0) };
+    const remaining = this.token.endsAt - Date.now();
     if (remaining <= 0) return;
     this.renewTimer = setTimeout(() => void this.renew(token), Math.min(LONGEST_TIMER_MS, Math.max(1000, remaining * RENEW_AT)));
   }

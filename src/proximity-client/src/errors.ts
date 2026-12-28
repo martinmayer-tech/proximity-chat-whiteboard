@@ -23,7 +23,7 @@ export type ChatErrorCode =
   | "not-connected"
   | "connection-lost"
   | "no-reply"
-  | "left"
+  | "aborted"
   /** Voice. */
   | "microphone-blocked"
   | "microphone-missing"

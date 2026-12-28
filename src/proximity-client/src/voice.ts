@@ -63,9 +63,9 @@ interface Stay {
   graph: SpatialGraph;
   mic: MediaStreamTrack | null;
   link: Link | null;
-  /** True while the page waits for an `audio` frame. */
-  waiting: boolean;
-  /** True once this socket has a voice place. The service takes the place back if it can't give the first token. */
+  /** True while the service owes an answer to a `voice` or `audio` frame. */
+  asked: boolean;
+  /** True once the service gave audio on this socket. Until then, `audio-unavailable` also takes the voice place back. */
   placed: boolean;
   wasOn: boolean;
   failures: number;
@@ -129,7 +129,7 @@ export class VoiceSession {
       graph: this.parts.createGraph(),
       mic: null,
       link: null,
-      waiting: false,
+      asked: false,
       placed: false,
       wasOn: false,
       failures: 0,
@@ -141,6 +141,8 @@ export class VoiceSession {
     };
     this.stay = stay;
     this.set({ status: "joining", muted: muted ?? false });
+    // Each event can make the app leave voice, so every step after one checks that this stay still counts.
+    if (this.stay !== stay) return joined;
     // LiveKit loads while the person answers the prompt. `connect` reports a failure.
     this.parts.loadLiveKit().catch(nothing);
     void this.openMicrophone(stay);
@@ -151,7 +153,7 @@ export class VoiceSession {
     const { stay } = this;
     if (!stay || this.info.muted === muted) return;
     this.set({ muted });
-    if (!stay.mic) return;
+    if (!stay.mic || this.stay !== stay || this.info.muted !== muted) return;
     // The track goes quiet at once. LiveKit and the service hear about it right after.
     stay.mic.enabled = !muted;
     void this.syncTrack(stay.link);
@@ -178,18 +180,22 @@ export class VoiceSession {
 
   /** The socket went away, and the service ends its audio too. */
   dropped(): void {
-    if (!this.stay) return;
-    this.unlink(this.stay);
-    clearTimeout(this.stay.repeat);
-    this.stay.placed = false;
-    if (this.stay.wasOn) this.set({ status: "reconnecting" });
+    const { stay } = this;
+    if (!stay) return;
+    clearTimeout(stay.repeat);
+    stay.asked = false;
+    stay.placed = false;
+    this.unlink(stay);
+    if (this.stay === stay && stay.wasOn) this.set({ status: "reconnecting" });
   }
 
   /** The service sent an address and a token. */
   audio(url: string, token: string): void {
     const { stay } = this;
-    if (!stay?.waiting || !stay.mic) return;
-    this.unlink(stay);
+    // An answer after the time limit still counts, because the next request waits for its turn.
+    if (!stay?.asked || !stay.mic) return;
+    clearTimeout(stay.timer);
+    stay.asked = false;
     stay.placed = true;
     const link: Link = { room: null, track: null, ready: false, allowed: null, heard: new Set(), asked: new WeakMap() };
     stay.link = link;
@@ -200,9 +206,10 @@ export class VoiceSession {
   refused(code: RefusedCode): boolean {
     const { stay } = this;
     if (!stay) return false;
-    if (stay.waiting) {
+    if (stay.asked) {
+      stay.asked = false;
       if (code === "voice-full" || code === "no-voice") this.fail(stay, new ChatError(code));
-      else this.audioFailed(stay);
+      else this.audioFailed(stay, stay.placed ? "audio" : "voice");
       return true;
     }
     if (code !== "rate-limited") return false;
@@ -294,8 +301,9 @@ export class VoiceSession {
 
   private wait(stay: Stay): void {
     clearTimeout(stay.timer);
-    stay.waiting = true;
-    stay.timer = setTimeout(() => this.audioFailed(stay), AUDIO_TIMEOUT_MS);
+    stay.asked = true;
+    // The service may hold a place for this person already, so the next request is for audio alone.
+    stay.timer = setTimeout(() => this.audioFailed(stay, "audio"), AUDIO_TIMEOUT_MS);
   }
 
   private async connect(stay: Stay, mic: MediaStreamTrack, link: Link, url: string, token: string): Promise<void> {
@@ -314,14 +322,15 @@ export class VoiceSession {
       this.update();
       link.track = new livekit.LocalAudioTrack(mic, undefined, true);
       await this.syncTrack(link);
+      if (!current()) return;
       await room.localParticipant.publishTrack(link.track, { source: livekit.Track.Source.Microphone });
       if (!current()) return;
       stay.failures = 0;
       stay.wasOn = true;
-      this.set({ status: "on" });
       stay.resolve();
+      this.set({ status: "on" });
     } catch {
-      if (current()) this.audioFailed(stay);
+      if (current()) this.audioFailed(stay, "audio");
     }
   }
 
@@ -331,7 +340,14 @@ export class VoiceSession {
       if (current()) this.update();
     };
     // LiveKit makes new publications after its own reconnect, and each one starts unsubscribed.
-    room.on(RoomEvent.TrackPublished, update).on(RoomEvent.ParticipantConnected, update).on(RoomEvent.Reconnected, update);
+    room.on(RoomEvent.TrackPublished, update).on(RoomEvent.ParticipantConnected, update);
+    room.on(RoomEvent.Reconnecting, () => {
+      if (current() && stay.wasOn) this.set({ status: "reconnecting" });
+    });
+    room.on(RoomEvent.Reconnected, () => {
+      update();
+      if (current() && stay.wasOn) this.set({ status: "on" });
+    });
     room.on(RoomEvent.TrackSubscribed, (track, _publication, { identity }) => {
       if (!current()) return;
       stay.graph.add(identity, track.mediaStreamTrack, this.host.space().distances.reference);
@@ -346,7 +362,7 @@ export class VoiceSession {
     room.on(RoomEvent.Disconnected, (reason) => {
       if (!current()) return;
       if (reason === DisconnectReason.PARTICIPANT_REMOVED || reason === DisconnectReason.DUPLICATE_IDENTITY) this.removed(stay);
-      else this.audioFailed(stay);
+      else this.audioFailed(stay, "audio");
     });
   }
 
@@ -360,25 +376,27 @@ export class VoiceSession {
   /** The service also ends the audio when it closes the socket, and that news can arrive later. A drop keeps the stay. */
   private removed(stay: Stay): void {
     this.unlink(stay);
-    if (stay.wasOn) this.set({ status: "reconnecting" });
+    if (this.stay === stay && stay.wasOn) this.set({ status: "reconnecting" });
+    if (this.stay !== stay) return;
     stay.timer = setTimeout(() => this.fail(stay, new ChatError("voice-removed")), REMOVAL_GRACE_MS);
   }
 
-  /** A first join fails with an error. Later, the page asks again after a wait. */
-  private audioFailed(stay: Stay): void {
+  /** A first join fails with an error. Later, the page sends the `next` request after a wait. */
+  private audioFailed(stay: Stay, next: "voice" | "audio"): void {
     this.unlink(stay);
+    if (this.stay !== stay) return;
     if (!stay.wasOn) return this.fail(stay, new ChatError("audio-unavailable"));
     this.set({ status: "reconnecting" });
+    if (this.stay !== stay) return;
     stay.timer = setTimeout(() => {
-      if (!stay.placed && stay.mic) this.announce(stay, stay.mic);
+      if (next === "voice" && stay.mic) this.announce(stay, stay.mic);
       else if (this.host.send({ type: "audio" })) this.wait(stay);
     }, backoff(stay.failures++));
   }
 
-  /** Lets go of LiveKit, and keeps the microphone and the audio scene. */
+  /** Lets go of LiveKit, and keeps the microphone and the audio scene. It ends with an event, so the app may leave in it. */
   private unlink(stay: Stay): void {
     clearTimeout(stay.timer);
-    stay.waiting = false;
     const { link } = stay;
     if (!link) return;
     stay.link = null;
@@ -396,14 +414,15 @@ export class VoiceSession {
   }
 
   private finish(stay: Stay, error: ChatError): void {
-    this.unlink(stay);
-    clearTimeout(stay.repeat);
+    // The events go last, so a handler that joins again starts from a clean state.
     this.stay = null;
+    clearTimeout(stay.repeat);
     stay.mic?.stop();
-    stay.graph.close();
     // Without a microphone, the page never took a voice place.
     if (stay.mic) this.host.send({ type: "voice", state: "off" });
-    this.set({ status: "off", muted: false });
     stay.reject(error);
+    this.unlink(stay);
+    stay.graph.close();
+    if (this.stay === null) this.set({ status: "off", muted: false });
   }
 }

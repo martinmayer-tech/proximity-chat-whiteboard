@@ -81,6 +81,8 @@ function parseFields(frame: Fields): ServerFrame | undefined {
     }
     case "audio":
       return isText(frame.url) && isText(frame.token) ? { type, url: frame.url, token: frame.token } : undefined;
+    case "pong":
+      return { type };
     case "refused":
       return REFUSED_CODES.includes(frame.code) ? { type, code: frame.code as RefusedCode, ...withRef } : undefined;
     default:

@@ -7,6 +7,7 @@ const sayForm = element<HTMLFormElement>("say");
 const room = element<HTMLElement>("room");
 const floor = element<SVGSVGElement>("floor");
 const dots = element<SVGGElement>("people");
+const enter = element<HTMLButtonElement>("enter");
 const talk = element<HTMLButtonElement>("talk");
 const mute = element<HTMLButtonElement>("mute");
 const leaveVoice = element<HTMLButtonElement>("leave-voice");
@@ -95,6 +96,8 @@ joinForm.addEventListener("submit", (event) => {
   // A real app returns a fresh token and ticket from each call. This page only knows what the form holds.
   const ticket = field(joinForm, "ticket").value.trim();
   say("Joining");
+  // A second click would join twice, as two connections of one person.
+  enter.disabled = true;
   joinSpace({
     url: field(joinForm, "url").value,
     space: field(joinForm, "space").value,
@@ -102,7 +105,9 @@ joinForm.addEventListener("submit", (event) => {
     ...(ticket ? { ticket: () => ticket } : {}),
     position: { x: 1000, y: 600 },
     debug: import.meta.env.VITE_DEBUG === "1",
-  }).then(show, report);
+  })
+    .then(show, report)
+    .finally(() => (enter.disabled = false));
 });
 
 floor.addEventListener("click", ({ clientX, clientY }) => {

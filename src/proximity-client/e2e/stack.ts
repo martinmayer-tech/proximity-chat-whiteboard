@@ -4,7 +4,7 @@ import { createSocket } from "node:dgram";
 import { once } from "node:events";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, type AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
+import { networkInterfaces, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, preview } from "vite";
@@ -29,7 +29,15 @@ export interface Stack {
   remove(space: string, userId: string): Promise<number>;
   /** Stops the service, waits, and starts it again on the same port. */
   restart(): Promise<void>;
+  /** What LiveKit and the service printed so far. */
+  output(): string;
   stop(): Promise<void>;
+}
+
+/** Firefox drops loopback media paths, so LiveKit offers an address of this machine if there is one. */
+function mediaAddress(): string {
+  const addresses = Object.values(networkInterfaces()).flatMap((list) => list ?? []);
+  return addresses.find(({ family, internal }) => family === "IPv4" && !internal)?.address ?? "127.0.0.1";
 }
 
 async function freeTcpPort(): Promise<number> {
@@ -104,13 +112,14 @@ export async function startStack(): Promise<Stack> {
     LIVEKIT_CONFIG: `
 port: ${mediaPort}
 bind_addresses: ["127.0.0.1"]
-rtc: { tcp_port: ${tcpPort}, udp_port: ${udpPort}, use_external_ip: false, node_ip: 127.0.0.1, enable_loopback_candidate: true }
+rtc: { tcp_port: ${tcpPort}, udp_port: ${udpPort}, use_external_ip: false, node_ip: ${mediaAddress()}, enable_loopback_candidate: true }
 room: { auto_create: false }
 token_revocation: { enabled: true, ttl: 15m }
 webhook: { api_key: ${apiKey}, urls: ["${service}/api/v1/livekit/webhook"] }
 `,
   });
 
+  const serviceOutput: string[] = [];
   const startService = async () => {
     const running = start(process.execPath, ["--experimental-strip-types", "src/main.ts"], SERVICE, {
       PORT: String(port),
@@ -124,6 +133,7 @@ webhook: { api_key: ${apiKey}, urls: ["${service}/api/v1/livekit/webhook"] }
       LIVEKIT_API_SECRET: apiSecret,
     });
     await answers(`${service}/healthz`, running.child, running.output);
+    running.child.stdout?.on("data", (data: Buffer) => serviceOutput.push(data.toString()));
     return running.child;
   };
 
@@ -142,6 +152,7 @@ webhook: { api_key: ${apiKey}, urls: ["${service}/api/v1/livekit/webhook"] }
       await end(running);
       running = await startService();
     },
+    output: () => ["--- LiveKit", media.output.slice(-200).join(""), "--- service", serviceOutput.slice(-50).join("")].join("\n"),
     async stop() {
       await Promise.all([end(running), end(media.child), web.close(), issuer.close()]);
       await rm(folder, { recursive: true, force: true });

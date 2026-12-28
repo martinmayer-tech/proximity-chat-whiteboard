@@ -1,4 +1,4 @@
-import { test as base, expect, type Browser, type Page } from "@playwright/test";
+import { test as base, expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import type { Chat, EarLevels } from "../src/index.ts";
 import { startStack, type Stack } from "./stack.ts";
 
@@ -9,7 +9,18 @@ declare global {
   }
 }
 
-export const test = base.extend<{ space: string }, { stack: Stack }>({
+/** The warnings and errors of the pages of one test. */
+const pageLog: string[] = [];
+
+function record(context: BrowserContext): void {
+  const add = (line: string): void => void pageLog.push(`${new Date().toISOString()} ${line}`);
+  context.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") add(`${message.type()}: ${message.text()}`);
+  });
+  context.on("weberror", (error) => add(`uncaught: ${String(error.error())}`));
+}
+
+export const test = base.extend<{ space: string; diagnosis: void }, { stack: Stack }>({
   stack: [
     // Playwright reads the fixtures from this pattern, so it stays empty.
     // eslint-disable-next-line no-empty-pattern
@@ -24,6 +35,16 @@ export const test = base.extend<{ space: string }, { stack: Stack }>({
   space: async ({}, provide) => {
     await provide(`e2e-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`);
   },
+  // A failure in another engine often happens in CI alone, so the report must hold what both sides said.
+  diagnosis: [
+    async ({ stack, context }, provide, info) => {
+      pageLog.length = 0;
+      record(context);
+      await provide();
+      if (info.status !== info.expectedStatus) console.log(["--- pages", ...pageLog, stack.output()].join("\n"));
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };
@@ -39,7 +60,9 @@ export async function enter(page: Page, stack: Stack, space: string, name: strin
 
 /** Opens the sample page in a browser profile of its own, and joins as this person. */
 export async function visit(browser: Browser, stack: Stack, space: string, name: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+  const context = await browser.newContext();
+  record(context);
+  const page = await context.newPage();
   // Every page of one browser shares the fake microphone. Echo cancellation would remove each voice as an echo of the own one.
   await page.addInitScript(() => {
     const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);

@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseServerFrame } from "../src/frames.ts";
-import { expiryOf } from "../src/token.ts";
+import { lifeLeft } from "../src/token.ts";
 import { person, welcome } from "./fake-socket.ts";
 
 const parse = (value: unknown) => parseServerFrame(JSON.stringify(value));
@@ -16,6 +16,7 @@ describe("req-006-proximity-sdk: frames from the service", () => {
     { type: "message", message, ref: "1" },
     { type: "message", message: { ...message, from: { kind: "person", id: "p", name: "P" } } },
     { type: "audio", url: "wss://media", token: "t" },
+    { type: "pong" },
     { type: "refused", code: "rate-limited" },
     { type: "refused", code: "invalid-text", ref: "4" },
     { type: "refused", code: "no-position" },
@@ -88,11 +89,16 @@ describe("req-006-proximity-sdk: frames from the service", () => {
 describe("req-006-proximity-sdk: the end of a token", () => {
   const jwt = (claims: unknown) => `head.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.sign`;
 
-  it("reads exp in milliseconds, also with characters that base64url changes", () => {
-    expect(expiryOf(jwt({ exp: 1700, name: "ÿÿÿ>>>???" }))).toBe(1_700_000);
+  it("counts the milliseconds to exp, also with characters that base64url changes", () => {
+    vi.useFakeTimers({ now: 1_600_000 });
+    expect(lifeLeft(jwt({ exp: 1700, name: "ÿÿÿ>>>???" }))).toBe(100_000);
+    expect(lifeLeft(jwt({ exp: 1700, iat: 1500 }))).toBe(100_000);
+    expect(lifeLeft(jwt({ exp: 1700, iat: 1640 }))).toBe(60_000);
+    expect(lifeLeft(jwt({ exp: 1500, iat: 1400 }))).toBe(-100_000);
+    vi.useRealTimers();
   });
 
   it.each(["opaque", "a.b.c", jwt({}), jwt({ exp: "soon" })])("gives null for %s", (token) => {
-    expect(expiryOf(token)).toBeNull();
+    expect(lifeLeft(token)).toBeNull();
   });
 });

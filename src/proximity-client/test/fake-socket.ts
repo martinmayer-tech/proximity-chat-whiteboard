@@ -5,12 +5,16 @@ export class FakeSocket extends EventTarget {
   readonly address: string;
   readonly sent: Record<string, unknown>[] = [];
   closed: number | null = null;
+  /** A dead path: no ping gets its pong. */
+  deaf = false;
   constructor(address: string) {
     super();
     this.address = address;
   }
   send(data: string): void {
-    this.sent.push(JSON.parse(data) as Record<string, unknown>);
+    const frame = JSON.parse(data) as Record<string, unknown>;
+    this.sent.push(frame);
+    if (frame.type === "ping" && !this.deaf) void Promise.resolve().then(() => this.serve({ type: "pong" }));
   }
   close(code: number): void {
     this.closed ??= code;

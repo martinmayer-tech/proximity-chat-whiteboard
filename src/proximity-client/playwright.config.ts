@@ -23,7 +23,14 @@ const others: Project[] = [
     use: {
       ...devices["Desktop Firefox"],
       launchOptions: {
-        firefoxUserPrefs: { "media.navigator.streams.fake": true, "media.navigator.permission.disabled": true, "permissions.default.microphone": 1 },
+        firefoxUserPrefs: {
+          "media.navigator.streams.fake": true,
+          "media.navigator.permission.disabled": true,
+          "permissions.default.microphone": 1,
+          // Every part of the test runs on one machine, and Firefox drops loopback paths by default.
+          "media.peerconnection.ice.loopback": true,
+          "media.peerconnection.ice.obfuscate_host_addresses": false,
+        },
       },
     },
   },

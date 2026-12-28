@@ -38,6 +38,17 @@ test.describe("req-006-proximity-sdk: the sample page on another origin", () => 
     await expectAudible(bo, true);
   });
 
+  test("a double click on the join button joins once", async ({ page, stack, space }) => {
+    await page.goto(stack.page);
+    await page.getByLabel("Service").fill(stack.service);
+    await page.getByLabel("Space", { exact: true }).fill(space);
+    await page.getByLabel("Access token").fill(await stack.token("dee", "Dee"));
+    await page.getByRole("button", { name: "Join the space" }).dblclick();
+    await expect(page.getByRole("status")).toHaveText("In the space");
+    await page.waitForTimeout(500);
+    await expect(page.locator("[data-person]")).toHaveCount(1);
+  });
+
   test("AC-2: a page that never joins voice fetches no LiveKit code", async ({ page, stack, space }) => {
     const scripts: string[] = [];
     page.on("request", (request) => {

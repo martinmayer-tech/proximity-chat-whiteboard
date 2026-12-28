@@ -92,9 +92,8 @@ describe("req-006-proximity-sdk: people", () => {
     expect(seen).toHaveLength(0);
   });
 
-  it("refuses a point that is not a place", async () => {
+  it("refuses a message or a join from a point that is not a place", async () => {
     const chat = await createPage().enter();
-    expect(() => chat.move({ x: Number.NaN, y: 0 })).toThrow("invalid-position");
     expect(await codeOf(chat.send("hi", { x: Infinity, y: 0 }))).toBe("invalid-position");
     expect(await codeOf(createPage({ position: { x: "1", y: 0 } as never }).start())).toBe("invalid-position");
   });
