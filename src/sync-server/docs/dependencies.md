@@ -8,7 +8,7 @@ summary: "Lists the runtime packages, the workspace package, the test-only packa
 
 - `@hocuspocus/server` 4.10.0 runs the WebSocket server.
 - `@hocuspocus/extension-database` 4.10.0 loads and stores each board.
-- `pg` 8.23.1 connects to PostgreSQL 16.
+- `pg` 8.23.1 connects to PostgreSQL 16, and listens for revokes (ADR-0099).
 - `jose` 6.3.1 checks access tokens against the realm keys.
 - `yjs` 13.6.33 holds the board document.
 - `pino` 10.4.0 writes the JSON logs.

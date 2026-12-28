@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000079-idle-board-unload"
-version: "0.81.0"
+feature: "0000088-multi-replica-revoke"
+version: "0.82.0"
 status: "active"
 type: "microservice"
 domain: "board"
@@ -22,6 +22,7 @@ responsibilities:
   - "Stamp each awareness state with the connection user and drop bad states"
   - "Relay voice signals between voice peers on one board"
   - "Cap the awareness and signal rate of each connection"
+  - "Close revoked and removed connections on every server of the database"
 
 exceptions:
     - "Render the board"

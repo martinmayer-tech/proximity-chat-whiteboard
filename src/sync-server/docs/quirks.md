@@ -96,9 +96,13 @@ The board's notes stay. If someone deletes a Keycloak account and makes it again
 
 Memory mode loses membership at a restart. The first person to reconnect then owns the board, which may not be the old owner.
 
-## A removal reaches one instance
+## One board needs one server
 
-A removal closes connections on the server that handles it. With several servers, a socket on another one stays open until it renews its token or reconnects.
+Each server holds its own copy of an open board, and the later store wins. Two servers with people on the same board can lose edits. Revokes and removals do reach every server on the database (ADR-0099), which covers a short overlap during a deployment.
+
+## The revocation listener needs a direct database link
+
+The server listens on the channel `board_access` through a connection of its own. A pooler such as PgBouncer in transaction mode drops `LISTEN` without an error. Revokes and removals from other servers then arrive only when a token expires or a client reconnects. Point `DATABASE_URL` at PostgreSQL itself.
 
 ## Member names are a snapshot
 
