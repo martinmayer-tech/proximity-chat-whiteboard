@@ -12,15 +12,14 @@
     "mutation": "stryker run",
     "e2e": "playwright test",
     "e2e:auth": "playwright test -c playwright.auth.config.ts",
-    "e2e:turn": "playwright test -c playwright.turn.config.ts",
-    "relay-check": "vitest run --config vitest.relay.config.ts"
+    "e2e:voice": "playwright test -c playwright.voice.config.ts"
   },
   "dependencies": {
     "@hocuspocus/provider": "4.10.0",
     "board-model": "workspace:*",
     "oidc-client-ts": "3.5.0",
     "pixi.js": "8.23.0",
-    "proximity-model": "workspace:*",
+    "proximity-client": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "y-indexeddb": "9.0.12",
@@ -35,6 +34,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
+    "proximity-model": "workspace:*",
     "typescript": "5.9.3",
     "vite": "8.4.2",
     "vitest": "5.1.2"

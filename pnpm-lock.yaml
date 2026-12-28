@@ -96,9 +96,9 @@ importers:
       pixi.js:
         specifier: 8.23.0
         version: 8.23.0
-      proximity-model:
+      proximity-client:
         specifier: workspace:*
-        version: link:../proximity-model
+        version: link:../proximity-client
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -136,6 +136,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
+      proximity-model:
+        specifier: workspace:*
+        version: link:../proximity-model
       typescript:
         specifier: 5.9.3
         version: 5.9.3

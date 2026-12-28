@@ -8,6 +8,8 @@ function contentSecurityPolicyTag(env: Record<string, string>): Plugin {
   const policy = contentSecurityPolicy({
     syncUrl: env.VITE_SYNC_URL || undefined,
     oidcAuthority: env.VITE_OIDC_AUTHORITY || undefined,
+    proximityUrl: env.VITE_PROXIMITY_URL || undefined,
+    livekitUrl: env.VITE_LIVEKIT_URL || undefined,
   });
   return {
     name: "content-security-policy",
@@ -38,7 +40,7 @@ export default defineConfig(({ mode }) => ({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.ts", "src/hook-runtime.ts"],
+      exclude: ["src/**/*.test.ts", "src/hook-runtime.ts", "src/voice-chat-fake.ts"],
       reporter: ["text-summary", "json-summary"],
       thresholds: { lines: 76, branches: 70, functions: 71, statements: 74 },
     },

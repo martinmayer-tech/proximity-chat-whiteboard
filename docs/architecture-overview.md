@@ -25,9 +25,9 @@ flowchart LR
     W[canvas-web] -->|Hocuspocus WebSocket, port 1234, checked Origin| S[sync-server]
     S -->|stamped awareness: user and cursor| W
     W -->|imports| M[board-model]
-    W -->|imports| X[proximity-model]
     S -->|imports| M
     W -->|imports| PC[proximity-client, in any app]
+    PC -->|imports| X[proximity-model]
     S -->|tickets and removals| PS
     PC -->|WebSocket, port 1300| PS[proximity-server]
     PC <-->|WebRTC audio| L[LiveKit]

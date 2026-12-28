@@ -50,16 +50,20 @@ export interface RemoteCursor {
   voice: "off" | "on" | "muted";
 }
 
-/** Lists the drawable cursors of other clients, with their screen points. Skips bad states. */
-export function remoteCursors(states: Map<number, unknown>, ownClientId: number, camera: Camera): RemoteCursor[] {
+/** Lists the drawable cursors of other clients, with their screen points and voice marks. Skips bad states. */
+export function remoteCursors(
+  states: Map<number, unknown>,
+  ownClientId: number,
+  camera: Camera,
+  voiceOf: (userId: string) => RemoteCursor["voice"] = () => "off",
+): RemoteCursor[] {
   const list: RemoteCursor[] = [];
   for (const [clientId, state] of states) {
     if (clientId === ownClientId) continue;
     const presence = readPresence(state);
     if (!presence?.cursor) continue;
     const { x, y } = presence.cursor;
-    const voice = presence.voice ? (presence.voice.muted ? "muted" : "on") : "off";
-    list.push({ clientId, name: presence.user.name, colour: presence.user.colour, x, y, screen: worldToScreen(camera, { x, y }), voice });
+    list.push({ clientId, name: presence.user.name, colour: presence.user.colour, x, y, screen: worldToScreen(camera, { x, y }), voice: voiceOf(presence.user.id) });
   }
   return list;
 }

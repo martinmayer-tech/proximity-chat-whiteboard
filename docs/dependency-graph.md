@@ -3,7 +3,6 @@
 ```mermaid
 flowchart TD
     W[canvas-web] --> M[board-model]
-    W --> X[proximity-model]
     S[sync-server] --> M
     W -.->|WebSocket at run time| S
     S -.->|pg at run time| P[(PostgreSQL 16)]
@@ -11,7 +10,7 @@ flowchart TD
     S -.->|JWKS at run time| K
     W --> PC[proximity-client]
     S -.->|tickets and removals| PS
-    PC --> X
+    PC --> X[proximity-model]
     PS[proximity-server] --> X
     PC -.->|WebSocket at run time| PS
     PC -.->|voice media| L[LiveKit 1.14.1]
@@ -24,7 +23,7 @@ flowchart TD
 
 - `board-model` and `proximity-model` depend on no other component.
 - `proximity-server` and `proximity-client` import `proximity-model` for distances and frame types. LiveKit carries their audio (ADR-0102).
-- `canvas-web` imports `proximity-model` for the range and volume of voices (ADR-0101).
+- The tests of `canvas-web` import `proximity-model` to check the board's distances (ADR-0101).
 - `sync-server` imports `board-model` presence functions to stamp each awareness state. It connects to PostgreSQL 16 at run time. It asks `proximity-server` for tickets and removals (ADR-0103). Its soak suite forks a client process (ADR-0070).
 - `canvas-web` imports `board-model` for notes and to read presence. It connects to `sync-server` at run time. It signs people in at Keycloak. It imports `proximity-client` for board voice, and loads its audio code only on a voice join (ADR-0103).
 - `sync-server` fetches the realm keys from Keycloak at run time.

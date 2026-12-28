@@ -13,7 +13,7 @@
     "!src/App.tsx",
     "!src/TokenPanel.tsx",
     "!src/board-view.ts",
-    "!src/voice-fakes.ts",
+    "!src/voice-chat-fake.ts",
     "!src/hook-runtime.ts",
     "!src/env.d.ts"
   ],

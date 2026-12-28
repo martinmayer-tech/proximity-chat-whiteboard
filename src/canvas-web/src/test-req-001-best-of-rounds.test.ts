@@ -22,12 +22,12 @@ describe("req-001-best-of-rounds: timing checks keep the best round", () => {
   });
 
   it("AC-2: the tests keep their limits", () => {
-    const limits: Record<string, string> = {
-      "test-req-001-spatial-mapping.test.ts": "toBeLessThan(0.001)",
-      "test-req-002-range-rules.test.ts": "toBeLessThan(0.001)",
-      "test-req-001-link-cap-rule.test.ts": "toBeLessThan(1)",
-    };
-    for (const [file, limit] of Object.entries(limits)) {
+    const limits: [string, string][] = [
+      ["test-req-001-board-distances.test.ts", "toBeLessThan(0.001)"],
+      ["test-req-001-board-distances.test.ts", "toBeLessThan(1)"],
+      ["test-req-002-voice-position.test.ts", "toBeLessThan(0.001)"],
+    ];
+    for (const [file, limit] of limits) {
       const source = readFileSync(new URL(file, import.meta.url), "utf8");
       expect(source).toContain("bestAverage(");
       expect(source).toContain(limit);

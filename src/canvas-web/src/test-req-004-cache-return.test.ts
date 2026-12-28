@@ -1,64 +1,45 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HocuspocusProvider } from "@hocuspocus/provider";
-import { restorePresenceOnReturn } from "./presence-return.ts";
-import { VoiceMesh } from "./voice.ts";
-import { FakeAwareness, FakePeerConnection, FakeProvider, fakeStream, installVoiceGlobals, peerState, settle } from "./voice-fakes.ts";
-
-afterEach(() => vi.unstubAllGlobals());
+import { describe, expect, it } from "vitest";
+import { restorePresenceOnReturn, type LocalPresence } from "./presence-return.ts";
 
 const pageshow = (persisted: boolean) => Object.assign(new Event("pageshow"), { persisted });
 
-async function meshInVoice(page: EventTarget) {
-  const { microphone } = installVoiceGlobals();
-  const awareness = new FakeAwareness(1);
-  awareness.setLocalState({ cursor: { x: 0, y: 0 } });
-  awareness.setRemote(2, peerState("peer"));
-  const provider = new FakeProvider(awareness);
-  const mesh = new VoiceMesh(provider as unknown as HocuspocusProvider, [], page);
-  const joined = mesh.join();
-  microphone[0]!(fakeStream());
-  await joined;
-  await settle();
-  return { awareness, provider, mesh };
+function setUp() {
+  const page = new EventTarget();
+  let state: Record<string, unknown> | null = { cursor: { x: 0, y: 0 } };
+  const awareness: LocalPresence = {
+    getLocalState: () => state,
+    setLocalState: (next) => {
+      state = next;
+    },
+  };
+  return { page, awareness, stop: restorePresenceOnReturn(awareness, page) };
 }
 
+// The SDK brings voice back by itself. Its own tests cover that (ADR-0103).
 describe("req-004-cache-return: a page back from the cache shows again", () => {
-  it("AC-1: the presence returns", () => {
-    const page = new EventTarget();
-    const awareness = new FakeAwareness(1);
-    awareness.setLocalState({ cursor: { x: 0, y: 0 } });
-    restorePresenceOnReturn(awareness, page);
+  it("AC-1: the presence returns, with no cursor and no other field", () => {
+    const { page, awareness } = setUp();
     awareness.setLocalState(null);
     page.dispatchEvent(pageshow(true));
-    expect(awareness.getLocalState()).not.toBeNull();
-    awareness.setLocalStateField("cursor", { x: 5, y: 5 });
-    expect(awareness.getLocalState()?.["cursor"]).toEqual({ x: 5, y: 5 });
+    expect(awareness.getLocalState()).toEqual({ cursor: null });
   });
 
-  it("AC-2: voice returns", async () => {
-    const page = new EventTarget();
-    const { awareness, provider, mesh } = await meshInVoice(page);
-    awareness.setLocalState(null);
-    page.dispatchEvent(pageshow(true));
-    await settle();
-    expect(awareness.getLocalState()?.["voice"]).toMatchObject({ muted: false });
-    expect(FakePeerConnection.all[0]!.closed).toBe(true);
-    expect(FakePeerConnection.all[1]!.closed).toBe(false);
-    const offers = provider.sent.filter(({ payload }) => (payload as { data: { description?: { type: string } } }).data.description?.type === "offer");
-    expect(offers).toHaveLength(2);
-    mesh.leave();
-  });
-
-  it("AC-3: a normal show changes nothing", async () => {
-    const page = new EventTarget();
-    const { awareness, mesh } = await meshInVoice(page);
-    restorePresenceOnReturn(awareness, page);
+  it("AC-3: a normal show, or a presence that is still there, changes nothing", () => {
+    const { page, awareness } = setUp();
     const state = awareness.getLocalState();
     page.dispatchEvent(pageshow(false));
-    await settle();
+    page.dispatchEvent(pageshow(true));
     expect(awareness.getLocalState()).toBe(state);
-    expect(FakePeerConnection.all).toHaveLength(1);
-    expect(FakePeerConnection.all[0]!.closed).toBe(false);
-    mesh.leave();
+    awareness.setLocalState(null);
+    page.dispatchEvent(pageshow(false));
+    expect(awareness.getLocalState()).toBeNull();
+  });
+
+  it("AC-3: a closed board stops listening", () => {
+    const { page, awareness, stop } = setUp();
+    stop();
+    awareness.setLocalState(null);
+    page.dispatchEvent(pageshow(true));
+    expect(awareness.getLocalState()).toBeNull();
   });
 });

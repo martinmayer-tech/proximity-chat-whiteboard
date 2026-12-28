@@ -20,8 +20,8 @@ describe("req-001-first-within: voice tests skip one slow read", () => {
 
   it("AC-2: the tests keep their limits", () => {
     const limits: Record<string, string> = {
-      "../e2e/test-req-002-positional-voices.spec.ts": "toBeLessThanOrEqual(1)",
-      "../e2e/test-req-003-range-mesh.spec.ts": "toBeLessThan(3000)",
+      "../e2e-voice/test-req-002-positional-voices.spec.ts": "toBeLessThanOrEqual(1)",
+      "../e2e-voice/test-req-003-voice-range.spec.ts": "toBeLessThan(3000)",
     };
     for (const [file, limit] of Object.entries(limits)) {
       const source = readFileSync(new URL(file, import.meta.url), "utf8");
