@@ -2,7 +2,7 @@
 
 **Feature:** Whiteboard on the service
 **Version:** 0.85.0
-**PR:** pending
+**PR:** [#111](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/111)
 
 ## Before you upgrade
 
