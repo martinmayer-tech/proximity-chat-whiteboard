@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../e2e/boards.ts";
 import { TOKEN_LIFESPAN_SECONDS } from "./global-setup.ts";
-import { boardId, signedInPage, user } from "./sign-in.ts";
+import { boardId, inviteFrom, signedInPage, user } from "./sign-in.ts";
 
 type Camera = { x: number; y: number; scale: number };
 type Hooks = {
@@ -22,7 +22,7 @@ test("req-001-session-continuity AC-1: a call and a view outlive the access toke
   test.setTimeout((TOKEN_LIFESPAN_SECONDS + 90) * 1000);
   const board = boardId("renew");
   const one = await signedInPage(await browser.newContext(), board, user(8));
-  const two = await signedInPage(await browser.newContext(), board, user(9));
+  const two = await signedInPage(await browser.newContext(), await inviteFrom(one), user(9));
   for (const page of [one, two]) {
     await page.getByTestId("voice-join").click();
     await expect(page.getByTestId("voice-leave")).toBeVisible();

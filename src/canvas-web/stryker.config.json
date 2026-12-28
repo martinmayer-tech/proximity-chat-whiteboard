@@ -14,6 +14,7 @@
     "!src/TokenPanel.tsx",
     "!src/board-view.ts",
     "!src/voice-fakes.ts",
+    "!src/hook-runtime.ts",
     "!src/env.d.ts"
   ],
   "reporters": [

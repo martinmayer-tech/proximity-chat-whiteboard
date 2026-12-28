@@ -3,13 +3,16 @@ import { WebSocketStatus } from "@hocuspocus/provider";
 // Rules for the failure messages on a board page (ADR-0020). Pure apart from timers,
 // so Vitest runs them in Node.
 
-/** The size cap's close reason (ADR-0016). Other close reasons are ordinary drops. */
+/** The size cap's close reason (ADR-0016). */
 const BOARD_TOO_LARGE = "board-too-large";
 
 /** The close reason when the server resets the board history. The page recovers, so this is not a refusal. */
 export const BOARD_RESET = "board-reset";
 /** The close reason when the access token expires. The page reconnects with a fresh one (ADR-0083). */
 export const TOKEN_EXPIRED = "token-expired";
+
+/** Close reasons that end this board for the page. Other close reasons are ordinary drops. */
+const REFUSING_CLOSES = [BOARD_TOO_LARGE, "not-a-member", "auth-unavailable"];
 
 /** True when a refusal speaks to the sign-in itself. Other refusals keep the person signed in (ADR-0036). */
 export function signsOut(reason: string): boolean {
@@ -47,7 +50,7 @@ export function createRefusal(): Refusal {
     },
     onAuthenticationFailed: ({ reason }) => refuse(reason),
     onClose: ({ event }) => {
-      if (event.reason === BOARD_TOO_LARGE) refuse(BOARD_TOO_LARGE);
+      if (event.reason !== undefined && REFUSING_CLOSES.includes(event.reason)) refuse(event.reason);
     },
   };
 }

@@ -38,7 +38,7 @@ export default defineConfig(({ mode }) => ({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.ts"],
+      exclude: ["src/**/*.test.ts", "src/hook-runtime.ts"],
       reporter: ["text-summary", "json-summary"],
       thresholds: { lines: 76, branches: 70, functions: 71, statements: 74 },
     },

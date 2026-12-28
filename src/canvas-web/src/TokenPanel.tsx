@@ -7,13 +7,15 @@ import { syncUrlFrom } from "./settings.ts";
 const REFUSALS: Record<string, string> = {
   "invalid-request": "Check the name and boards. Boards use lowercase letters, digits, and hyphens.",
   "too-many-tokens": "You have 50 live tokens. Revoke one first.",
+  "not-a-member": "You can issue a token only for boards you belong to. Open a new board once first.",
   "agent-tokens-off": "Agent tokens are off on this server.",
   "auth-unavailable": "The sign-in check is unavailable. Try again soon.",
   unauthorised: "Your sign-in has expired. Sign in again.",
 };
 
-function refusalText(error: unknown): string {
-  if (error instanceof TokenApiError) return REFUSALS[error.code] ?? `The server refused the request (${error.code}).`;
+/** The sentence for a failed call, from a table of server codes. */
+export function refusalText(error: unknown, refusals = REFUSALS): string {
+  if (error instanceof TokenApiError) return refusals[error.code] ?? `The server refused the request (${error.code}).`;
   return "The server can't be reached.";
 }
 
