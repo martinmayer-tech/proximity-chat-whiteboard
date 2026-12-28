@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import pino from "pino";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import * as Y from "yjs";
 import { createSyncServer } from "../src/server.ts";
 import { openBoardStore, type BoardStore } from "../src/storage.ts";
@@ -115,6 +115,7 @@ describe.skipIf(ADMIN_URL === undefined)("req-001-board-soak: a busy board stays
       const exited = new Promise((resolve) => clients?.once("exit", resolve));
       clients.send({ type: "leave" });
       await exited;
+      await vi.waitFor(() => expect(server.openBoards()).toBe(0), { timeout: 10_000 });
       const unstored = await server.destroy();
 
       const reread = await openBoardStore(url.toString(), silent);
