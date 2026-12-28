@@ -21,7 +21,8 @@ services:
       - ${PAGE_DIR:?run prepare.sh}:/srv/page:ro
       - caddy-data:/data
     ports:
-      - "443:443/tcp"
+      # CI runners have a program of their own on 127.0.0.2:443, so Caddy can't take every address.
+      - "127.0.0.1:443:443/tcp"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
       interval: 2s

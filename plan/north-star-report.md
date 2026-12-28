@@ -4,7 +4,7 @@ summary: "What the agent built towards the north star, and what remains open."
 ---
 # North Star Report
 
-**Achieved:** 2026-12-28T03:55:29Z (eighth and ninth goals. Earlier: 2026-12-21T00:16:47Z, 2026-12-20T15:02:47Z, 2026-12-19T06:47:01Z, 2026-12-18T03:35:54Z, 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
+**Achieved:** 2026-12-28T12:18:20Z (tenth goal. Earlier: 2026-12-28T03:55:29Z for the eighth and ninth goals, 2026-12-21T00:16:47Z, 2026-12-20T15:02:47Z, 2026-12-19T06:47:01Z, 2026-12-18T03:35:54Z, 2026-12-16T22:58:36Z, 2026-12-15T22:55:51Z, first goal 2026-12-11T05:15:51Z, next goal 2026-12-12T03:49:21Z)
 **North star:** `plan/north-star.md`
 
 ## Summary
@@ -68,6 +68,17 @@ The eighth goal covered the security scan of 2026-12-25 and the backlog (ADR-008
 - Row 80 carries a revoke or a removal to every server on the database (ADR-0099).
 
 The ninth goal scanned every component again. Row 82 fixed the serious findings, such as calls that dropped at each token renewal (ADR-0092). The other findings became 10 backlog entries.
+
+The tenth goal turned proximity chat into a service for other apps (ADR-0100). Rows 85 to 89 moved into row 84, and row 93 joined late. Rows 83, 84, and 90 to 93 shipped:
+
+- Row 83 puts the distance rules and audio placement into `proximity-model` (ADR-0101).
+- Row 84 adds `proximity-server`, LiveKit, and the SDK `proximity-client`. Any app with Keycloak gets positions, voice, and text (ADR-0102).
+- Row 90 moves the whiteboard's voice to the service. The old relay and the direct links between browsers are gone (ADR-0103).
+- Row 91 runs the service beside another app on one server. CI rehearses it beside a stub of Event Storming (ADR-0104).
+- Row 92 puts 20 people in one space for 60 seconds. LiveKit used 0.27 cores and lost no packet (ADR-0105).
+- Row 93 packs the SDK into one file that another repository can install (ADR-0106).
+
+The report PR also fixed two CI faults. A program of the runner held port 443 on one address, which stopped the shared server rehearsal. The load check had no wider limit for the return of a dropped person on a full machine.
 
 ## Shipped features
 
@@ -154,6 +165,12 @@ The ninth goal scanned every component again. Row 82 fixed the serious findings,
 | 79 | 0000079-idle-board-unload | Idle board unload | [#106](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/106) | 0.81.0 |
 | 80 | 0000088-multi-replica-revoke | Multi-replica revoke | [#107](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/107) | 0.82.0 |
 | 82 | 0000098-audit-fixes | Audit fixes | [#94](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/94) | 0.74.0 |
+| 83 | 0000114-proximity-model | Proximity model | [#109](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/109) | 0.83.0 |
+| 84 | 0000115-proximity-server | Proximity service and SDK | [#110](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/110) | 0.84.0 |
+| 90 | 0000121-whiteboard-on-service | Whiteboard on the service | [#111](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/111) | 0.85.0 |
+| 91 | 0000122-shared-server-deployment | Shared server deployment | [#112](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/112) | 0.86.0 |
+| 92 | 0000123-service-load-check | Service load check | [#114](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/114) | 0.87.0 |
+| 93 | 0000126-sdk-package | SDK package | [#115](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/115) | 0.88.0 |
 
 ## Decisions
 
@@ -258,6 +275,13 @@ The ninth goal scanned every component again. Row 82 fixed the serious findings,
 | ADR-0097 | Repository safeguards | agent |
 | ADR-0098 | Idle board unload | agent |
 | ADR-0099 | Multi-replica revoke | agent |
+| ADR-0100 | Proximity chat service | agent, on a goal and a media server that the human chose |
+| ADR-0101 | Proximity model | agent |
+| ADR-0102 | Proximity service and SDK | agent |
+| ADR-0103 | Whiteboard on the service | agent |
+| ADR-0104 | Shared server deployment | agent |
+| ADR-0105 | Service load check | agent |
+| ADR-0106 | SDK package | agent |
 
 ## Stops
 
@@ -272,22 +296,25 @@ The ninth goal scanned every component again. Row 82 fixed the serious findings,
 |-------|----------|------|
 | 0000099 | medium | Agent edit cost |
 | 0000100 | medium | Sync message cap |
-| 0000101 | medium | Cursor and pairing cost |
 | 0000102 | medium | Page test gaps |
 | 0000105 | medium | Compose production profile |
 | 0000107 | medium | Shared computer copy |
 | 0000109 | medium | Ownership transfer |
 | 0000111 | medium | Event stream limits |
 | 0000112 | medium | Mutation run time |
+| 0000125 | medium | A relay of its own |
+| 0000101 | low | Cursor redraw cost |
 | 0000103 | low | Shared limit imports |
 | 0000104 | low | Web header hardening |
 | 0000106 | low | Token table growth |
-| 0000108 | low | Voice address privacy |
 | 0000110 | low | Board list |
 | 0000113 | low | Scan value cleanup |
+| 0000124 | low | Chromium audio address |
 
-Two items need the human:
+Four items need the human:
 
+- The first install on the real server. `deploy/shared-server/README.md` holds the steps, and only the owner can do the DNS and firewall steps.
+- The Event Storming changes. They belong to the roadmap of that repository.
 - The settings of the GitHub repository. `main` has no protection, and GitHub's secret scanning is off. The steps are in `.github/rulesets/README.md`.
 - 14 open Dependabot pull requests, #79 to #87 and #95 to #99. The check `squash-before-main` refuses their branches.
 

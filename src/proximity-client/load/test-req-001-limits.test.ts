@@ -26,7 +26,7 @@ describe("req-001-twenty-voices: the limits", () => {
 
   it("AC-2: a full machine widens the numbers of the browsers, and none of the servers", () => {
     const widened = names.filter((name) => LIMITS[name].whenBusy !== undefined);
-    expect(widened).toEqual(["firstSound", "allVoices", "packets", "concealed", "leave"]);
+    expect(widened).toEqual(["firstSound", "allVoices", "packets", "concealed", "leave", "comeBack"]);
     for (const name of names) {
       const { atLeast, limit, whenBusy = limit, label } = LIMITS[name];
       expect(judge({ ...good(), [name]: whenBusy }, true).filter(({ ok }) => !ok)).toEqual([]);
