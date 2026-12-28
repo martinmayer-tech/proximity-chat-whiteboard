@@ -1,7 +1,7 @@
 ---
 title: "ADR 0106: SDK package"
 summary: "The SDK ships as one package file that an app keeps in its own repository, with the model inside and no public registry."
-status: "proposed"
+status: "accepted"
 component: "proximity-client"
 version: "0.88.0"
 ---
