@@ -1,7 +1,7 @@
 ---
 title: "ADR 0096: Owner edit rate cap"
 summary: "All agent tokens of one person share 60 calls and 8 MiB of handled board data a second."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.79.0"
 ---
