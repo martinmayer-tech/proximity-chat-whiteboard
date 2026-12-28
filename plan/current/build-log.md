@@ -35,3 +35,11 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- Self-check: existing boards take the first signed-in person who opens them as owner, since no stored record proves another [source: agent] (2026-12-28T00:07:10Z)
+- Self-check: invitations use a one-time link, since the sign-in token holds no email address to look up [source: agent] (2026-12-28T00:07:10Z)
+- Scope Lock (happy path): the owner copies an invite link, a colleague opens it, signs in, and joins the board [source: agent] (2026-12-28T00:07:10Z)
+- Scope Lock (first-run path): the first person to open a board becomes its owner, with no set-up step [source: agent] (2026-12-28T00:07:10Z)
+- Scope Lock (cross-session continuity): members and invites sit in PostgreSQL, and an invite survives the sign-in redirect [source: agent] (2026-12-28T00:07:10Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-28T00:07:10Z)
+- Design confirmed: agent (2026-12-28T00:07:10Z)
+- Scope Lock (error path): a stranger reads why the board refused them, how to join, and can start a new board [source: agent] (2026-12-28T00:07:14Z)
