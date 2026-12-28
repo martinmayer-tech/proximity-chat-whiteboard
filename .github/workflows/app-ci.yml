@@ -133,6 +133,7 @@ jobs:
         run: |
           docker run --detach --name keycloak -p 127.0.0.1:8080:8080 \
             -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD \
+            --add-host host.docker.internal:host-gateway -e SMTP_HOST=host.docker.internal \
             -v "$PWD/deploy/keycloak/whiteboard-realm.json:/opt/keycloak/data/import/whiteboard-realm.json:ro" \
             quay.io/keycloak/keycloak:26.4 start-dev --import-realm --http-port 8080 --hostname http://localhost:8080
           for attempt in $(seq 1 60); do
@@ -145,6 +146,9 @@ jobs:
           KC_BOOTSTRAP_ADMIN_PASSWORD: ${{ env.KEYCLOAK_ADMIN_PASSWORD }}
       - name: Sign-in end-to-end tests
         run: pnpm run e2e:auth
+        env:
+          # The registration spec catches mail from the Keycloak container (ADR-0094).
+          SMTP_BIND: "0.0.0.0"
       - name: Random TURN secret
         run: |
           secret="$(openssl rand -hex 24)"
@@ -290,6 +294,14 @@ jobs:
           docker compose -f ../../docker-compose.yml restart sync-server
           docker compose -f ../../docker-compose.yml up --detach --wait sync-server
           node --experimental-strip-types scripts/board-smoke.ts read
+        env:
+          AUTH_DISABLED: "true"
+      - name: Mail arrives, and an account survives a new Keycloak container
+        working-directory: src/sync-server
+        run: |
+          node --experimental-strip-types scripts/account-smoke.ts write
+          docker compose -f ../../docker-compose.yml up --detach --wait --force-recreate --no-deps keycloak
+          node --experimental-strip-types scripts/account-smoke.ts read
         env:
           AUTH_DISABLED: "true"
       - name: Stop the stack
