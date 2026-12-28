@@ -40,12 +40,43 @@ export function displayName(user: User): string {
 
 interface RedirectState {
   hash?: string;
+  /** Set on a sign-in that already replaced an expired one. */
+  retried?: boolean;
 }
 
-/** True when the page loads as the OIDC callback, with `code` and `state` in the query. */
+/** True when the page loads as the OIDC callback, with `state` and a `code` or an `error` in the query. */
 function isCallback(): boolean {
   const query = new URLSearchParams(location.search);
-  return query.has("code") && query.has("state");
+  return query.has("state") && (query.has("code") || query.has("error"));
+}
+
+/** Takes the callback query out of the address and puts the board address back. */
+function restoreHash(hash = ""): void {
+  history.replaceState(null, "", `${location.pathname}${hash}`);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
+/** A callback for a sign-in that another tab started, such as the tab of a mail link (ADR-0094). */
+const STARTED_ELSEWHERE = "started-elsewhere";
+
+/**
+ * Handles a callback that brought no session. Keycloak ends the first tab's sign-in as expired once a second tab
+ * used the mail link, so that sign-in starts again, once (ADR-0094).
+ */
+async function recoverSignIn(manager: UserManager, error: unknown): Promise<null | undefined | typeof STARTED_ELSEWHERE> {
+  const { state, error_description: reason } = error as { state?: RedirectState; error_description?: string };
+  restoreHash(state?.hash);
+  if (reason === "authentication_expired" && state && !state.retried) {
+    try {
+      await manager.signinRedirect({ state: { hash: state.hash, retried: true } });
+      // The page is on its way to Keycloak, so it keeps loading.
+      return undefined;
+    } catch {
+      return null;
+    }
+  }
+  // The library gives this case no error class of its own.
+  return error instanceof Error && error.message.startsWith("No matching state") ? STARTED_ELSEWHERE : null;
 }
 
 /** The session calls. They stay the same objects across renders and renewals (ADR-0092). */
@@ -59,7 +90,8 @@ interface SessionCalls {
 
 export type AuthState =
   | { status: "loading" }
-  | { status: "signed-out"; signIn: () => void }
+  /** `startedElsewhere` is true when this tab got the answer to another tab's sign-in. */
+  | { status: "signed-out"; signIn: () => void; startedElsewhere: boolean }
   | ({ status: "signed-in"; user: User; signOut: () => void } & SessionCalls);
 
 function sessionCalls(manager: UserManager): SessionCalls {
@@ -76,22 +108,19 @@ function sessionCalls(manager: UserManager): SessionCalls {
 
 /** Signs the person in and out and keeps the user current through silent renewal. */
 export function useAuth(manager: UserManager): AuthState {
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [user, setUser] = useState<User | null | undefined | typeof STARTED_ELSEWHERE>(undefined);
   const calls = useMemo(() => sessionCalls(manager), [manager]);
 
   useEffect(() => {
     let active = true;
-    const load = async (): Promise<User | null> => {
+    const load = async (): Promise<typeof user> => {
       if (isCallback()) {
         try {
           const signedIn = await manager.signinRedirectCallback();
-          const hash = (signedIn.state as RedirectState | undefined)?.hash ?? "";
-          history.replaceState(null, "", `${location.pathname}${hash}`);
-          window.dispatchEvent(new HashChangeEvent("hashchange"));
+          restoreHash((signedIn.state as RedirectState | undefined)?.hash);
           return signedIn;
-        } catch {
-          history.replaceState(null, "", location.pathname);
-          return null;
+        } catch (error) {
+          return recoverSignIn(manager, error);
         }
       }
       const stored = await manager.getUser();
@@ -114,8 +143,12 @@ export function useAuth(manager: UserManager): AuthState {
   }, [manager]);
 
   if (user === undefined) return { status: "loading" };
-  if (user === null) {
-    return { status: "signed-out", signIn: () => void manager.signinRedirect({ state: { hash: location.hash } }) };
+  if (user === null || user === STARTED_ELSEWHERE) {
+    return {
+      status: "signed-out",
+      signIn: () => void manager.signinRedirect({ state: { hash: location.hash } }),
+      startedElsewhere: user === STARTED_ELSEWHERE,
+    };
   }
   return {
     status: "signed-in",

@@ -292,6 +292,11 @@ function SignedInApp({ config }: { config: AuthConfig }) {
     return (
       <div className="signed-out">
         <h1>Proximity Chat Whiteboard</h1>
+        {auth.startedElsewhere && (
+          <p data-testid="started-elsewhere" role="status">
+            You started to sign in from another tab. Go back to that tab to open your board, or sign in here.
+          </p>
+        )}
         <button type="button" data-testid="sign-in" onClick={auth.signIn}>
           Sign in
         </button>
