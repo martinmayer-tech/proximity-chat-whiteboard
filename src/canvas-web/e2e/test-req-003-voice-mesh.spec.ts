@@ -56,11 +56,6 @@ test.describe("req-003-voice-mesh: voice between browsers", () => {
     await b.getByTestId("voice-join").click();
     await expect.poll(async () => (await peers(b)).map((p) => p.bytesReceived > 0), { timeout: 3000 }).toEqual([true]);
 
-    await a.getByTestId("voice-mute").click();
-    await expect(a.getByTestId("voice-mute")).toHaveText("Unmute");
-    // The click moved the pointer onto the voice bar. Back on the canvas, the cursor shows again.
-    await a.mouse.move(300, 300);
-    await expect.poll(async () => (await cursors(b)).map((c) => c.voice), { timeout: 1000 }).toEqual(["muted"]);
     // A disabled track sends silence, so B's output level drops while A is muted.
     const outputLevel = () =>
       b.evaluate(async () => {
@@ -72,13 +67,21 @@ test.describe("req-003-voice-mesh: voice between browsers", () => {
         }
         return 10 * Math.log10(power / 30);
       });
-    // Audio already in B's jitter buffer still plays for a moment after the mute.
-    await b.waitForTimeout(500);
+    let loudLevel = -Infinity;
+    await expect.poll(async () => (loudLevel = await outputLevel()), { message: "B hears A", timeout: 10_000 }).toBeGreaterThan(-60);
+
+    await a.getByTestId("voice-mute").click();
+    await expect(a.getByTestId("voice-mute")).toHaveText("Unmute");
+    // The click moved the pointer onto the voice bar. Back on the canvas, the cursor shows again.
+    await a.mouse.move(300, 300);
+    await expect.poll(async () => (await cursors(b)).map((c) => c.voice), { timeout: 1000 }).toEqual(["muted"]);
+    // Audio in B's jitter buffer still plays after the mute, and a busy WebKit takes over 500 ms to drain it.
+    await expect.poll(outputLevel, { message: "the mute silences A", timeout: 10_000 }).toBeLessThanOrEqual(loudLevel - 10);
     const mutedLevel = await outputLevel();
+    expect(mutedLevel, "A stays silent").toBeLessThanOrEqual(loudLevel - 10);
     await a.getByTestId("voice-mute").click();
     await expect(a.getByTestId("voice-mute")).toHaveText("Mute");
-    const unmutedLevel = await outputLevel();
-    expect(unmutedLevel - mutedLevel).toBeGreaterThanOrEqual(10);
+    await expect.poll(outputLevel, { message: "A sounds again", timeout: 10_000 }).toBeGreaterThanOrEqual(mutedLevel + 10);
 
     await a.getByTestId("voice-leave").click();
     await expect(a.getByTestId("voice-join")).toBeVisible();

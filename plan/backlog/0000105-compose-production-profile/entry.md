@@ -23,7 +23,7 @@ Compose runs Keycloak in dev mode with open registration, and PostgreSQL trusts 
 
 ## Suggested Action
 
-Add a production profile with TLS, verified email, a database password, and limits.
+Add a production profile with TLS, a database password, a mail server with a password, and limits. Row 75 already added verified email.
 
 ## Why Deferred
 

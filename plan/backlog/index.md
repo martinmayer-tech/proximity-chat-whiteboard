@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "18 backlog entries across 5 themes."
+summary: "17 backlog entries across 5 themes."
 ---
 # Backlog index
 
@@ -40,7 +40,6 @@ summary: "18 backlog entries across 5 themes."
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
 | 0000089 | Owner edit rate cap | medium | open | 2026-12-20 |
-| 0000096 | Registration policy | medium | open | 2026-12-25 |
 | 0000100 | Sync message cap | medium | open | 2026-12-26 |
 | 0000105 | Compose production profile | medium | open | 2026-12-26 |
 | 0000107 | Shared computer copy | medium | open | 2026-12-26 |

@@ -60,6 +60,7 @@ function fakeManager(stored: User | null) {
   const on = (key: string) => (fn: Listener) => listeners[key]?.push(fn);
   const off = (key: string) => (fn: Listener) => (listeners[key] = (listeners[key] ?? []).filter((f) => f !== fn));
   const manager = {
+    settings: { stateStore: { get: vi.fn(() => Promise.resolve<string | null>(JSON.stringify({ data: {} }))) } },
     getUser: vi.fn(() => Promise.resolve(stored)),
     signinRedirectCallback: vi.fn(() => Promise.resolve(fakeUser({ name: "Cb" }))),
     signinRedirect: vi.fn(() => Promise.resolve()),
@@ -170,7 +171,7 @@ describe("req-001-page-tests: the useAuth hook", () => {
   it("AC-1: a callback completes sign-in and restores the hash", async () => {
     place.search = "?code=a&state=b";
     const { manager, typed } = fakeManager(null);
-    manager.signinRedirectCallback.mockResolvedValueOnce({ ...fakeUser({ name: "Cb" }), state: { hash: "#x" } } as unknown as User);
+    manager.settings.stateStore.get.mockResolvedValueOnce(JSON.stringify({ data: { hash: "#x" } }));
     useAuth(typed);
     await settle();
     expect(replaceState).toHaveBeenCalledWith(null, "", "/#x");

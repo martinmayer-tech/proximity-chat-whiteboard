@@ -41,6 +41,21 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Catches the mail of the local stack. Read it at http://localhost:8025 (ADR-0094).
+  mailpit:
+    image: ghcr.io/axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    environment:
+      MP_MAX_MESSAGES: "200"
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
   keycloak:
     # Keycloak keeps its tag until Dependabot pins it. This host can't read quay.io (ADR-0086).
     image: quay.io/keycloak/keycloak:26.4
@@ -53,7 +68,14 @@ services:
       KC_HOSTNAME: http://localhost:8080
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_HEALTH_ENABLED: "true"
+      # The realm file reads these at its first import. A realm that exists keeps its own mail settings (ADR-0094).
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_FROM: ${SMTP_FROM:-whiteboard@example.test}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
     volumes:
+      # A new account id loses its boards, so accounts outlive the container (ADR-0093, ADR-0094).
+      - keycloakdata:/opt/keycloak/data
       - ./deploy/keycloak/whiteboard-realm.json:/opt/keycloak/data/import/whiteboard-realm.json:ro
     ports:
       - "127.0.0.1:8080:8080"
@@ -127,3 +149,4 @@ services:
 
 volumes:
   pgdata:
+  keycloakdata:

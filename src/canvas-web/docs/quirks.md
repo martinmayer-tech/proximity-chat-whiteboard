@@ -22,6 +22,7 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - The context loss test keeps the `WEBGL_lose_context` extension on `window`, because a lost context returns no extensions.
 - Vite bakes the OIDC settings into the build. The Compose image targets `http://localhost:8080`, so open the page from the same machine.
 - `PW_CROSS=1` adds Firefox and WebKit projects for the voice mesh, live cursor, and sign-in specs (ADR-0066). The positional specs need Chromium's fake audio file.
+- The mute test polls the output level for up to 10 seconds. A busy WebKit runner plays buffered audio for longer than 500 ms after a mute.
 - Firefox has no `AudioListener` position or orientation params. `aimListener` and `placeListener` fall back to `setOrientation` and `setPosition`, so the listener jumps instead of gliding.
 - Firefox can leave `getStats` unsettled on a link that closes during the read. The `__voice.peers()` hook gives up after a second and skips closed links.
 - The relay suite runs from `playwright.turn.config.ts` on ports 1236 and 5175. It needs coturn in `use-auth-secret` mode and its `TURN_SECRET`. The page holds no TURN credential (ADR-0069). A wrong-secret case would need a second coturn, so the suite has none.
@@ -49,6 +50,8 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - With `TURN_TRANSPORT=tls`, the relay suite offers only `turns:127.0.0.1:5349?transport=tcp` and checks for a `tls` relay. `scripts/test-relay-certs.sh` signs the relay certificate with a one-day test CA and adds the CA to the NSS store, so Chromium checks the chain. A real host needs a trusted certificate (ADR-0073, ADR-0079).
 - coturn keeps a live allocation past its credential expiry. A link opened after expiry needs fresh credentials. The relay suite mints 60-second credentials, and CI caps allocations at 30 seconds, so the long relay spec takes about 80 seconds (ADR-0074).
 - The page sends each renewed token over its open board socket, so a call and the view outlive the token. If the server closes the socket first, the page rebuilds the board and leaves voice (ADR-0092).
+- The registration spec catches mail on port 1025, the default `SMTP_PORT` of the realm file. `SMTP_BIND` sets its address, and CI opens it to the Docker bridge (ADR-0094).
+- Keycloak ends the first tab's sign-in as expired about when the mail tab finishes. If a third tab shows the sign-in form, the first tab gets a code that fails its PKCE check. The page then starts sign-in again, and the new session answers with no form (ADR-0094).
 - The sign-in suite cuts the realm's access token lifespan to 75 seconds, so every page in it renews early. Run it against a throwaway Keycloak (ADR-0092).
 - A voice offer with no answer goes out again every 10 seconds on the same link. The answerer repeats its answer, so a late answer still fits (ADR-0092).
 - The grid redraws in a PixiJS ticker callback, before the frame renders. A moved note shifts its container and keeps its drawn text (ADR-0092).

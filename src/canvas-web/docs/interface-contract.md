@@ -36,6 +36,8 @@ The image serves the page from `nginx-unprivileged` as user 101. Compose runs it
 
 - oidc-client-ts runs the code flow with PKCE. Its redirect and sign-out return URL is the page origin.
 - The sign-in state keeps the board hash, so the person returns to the same board.
+- A callback that fails takes its query out of the address and puts the board hash back. The hash comes from the sign-in that this tab stored. After `authentication_expired` or `invalid_grant`, the page starts sign-in again, once (ADR-0094).
+- A tab that gets the answer to another tab's sign-in says so and offers **Sign in**. The tab of a mail link lands there. If the tab already has a session, it keeps that session and its board address.
 - The session lives in session storage. oidc-client-ts renews the token in the background.
 - If sync-server refuses the token with `unauthorised`, the page drops the session and offers sign-in. Other refusals keep the session and show the banner (ADR-0036). For `auth-unavailable`, the banner says the server can't check sign-ins right now (ADR-0041).
 
@@ -153,6 +155,7 @@ On each voice join, the page fetches `GET /api/v1/turn-credentials` from the syn
 | `connection-banner` | Alert with `data-kind` `refused` and the refusal sentence, or `offline` and "Disconnected, retrying" | The server refused the board, or the provider is not connected |
 | `board-error` | Alert that says the board can't start or its drawing surface stopped | The board start failed or took over 10 seconds, or the WebGL context is lost |
 | `sign-in` | **Sign in** button | Sign-in is on and the person has no session |
+| `started-elsewhere` | Text that points back to the first tab | This tab got the answer to another tab's sign-in |
 | `user-name` | The signed-in person's name | The person has a session |
 | `sign-out` | **Sign out** button | The person has a session |
 | `account-bar` | Name, **Members**, **Agent tokens**, and **Sign out** | The person has a session and a board is open |

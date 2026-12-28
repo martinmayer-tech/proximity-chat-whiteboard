@@ -9,7 +9,23 @@
   "rememberMe": false,
   "sslRequired": "external",
   "accessTokenLifespan": 300,
+  "verifyEmail": true,
+  "passwordPolicy": "length(12) and notUsername(undefined) and notEmail(undefined)",
   "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 10,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "attributes": {
+    "actionTokenGeneratedByUserLifespan.verify-email": "3600"
+  },
+  "smtpServer": {
+    "host": "${SMTP_HOST:localhost}",
+    "port": "${SMTP_PORT:1025}",
+    "from": "${SMTP_FROM:whiteboard@example.test}",
+    "fromDisplayName": "Proximity Chat Whiteboard",
+    "starttls": "${SMTP_STARTTLS:false}"
+  },
   "clients": [
     {
       "clientId": "canvas-web",

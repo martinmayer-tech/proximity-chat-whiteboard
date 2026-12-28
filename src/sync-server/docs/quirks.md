@@ -88,7 +88,7 @@ INSERT INTO board_members (board, user_id, name, role) VALUES ('board:team-a', '
 COMMIT;
 ```
 
-The board's notes stay. The new owner invites the other members again.
+The board's notes stay. If someone deletes a Keycloak account and makes it again, its user id changes, and it needs the same steps. The new owner invites the other members again.
 
 Memory mode loses membership at a restart. The first person to reconnect then owns the board, which may not be the old owner.
 
