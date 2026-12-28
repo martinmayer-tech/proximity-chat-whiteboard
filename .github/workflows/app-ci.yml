@@ -343,6 +343,14 @@ jobs:
           audio="$(openssl rand -hex 24)"
           echo "::add-mask::$audio"
           echo "LIVEKIT_API_SECRET=$audio" >> "$GITHUB_ENV"
+      # The public registries limit downloads by address, and runners share addresses.
+      - name: Get the images, with two more tries
+        run: |
+          for pause in 60 120 0; do
+            if docker compose pull --ignore-buildable && docker compose build; then exit 0; fi
+            sleep "$pause"
+          done
+          exit 1
       - name: Build and start the stack
         run: docker compose up --build --detach --wait
         env:

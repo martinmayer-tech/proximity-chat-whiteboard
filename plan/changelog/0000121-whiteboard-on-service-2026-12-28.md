@@ -42,11 +42,16 @@ Every other voice test moved to `src/canvas-web/e2e-voice` or to a unit test of 
 - A removal never gives up. The plan stopped after 10 minutes.
 - One person gets 10 tickets a minute, where the plan said 30. The service takes 1,200 ticket calls a minute per app.
 - LiveKit's code is 613,084 bytes, above the page's limit of 500,000 for one file. That file alone gets 650,000, and the page loads it only on a voice join.
+- The `compose` job of CI tries a refused image download twice more. The registry refused it twice in one day.
 - A stream closes within 2 seconds past 2,400 units, where the old limit was 1. LiveKit ends the stream, and the voice is already silent from 2,000 units on.
 
 ## Validation results
 
-- pending
+- 1,317 unit tests, 41 board tests, and 18 voice tests passed in a clean clone.
+- 391 `sync-server` tests passed with PostgreSQL 16.
+- The voice tests passed in Firefox and WebKit, and the sign-in tests passed with a real Keycloak.
+- The `compose` job got a ticket from inside the running stack.
+- Two reviews found no way for a non-member to get a ticket. The agent fixed all 7 findings.
 
 ## Skipped phases
 
