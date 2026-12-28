@@ -1,7 +1,7 @@
 ---
 title: "ADR 0094: Registration policy"
 summary: "New accounts prove their email address and hold a long password. Compose gains a local inbox and a Keycloak volume."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.77.0"
 ---
