@@ -1,0 +1,293 @@
+openapi: 3.1.0
+info:
+  title: proximity-server
+  version: 0.1.0
+  description: >-
+    Any app shows its people in a space, and lets them talk and write to those nearby (ADR-0102).
+    The app's backend admits a person with a one-time ticket. Each app sees only its own spaces.
+    A page connects to the WebSocket at /api/v1/spaces/{space}/live and sends its token in the first frame.
+    The upgrade answers 404 not-found for a bad path or space name, 403 origin-not-allowed for an origin that no app lists,
+    and 429 rate-limited while too many sockets wait for their first frame. The contract of its frames is in live-protocol.md.
+servers:
+  - url: http://127.0.0.1:1300
+paths:
+  /healthz:
+    get:
+      summary: Report that the server runs
+      operationId: health
+      security: []
+      responses:
+        "200":
+          description: The server runs. HEAD gets the same status with no body.
+          content:
+            text/plain:
+              schema: { type: string, enum: [ok] }
+        "405": { $ref: "#/components/responses/Error" }
+  /api/v1/me:
+    options:
+      summary: Answer a browser preflight from a listed origin
+      operationId: preflightMe
+      security: []
+      responses:
+        "204":
+          description: The browser may call this route from the origin it named, with GET and an authorization header.
+        "403": { $ref: "#/components/responses/Error" }
+        "405": { $ref: "#/components/responses/Error" }
+    get:
+      summary: Tell the caller who they are and which app they belong to
+      operationId: getMe
+      description: The one route for pages, so the one with CORS headers. A page must be on an origin of the token's own app.
+      security: [{ personToken: [] }, { backendToken: [] }]
+      responses:
+        "200":
+          description: The caller.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [userId, name, app, role]
+                properties:
+                  userId: { $ref: "#/components/schemas/UserId" }
+                  name: { type: string, maxLength: 128 }
+                  app: { type: string }
+                  role: { type: string, enum: [person, backend] }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "405": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/spaces/{space}/tickets:
+    parameters: [{ $ref: "#/components/parameters/Space" }]
+    post:
+      summary: Issue a ticket that admits one person to the space once
+      operationId: issueTicket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId]
+              properties:
+                userId: { $ref: "#/components/schemas/UserId" }
+      responses:
+        "201":
+          description: The ticket. It works once, within 60 seconds. A person holds at most 5 open tickets for one space.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ticket, expiresAt]
+                properties:
+                  ticket: { type: string }
+                  expiresAt: { type: string, format: date-time }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "405": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/spaces/{space}/people:
+    parameters: [{ $ref: "#/components/parameters/Space" }]
+    get:
+      summary: List the connected people of the space
+      operationId: listPeople
+      responses:
+        "200":
+          description: One entry per connection, so a person with two tabs has two.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [people]
+                properties:
+                  people: { type: array, items: { $ref: "#/components/schemas/Person" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "405": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/spaces/{space}/people/{userId}:
+    parameters:
+      - $ref: "#/components/parameters/Space"
+      - name: userId
+        in: path
+        required: true
+        description: Percent-encoded.
+        schema: { $ref: "#/components/schemas/UserId" }
+    delete:
+      summary: Remove a person from the space
+      description: Voids their open tickets, closes their sockets with 4403, and ends their audio.
+      operationId: removePerson
+      responses:
+        "204":
+          description: The person is out, also when they weren't there.
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "405": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/spaces/{space}/messages:
+    parameters: [{ $ref: "#/components/parameters/Space" }]
+    get:
+      summary: List the kept messages of the space, oldest first
+      operationId: listMessages
+      parameters:
+        - name: after
+          in: query
+          description: The id of the last message that the caller has. An unknown id gives every message that is left.
+          schema: { type: string, minLength: 1, maxLength: 128 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        "200":
+          description: The messages.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [messages]
+                properties:
+                  messages: { type: array, items: { $ref: "#/components/schemas/SpaceMessage" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "405": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Send a message as an agent of the app
+      operationId: postMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [agent, text, position]
+              properties:
+                agent:
+                  type: object
+                  additionalProperties: false
+                  required: [id, name]
+                  properties:
+                    id: { $ref: "#/components/schemas/UserId" }
+                    name:
+                      type: string
+                      minLength: 1
+                      description: The service removes control and bidirectional characters, and cuts it to 100 characters.
+                text:
+                  type: string
+                  description: At most the app's own limit, which is 500 characters by default.
+                position: { $ref: "#/components/schemas/Point" }
+      responses:
+        "201":
+          description: The message as the space keeps it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SpaceMessage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "405": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/livekit/webhook:
+    post:
+      summary: Take an event of LiveKit
+      description: Removes a participant who isn't in voice in the live space. Without audio, the service answers 404.
+      operationId: livekitWebhook
+      security: [{ livekitSignature: [] }]
+      requestBody:
+        required: true
+        description: At most 64 KiB.
+        content:
+          application/webhook+json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: The service handled the event.
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "405": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+security: [{ backendToken: [] }]
+components:
+  securitySchemes:
+    personToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: A token whose azp is the clientId of a listed app.
+    backendToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: A token whose azp is the backendClientId of a listed app. Each backend gets 600 calls a minute.
+    livekitSignature:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: The token that LiveKit signs over the hash of the body.
+  parameters:
+    Space:
+      name: space
+      in: path
+      required: true
+      description: It belongs to the app of the token, so two apps can use the same name.
+      schema: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" }
+  responses:
+    Error:
+      description: >-
+        An error code. 400 invalid-request, 401 unauthorised, 403 unknown-app, origin-not-allowed, or backend-only,
+        404 not-found, 405 method-not-allowed, 413 body-too-large, 415 unsupported-media-type, 429 rate-limited,
+        500 internal-error, 503 auth-unavailable, or audio-unavailable on the webhook.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }
+  schemas:
+    UserId: { type: string, minLength: 1, maxLength: 128, pattern: "^[ -~]+$" }
+    Point:
+      type: object
+      required: [x, y]
+      properties:
+        x: { type: number, minimum: -1000000000, maximum: 1000000000 }
+        y: { type: number, minimum: -1000000000, maximum: 1000000000 }
+    Person:
+      type: object
+      required: [peerId, userId, name, position, voice]
+      properties:
+        peerId: { type: string }
+        userId: { $ref: "#/components/schemas/UserId" }
+        name: { type: string }
+        position: { oneOf: [{ $ref: "#/components/schemas/Point" }, { type: "null" }] }
+        voice: { type: string, enum: ["off", "muted", "live"] }
+    SpaceMessage:
+      type: object
+      required: [id, at, from, text, position]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        from:
+          type: object
+          required: [kind, id, name]
+          properties:
+            kind: { type: string, enum: [person, agent] }
+            id: { type: string }
+            name: { type: string }
+        text: { type: string }
+        position: { $ref: "#/components/schemas/Point" }
