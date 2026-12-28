@@ -66,14 +66,14 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T06:11:35Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-28T07:21:36Z` |
+| Wall clock | `70` |
+| Wall clock (s) | `4201` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
-| Agents spawned | `0` |
+| Agents spawned | `8` |
 | MCP calls | `0` |
-| Parallel task batches | `0` |
+| Parallel task batches | `2` |
 | Notes | `none` |
 - Note: the agent built U1 with its test in one step, so it has no RED or GREEN marker (2026-12-28T06:13:22Z)
 - RED: U4 (2026-12-28T06:15:08Z)
@@ -84,3 +84,57 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - GREEN: U3 (2026-12-28T06:20:54Z)
 - RED: U5 (2026-12-28T06:23:02Z)
 - GREEN: U5 (2026-12-28T06:23:55Z)
+- Note: the builders of U3 and U5 wrote most of the code before its tests, and said so (2026-12-28T07:21:32Z)
+- Note: the fixes after the three reviews each began with a failing test. They have no marker of their own (2026-12-28T07:21:32Z)
+- Complete: P2 (2026-12-28T07:21:36Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T07:21:36Z` |
+| End | `2026-12-28T07:21:36Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `0` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Complete: P3 (2026-12-28T07:21:36Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T07:21:36Z` |
+| End | `2026-12-28T07:21:36Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `0` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-corrections: 3 (2026-12-28T07:21:36Z)
+- Complete: P4 (2026-12-28T07:21:36Z)
+- Note: the reviews and the clean clone ran inside P2, so the P3 time is only the time to write the evidence (2026-12-28T07:21:45Z)
+
+---
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Total phases completed | `5` |
+| Total wall clock | `70` |
+| Total wall clock (s) | `4218` |
+| Total agents spawned | `8` |
+| Total MCP calls | `0` |
+| Phases using parallelism | `1` |
+| Primary tier agent calls | `8` |
+| Cheaper tier agent calls | `0` |
+| Self-corrections | `3` |
+| Phases skipped | `none` |

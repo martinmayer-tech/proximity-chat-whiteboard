@@ -1,7 +1,7 @@
 ---
 title: "ADR 0102: Proximity service and SDK"
 summary: "The service, its audio, its messages, and its SDK ship as one row, built against one contract by parallel subagents."
-status: "proposed"
+status: "accepted"
 component: "proximity-server"
 version: "0.84.0"
 ---

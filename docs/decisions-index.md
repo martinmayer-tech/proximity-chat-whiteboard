@@ -105,7 +105,7 @@
 | [ADR-0099](adr/0099-multi-replica-revoke.md) | Multi-replica revoke | accepted |
 | [ADR-0100](adr/0100-proximity-chat-service.md) | Proximity chat service | accepted |
 | [ADR-0101](adr/0101-proximity-model.md) | Proximity model | accepted |
-| [ADR-0102](adr/0102-proximity-service-build.md) | Proximity service and SDK | proposed |
+| [ADR-0102](adr/0102-proximity-service-build.md) | Proximity service and SDK | accepted |
 
 ## Status key
 
