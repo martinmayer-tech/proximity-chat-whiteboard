@@ -38,10 +38,10 @@ summary: "16 backlog entries across 5 themes."
 
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
-| 0000089 | Owner edit rate cap | medium | open | 2026-12-20 |
 | 0000100 | Sync message cap | medium | open | 2026-12-26 |
 | 0000105 | Compose production profile | medium | open | 2026-12-26 |
 | 0000107 | Shared computer copy | medium | open | 2026-12-26 |
+| 0000111 | Event stream limits | medium | open | 2026-12-28 |
 | 0000088 | Multi-replica revoke | low | open | 2026-12-20 |
 | 0000097 | Repository safeguards | low | open | 2026-12-25 |
 | 0000104 | Web header hardening | low | open | 2026-12-26 |

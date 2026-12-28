@@ -10,11 +10,11 @@ import { allowsBoard, isAgentToken, verifyAgentToken } from "./agent-tokens.ts";
 import { createKeyRateCap } from "./board-api.ts";
 import { createEventStreams, followUnlessResetting } from "./board-events.ts";
 import { createHistoryReset, DEFAULT_HISTORY, type HistorySettings } from "./history.ts";
-import { handleBoardRoute, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
+import { handleBoardRoute, tooManyRequests, type AgentIdentity, type BoardAccess, type BoardRouteOptions } from "./board-routes.ts";
 import { pathOf, refuseUpgrade, RouteError, sendError } from "./http.ts";
 import { applyAgentEdit } from "./agent-edit.ts";
 import { ANONYMOUS, AuthUnavailable, createTokenCheck, Unauthorised, type AuthSettings, type ConnectionUser } from "./auth.ts";
-import { createConnectionCount, createSizeCap, createSyncRequestCheck, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
+import { createByteBudget, createConnectionCount, createSizeCap, createSyncRequestCheck, createWarnOnce, MAX_BOARD_BYTES } from "./limits.ts";
 import { BoardRefused, createMemoryMembership, type MembershipStore } from "./membership.ts";
 import { handleMemberRoute } from "./member-routes.ts";
 import { createPresenceStamp } from "./presence.ts";
@@ -114,6 +114,11 @@ const AUTH_UNAVAILABLE = { code: 4503, reason: "auth-unavailable" };
 const NOT_A_MEMBER = { code: 4403, reason: "not-a-member" };
 /** Requests per second per agent token on the board routes (ADR-0023). */
 const AGENT_REQUESTS_PER_SECOND = 20;
+/** Requests and handled board bytes per second for all agent tokens of one person (ADR-0096). */
+const OWNER_REQUESTS_PER_SECOND = 60;
+const OWNER_BYTES_PER_SECOND = 8 * 1024 * 1024;
+/** About what one note adds to a list beside its text. */
+const NOTE_WEIGHT_BYTES = 150;
 
 /** Where board states rest between loads: PostgreSQL, or a map in this process. */
 type BoardStates = Pick<BoardStore, "fetch" | "store" | "reset">;
@@ -184,6 +189,12 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   };
 
   const allowAgentRequest = createKeyRateCap(AGENT_REQUESTS_PER_SECOND);
+  const allowOwnerRequest = createKeyRateCap(OWNER_REQUESTS_PER_SECOND);
+  const ownerBytes = createByteBudget(OWNER_BYTES_PER_SECOND);
+  // With auth off, everyone shares one id, so the owner limits stay out (ADR-0090).
+  const checkBytes = ({ record }: AgentIdentity): void => {
+    if (record.ownerId !== ANONYMOUS.userId && !ownerBytes.open(record.ownerId)) throw tooManyRequests();
+  };
 
   /** Closes a board's sockets and event streams with the reset code, then unloads it (ADR-0078). */
   function closeBoard(documentName: string): void {
@@ -387,11 +398,20 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
 
   /** Board reads and edits for the agent routes (ADR-0023). */
   const boardAccess: BoardAccess = {
-    async read(documentName) {
+    async read(documentName, agent) {
+      checkBytes(agent);
+      const { ownerId } = agent.record;
       const loaded = hocuspocus.hocuspocus.documents.get(documentName);
-      if (loaded) return listNotes(loaded);
+      if (loaded) {
+        const notes = listNotes(loaded);
+        ownerBytes.charge(ownerId, notes.reduce((bytes, note) => bytes + note.text.length + NOTE_WEIGHT_BYTES, 0));
+        return notes;
+      }
       const state = await boards.fetch(documentName);
       if (!state) return [] as Note[];
+      // Parallel reads all pass the first check while the store answers.
+      checkBytes(agent);
+      ownerBytes.charge(ownerId, state.byteLength);
       const doc = new Y.Doc();
       try {
         Y.applyUpdate(doc, state);
@@ -402,12 +422,16 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     },
     async edit(documentName, agent, change) {
       if (history.resetting.has(documentName)) throw new RouteError(409, BOARD_RESET.reason);
+      // An edit past the budget doesn't load the board either.
+      checkBytes(agent);
       const connection = await hocuspocus.hocuspocus.openDirectConnection(documentName, { user: agentUser(agent) });
       try {
         const document = connection.document;
         if (!document) throw new Error("direct connection closed");
         return await applyAgentEdit(document, change, {
           isResetting: () => history.resetting.has(documentName),
+          beforeCopy: () => checkBytes(agent),
+          onCopy: (bytes) => ownerBytes.charge(agent.record.ownerId, bytes),
           allowsSize,
           transact: (apply) => connection.transact(apply),
           onTooLarge: () => logger.warn({ documentName, reason: BOARD_TOO_LARGE.reason }, "refused"),
@@ -434,7 +458,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     logger,
     identify: identifyAgent,
     checkOwner: (agent, documentName) => checkMember(agent.record.ownerId, [documentName]),
-    allowRequest: allowAgentRequest,
+    allowRequest: ({ record }) =>
+      allowAgentRequest(record.id) && (record.ownerId === ANONYMOUS.userId || allowOwnerRequest(record.ownerId)),
     boards: boardAccess,
   };
   const events = createEventStreams({

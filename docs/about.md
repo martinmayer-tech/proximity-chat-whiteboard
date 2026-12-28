@@ -1,12 +1,12 @@
 ---
-version: "0.78.0"
-feature: "0000081-archive-retention"
+version: "0.79.0"
+feature: "0000089-owner-edit-rate-cap"
 updated: "28 DEC 2026"
 ---
 # About
 
 | Field | Value |
 |-------|-------|
-| Version | `0.78.0` |
-| Last feature | `0000081-archive-retention` |
+| Version | `0.79.0` |
+| Last feature | `0000089-owner-edit-rate-cap` |
 | Updated | `28 DEC 2026` |

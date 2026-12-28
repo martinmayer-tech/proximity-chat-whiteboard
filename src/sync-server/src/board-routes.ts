@@ -9,6 +9,9 @@ import { bearer, pathOf, readJson, refuseCheck, RouteError, send, sendError } fr
 
 export const MAX_NOTE_BODY_BYTES = 16 * 1024;
 
+/** The refusal of a call past a rate cap or a byte budget. */
+export const tooManyRequests = (): RouteError => new RouteError(429, "too-many-requests");
+
 /** An agent token that passed its signature and record checks. */
 export interface AgentIdentity {
   record: AgentTokenRecord;
@@ -16,8 +19,9 @@ export interface AgentIdentity {
 
 /** How the routes reach boards. `server.ts` supplies them, so this module holds no Hocuspocus code. */
 export interface BoardAccess {
-  read(documentName: string): Promise<Note[]>;
-  /** Runs `change` on a copy, checks the size cap, then applies it. Throws 413 `board-too-large`. */
+  /** Throws 429 once the owner's byte budget is spent (ADR-0096). */
+  read(documentName: string, agent: AgentIdentity): Promise<Note[]>;
+  /** Runs `change` on a copy, checks the size cap, then applies it. Throws 413 `board-too-large`, or 429 as `read` does. */
   edit<T>(documentName: string, agent: AgentIdentity, change: (doc: Y.Doc) => T): Promise<T>;
 }
 
@@ -28,7 +32,8 @@ export interface BoardRouteOptions {
   identify(token: string): Promise<AgentIdentity>;
   /** Throws when the token's owner is not a member of the board (ADR-0093). */
   checkOwner(agent: AgentIdentity, documentName: string): Promise<void>;
-  allowRequest(tokenId: string): boolean;
+  /** Counts a call against its token and its token's owner (ADR-0023, ADR-0096). */
+  allowRequest(agent: AgentIdentity): boolean;
   boards: BoardAccess;
 }
 
@@ -48,7 +53,7 @@ export async function authoriseAgent(
   if (!token || !isAgentToken(token)) throw new RouteError(401, "unauthorised");
   const agent = await options.identify(token).catch(refuseCheck);
   if (!allowsBoard(agent.record, `board:${boardId}`)) throw new RouteError(403, "out-of-scope");
-  if (!options.allowRequest(agent.record.id)) throw new RouteError(429, "too-many-requests");
+  if (!options.allowRequest(agent)) throw tooManyRequests();
   await options.checkOwner(agent, `board:${boardId}`).catch(refuseCheck);
   return agent;
 }
@@ -91,7 +96,7 @@ export async function handleBoardRoute(
       options.logger.info({ tokenId: agent.record.id, documentName, action }, "agent edit");
 
     if (route.kind === "notes" && request.method === "GET") {
-      send(response, 200, { notes: await options.boards.read(documentName) });
+      send(response, 200, { notes: await options.boards.read(documentName, agent) });
     } else if (route.kind === "notes" && request.method === "POST") {
       needsWrite(agent);
       const input = await parse(request, newNoteRequest);

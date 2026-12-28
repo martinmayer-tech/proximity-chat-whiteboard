@@ -66,7 +66,9 @@ Agents read and edit notes with an agent token as a bearer token (ADR-0023). A p
 - The server applies each edit to a copy of the board through `board-model`. The size cap checks the update first, and an edit past it gets 413 `board-too-large`.
 - A direct connection applies the update, so people on the board see it at once.
 - A list reads a loaded board from memory, and an unloaded board from its stored state.
-- Each token may make 20 requests per second on these routes and stream upgrades. The next gets 429.
+- Each token may make 20 requests per second on these routes and stream upgrades. All tokens of one person share 60. The next gets 429 `too-many-requests`.
+- The note calls of one person may handle 8 MiB of board data per second (ADR-0096). An edit counts the whole board, because the server copies it. A read counts the notes, or the stored board if nobody has it open. The next call gets the same 429.
+- With auth off, only the limit per token applies.
 - Bodies may hold 16 KiB.
 - The event stream needs the same checks on its upgrade, and refuses with an HTTP error and a JSON code. Once it registers, it checks the token again and closes with 4401 if a revoke landed meanwhile (ADR-0053). An outage closes it with 4503 `auth-unavailable`. A board in a history reset refuses the stream with 409 `board-reset` (ADR-0092).
 - It sends `{ "type": "notes", "notes": [...] }` on open and after changes, at most 10 times per second. It takes no messages. Any data frame closes it with 1008 `no-messages`, and a frame over 1 KiB with 1009.

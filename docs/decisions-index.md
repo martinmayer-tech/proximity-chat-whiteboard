@@ -99,6 +99,7 @@
 | [ADR-0093](adr/0093-board-membership.md) | Board membership | accepted |
 | [ADR-0094](adr/0094-registration-policy.md) | Registration policy | accepted |
 | [ADR-0095](adr/0095-archive-retention.md) | Archive retention | accepted |
+| [ADR-0096](adr/0096-owner-edit-rate-cap.md) | Owner edit rate cap | accepted |
 
 ## Status key
 
