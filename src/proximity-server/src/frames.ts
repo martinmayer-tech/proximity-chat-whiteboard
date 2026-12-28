@@ -20,6 +20,7 @@ const clientFrame = z.discriminatedUnion("type", [
   z.object({ type: z.literal("move"), position: point }),
   z.object({ type: z.literal("voice"), state: z.enum(["off", "muted", "live"]) }),
   z.object({ type: z.literal("audio") }),
+  z.object({ type: z.literal("ping") }),
   z.object({ type: z.literal("say"), text: z.string(), ref: z.string().min(1).max(64), position: point.optional() }),
 ]);
 

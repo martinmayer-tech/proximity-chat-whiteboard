@@ -1,6 +1,6 @@
 import type { Point } from "proximity-model";
 import { describe, expect, it } from "vitest";
-import { makeApp, startLive, tick, until } from "./live-harness.ts";
+import { fakeAudio, makeApp, startLive, tick, until } from "./live-harness.ts";
 
 const at = (x: number): Point => ({ x, y: 0 });
 
@@ -135,6 +135,36 @@ describe("req-003-presence", () => {
     expect((await dead.closed).code).toBe(1006);
     await tick(100);
     expect(ann.socket.readyState).toBe(ann.socket.OPEN);
+  });
+
+  it("answers a ping to that page only, also with voice on", async () => {
+    const { enter } = await startLive({ audio: fakeAudio() });
+    const ann = await enter("ann");
+    const bob = await enter("bob");
+    ann.send({ type: "ping" });
+    expect(await ann.next("pong")).toEqual({ type: "pong" });
+    ann.send({ type: "voice", state: "live" });
+    await ann.next("audio");
+    ann.send({ type: "ping" });
+    await ann.next("pong");
+    bob.send({ type: "ping" });
+    await bob.next("pong");
+    expect([ann.all("pong").length, bob.all("pong").length]).toEqual([2, 1]);
+  });
+
+  it("holds a ping to the rules of any other frame", async () => {
+    const { enter, connect } = await startLive({ framesPerSecond: 1, frameBurst: 5 });
+    const early = await connect();
+    early.send({ type: "ping" });
+    expect(await early.closed).toEqual({ code: 4400, reason: "frame" });
+    const eager = await connect();
+    eager.send({ type: "join", accessToken: "ann" });
+    eager.send({ type: "ping" });
+    await eager.next("pong");
+    expect(eager.frames.map(({ type }) => type)).toEqual(["welcome", "pong"]);
+    const bob = await enter("bob");
+    for (let count = 0; count < 6; count++) bob.send({ type: "ping" });
+    expect(await bob.closed).toEqual({ code: 4400, reason: "too-many-frames" });
   });
 
   it("keeps two apps with the same space name apart", async () => {

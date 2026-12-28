@@ -24,6 +24,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 | `{type: "move", position}` | Sets the position. Both numbers are finite and at most 1e9 from zero |
 | `{type: "voice", state}` | `off`, `muted`, or `live` |
 | `{type: "audio"}` | Asks for a new audio token, while voice is not `off` |
+| `{type: "ping"}` | Asks for a `pong`. The SDK sends one when nothing arrived for 15 seconds, because a browser hides the pings of the socket itself |
 | `{type: "say", text, ref, position?}` | Sends a message. `ref` has 1 to 64 characters |
 
 ## Frames from the service
@@ -37,6 +38,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 | `{type: "moved", moves: [{peerId, position}]}` | New positions, never the reader's own |
 | `{type: "message", message, ref?}` | `ref` goes only to the sender's own connection |
 | `{type: "audio", url, token}` | Where and how to join the audio |
+| `{type: "pong"}` | Answers a `ping`, to that page only. No answer means a dead path |
 | `{type: "refused", code, ref?}` | One frame failed, and the socket stays open |
 
 | Refusal | Cause |

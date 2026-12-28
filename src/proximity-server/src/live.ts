@@ -37,6 +37,7 @@ export interface Live {
 
 /** Frames that a page may send before its welcome. More than this breaks the protocol. */
 const MAX_EARLY_FRAMES = 32;
+const PONG = Buffer.from(JSON.stringify({ type: "pong" } satisfies ServerFrame));
 const AUDIO_ASKS = 10;
 const AUDIO_WINDOW_MS = 10_000;
 
@@ -184,6 +185,8 @@ export function createLive(options: LiveOptions): Live {
           return refuse(spaces.setVoice(joined, frame.state));
         case "audio":
           return refuse(allowAudio() ? spaces.renewAudio(joined) : "rate-limited");
+        case "ping":
+          return send(PONG);
         case "say":
           return refuse(spaces.say(joined, frame.text, frame.ref, frame.position), frame.ref);
       }
