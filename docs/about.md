@@ -1,12 +1,12 @@
 ---
-version: "0.85.0"
-feature: "0000121-whiteboard-on-service"
+version: "0.86.0"
+feature: "0000122-shared-server-deployment"
 updated: "28 DEC 2026"
 ---
 # About
 
 | Field | Value |
 |-------|-------|
-| Version | `0.85.0` |
-| Last feature | `0000121-whiteboard-on-service` |
+| Version | `0.86.0` |
+| Last feature | `0000122-shared-server-deployment` |
 | Updated | `28 DEC 2026` |

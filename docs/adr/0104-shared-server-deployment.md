@@ -1,7 +1,7 @@
 ---
 title: "ADR 0104: Shared server deployment"
 summary: "The service runs as its own Compose project on the network of another stack, and shares its Caddy, Keycloak, and coturn."
-status: "proposed"
+status: "accepted"
 component: "proximity-server"
 version: "0.86.0"
 ---

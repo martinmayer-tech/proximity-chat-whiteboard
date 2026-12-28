@@ -66,17 +66,69 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T09:25:49Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-28T10:14:20Z` |
+| Wall clock | `48` |
+| Wall clock (s) | `2911` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
+| Agents spawned | `4` |
+| MCP calls | `0` |
+| Parallel task batches | `2` |
+| Notes | `none` |
+- RED: U2 (2026-12-28T09:29:54Z)
+- GREEN: U2 (2026-12-28T09:34:09Z)
+- Note: U1 has no RED and GREEN pair. The builder wrote the Compose files first and their guard test after, so the test never failed first. It passed at 2026-12-28T09:36:52Z
+- RED: U3 (2026-12-28T09:41:44Z)
+- GREEN: U3 (2026-12-28T09:48:25Z)
+- Note: the review and the clean clone ran inside P2, so the P3 time is only the time to write the evidence (2026-12-28T10:14:20Z)
+- Complete: P2 (2026-12-28T10:14:20Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T10:14:20Z` |
+| End | `2026-12-28T10:14:20Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `0` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
-- RED: U2 (2026-12-28T09:29:54Z)
-- GREEN: U2 (2026-12-28T09:34:09Z)
-- GREEN: U1 (2026-12-28T09:36:52Z)
-- RED: U3 (2026-12-28T09:41:44Z)
-- GREEN: U3 (2026-12-28T09:48:25Z)
+- Complete: P3 (2026-12-28T10:14:20Z)
+
+### P4: Ship
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T10:14:21Z` |
+| End | `2026-12-28T10:14:21Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `0` |
+| Model tier | primary |
+| Skills loaded | ravintio-ship |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-corrections: 2 (2026-12-28T10:14:21Z)
+- Complete: P4 (2026-12-28T10:14:21Z)
+
+---
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Total phases completed | `5` |
+| Total wall clock | `48` |
+| Total wall clock (s) | `2913` |
+| Total agents spawned | `4` |
+| Total MCP calls | `0` |
+| Phases using parallelism | `1` |
+| Primary tier agent calls | `4` |
+| Cheaper tier agent calls | `0` |
+| Self-corrections | `2` |
+| Phases skipped | `none` |
