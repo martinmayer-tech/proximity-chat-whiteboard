@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "17 backlog entries across 5 themes."
+summary: "16 backlog entries across 5 themes."
 ---
 # Backlog index
 
@@ -10,7 +10,6 @@ summary: "17 backlog entries across 5 themes."
 
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
-| 0000081 | Archive retention | medium | open | 2026-12-20 |
 | 0000079 | Idle board unload | low | open | 2026-12-20 |
 
 ## membership

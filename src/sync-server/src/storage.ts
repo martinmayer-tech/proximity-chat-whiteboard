@@ -263,6 +263,19 @@ async function migrate(pool: pg.Pool, logger: Logger): Promise<void> {
 /** Pool limits. A stalled database fails calls within seconds instead of queueing them (ADR-0083). */
 export const POOL_SETTINGS = { max: 5, connectionTimeoutMillis: 5000, query_timeout: 10_000, statement_timeout: 10_000 } as const;
 
+// Keeps the 3 newest archived states of a board, and the last state of each of its 7 latest reset days in UTC.
+// A member can force resets, so newest-only would let them push out every good state (ADR-0095).
+const TRIM_ARCHIVE_SQL = `DELETE FROM board_history_archive WHERE name = $1 AND id NOT IN (
+    SELECT id FROM (
+      SELECT id,
+        row_number() OVER (ORDER BY archived_at DESC, id DESC) AS place,
+        row_number() OVER (PARTITION BY day ORDER BY archived_at DESC, id DESC) AS place_in_day,
+        dense_rank() OVER (ORDER BY day DESC) AS day_place
+      FROM (SELECT id, archived_at, (archived_at AT TIME ZONE 'UTC')::date AS day FROM board_history_archive WHERE name = $1) AS dated
+    ) AS ranked
+    WHERE place <= 3 OR (place_in_day = 1 AND day_place <= 7)
+  )`;
+
 /** Connects, applies pending migrations, and returns the store. Rejects if PostgreSQL is unreachable. */
 export async function openBoardStore(connectionString: string, logger: Logger): Promise<BoardStore> {
   const pool = new pg.Pool({ connectionString, ...POOL_SETTINGS });
@@ -290,6 +303,7 @@ export async function openBoardStore(connectionString: string, logger: Logger): 
       try {
         await client.query("BEGIN");
         await client.query("INSERT INTO board_history_archive (name, state) VALUES ($1, $2)", [name, Buffer.from(oldState)]);
+        await client.query(TRIM_ARCHIVE_SQL, [name]);
         await client.query(storeSql, [name, Buffer.from(newState)]);
         await client.query("COMMIT");
       } catch (err) {

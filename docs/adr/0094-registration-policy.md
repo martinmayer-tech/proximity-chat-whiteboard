@@ -22,7 +22,7 @@ The realm took any account, with no email check and any password. An email check
 - **Waits:** 10 failures in a row start a wait of 1 minute. Each 10 more add a minute, up to 15. Keycloak's own default also starts a 1-minute wait after 2 failures within a second. No lock is permanent.
 - **Mail:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, and `SMTP_STARTTLS` fill the realm file at import. Compose runs Mailpit as the default, on the loopback address.
 - **Accounts:** the volume `keycloakdata` holds the Keycloak data.
-- **Return:** after `authentication_expired`, the page starts sign-in again once and keeps the invite. A tab with no record of the sign-in points to the first tab.
+- **Return:** after `authentication_expired` or `invalid_grant`, the page starts sign-in again once and keeps the invite. A tab with no record of the sign-in points to the first tab.
 
 ## Alternatives Considered
 

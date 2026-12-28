@@ -86,8 +86,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 72 | 0000093-sync-request-caps | Sync request caps | `sync-server` caps sync requests per connection and board connections per socket and per user. | shipped | [#92](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/92) |
 | 73 | 0000094-voice-listener-visibility | Voice listener visibility | Everyone in voice is visible on the page, and person names lose control and bidirectional characters. | shipped | [#100](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/100) |
 | 74 | 0000095-board-membership | Board membership | Each board has an owner and members. Only members open the board or issue its agent tokens. | shipped | [#101](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/101) |
-| 75 | 0000096-registration-policy | Registration policy | The realm checks email, sets a password policy, and slows repeated failed sign-ins. | active | - |
-| 76 | 0000081-archive-retention | Archive retention | The history archive keeps a bounded number of rows per board. | planned | - |
+| 75 | 0000096-registration-policy | Registration policy | The realm checks email, sets a password policy, and slows repeated failed sign-ins. | shipped | [#102](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/102) |
+| 76 | 0000081-archive-retention | Archive retention | The history archive keeps a bounded number of rows per board. | active | - |
 | 77 | 0000089-owner-edit-rate-cap | Owner edit rate cap | The edit route caps calls per owner as well as per token. | planned | - |
 | 78 | 0000097-repo-safeguards | Repository safeguards | CI runs a dependency audit, and the repository has secret scanning and a protected `main`. | planned | - |
 | 79 | 0000079-idle-board-unload | Idle board unload | `sync-server` unloads a board with no connection once its last store succeeds. | planned | - |
@@ -268,3 +268,5 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-28T00:04:33Z: 0000095-board-membership set to active (first planned row).
 - 2026-12-28T00:53:15Z: 0000095-board-membership set to shipped (PR 101 squashed into main).
 - 2026-12-28T00:53:22Z: 0000096-registration-policy set to active (first planned row).
+- 2026-12-28T01:42:31Z: 0000096-registration-policy set to shipped (PR 102 squashed into main).
+- 2026-12-28T01:42:37Z: 0000081-archive-retention set to active (first planned row).
