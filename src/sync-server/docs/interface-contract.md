@@ -120,6 +120,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - `DATABASE_URL` is a `postgres:` or `postgresql:` URL of at most 2,048 characters. Any other value stops startup.
 - With `DATABASE_URL` set, the server applies pending migrations, then listens. If PostgreSQL is unreachable, it logs `error` and exits 1.
 - The pool holds at most 5 connections. A connection waits at most 5 s, and a query runs at most 10 s (ADR-0083).
+- One more connection listens for revokes and removals from other servers on the same database. After each connect, it checks every open connection. A lost link connects again after 250 ms, then after longer pauses of up to 5 s (ADR-0099).
 - With `DATABASE_URL` unset, boards live in a map inside the process until it ends (ADR-0027).
 - `AGENT_TOKEN_SECRET` signs agent tokens. It needs 32 to 512 characters, or startup stops. Empty or unset turns agent tokens off.
 - Without `DATABASE_URL`, agent token records live in memory, so a restart voids every agent token.
@@ -189,6 +190,7 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 - `agent token issued` and `agent token revoked`: `userId` and `tokenId`. The log never holds a token.
 - `agent token route failed`: `err`. Level `error`.
 - `board members`: `userId`, `documentName`, `action`, and `memberId` for a removal. The action is `join`, `remove`, `invite`, or `cancel-invites`. The log never holds a code or a name.
+- `revocation listener ready` and `revocation listener lost`, the latter with `reason`. `bad revocation notice` marks a message that the server ignored.
 - `member route failed`: `err`. Level `error`.
 - `agent edit`: `tokenId`, `documentName`, and `action` `create`, `update`, or `delete`. The log never holds note text.
 - `agent stream open` and `agent stream closed`: `tokenId` and `documentName`.

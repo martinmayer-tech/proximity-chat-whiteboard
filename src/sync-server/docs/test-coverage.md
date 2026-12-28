@@ -121,3 +121,5 @@ For 0000070, `test/test-req-001-turn-credentials.test.ts` holds 5 tests for the 
 For 0000072, `soak/board-soak.test.ts` runs 60 clients on one board for 180 seconds against PostgreSQL. It checks convergence, server heap growth, a store in each 30-second window, and the stored state. `test/test-req-001-soak-settings.test.ts` holds 6 tests for its settings, checks, and CI step.
 
 For 0000076, the `long-soak` CI job runs the same soak with 100 clients for 600 seconds. `test/test-req-001-long-soak-job.test.ts` checks the job settings.
+
+For 0000088, `test/test-req-001-shared-revoke.test.ts` runs two servers on one PostgreSQL database in 5 tests. `test/test-req-002-revoke-recovery.test.ts` holds 8 tests for the listener on a stand-in client. `test/test-req-002-check-all.test.ts` holds 3 tests for the check of every open connection.

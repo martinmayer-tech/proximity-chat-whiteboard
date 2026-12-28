@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "14 backlog entries across 4 themes."
+summary: "13 backlog entries across 4 themes."
 ---
 # Backlog index
 
@@ -36,6 +36,5 @@ summary: "14 backlog entries across 4 themes."
 | 0000105 | Compose production profile | medium | open | 2026-12-26 |
 | 0000107 | Shared computer copy | medium | open | 2026-12-26 |
 | 0000111 | Event stream limits | medium | open | 2026-12-28 |
-| 0000088 | Multi-replica revoke | low | open | 2026-12-20 |
 | 0000104 | Web header hardening | low | open | 2026-12-26 |
 | 0000108 | Voice address privacy | low | open | 2026-12-26 |

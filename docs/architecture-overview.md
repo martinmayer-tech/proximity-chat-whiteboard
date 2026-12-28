@@ -46,6 +46,6 @@ flowchart LR
 ## External dependencies
 
 - Keycloak 26.4. Compose runs it on 127.0.0.1:8080 with volume `keycloakdata` (ADR-0007). Mailpit catches its mail (ADR-0094).
-- PostgreSQL 16. Compose runs it with volume `pgdata`, `trust` auth, and no host port (ADR-0005).
+- PostgreSQL 16. Compose runs it with volume `pgdata`, `trust` auth, and no host port (ADR-0005, ADR-0099).
 - `VITE_ICE_SERVERS` adds optional STUN and TURN servers (ADR-0009). Compose coturn takes renewed credentials over TLS and limits peers (ADR-0073, ADR-0074, ADR-0089). CI tests voice, soaks a board, audits libraries, and scans for secrets (ADR-0071, ADR-0075, ADR-0097).
-- Docker Compose publishes `sync-server` on port 1234 and `canvas-web` on port 5173, both bound to 127.0.0.1.
+- Compose publishes `sync-server` on port 1234 and `canvas-web` on 5173, both on 127.0.0.1.

@@ -4,6 +4,7 @@ import pg from "pg";
 import type { Logger } from "pino";
 import type { AgentAccess, AgentTokenRecord } from "./agent-tokens.ts";
 import { MAX_MEMBERS, MAX_OPEN_INVITES, MAX_OWNED_BOARDS, memberName, type BoardRole, type MembershipStore } from "./membership.ts";
+import { listenForRevocations, REVOCATION_CHANNEL, type RevocationHandlers } from "./revocations.ts";
 import type { AgentTokenStore } from "./token-store.ts";
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../migrations/", import.meta.url));
@@ -20,6 +21,8 @@ export interface BoardStore {
   agentTokens: AgentTokenStore;
   /** Who may open each board (ADR-0093). */
   members: MembershipStore;
+  /** Reports revokes and removals of every server on this database (ADR-0099). The result stops it. */
+  listen?(handlers: RevocationHandlers): Promise<() => Promise<void>>;
   close(): Promise<void>;
 }
 
@@ -97,9 +100,12 @@ function postgresTokenStore(pool: pg.Pool): AgentTokenStore {
       return row ? tokenRecord(row) : null;
     },
     async revoke(ownerId, id, now = new Date()) {
+      // One statement, so the notice goes out exactly when the revoke commits (ADR-0099).
       const result = await pool.query(
-        "UPDATE agent_tokens SET revoked_at = $3 WHERE id = $1 AND owner_id = $2 AND revoked_at IS NULL",
-        [id, ownerId, now],
+        `WITH revoked AS (
+           UPDATE agent_tokens SET revoked_at = $3 WHERE id = $1 AND owner_id = $2 AND revoked_at IS NULL RETURNING id
+         ) SELECT pg_notify($4, json_build_object('tokenId', id)::text) FROM revoked`,
+        [id, ownerId, now, REVOCATION_CHANNEL],
       );
       return result.rowCount === 1;
     },
@@ -189,6 +195,8 @@ function postgresMembership(pool: pg.Pool): MembershipStore {
         const removed = await client.query("DELETE FROM board_members WHERE board = $1 AND user_id = $2 AND role = 'member'", [board, userId]);
         if (removed.rowCount !== 1) return { commit: false, result: false };
         await client.query("DELETE FROM board_invites WHERE board = $1", [board]);
+        // PostgreSQL sends the notice at the commit (ADR-0099).
+        await client.query("SELECT pg_notify($1, $2)", [REVOCATION_CHANNEL, JSON.stringify({ board, userId })]);
         return { commit: true, result: true };
       });
     },
@@ -315,6 +323,12 @@ export async function openBoardStore(connectionString: string, logger: Logger): 
     },
     agentTokens: postgresTokenStore(pool),
     members: postgresMembership(pool),
+    listen(handlers) {
+      // A connection of its own. The pool hands its connections to other work.
+      const { connectionTimeoutMillis, query_timeout } = POOL_SETTINGS;
+      const createClient = () => new pg.Client({ connectionString, connectionTimeoutMillis, query_timeout, keepAlive: true });
+      return listenForRevocations({ createClient, handlers, logger });
+    },
     async close() {
       await pool.end();
     },

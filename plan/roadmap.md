@@ -90,8 +90,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 76 | 0000081-archive-retention | Archive retention | The history archive keeps a bounded number of rows per board. | shipped | [#103](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/103) |
 | 77 | 0000089-owner-edit-rate-cap | Owner edit rate cap | The edit route caps calls per owner as well as per token. | shipped | [#104](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/104) |
 | 78 | 0000097-repo-safeguards | Repository safeguards | CI runs a dependency audit and a secret scan, and the human gets a ready ruleset and steps for the settings. | shipped | [#105](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/105) |
-| 79 | 0000079-idle-board-unload | Idle board unload | `sync-server` unloads a board with no connection once its last store succeeds. | active | - |
-| 80 | 0000088-multi-replica-revoke | Multi-replica revoke | A revoke closes agent sockets on every instance through PostgreSQL notifications. | planned | - |
+| 79 | 0000079-idle-board-unload | Idle board unload | `sync-server` unloads a board with no connection once its last store succeeds. | shipped | [#106](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/106) |
+| 80 | 0000088-multi-replica-revoke | Multi-replica revoke | A revoke closes agent sockets on every instance through PostgreSQL notifications. | active | - |
 | 81 | 0000080-accept-yjs-history-growth | Accept Yjs history growth | Closed with no change. The history reset of row 62 holds heap flat, so this fallback has no use. | dropped | - |
 | 82 | 0000098-audit-fixes | Audit fixes | Calls and views survive a token refresh, failed resets keep edits, and note drags stay smooth. | shipped | [#94](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/94) |
 
@@ -277,3 +277,5 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-28T02:39:10Z: row 78 changed. The agent ships the CI checks and a ruleset file, and the human turns on the settings (ADR-0097).
 - 2026-12-28T02:59:06Z: 0000097-repo-safeguards set to shipped (PR 105 squashed into main).
 - 2026-12-28T02:59:06Z: 0000079-idle-board-unload set to active (first planned row).
+- 2026-12-28T03:20:47Z: 0000079-idle-board-unload set to shipped (PR 106 squashed into main).
+- 2026-12-28T03:20:48Z: 0000088-multi-replica-revoke set to active (first planned row).

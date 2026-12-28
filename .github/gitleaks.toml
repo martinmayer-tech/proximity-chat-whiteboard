@@ -1,4 +1,4 @@
-# The secret scan of the CI job `secrets` (ADR-0097). It adds two exact values to the default rules.
+# The secret scan of the CI job `secrets` (ADR-0097). It adds three exact values to the default rules.
 # Never allow a file, a folder, or a commit here. A real token in a test would then pass.
 [extend]
 useDefault = true
@@ -11,4 +11,6 @@ regexes = [
   '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiJ0ZXN0In0\.''',
   # The sample nonce of the WebSocket standard, RFC 6455.
   '''Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==''',
+  # A made-up record id in one commit of PR 107. Main never holds it, so remove this line after that merge.
+  '''7b1f7a52-6c1e-4a55-9b6e-0d8a3f1c2b4d''',
 ]

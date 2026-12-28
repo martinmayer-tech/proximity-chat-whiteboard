@@ -53,14 +53,16 @@ export interface EventStreams {
   /** Closes the board's streams of every token that the person owns. */
   closeOwner(documentName: string, ownerId: string, code: number, reason: string): void;
   closeAll(): void;
+  /** Each open stream: its board, and the token and person behind it. */
+  open(): { documentName: string; tokenId: string; ownerId: string }[];
 }
 
 /** Serves `/api/v1/boards/{id}/events` for agent tokens (ADR-0023). */
 export function createEventStreams(options: EventStreamOptions): EventStreams {
   const server = new WebSocketServer({ noServer: true, maxPayload: MAX_INBOUND_BYTES });
   const byToken = new Map<string, Set<WebSocket>>();
-  // Each stream of a board, with the person who owns its token.
-  const byBoard = new Map<string, Map<WebSocket, string>>();
+  // Each stream of a board, with the record of its token.
+  const byBoard = new Map<string, Map<WebSocket, AgentIdentity["record"]>>();
   // Upgrades past the checks but not yet open, so parallel upgrades count towards the cap.
   const pending = new Map<string, number>();
 
@@ -69,9 +71,9 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
     const sockets = byToken.get(tokenId) ?? new Set<WebSocket>();
     byToken.set(tokenId, sockets);
     sockets.add(socket);
-    const boardSockets = byBoard.get(documentName) ?? new Map<WebSocket, string>();
+    const boardSockets = byBoard.get(documentName) ?? new Map<WebSocket, AgentIdentity["record"]>();
     byBoard.set(documentName, boardSockets);
-    boardSockets.set(socket, agent.record.ownerId);
+    boardSockets.set(socket, agent.record);
     options.logger.info({ tokenId, documentName }, "agent stream open");
 
     let follow: BoardFollow | undefined;
@@ -175,10 +177,12 @@ export function createEventStreams(options: EventStreamOptions): EventStreams {
       for (const socket of byBoard.get(documentName)?.keys() ?? []) socket.close(code, reason);
     },
     closeOwner(documentName, ownerId, code, reason) {
-      for (const [socket, owner] of byBoard.get(documentName) ?? []) if (owner === ownerId) socket.close(code, reason);
+      for (const [socket, record] of byBoard.get(documentName) ?? []) if (record.ownerId === ownerId) socket.close(code, reason);
     },
     closeAll() {
       for (const sockets of byToken.values()) for (const socket of sockets) socket.terminate();
     },
+    open: () =>
+      [...byBoard].flatMap(([documentName, sockets]) => [...sockets.values()].map(({ id, ownerId }) => ({ documentName, tokenId: id, ownerId }))),
   };
 }
