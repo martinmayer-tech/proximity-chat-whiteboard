@@ -103,6 +103,7 @@
 | [ADR-0097](adr/0097-repo-safeguards.md) | Repository safeguards | accepted |
 | [ADR-0098](adr/0098-idle-board-unload.md) | Idle board unload | accepted |
 | [ADR-0099](adr/0099-multi-replica-revoke.md) | Multi-replica revoke | accepted |
+| [ADR-0100](adr/0100-proximity-chat-service.md) | Proximity chat service | accepted |
 
 ## Status key
 
