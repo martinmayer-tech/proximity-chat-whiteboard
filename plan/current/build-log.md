@@ -26,11 +26,35 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T10:35:31Z` |
+| End | `2026-12-28T10:35:32Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `1` |
+| Model tier | primary |
+| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-check: ADR-0100, ADR-0102, and ADR-0104 checked. No conflict [source: agent] (2026-12-28T10:35:32Z)
+- Self-check: Each criterion has a number or a test [source: agent] (2026-12-28T10:35:32Z)
+- Scope Lock (happy path): A company of 20 people talks in one space [source: agent] (2026-12-28T10:35:32Z)
+- Scope Lock (first-run path): An operator reads the sizing page before the first install [source: agent] (2026-12-28T10:35:32Z)
+- Scope Lock (cross-session continuity): People come and go while the others keep talking [source: agent] (2026-12-28T10:35:32Z)
+- Scope Lock (error path): A limit is past, a person drops out, or one person floods the service [source: agent] (2026-12-28T10:35:32Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-28T10:35:32Z)
+- Design confirmed: agent (2026-12-28T10:35:32Z)
+- Complete: P0 (2026-12-28T10:35:32Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T10:35:32Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Skills loaded | ravintio-plan |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
