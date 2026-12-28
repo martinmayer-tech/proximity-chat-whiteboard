@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [ agent-mcp, board-model, canvas-web ]
+        package: [ agent-mcp, board-model, canvas-web, proximity-model ]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
