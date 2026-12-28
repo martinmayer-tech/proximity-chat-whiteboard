@@ -119,7 +119,7 @@ export async function startLive(settings: Settings = {}): Promise<Harness> {
   const tickets = fakeTickets();
   const callers = new Map<string, Caller>();
   const caller = (userId: string): Caller => ({ app, role: "person", userId, name: `Name of ${userId}`, expiresAt: Date.now() + 3_600_000 });
-  const spaces = createSpaces({ tickets, retryMs: 2, regrantMs: 0, ...settings, logger });
+  const spaces = createSpaces({ tickets, retryMs: 2, ...settings, logger });
   const live = createLive({
     checkToken: (token) => {
       if (!token || token.startsWith("bad")) return Promise.reject(new Refusal(401, "unauthorised"));

@@ -22,6 +22,8 @@ export interface LiveKit {
   audio: Audio & AudioRooms;
   /** Every newcomer that LiveKit reported. */
   joined: Joined[];
+  /** Where to pass each webhook on, such as to a whole service. */
+  forwardTo: string | undefined;
   /** Failures of the webhook's signature check. */
   refused: unknown[];
   stop(): Promise<void>;
@@ -73,12 +75,29 @@ export async function startLiveKit(): Promise<LiveKit> {
 
   const joined: Joined[] = [];
   const refused: unknown[] = [];
+  const live: LiveKit = {
+    apiUrl,
+    publicUrl,
+    apiKey: KEY_NAME,
+    apiSecret,
+    audio,
+    joined,
+    forwardTo: undefined,
+    refused,
+    stop: () => Promise.resolve(),
+  };
   const hooks: Server = createServer((request, response) => {
     const chunks: Buffer[] = [];
     request.on("data", (chunk: Buffer) => chunks.push(chunk));
     request.on("end", () => {
+      const body = Buffer.concat(chunks).toString("utf8");
+      const { authorization = "" } = request.headers;
+      if (live.forwardTo) {
+        const headers = { authorization, "content-type": "application/webhook+json" };
+        fetch(live.forwardTo, { method: "POST", headers, body }).catch((err: unknown) => refused.push(err));
+      }
       audio
-        .joined(Buffer.concat(chunks).toString("utf8"), request.headers.authorization)
+        .joined(body, authorization)
         .then((newcomer) => newcomer && joined.push(newcomer))
         .catch((err: unknown) => refused.push(err))
         .finally(() => response.end());
@@ -123,6 +142,8 @@ export async function startLiveKit(): Promise<LiveKit> {
     await new Promise((resolve) => hooks.close(resolve));
   };
 
+  live.stop = stop;
+
   const healthy = () => fetch(apiUrl).then((reply) => reply.ok, () => false);
   const deadline = Date.now() + 15_000;
   while (!(await healthy())) {
@@ -132,5 +153,5 @@ export async function startLiveKit(): Promise<LiveKit> {
     }
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
-  return { apiUrl, publicUrl, apiKey: KEY_NAME, apiSecret, audio, joined, refused, stop };
+  return live;
 }

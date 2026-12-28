@@ -166,6 +166,28 @@ describe("req-003-join", () => {
     expect(await join("bob", "yard")).toEqual({ code: 4429, reason: "connections" });
   });
 
+  it("frees one connection of a person for each socket that ends", async () => {
+    const { enter, connect, spaces, app } = await startLive({ maxConnections: 2 });
+    const full = async () => {
+      const extra = await connect();
+      extra.send({ type: "join", accessToken: "ann" });
+      expect((await extra.closed).reason).toBe("connections");
+    };
+    const clients = [await enter("ann"), await enter("ann")];
+    for (let round = 0; round < 2; round++) {
+      await full();
+      clients.shift()?.socket.close();
+      await until(() => spaces.people(app, "hall").length === 1);
+      clients.push(await enter("ann"));
+    }
+    await full();
+    for (const client of clients.splice(0)) client.socket.close();
+    await until(() => spaces.people(app, "hall").length === 0);
+    await enter("ann");
+    await enter("ann");
+    await full();
+  });
+
   it("closes every socket with 1012 on a restart, and takes no new one", async () => {
     const { enter, live, connect } = await startLive();
     const ann = await enter("ann");

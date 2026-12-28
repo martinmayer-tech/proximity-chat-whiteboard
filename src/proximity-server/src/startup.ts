@@ -18,7 +18,7 @@ const FIRST_SWEEP_MS = 3000;
 export async function buildService(
   env: Record<string, string | undefined>,
   logger: Logger,
-  { firstSweepMs = FIRST_SWEEP_MS }: { firstSweepMs?: number } = {},
+  { firstSweepMs = FIRST_SWEEP_MS, sweepMs }: { firstSweepMs?: number; sweepMs?: number } = {},
 ): Promise<ProximityServer> {
   const settings = readSettings(env);
   const apps = await loadApps(settings.APPS_FILE);
@@ -28,7 +28,7 @@ export async function buildService(
   const tickets = createTickets();
   const spaces = createSpaces({ audio, tickets, logger });
   const sockets = createLive({ checkToken, spaces, logger });
-  const sweep = audio && createAudioSweep({ rooms: audio, appIds: apps.map((app) => app.id), spaces, logger });
+  const sweep = audio && createAudioSweep({ rooms: audio, appIds: apps.map((app) => app.id), spaces, logger, everyMs: sweepMs });
   const live = {
     ...sockets,
     close() {

@@ -73,6 +73,22 @@ describe("req-005-messages", () => {
     expect(spaces.messages(app, "hall", { limit: 200 }).map(({ text }) => text)).toEqual(["beep", "mine", "other"]);
   });
 
+  it("opens the message window again after its seconds, and sends the sender one copy", async () => {
+    let time = Date.now();
+    const { enter } = await startLive({ now: () => time, app: makeApp({ messages: { ...LIMITS, perWindow: 1, windowSeconds: 10 } }) });
+    const ann = await enter("ann", { position: POINT });
+    const say = (ref: string) => ann.send({ type: "say", text: ref, ref });
+    say("first");
+    await ann.next("message");
+    time += 9_999;
+    say("early");
+    expect((await ann.next("refused")).ref).toBe("early");
+    time += 1;
+    say("later");
+    expect((await ann.next("message")).ref).toBe("later");
+    expect(ann.all("message")).toHaveLength(2);
+  });
+
   it("drops the space that stood empty longest when the app is full", async () => {
     const { enter, connect, spaces, app } = await startLive({ maxSpaces: 3 });
     const texts = (space: string) => spaces.messages(app, space, { limit: 10 }).map(({ text }) => text);

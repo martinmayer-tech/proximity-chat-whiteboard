@@ -57,7 +57,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 
 ## Voice
 
-- A new audio token waits until an earlier removal has ended, plus 2 seconds. That removal would otherwise revoke the new token.
+- A new audio token waits until an earlier removal has ended, and is always younger than it. The removal would otherwise revoke the new token.
 - An `audio` frame gets no second answer while a token is on its way.
 - When a person leaves voice or the socket ends, the service removes the peer from the audio. It tries 5 times, with a growing wait.
 - At the start and every 15 seconds, the service also removes each participant without voice on. So an outage or a crash leaves nobody behind.

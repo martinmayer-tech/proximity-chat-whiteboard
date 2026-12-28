@@ -116,6 +116,48 @@ describe("req-004-audio-sweep", () => {
     expect(calls).toBeLessThanOrEqual(11);
   });
 
+  it("stays silent when everyone it found has voice on", async () => {
+    const lines: string[] = [];
+    const recording = pino({}, { write: (line: string) => void lines.push(line) });
+    const { enter, spaces } = await startLive({ audio: fakeAudio() });
+    const ann = await enter("ann");
+    ann.send({ type: "voice", state: "live" });
+    await ann.next("audio");
+    const listed = [{ appId: "game", space: "hall", peerId: ann.me.peerId }];
+    sweep = createAudioSweep({ rooms: { participants: () => Promise.resolve(listed) }, appIds: ["game"], spaces, logger: recording });
+    await sweep.run();
+    expect(lines).toEqual([]);
+  });
+
+  it("holds a new token back until a leftover of the same peer is gone", async () => {
+    const removing = gate();
+    const audio = fakeAudio({ remove: () => removing.promise });
+    const { enter, spaces } = await startLive({ audio });
+    const ann = await enter("ann");
+    const swept = spaces.dropLeftover({ appId: "game", space: "hall", peerId: ann.me.peerId });
+    ann.send({ type: "voice", state: "live" });
+    await ann.next("changed");
+    await tick(10);
+    expect(audio.calls).toEqual([`remove ${ann.me.peerId}`]);
+    removing.open();
+    expect(await swept).toBe(true);
+    await ann.next("audio");
+  });
+
+  it("starts no later sweep when the stop comes during one", async () => {
+    const listing = gate<Participant[]>();
+    let lists = 0;
+    const participants = () => ((lists += 1), listing.promise);
+    const { spaces } = await startLive({ audio: fakeAudio() });
+    sweep = createAudioSweep({ rooms: { participants }, appIds: ["game"], spaces, logger, everyMs: 5 });
+    sweep.start();
+    await until(() => lists === 1);
+    sweep.stop();
+    listing.open([]);
+    await tick(30);
+    expect(lists).toBe(1);
+  });
+
   it("logs a count, never an error text", async () => {
     const lines: string[] = [];
     const recording = pino({}, { write: (line: string) => void lines.push(line) });

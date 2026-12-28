@@ -113,7 +113,7 @@ describe("req-004-voice-places", () => {
     expect((await ann.next("audio")).token).toBe("t");
   });
 
-  it("sends no token that comes after the person left voice, and removes them again", async () => {
+  it("sends no token that comes after the person left voice, and removes them once it is there", async () => {
     const token = gate<string>();
     const audio = fakeAudio({ token: () => token.promise });
     const { enter } = await startLive({ audio });
@@ -122,20 +122,99 @@ describe("req-004-voice-places", () => {
     ann.send({ type: "audio" });
     await until(() => audio.calls.length === 1);
     voice(ann, "off");
-    await until(() => audio.calls.length === 2);
-    token.open("late");
-    await until(() => audio.calls.length === 3);
+    await ann.next("changed");
+    await ann.next("changed");
     const { peerId } = ann.me;
-    expect(audio.calls).toEqual([`token ${peerId}`, `remove ${peerId}`, `remove ${peerId}`]);
+    expect(audio.calls).toEqual([`token ${peerId}`]);
+    token.open("late");
+    await until(() => audio.calls.length === 2);
+    expect(audio.calls).toEqual([`token ${peerId}`, `remove ${peerId}`]);
     await tick(10);
     expect(ann.all("audio")).toEqual([]);
     expect(ann.all("refused")).toEqual([]);
   });
 
-  it("asks for a new token only after the last removal, and the wait that follows", async () => {
+  it("removes a listed peer both now and after a renewal that still runs", async () => {
+    const renewal = gate<string>();
+    let first = true;
+    const audio = fakeAudio({ token: () => (first ? ((first = false), Promise.resolve("t")) : renewal.promise) });
+    const { enter } = await startLive({ audio });
+    const ann = await enter("ann");
+    voice(ann, "live");
+    await ann.next("audio");
+    ann.send({ type: "audio" });
+    await until(() => audio.calls.length === 2);
+    voice(ann, "off");
+    await until(() => audio.calls.length === 3);
+    renewal.open("late");
+    await until(() => audio.calls.length === 4);
+    expect(audio.calls.slice(2)).toEqual([`remove ${ann.me.peerId}`, `remove ${ann.me.peerId}`]);
+  });
+
+  it("removes nobody for a token call that failed, before or after the person left voice", async () => {
+    const token = gate<string>();
+    const audio = fakeAudio({ token: () => token.promise });
+    const { enter } = await startLive({ audio });
+    const ann = await enter("ann");
+    voice(ann, "live");
+    await until(() => audio.calls.length === 1);
+    voice(ann, "off");
+    voice(ann, "live");
+    await until(() => ann.all("changed").length === 3);
+    // The second ask waits for the first call, whose token could still arrive.
+    expect(audio.calls).toHaveLength(1);
+    token.fail(new Error("down"));
+    expect((await ann.next("refused")).code).toBe("audio-unavailable");
+    voice(ann, "live");
+    await ann.next("refused");
+    const call = `token ${ann.me.peerId}`;
+    expect(audio.calls).toEqual([call, call, call]);
+  });
+
+  it("asks once and removes once for many quick toggles", async () => {
     const removed = gate();
     const audio = fakeAudio({ remove: () => removed.promise });
-    const { enter } = await startLive({ audio, regrantMs: 60 });
+    const { enter } = await startLive({ audio });
+    const ann = await enter("ann");
+    voice(ann, "live");
+    await ann.next("audio");
+    for (let count = 0; count < 5; count++) {
+      voice(ann, "off");
+      voice(ann, "live");
+    }
+    await until(() => ann.all("changed").length === 11);
+    removed.open();
+    await ann.next("audio");
+    const { peerId } = ann.me;
+    expect(audio.calls).toEqual([`token ${peerId}`, `remove ${peerId}`, `token ${peerId}`]);
+    await tick(10);
+    expect(ann.all("audio")).toHaveLength(2);
+  });
+
+  it("tries a removal that gave up once more when the person leaves voice again", async () => {
+    let down = true;
+    const audio = fakeAudio({
+      token: () => (down ? Promise.reject(new Error("down")) : Promise.resolve("t")),
+      remove: () => (down ? Promise.reject(new Error("down")) : Promise.resolve()),
+    });
+    const { enter } = await startLive({ audio, removeAttempts: 1 });
+    const ann = await enter("ann");
+    down = false;
+    voice(ann, "live");
+    await ann.next("audio");
+    down = true;
+    voice(ann, "off");
+    voice(ann, "live");
+    await ann.next("refused");
+    await until(() => audio.calls.length === 4);
+    const { peerId } = ann.me;
+    expect(audio.calls).toEqual([`token ${peerId}`, `remove ${peerId}`, `token ${peerId}`, `remove ${peerId}`]);
+  });
+
+  it("asks for a new token only after the last removal", async () => {
+    const removed = gate();
+    const audio = fakeAudio({ remove: () => removed.promise });
+    const { enter } = await startLive({ audio });
     const ann = await enter("ann");
     voice(ann, "live");
     await ann.next("audio");
@@ -145,9 +224,7 @@ describe("req-004-voice-places", () => {
     await tick(10);
     expect(audio.calls).toHaveLength(2);
     removed.open();
-    const start = performance.now();
     await ann.next("audio");
-    expect(performance.now() - start).toBeGreaterThanOrEqual(50);
     expect(audio.calls[2]).toBe(`token ${ann.me.peerId}`);
   });
 
