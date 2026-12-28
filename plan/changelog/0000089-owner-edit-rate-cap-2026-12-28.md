@@ -2,7 +2,7 @@
 
 **Feature:** Owner edit rate cap
 **Version:** 0.79.0
-**PR:** pending
+**PR:** [#104](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/104)
 
 ## What changed
 
