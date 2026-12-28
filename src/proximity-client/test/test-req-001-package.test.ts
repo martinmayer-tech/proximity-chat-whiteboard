@@ -36,7 +36,8 @@ function names(entry: string): string[] {
 const hash = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
 describe("req-001-package: the SDK as one file", () => {
-  it("AC-1: the package exports the same names as the source", async () => {
+  // It runs the TypeScript compiler twice, which took 6 seconds on a CI runner.
+  it("AC-1: the package exports the same names as the source", { timeout: 60_000 }, async () => {
     const source = names(new URL("../src/index.ts", import.meta.url).pathname);
     expect(source).toContain("joinSpace");
     expect(source).toContain("type Chat");
