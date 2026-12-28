@@ -103,7 +103,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 89 | 0000120-proximity-client | Proximity client | A browser SDK gives any app voice and text in a few calls. A sample page on another origin uses it in three browsers. | dropped | merged into row 84 |
 | 90 | 0000121-whiteboard-on-service | Whiteboard on the service | The whiteboard's voice runs on the service, and sync-server holds no voice code. | shipped | [#111](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/111) |
 | 91 | 0000122-shared-server-deployment | Shared server deployment | Compose files run the service beside another app's Caddy, Keycloak, and coturn. | shipped | [#112](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/112) |
-| 92 | 0000123-service-load-check | Service load check | 20 people talk in one space, and a security review and measured limits land in the docs. | planned | - |
+| 92 | 0000123-service-load-check | Service load check | 20 people talk in one space, and a security review and measured limits land in the docs. | active | - |
 
 ## Change log
 
@@ -300,3 +300,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-28T09:25:48Z: 0000121-whiteboard-on-service set to shipped (PR 111 squashed into main).
 - 2026-12-28T09:25:48Z: 0000122-shared-server-deployment set to active (first planned row).
 - 2026-12-28T10:35:31Z: 0000122-shared-server-deployment set to shipped (PR 112 squashed into main).
+- 2026-12-28T10:35:31Z: 0000123-service-load-check set to active (first planned row).
