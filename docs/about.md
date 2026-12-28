@@ -1,12 +1,12 @@
 ---
-version: "0.82.0"
-feature: "0000088-multi-replica-revoke"
+version: "0.83.0"
+feature: "0000114-proximity-model"
 updated: "28 DEC 2026"
 ---
 # About
 
 | Field | Value |
 |-------|-------|
-| Version | `0.82.0` |
-| Last feature | `0000088-multi-replica-revoke` |
+| Version | `0.83.0` |
+| Last feature | `0000114-proximity-model` |
 | Updated | `28 DEC 2026` |

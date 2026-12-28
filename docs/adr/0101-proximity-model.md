@@ -1,7 +1,7 @@
 ---
 title: "ADR 0101: Proximity model"
 summary: "The distance rules move into a package with no dependency. Each app passes its own four distances."
-status: "proposed"
+status: "accepted"
 component: "proximity-model"
 version: "0.83.0"
 ---
