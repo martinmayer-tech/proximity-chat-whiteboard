@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,7 +30,7 @@ class FakeClient extends EventEmitter implements ListenClient {
   }
 }
 
-const TOKEN = "7b1f7a52-6c1e-4a55-9b6e-0d8a3f1c2b4d";
+const TOKEN = randomUUID();
 let clients: FakeClient[];
 let plan: Array<"connect" | undefined>;
 let handlers: { [K in keyof RevocationHandlers]: ReturnType<typeof vi.fn<RevocationHandlers[K]>> };

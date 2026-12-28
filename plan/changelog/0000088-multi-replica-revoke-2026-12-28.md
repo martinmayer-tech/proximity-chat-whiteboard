@@ -23,7 +23,7 @@ A revoke closed connections only on the server that handled it. Another server k
 
 ## Deviations
 
-- None.
+- The secret scan stopped the first push on a made-up record id in a test. The test now makes its id at run time. The scan's settings allow that one value until this work is on `main`.
 
 ## Validation results
 

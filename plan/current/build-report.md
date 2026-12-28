@@ -20,9 +20,8 @@
 
 ## Self-corrections
 
-Self-corrections: 0.
-
-- None.
+Self-corrections: 1.
+- The secret scan stopped the first push on a made-up id in a constant named TOKEN. Avoidable: run the scan on the branch before each push. The agent also made the four edits of this fix before it had reopened the run. The gate had blocked the reopening step, and a second command ran anyway. The agent set the edits aside, reopened the run, added the paths to the design, and applied them again.
 
 ## Stops and rework
 

@@ -118,6 +118,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Notes | `none` |
 - Self-corrections: 0 (2026-12-28T03:30:36Z)
 - Complete: P4 (2026-12-28T03:30:36Z)
+- Self-corrections: 1, after the secret scan found a made-up id (2026-12-28T03:42:37Z)
 
 ---
 
@@ -133,5 +134,5 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Phases using parallelism | `0` |
 | Primary tier agent calls | `0` |
 | Cheaper tier agent calls | `0` |
-| Self-corrections | `0` |
+| Self-corrections | `1` |
 | Phases skipped | `none` |

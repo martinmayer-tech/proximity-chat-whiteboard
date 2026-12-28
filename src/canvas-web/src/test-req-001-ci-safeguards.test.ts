@@ -32,7 +32,7 @@ describe("req-001-ci-safeguards: libraries and secrets", () => {
   });
 
   it("AC-3: the scan allows the made-up test token and refuses any other", () => {
-    expect(allowed()).toHaveLength(2);
+    expect(allowed()).toHaveLength(3);
     const passes = (value: string) => allowed().some((pattern) => pattern.test(value));
     expect(passes(jwt({ sub: "test" }, "x".repeat(19)))).toBe(true);
     expect(passes(jwt({ sub: "ada" }, "x".repeat(43)))).toBe(false);
