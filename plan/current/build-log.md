@@ -81,3 +81,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 - Done: U1 (content, inline, none, 2026-12-28T00:58:28Z)
 - GREEN: U2 (2026-12-28T01:00:10Z)
 - Done: U2 (content, inline, none, 2026-12-28T01:00:10Z)
+- RED: U3 (docs, 2026-12-28T01:00:10Z)
+- GREEN: U3 (docs, 2026-12-28T01:00:45Z)
+- Done: U3 (docs, inline, none, 2026-12-28T01:00:45Z)
+- Tests run: REQ-001 to REQ-003: 252 canvas-web unit tests, 6 realm and Compose tests, and the registration spec with Keycloak 26.4 (2026-12-28T01:00:45Z)
