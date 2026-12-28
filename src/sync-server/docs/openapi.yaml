@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
   title: sync-server agent access
-  version: 0.14.0
+  version: 0.15.0
   description: >-
     People issue, list, and revoke scoped agent tokens with a Keycloak bearer token (ADR-0022).
     Agents read and edit notes with an agent bearer token (ADR-0023).
+    People list, join, and manage board members with a Keycloak bearer token (ADR-0093).
     People fetch short-lived TURN credentials before they join voice (ADR-0069).
     The event stream at GET /api/v1/boards/{id}/events is a WebSocket. It needs the same agent bearer token
     on the upgrade, sends {"type":"notes","notes":[...]} on open and after changes at most 10 times per second,
@@ -231,6 +232,130 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
+  /api/v1/boards/{id}/members:
+    parameters:
+      - $ref: "#/components/parameters/BoardId"
+    options:
+      summary: Answer the browser's preflight for the member routes
+      operationId: preflightMembers
+      security: []
+      responses:
+        "204": { $ref: "#/components/responses/Preflight" }
+        "403": { $ref: "#/components/responses/Error" }
+    get:
+      summary: List the board's members, owner first
+      operationId: listMembers
+      security: [{ personToken: [] }]
+      responses:
+        "200":
+          description: The caller's role and every member.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [role, members]
+                properties:
+                  role: { $ref: "#/components/schemas/BoardRole" }
+                  members:
+                    type: array
+                    items: { $ref: "#/components/schemas/BoardMember" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Join the board with an invite code
+      operationId: joinBoard
+      security: [{ personToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [invite]
+              properties:
+                invite: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+      responses:
+        "200":
+          description: The caller is a member. A person who already was one keeps their role.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [role]
+                properties:
+                  role: { $ref: "#/components/schemas/BoardRole" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/boards/{id}/members/{userId}:
+    parameters:
+      - $ref: "#/components/parameters/BoardId"
+      - name: userId
+        in: path
+        required: true
+        schema: { type: string }
+    options:
+      summary: Answer the browser's preflight for the removal route
+      operationId: preflightMember
+      security: []
+      responses:
+        "204": { $ref: "#/components/responses/Preflight" }
+        "403": { $ref: "#/components/responses/Error" }
+    delete:
+      summary: Remove a member, void the open invites, and close the person's connections to the board
+      operationId: removeMember
+      security: [{ personToken: [] }]
+      responses:
+        "204": { description: Removed. }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/boards/{id}/invites:
+    parameters:
+      - $ref: "#/components/parameters/BoardId"
+    options:
+      summary: Answer the browser's preflight for the invite routes
+      operationId: preflightInvites
+      security: []
+      responses:
+        "204": { $ref: "#/components/responses/Preflight" }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Create a one-time invite code that lasts 7 days
+      operationId: createInvite
+      security: [{ personToken: [] }]
+      responses:
+        "201":
+          description: The code. The server shows it once and stores only its hash.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, expiresAt]
+                properties:
+                  code: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+                  expiresAt: { type: string, format: date-time }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+    delete:
+      summary: Void every open invite of the board
+      operationId: cancelInvites
+      security: [{ personToken: [] }]
+      responses:
+        "204": { description: No invite is open. }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     personToken:
@@ -263,6 +388,9 @@ components:
         415 unsupported-media-type, 426 upgrade-required, 429 too-many-requests or too-many-streams,
         503 agent-tokens-off, turn-off, or auth-unavailable.
         A note route also answers 403 out-of-scope or read-only.
+        A note route and a token issue answer 403 not-a-member when the person is no member of a board (ADR-0093).
+        A member route answers 403 not-a-member, not-owner, or invite-invalid, 409 owner-stays, board-full, or
+        too-many-invites, and 503 membership-off with auth off.
         Any other path under /api answers 404 not-found. Media types and the bearer scheme match in any letter case.
       content:
         application/json:
@@ -281,6 +409,15 @@ components:
             properties:
               note: { $ref: "#/components/schemas/Note" }
   schemas:
+    BoardRole: { type: string, enum: [owner, member] }
+    BoardMember:
+      type: object
+      required: [userId, name, role, addedAt]
+      properties:
+        userId: { type: string }
+        name: { type: string }
+        role: { $ref: "#/components/schemas/BoardRole" }
+        addedAt: { type: string, format: date-time }
     Note:
       type: object
       required: [id, x, y, w, h, text, colour]

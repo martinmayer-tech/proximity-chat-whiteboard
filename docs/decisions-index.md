@@ -96,6 +96,7 @@
 | [ADR-0090](adr/0090-sync-request-caps.md) | Sync request caps | accepted |
 | [ADR-0091](adr/0091-voice-listener-visibility.md) | Voice listener visibility | accepted |
 | [ADR-0092](adr/0092-audit-fixes.md) | Audit fixes | accepted |
+| [ADR-0093](adr/0093-board-membership.md) | Board membership | proposed |
 
 ## Status key
 

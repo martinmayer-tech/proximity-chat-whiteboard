@@ -30,5 +30,8 @@ Rows come from the risk registers of 0000001-shared-canvas-skeleton and later fe
 | P5-R-001 | security | A client sends signals to a browser that never joined voice | medium | medium | The relay routes only between two voice peers on one board | open |
 | P5-R-002 | security | A client floods a peer or the server with messages | medium | medium | Caps of 30 awareness updates and 60 signals per second, and a 16384-byte signal cap | open |
 | P5-R-003 | compliance | Voice peers learn each other's network addresses | high | low | ADR-0009 accepts it for a local stack. A TURN relay stays out of scope | accepted |
+| P74-R-001 | security | A stranger opens an existing board first and owns it | low | high | An operator lists owners and frees a board with SQL (ADR-0093) | open |
+| P74-R-002 | security | Someone forwards an invite link | medium | medium | One use, 7 days, and a cancel button. The owner sees and removes members | accepted |
+| P74-R-003 | security | A removed person keeps a socket on another server instance | low | medium | Row 80 carries removals between instances | open |
 
-The server admits a client only with a valid access token, unless `AUTH_DISABLED=true`. The 0000003 rows carry the prefix P3-.
+The server admits a client only with a valid access token and a board membership, unless `AUTH_DISABLED=true`. The 0000003 rows carry the prefix P3-.

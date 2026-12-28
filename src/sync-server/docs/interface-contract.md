@@ -1,6 +1,6 @@
 ---
 title: "Interface contract: sync-server"
-summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, the HTTP routes, the configuration, and the log messages."
+summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, the HTTP routes, board members, the configuration, and the log messages."
 ---
 # Interface contract
 
@@ -23,6 +23,8 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - An update that does not grow a full board still applies, so people can remove content.
 - The hook refuses a missing or invalid access token with reason `unauthorised`, before the document loads.
 - If the check can't run, the reason is `auth-unavailable` (ADR-0041). A key server error or a token store error causes it.
+- A person who is not a member of the board gets reason `not-a-member`. A person who owns 200 boards and opens an unowned one gets `too-many-boards` (ADR-0093).
+- A removal closes the person's connections to that board, and those of their agent tokens, with code 4403 and reason `not-a-member`.
 - A refused client lists no notes.
 
 ## HTTP
@@ -33,13 +35,29 @@ summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, t
 - `POST`, `GET`, and `DELETE /api/v1/agent-tokens[/{id}]` issue, list, and revoke agent tokens. `openapi.yaml` describes each route, body, and status. `OPTIONS` answers a preflight, and answers to allowed origins carry `Access-Control-Allow-Origin` (ADR-0061).
 - The token id path takes an id in any case. A method other than `DELETE` on it answers 405 (ADR-0042).
 - `GET` and `POST /api/v1/boards/{id}/notes`, and `PATCH` and `DELETE /api/v1/boards/{id}/notes/{noteId}`, let agents read and edit notes.
+- `/api/v1/boards/{id}/members[/{userId}]` and `/api/v1/boards/{id}/invites` serve board members to signed-in people.
 - `GET /api/v1/boards/{id}/events` upgrades to the agent event stream.
+
+## Board members
+
+Each board has one owner and up to 99 other members (ADR-0093). The routes take a Keycloak access token. `openapi.yaml` describes each body and status.
+
+- The first signed-in person to open a board with no recorded member owns it. Only the WebSocket claims a board. No HTTP route and no agent token does.
+- `GET /members` gives the caller's role and the member list, owner first. Any member may read it.
+- `POST /members` takes `{ invite }` and joins the board. A used, expired, cancelled, or unknown code gets 403 `invite-invalid`, and a full board 409 `board-full`. A person who already is a member keeps their role, and the code stays open.
+- `DELETE /members/{userId}` removes a member and voids every open invite of the board. The owner can't leave and gets 409 `owner-stays`.
+- `POST /invites` gives a code once. It lasts 7 days and admits one person. A board holds at most 20 open invites, and the next gets 409 `too-many-invites`.
+- `DELETE /invites` voids every open invite of the board.
+- Only the owner removes people and handles invites. A member gets 403 `not-owner`, and anyone else 403 `not-a-member`.
+- With auth off, every route answers 503 `membership-off`, and the server checks no membership.
+- If the store can't answer, the routes give 503 `auth-unavailable`.
 
 ## Agent API
 
 Agents read and edit notes with an agent token as a bearer token (ADR-0023). A person token gets 401.
 
 - The board must be in the token's scope, or the route answers 403 `out-of-scope`.
+- The token's owner must be a member of the board, or the route answers 403 `not-a-member` (ADR-0093).
 - `POST`, `PATCH`, and `DELETE` need `write` access, or the route answers 403 `read-only`.
 - A note body holds `x` and `y`, and may hold `w`, `h`, `text`, and `colour`. A change holds `text`, a position with `x` and `y`, or both.
 - `text` holds at most 2,000 UTF-16 code units, so an emoji counts as 2 (ADR-0044).
@@ -61,6 +79,7 @@ People issue agent tokens through the routes above, with their Keycloak access t
 
 - A token is an HS256 JWT signed with `AGENT_TOKEN_SECRET`. Its claims are `iss` `sync-server`, `aud` `agent`, `sub` the owner, `jti` the token id, `boards`, `access`, and `exp`.
 - A request names 1 to 20 unique board ids, access `read` or `write`, and an expiry of 1 to 90 days. The default expiry is 30 days.
+- The person must be a member of every board they name, or the issue gets 403 `not-a-member` (ADR-0093).
 - Each person holds at most 50 live tokens. The 51st request gets 409. The store counts and creates in one step, so parallel issues hold the cap.
 - The issue response shows the token once, with `Cache-Control: no-store`. Lists show records only.
 - An agent token, a missing token, or a bad token gets 401 on every route. A disallowed `Origin` gets 403.
@@ -154,7 +173,7 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 
 - `connect`: `documentName`, `socketId`, `userId`. The log never holds the token or the name.
 - `disconnect`: `documentName`, `socketId`, `clientsCount`.
-- `refused`: `documentName`, cut to 70 characters, or `reason` `unauthorised` or `auth-unavailable`. A size refusal logs `documentName` and `reason` `board-too-large`, once per connection. Level `warn`.
+- `refused`: `documentName`, cut to 70 characters, or `reason` `unauthorised`, `auth-unavailable`, `not-a-member`, or `too-many-boards`. A size refusal logs `documentName` and `reason` `board-too-large`, once per connection. Level `warn`.
 - `listening`: `port`.
 - `stopping`: `signal`.
 - `migrated`: `migration`, the id of each migration applied.
@@ -166,6 +185,8 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 - `agent tokens`: `agentTokens` `on` or `off`. The log never holds the secret.
 - `agent token issued` and `agent token revoked`: `userId` and `tokenId`. The log never holds a token.
 - `agent token route failed`: `err`. Level `error`.
+- `board members`: `userId`, `documentName`, `action`, and `memberId` for a removal. The action is `join`, `remove`, `invite`, or `cancel-invites`. The log never holds a code or a name.
+- `member route failed`: `err`. Level `error`.
 - `agent edit`: `tokenId`, `documentName`, and `action` `create`, `update`, or `delete`. The log never holds note text.
 - `agent stream open` and `agent stream closed`: `tokenId` and `documentName`.
 - `agent route failed` and `agent stream failed`: `err`. Level `error`.

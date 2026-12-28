@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "canvas-web"
 name: "Canvas Web"
-feature: "0000056-timing-checks"
-version: "0.49.0"
+feature: "0000095-board-membership"
+version: "0.76.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -22,6 +22,7 @@ responsibilities:
   - "Send a Content-Security-Policy with the built page"
   - "Say when the board can't start or loses its drawing surface"
   - "Issue, list, and revoke the person's agent tokens through the sync-server token routes"
+  - "Show board members, and let the owner invite and remove people"
 
 exceptions:
     - "Own board data"
@@ -52,7 +53,7 @@ contract:
   inputs:
     - name: "URL hash #board-id"
       type: "browser"
-      description: "Picks the board name"
+      description: "Picks the board name. A ?invite= part carries an invite code (ADR-0093)"
     - name: "VITE_ICE_SERVERS"
       type: "env"
       description: "JSON list of ICE servers for voice, read at build time. Unset means host candidates only"
@@ -99,12 +100,13 @@ scope:
   - "Play each remote voice from its cursor, relative to the own cursor"
   - "Link and play only voices within the hearing radius"
   - "Send a Content-Security-Policy with the built page"
+  - "Show board members, and let the owner invite and remove people"
   outOfScope:
     - "Undo, a trash bin, and selecting more than one note"
     - "Speaking indicators, input device choice, volume per voice, and room reverb"
     - "Video and TURN servers"
     - "Avatars, selection highlights, and follow mode"
-    - "Password reset, roles, and board permissions"
+    - "Password reset, ownership transfer, and a list of the person's boards"
     - "Offline page load while the web server is down"
   deferred: []
 

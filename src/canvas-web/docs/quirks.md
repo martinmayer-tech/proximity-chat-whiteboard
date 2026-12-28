@@ -12,6 +12,8 @@ summary: "Behaviour that differs from what a reader might expect from the code."
 - The build splits `react`, `sync`, and `auth` chunks (ADR-0021). PixiJS has no group, because a group pulls its renderer chunks into the first load.
 - Two unit tests build the page, so the unit run takes a few seconds longer.
 - canvas-web owns one IndexedDB database per board name. `data-contract.md` describes it. Nothing clears an old copy.
+- A person removed from a board keeps their offline copy until sign-out. The page hides it, but browser tools can still read it (ADR-0093).
+- An invite code stays in the browser history of the person who opened the link. It works once, so the entry admits nobody after the join.
 - With the sync socket down, the page still shows the offline copy and the connection banner.
 - A refusal banner stays until the page reloads or the board changes. The provider opens no new connection for a refused document on the open socket (ADR-0020).
 - The banner never shows the server's reason text. `notices.ts` maps each known reason to a fixed sentence.
