@@ -6,7 +6,7 @@ info:
     People issue, list, and revoke scoped agent tokens with a Keycloak bearer token (ADR-0022).
     Agents read and edit notes with an agent bearer token (ADR-0023).
     People list, join, and manage board members with a Keycloak bearer token (ADR-0093).
-    People fetch short-lived TURN credentials before they join voice (ADR-0069).
+    People fetch a one-time ticket for the voice space of a board from the proximity service (ADR-0103).
     The event stream at GET /api/v1/boards/{id}/events is a WebSocket. It needs the same agent bearer token
     on the upgrade, sends {"type":"notes","notes":[...]} on open and after changes at most 10 times per second,
     takes no messages, and closes with code 4401 when the token is revoked. Any data frame closes it with 1008,
@@ -29,46 +29,6 @@ paths:
             text/plain:
               schema: { type: string, enum: [ok] }
         "405": { $ref: "#/components/responses/Error" }
-  /api/v1/turn-credentials:
-    options:
-      summary: Answer a browser preflight from an allowed origin (ADR-0069)
-      operationId: preflightTurnCredentials
-      responses:
-        "204":
-          description: The browser may call this route from the origin it named, with GET and an authorization header.
-        "403": { $ref: "#/components/responses/Error" }
-    get:
-      summary: Mint short-lived TURN credentials for the caller (ADR-0069)
-      operationId: getTurnCredentials
-      security: [{ personToken: [] }]
-      responses:
-        "200":
-          description: >-
-            One ICE server with a coturn use-auth-secret credential. The username is {unix expiry}:{userId},
-            and the credential is the base64 HMAC-SHA1 of the username under TURN_SECRET.
-          headers:
-            Cache-Control:
-              schema: { type: string, const: no-store }
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [iceServers, expiresAt]
-                properties:
-                  iceServers:
-                    type: array
-                    items:
-                      type: object
-                      required: [urls, username, credential]
-                      properties:
-                        urls: { type: array, items: { type: string } }
-                        username: { type: string }
-                        credential: { type: string }
-                  expiresAt: { type: string, format: date-time }
-        "401": { $ref: "#/components/responses/Error" }
-        "403": { $ref: "#/components/responses/Error" }
-        "405": { $ref: "#/components/responses/Error" }
-        "503": { $ref: "#/components/responses/Error" }
   /api/v1/agent-tokens:
     options:
       summary: Answer a browser preflight from an allowed origin (ADR-0061)
@@ -318,6 +278,42 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
+  /api/v1/boards/{id}/space-ticket:
+    parameters:
+      - $ref: "#/components/parameters/BoardId"
+    options:
+      summary: Answer the browser's preflight for the ticket route
+      operationId: preflightSpaceTicket
+      security: []
+      responses:
+        "204": { $ref: "#/components/responses/Preflight" }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Get a one-time ticket for the voice space of the board (ADR-0103)
+      description: >-
+        Only a member gets one, at most 30 times a minute. It never claims a board without a member.
+        The request has no body. The space has the name board:{id} in the proximity service.
+      operationId: createSpaceTicket
+      security: [{ personToken: [] }]
+      responses:
+        "201":
+          description: The ticket. It admits the caller to the space once, until it expires.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ticket, expiresAt]
+                properties:
+                  ticket: { type: string }
+                  expiresAt: { type: string, format: date-time }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "405": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
   /api/v1/boards/{id}/invites:
     parameters:
       - $ref: "#/components/parameters/BoardId"
@@ -385,8 +381,8 @@ components:
       description: >-
         An error code. 400 invalid-request, 401 unauthorised, 403 origin-not-allowed, 404 not-found,
         405 method-not-allowed, 409 too-many-tokens, 413 body-too-large or board-too-large,
-        415 unsupported-media-type, 426 upgrade-required, 429 too-many-requests or too-many-streams,
-        503 agent-tokens-off, turn-off, or auth-unavailable.
+        415 unsupported-media-type, 426 upgrade-required, 429 too-many-requests, too-many-streams, or rate-limited,
+        503 agent-tokens-off, space-tickets-off, space-unavailable, or auth-unavailable.
         A note route also answers 403 out-of-scope or read-only.
         A note route and a token issue answer 403 not-a-member when the person is no member of a board (ADR-0093).
         A member route answers 403 not-a-member, not-owner, or invite-invalid, 409 owner-stays, board-full, or

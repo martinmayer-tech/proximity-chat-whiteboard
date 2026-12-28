@@ -18,10 +18,10 @@ import { createByteBudget, createConnectionCount, createSizeCap, createSyncReque
 import { BoardRefused, createMemoryMembership, type MembershipStore } from "./membership.ts";
 import { handleMemberRoute } from "./member-routes.ts";
 import { createPresenceStamp } from "./presence.ts";
-import { createSignalRelay } from "./signals.ts";
+import type { ProximityClient } from "./proximity.ts";
+import { handleSpaceTicketRoute } from "./space-ticket-route.ts";
 import type { BoardStore } from "./storage.ts";
 import { handleTokenRoute } from "./token-routes.ts";
-import { handleTurnRoute, type TurnSettings } from "./turn-credentials.ts";
 import { createTokenSession, type TokenSession } from "./token-session.ts";
 import { createMemoryTokenStore } from "./token-store.ts";
 
@@ -49,8 +49,8 @@ export interface SyncServerOptions {
   syncRequestsPerSocket?: number;
   /** Signs and checks agent tokens (ADR-0022). Without it, agent tokens are off. */
   agentTokenSecret?: string | undefined;
-  /** Mints short-lived TURN credentials (ADR-0069). Unset turns the route off. */
-  turn?: TurnSettings | undefined;
+  /** Gets tickets for the space of a board, and ends the voice of a removed person (ADR-0103). Unset turns both off. */
+  proximity?: ProximityClient | undefined;
   /** Gap between retries of failed board stores. Defaults to STORE_RETRY_MS. Tests set a short gap. */
   storeRetryMs?: number;
   /** When a board history is rebuilt (ADR-0078). Unset fields take the defaults. */
@@ -117,6 +117,8 @@ const AGENT_REQUESTS_PER_SECOND = 20;
 /** Requests and handled board bytes per second for all agent tokens of one person (ADR-0096). */
 const OWNER_REQUESTS_PER_SECOND = 60;
 const OWNER_BYTES_PER_SECOND = 8 * 1024 * 1024;
+/** Tickets for the voice space per person in each minute (ADR-0103). */
+const SPACE_TICKETS_PER_MINUTE = 30;
 /** About what one note adds to a list beside its text. */
 const NOTE_WEIGHT_BYTES = 150;
 
@@ -159,7 +161,6 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const allowedOrigins = new Set(options.allowedOrigins ?? DEFAULT_ALLOWED_ORIGINS);
   const warnOnce = createWarnOnce(logger);
   const stampPresence = createPresenceStamp(warnOnce);
-  const relaySignal = createSignalRelay(warnOnce);
   const maxBoardBytes = options.maxBoardBytes ?? MAX_BOARD_BYTES;
   const allowsSize = createSizeCap(maxBoardBytes);
   const checkSyncRequest = createSyncRequestCheck({
@@ -192,6 +193,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
 
   const allowAgentRequest = createKeyRateCap(AGENT_REQUESTS_PER_SECOND);
   const allowOwnerRequest = createKeyRateCap(OWNER_REQUESTS_PER_SECOND);
+  const allowSpaceTicket = createKeyRateCap(SPACE_TICKETS_PER_MINUTE, 60_000);
   const ownerBytes = createByteBudget(OWNER_BYTES_PER_SECOND);
   // With auth off, everyone shares one id, so the owner limits stay out (ADR-0090).
   const checkBytes = ({ record }: AgentIdentity): void => {
@@ -403,6 +405,13 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     }
   }
 
+  /** Ends the board connections and the voice of a person whom this server removed (ADR-0103). */
+  function removeMember(documentName: string, userId: string): void {
+    closeMember(documentName, userId);
+    // The other servers of the database close their own connections, but one call to the service is enough.
+    options.proximity?.remove(documentName, userId, async () => (await members?.role(documentName, userId)) !== null);
+  }
+
   /** Board reads and edits for the agent routes (ADR-0023). */
   const boardAccess: BoardAccess = {
     async read(documentName, agent) {
@@ -578,9 +587,17 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         onRevoke: closeAgentConnections,
       });
       if (handled) return responseSent();
-      const memberRoutes = { members, checkPerson: checkToken, allowedOrigins, logger, onRemove: closeMember };
+      const memberRoutes = { members, checkPerson: checkToken, allowedOrigins, logger, onRemove: removeMember };
       if (await handleMemberRoute(request, response, memberRoutes)) return responseSent();
-      if (await handleTurnRoute(request, response, { turn: options.turn, checkPerson: checkToken, allowedOrigins, logger })) return responseSent();
+      const ticketRoute = {
+        proximity: options.proximity,
+        members,
+        checkPerson: checkToken,
+        allowedOrigins,
+        allowRequest: allowSpaceTicket,
+        logger,
+      };
+      if (await handleSpaceTicketRoute(request, response, ticketRoute)) return responseSent();
       if (await handleBoardRoute(request, response, boardRoutes)) return responseSent();
       // No route took the path. Under /api/, a client gets JSON, not the Hocuspocus welcome text.
       if (path === API_PREFIX.slice(0, -1) || path.startsWith(API_PREFIX)) {
@@ -654,10 +671,6 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       // Hocuspocus drops the message and closes this connection with the thrown code and reason.
       return Promise.reject(new Refusal(BOARD_TOO_LARGE));
     },
-    onStateless({ connection, document, documentName, payload }) {
-      relaySignal({ connection, document, documentName, payload });
-      return Promise.resolve();
-    },
     connected({ connection, documentName, socketId, context }) {
       const user = (context as { user?: ConnectionUser }).user;
       logger.info({ documentName, socketId, userId: user?.userId }, "connect");
@@ -714,7 +727,8 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
       await history.close();
       // The Hocuspocus stop unloads a board without a store when no store is due.
       await storeUnstored().catch(logRetryFailure);
-      await hocuspocus.destroy();
+      // A removal that hasn't reached the voice service gets a last try while the server stops (ADR-0103).
+      await Promise.all([hocuspocus.destroy(), options.proximity?.close()]);
       return [...unstored];
     },
   };

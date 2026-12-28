@@ -126,7 +126,6 @@ describe("req-002-stamped-presence: server-stamped awareness", () => {
     expect(state).toEqual({
       user: { id: "user-a", name: "Ada Lovelace", colour: colourForUser("user-a") },
       cursor: { x: 10, y: 20 },
-      voice: null,
     });
   });
 
@@ -169,6 +168,26 @@ describe("req-002-stamped-presence: server-stamped awareness", () => {
     expect(b.awareness!.getStates().get(awarenessA.clientID)?.cursor).toEqual({ x: 1, y: 1 });
   });
 
+  it("AC-3: one connection sends at most 30 updates a second, and the log says so once", async () => {
+    const server = await startServer();
+    const a = await connect(server, await token("user-a", "Ada Lovelace"));
+    const b = await connect(server, await token("user-b", "Grace Hopper"));
+    a.awareness!.setLocalState({ cursor: { x: 0, y: 0 } });
+    const idA = a.awareness!.clientID;
+    await seen(b, idA, (s) => s !== undefined);
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    let updates = 0;
+    b.awareness!.on("update", ({ updated }: { updated: number[] }) => {
+      if (updated.includes(idA)) updates++;
+    });
+    for (let i = 0; i < 100; i++) a.awareness!.setLocalStateField("cursor", { x: i, y: i });
+    await settle();
+    expect(updates).toBeGreaterThan(0);
+    expect(updates).toBeLessThanOrEqual(30);
+    const limited = logLines.map((line) => JSON.parse(line) as LogLine).filter((line) => line.msg === "rate-limited");
+    expect(limited.map((line) => line.kind)).toEqual(["awareness"]);
+  });
+
   // Stryker instruments the code, so speed checks skip under mutation runs (ADR-0082).
   it.skipIf(process.env.STRYKER_MUTATOR_WORKER !== undefined)("AC-3: the server relays each cursor move within 100 ms at the 95th percentile", async () => {
     const server = await startServer();
@@ -192,7 +211,16 @@ describe("req-002-stamped-presence: server-stamped awareness", () => {
     a.awareness!.setLocalStateField("cursor", { x: 3, y: 4 });
     const state = await seen(b, a.awareness!.clientID, (s) => s?.cursor !== undefined);
     const id = `anonymous-${a.awareness!.clientID}`;
-    expect(state).toEqual({ user: { id, name: "Anonymous", colour: colourForUser(id) }, cursor: { x: 3, y: 4 }, voice: null });
+    expect(state).toEqual({ user: { id, name: "Anonymous", colour: colourForUser(id) }, cursor: { x: 3, y: 4 } });
+  });
+
+  it("req-003: a voice state of an old page reaches nobody", async () => {
+    const server = await startServer();
+    const a = await connect(server, await token("user-a", "Ada Lovelace"));
+    const b = await connect(server, await token("user-b", "Grace Hopper"));
+    a.awareness!.setLocalState({ cursor: { x: 3, y: 4 }, voice: { muted: false } });
+    const state = await seen(b, a.awareness!.clientID, (s) => s !== undefined);
+    expect(Object.keys(state ?? {}).sort()).toEqual(["cursor", "user"]);
   });
 
   it("a peer's cursor goes when the peer disconnects", async () => {

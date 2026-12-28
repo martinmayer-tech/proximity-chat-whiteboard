@@ -42,13 +42,13 @@ Compose passes `AGENT_TOKEN_SECRET` from the host, and an empty value turns agen
 
 Each connection binds the first awareness client id it sends. A client that sends states for a second id loses those states, and the log says `other-client`.
 
-## Signals follow the bound client id
+## A ticket checks the membership twice
 
-The relay takes `from` from the client id bound to the sender's connection. A connection that has sent no awareness state has no bound id, so the relay drops its signals as `no-target`.
+A removal can run while the proximity service issues a ticket. The removal then finds no ticket to void, so the route checks the membership again before it answers. The unused ticket expires after 60 seconds.
 
-## Voice check reads stamped presence
+## Only one server ends the voice of a removed person
 
-The relay checks the stamped `voice` field of both peers. A peer that leaves voice sets `voice` to `null`, so the relay drops signals to it as `not-in-voice`.
+Every server on the database closes its own connections of a removed person. Only the server that took the removal calls the proximity service. Its tries live in memory, so a crash loses them.
 
 ## Rate caps use fixed windows
 

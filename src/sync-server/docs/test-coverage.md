@@ -56,10 +56,7 @@ Result: 35 test files and 106 tests. Without `TEST_DATABASE_URL`, 97 pass. The 4
 | 0000004 REQ-002 AC-3 | The server relays each cursor move within 100 ms at the 95th percentile |
 | Anonymous presence | With `AUTH_DISABLED=true`, each connection gets the name `Anonymous` and its own id |
 | Presence on leave | A peer's state disappears for the other clients when the peer disconnects |
-| 0000005 REQ-002 AC-1 | A signal reaches only its target, stamped with the sender id |
-| 0000005 REQ-002 AC-2 | The relay drops and logs unsolicited, malformed, and unknown-target signals |
-| 0000005 REQ-002 AC-3 | Rate caps hold signals to 60 and awareness updates to 30 per second |
-| 0000005 REQ-002 NFR-002 | A signal reaches its target within 100 ms at the 95th percentile |
+| 0000005 REQ-002 AC-3 | A rate cap holds awareness updates to 30 per second, in the stamped presence tests |
 | 0000025 REQ-001 | The size check refuses growth past a 20000-byte cap, allows a delete on a full board, and takes under 1 ms per small update |
 | 0000025 REQ-002 | A client that grows a board past the cap gets reason `board-too-large`. The board stays within the cap, and the log holds one `refused` line |
 | 0000030 REQ-001 | The request rules, signing and checking with the right secret only, expiry, the board scope, and the token kind |
@@ -79,8 +76,8 @@ Result: 35 test files and 106 tests. Without `TEST_DATABASE_URL`, 97 pass. The 4
 | 0000055 REQ-001 | Scattered delete batches with the largest client id never pass the cap. The over-cap batch closes the board, and a shrinking delete still applies |
 | 0000055 REQ-002 | A first sync of about 1.5 MiB arrives under the 4 MiB cap. A state past a 100000-byte cap stays out |
 | 0000042 REQ-001 | A state of `5` drops for peers, and the sender's next cursor arrives with no close |
-| 0000042 REQ-002 | A second connection on another's client id can't change it, clear it, or sign signals with it |
-| 0000042 REQ-003 | An agent shows with `voice` null, and no signal passes between it and a person |
+| 0000042 REQ-002 | A second connection on another's client id can't change it or clear it |
+| 0000042 REQ-003 | An agent token gets no space ticket, and a call offer over the board connection reaches nobody |
 | 0000045 REQ-001 | Blank settings use their defaults, and a non-numeric port exits 1 naming `PORT` |
 | 0000045 REQ-002 | An issuer with a trailing slash admits tokens in both forms, and a non-HTTP issuer stops startup |
 | 0000057 REQ-001 | A store that fails once keeps the board loaded, logs `store failed`, and stores the edit on retry after the person leaves |
@@ -116,10 +113,10 @@ For 0000033, `test/test-req-001-token-cors.test.ts` holds 3 tests for the prefli
 
 For 0000069, `test/test-req-001-board-load.test.ts` runs 20 people on one board. Their 100 notes converge within 5 seconds, and presence shows everyone.
 
-For 0000070, `test/test-req-001-turn-credentials.test.ts` holds 5 tests for the credential, the route refusals, the settings, and the spec.
-
 For 0000072, `soak/board-soak.test.ts` runs 60 clients on one board for 180 seconds against PostgreSQL. It checks convergence, server heap growth, a store in each 30-second window, and the stored state. `test/test-req-001-soak-settings.test.ts` holds 6 tests for its settings, checks, and CI step.
 
 For 0000076, the `long-soak` CI job runs the same soak with 100 clients for 600 seconds. `test/test-req-001-long-soak-job.test.ts` checks the job settings.
 
 For 0000088, `test/test-req-001-shared-revoke.test.ts` runs two servers on one PostgreSQL database in 5 tests. `test/test-req-002-revoke-recovery.test.ts` holds 8 tests for the listener on a stand-in client. `test/test-req-002-check-all.test.ts` holds 3 tests for the check of every open connection.
+
+For 0000121, `test/test-req-001-proximity-client.test.ts` holds 26 tests for the token, the deadlines, and the tries of a removal. Its stub fails, stalls, and answers late. `test/test-req-001-space-tickets.test.ts` holds 13 tests for the route and the removal. `test/test-req-001-real-space.test.ts` runs the real proximity service, where a member joins with a ticket and a removal ends it.

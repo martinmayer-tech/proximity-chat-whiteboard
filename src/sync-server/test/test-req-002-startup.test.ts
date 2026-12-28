@@ -1,11 +1,11 @@
+import { randomBytes } from "node:crypto";
 import pino from "pino";
 import { describe, expect, it, vi } from "vitest";
 import { oidcJwksUrl } from "../src/auth.ts";
-import { readSettings } from "../src/settings.ts";
-import { allowedOriginsFrom, authSettings, historyOverrides, turnSettings } from "../src/startup.ts";
+import { readSettings, SettingsError } from "../src/settings.ts";
+import { allowedOriginsFrom, authSettings, historyOverrides, proximitySettings } from "../src/startup.ts";
 
 const ISSUER = "https://id.example.com";
-const SECRET = "s".repeat(64);
 
 function quietLogger() {
   const logger = pino({ level: "silent" });
@@ -60,11 +60,29 @@ describe("req-002-startup-tests: startup steps are pure functions of the setting
     expect(allowedOriginsFrom(readSettings({}))).toBeUndefined();
   });
 
-  it("AC-1: TURN settings need both the secret and the URLs", () => {
-    const both = readSettings({ TURN_SECRET: SECRET, TURN_URLS: "turn:relay.example.com:3478", TURN_TTL_SECONDS: "600" });
-    expect(turnSettings(both)).toEqual({ secret: SECRET, urls: ["turn:relay.example.com:3478"], ttlSeconds: 600 });
-    expect(turnSettings(readSettings({ TURN_URLS: "turn:relay.example.com:3478" }))).toBeUndefined();
-    expect(turnSettings({ ...both, TURN_URLS: undefined })).toBeUndefined();
-    expect(turnSettings(readSettings({}))).toBeUndefined();
+  it("req-001: the proximity service needs its URL and secret, and takes the other two from the realm", () => {
+    const secret = randomBytes(24).toString("hex");
+    const pair = { OIDC_ISSUER: `${ISSUER}/realms/x/`, PROXIMITY_URL: "http://proximity:1300/", PROXIMITY_CLIENT_SECRET: secret };
+    expect(proximitySettings(readSettings(pair))).toEqual({
+      url: "http://proximity:1300",
+      tokenUrl: `${ISSUER}/realms/x/protocol/openid-connect/token`,
+      clientId: "whiteboard-backend",
+      clientSecret: secret,
+    });
+    const named = { ...pair, PROXIMITY_CLIENT_ID: "other", OIDC_TOKEN_URL: "http://keycloak:8080/token" };
+    expect(proximitySettings(readSettings(named))).toMatchObject({ clientId: "other", tokenUrl: "http://keycloak:8080/token" });
+    expect(proximitySettings(readSettings({ OIDC_ISSUER: ISSUER, PROXIMITY_URL: "", PROXIMITY_CLIENT_SECRET: "" }))).toBeUndefined();
+  });
+
+  it("req-001: half a pair stops startup, but not with auth off", () => {
+    const secret = randomBytes(24).toString("hex");
+    const settings = { OIDC_ISSUER: ISSUER, PROXIMITY_URL: "http://proximity:1300", PROXIMITY_CLIENT_SECRET: secret };
+    expect(() => readSettings({ ...settings, PROXIMITY_CLIENT_SECRET: "" })).toThrow(new SettingsError(["PROXIMITY_CLIENT_SECRET"]));
+    expect(() => readSettings({ ...settings, PROXIMITY_URL: "" })).toThrow(new SettingsError(["PROXIMITY_URL"]));
+    expect(() => readSettings({ ...settings, PROXIMITY_URL: "proximity:1300" })).toThrow(new SettingsError(["PROXIMITY_URL"]));
+    expect(() => readSettings({ ...settings, OIDC_TOKEN_URL: "keycloak" })).toThrow(new SettingsError(["OIDC_TOKEN_URL"]));
+    for (const half of [{ PROXIMITY_URL: "" }, { PROXIMITY_CLIENT_SECRET: "" }, {}]) {
+      expect(proximitySettings(readSettings({ ...settings, ...half, AUTH_DISABLED: "true" }))).toBeUndefined();
+    }
   });
 });

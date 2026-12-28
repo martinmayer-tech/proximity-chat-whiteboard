@@ -20,21 +20,9 @@ Concurrent inserts can push a stored text past 2,000 characters. `listNotes` ret
 
 `beginTextEdit` keeps a Yjs relative position for each index. A commit replaces the range the person changed. A concurrent edit inside that range gives way, and edits outside it survive. An open edit holds up to 4,002 positions.
 
-## stampPresence keeps three fields only
+## stampPresence keeps two fields only
 
-`stampPresence` returns `user`, `cursor`, and `voice` and drops every other field. sync-server relays only that result. Each new presence field needs a schema change here.
-
-## A missing voice reads as out of voice
-
-`parseVoice` turns both `null` and a missing `voice` into `null`. A state from a client without voice support reads as out of voice.
-
-## A bad voice position drops the whole presence
-
-`parseVoice` returns `undefined` for any `position` that fails `parseCursor`, `null` included. It does not drop the field alone. sync-server then drops that awareness state, and `readPresence` skips it.
-
-## Signal size counts UTF-8 bytes
-
-`parseSignal` and `parseInboundSignal` encode the text before they parse it. They refuse a signal of 16384 characters that holds any multibyte character.
+`stampPresence` returns `user` and `cursor` and drops every other field, such as the `voice` of an older page. sync-server relays only that result. Each new presence field needs a schema change here.
 
 ## Colours can repeat
 

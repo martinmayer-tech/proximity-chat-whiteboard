@@ -14,12 +14,12 @@ export interface AgentHarness {
   base: string;
   members: MembershipStore;
   /** Makes the person a member of the board, or its owner when it has none, as an invite does. */
-  admit(person: string, board?: string): Promise<void>;
+  admit: (person: string, board?: string) => Promise<void>;
   /** Issues a token after `admit` for each board, since only a member may issue one (ADR-0093). */
-  issue(person: string, access: "read" | "write", boards?: string[]): Promise<{ id: string; token: string }>;
+  issue: (person: string, access: "read" | "write", boards?: string[]) => Promise<{ id: string; token: string }>;
   revoke(person: string, id: string): Promise<number>;
   join(board: string, token: string): Promise<Y.Doc>;
-  close(): Promise<void>;
+  close: () => Promise<void>;
 }
 
 export async function startAgentHarness(options: Partial<SyncServerOptions> = {}): Promise<AgentHarness> {

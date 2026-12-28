@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURSOR_LIMIT, USER_COLOURS, colourForUser, parseCursor, parseVoice, readPresence } from "../src/index.ts";
+import { CURSOR_LIMIT, USER_COLOURS, colourForUser, parseCursor, readPresence } from "../src/index.ts";
 
 const colour = USER_COLOURS[0] as string;
 const user = { id: "u1", name: "Ann", colour };
@@ -14,12 +14,6 @@ describe("req-002-board-model-survivors: presence.ts", () => {
   it("accepts a coordinate exactly at the limit", () => {
     expect(parseCursor({ x: CURSOR_LIMIT, y: -CURSOR_LIMIT })).toEqual({ x: CURSOR_LIMIT, y: -CURSOR_LIMIT });
     expect(parseCursor({ x: CURSOR_LIMIT * 2, y: 0 })).toBeUndefined();
-  });
-
-  it("rejects voice values that are arrays or functions carrying muted", () => {
-    expect(parseVoice(Object.assign([], { muted: true }))).toBeUndefined();
-    expect(parseVoice(Object.assign(() => 0, { muted: true }))).toBeUndefined();
-    expect(parseVoice("muted")).toBeUndefined();
   });
 
   it("hashes user ids to fixed colours", () => {
@@ -40,11 +34,10 @@ describe("req-002-board-model-survivors: presence.ts", () => {
     expect(readPresence({ user: { ...user, id: 1 }, cursor: null })).toBeUndefined();
     expect(readPresence({ user: { ...user, name: 1 }, cursor: null })).toBeUndefined();
     expect(readPresence({ user: { ...user, colour: 1 }, cursor: null })).toBeUndefined();
-    expect(readPresence({ user, cursor: null })).toEqual({ user, cursor: null, voice: null });
+    expect(readPresence({ user, cursor: null })).toEqual({ user, cursor: null });
   });
 
-  it("rejects a malformed cursor or voice", () => {
+  it("rejects a malformed cursor", () => {
     expect(readPresence({ user, cursor: { x: "a", y: 0 } })).toBeUndefined();
-    expect(readPresence({ user, cursor: null, voice: { muted: "yes" } })).toBeUndefined();
   });
 });

@@ -27,11 +27,11 @@ Rows come from the risk registers of 0000001-shared-canvas-skeleton and later fe
 | P3-R-005 | security | A token stays valid on an open socket after sign-out | medium | low | Tokens expire after 5 minutes. A new socket needs a new token | accepted |
 | P4-R-001 | security | A client claims another person's name on its cursor | medium | high | `beforeHandleAwareness` replaces `user` from the connection context | open |
 | P4-R-002 | security | A client floods peers with large or many awareness updates | medium | medium | The 1024-byte cap and a cap of 30 updates per second per connection | mitigated |
-| P5-R-001 | security | A client sends signals to a browser that never joined voice | medium | medium | The relay routes only between two voice peers on one board | open |
-| P5-R-002 | security | A client floods a peer or the server with messages | medium | medium | Caps of 30 awareness updates and 60 signals per second, and a 16384-byte signal cap | open |
-| P5-R-003 | compliance | Voice peers learn each other's network addresses | high | low | ADR-0009 accepts it for a local stack. A TURN relay stays out of scope | accepted |
+| P5-R-002 | security | A client floods a peer or the server with messages | medium | medium | A cap of 30 awareness updates per second | open |
 | P74-R-001 | security | A stranger opens an existing board first and owns it | low | high | An operator lists owners and frees a board with SQL (ADR-0093) | open |
 | P74-R-002 | security | Someone forwards an invite link | medium | medium | One use, 7 days, and a cancel button. The owner sees and removes members | accepted |
 | P74-R-003 | security | A removed person keeps a socket on another server instance | low | medium | A PostgreSQL notice closes it on every instance (ADR-0099) | mitigated |
+| P90-R-001 | security | The server stops or crashes before a removal reaches the voice service, so the person stays in voice while their sign-in lasts | low | medium | Tries for 10 minutes, and once more at a clean stop. The page of a removed person leaves by itself | open |
+| P90-R-002 | security | A leaked backend secret lets someone issue tickets for any board space | low | high | It reaches only this server and Keycloak, and no log holds it. The service still needs a person's own token for a join | open |
 
 The server admits a client only with a valid access token and a board membership, unless `AUTH_DISABLED=true`. The 0000003 rows carry the prefix P3-.

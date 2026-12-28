@@ -1,6 +1,6 @@
 ---
 title: "Interface contract: sync-server"
-summary: "Lists the WebSocket protocol, agent tokens, presence, voice signals, the HTTP routes, board members, the configuration, and the log messages."
+summary: "Lists the WebSocket protocol, agent tokens, presence, the HTTP routes, space tickets, board members, the configuration, and the log messages."
 ---
 # Interface contract
 
@@ -99,15 +99,16 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - An agent WebSocket gets a second token check once it joins the board. A revoked token closes it with 4401, and an outage with 4503 `auth-unavailable` (ADR-0092).
 - A note write checks the token again after its body arrives. A revoke during the upload gets 401.
 
-## TURN credentials
+## Space tickets
 
-`GET /api/v1/turn-credentials` mints a short-lived coturn credential for a signed-in person (ADR-0069).
+`POST /api/v1/boards/{id}/space-ticket` gives a member a ticket for the voice space of the board (ADR-0103). The proximity service issues it, and the space has the name of the document, `board:{id}`.
 
-- The username is `{unix expiry}:{userId}`. The credential is the base64 HMAC-SHA1 of the username under `TURN_SECRET`.
-- The answer is `{ iceServers: [{ urls, username, credential }], expiresAt }` with `Cache-Control: no-store`. `urls` comes from `TURN_URLS`.
-- Each credential lasts `TURN_TTL_SECONDS`, from 60 to 86400, default 3600.
-- An agent token, a missing token, or a bad token gets 401. A disallowed `Origin` gets 403. Any method but `GET` and `OPTIONS` gets 405.
-- Without `TURN_SECRET`, the route answers 503 `turn-off`. `TURN_SECRET` without `TURN_URLS` stops startup. So does `AUTH_DISABLED=true` with `TURN_SECRET`, unless `TURN_WITHOUT_AUTH=true` (ADR-0083).
+- The answer is 201 `{ ticket, expiresAt }` with `Cache-Control: no-store`. The request has no body.
+- An agent token, a missing token, or a bad token gets 401. A person who is no member, or a disallowed `Origin`, gets 403. The route never claims a board.
+- The server checks the membership again after the ticket arrives, so a removal meanwhile gives 403 `not-a-member`.
+- A person past 30 requests a minute gets 429 `rate-limited`. So does a person past a cap of the service.
+- Without the settings of the service, or with auth off, the answer is 503 `space-tickets-off`. A failed or slow service or Keycloak gives 503 `space-unavailable` within 5 seconds.
+- A removal through the member route also calls the service, which voids open tickets and ends the person's voice. The answer doesn't wait for it. A failed call repeats after 1 second, then after longer waits of up to 30 seconds, for 10 minutes. It stops when the person is a member again. A server that stops tries once more.
 
 ## Configuration
 
@@ -124,6 +125,9 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - With `DATABASE_URL` unset, boards live in a map inside the process until it ends (ADR-0027).
 - `AGENT_TOKEN_SECRET` signs agent tokens. It needs 32 to 512 characters, or startup stops. Empty or unset turns agent tokens off.
 - Without `DATABASE_URL`, agent token records live in memory, so a restart voids every agent token.
+- `PROXIMITY_URL` is the internal `http` or `https` URL of the proximity service, and `PROXIMITY_CLIENT_SECRET` the secret of its backend client. One without the other stops startup. Both unset leave boards without voice (ADR-0103).
+- `PROXIMITY_CLIENT_ID` is that client, `whiteboard-backend` by default.
+- `AUTH_DISABLED=true` ignores these three settings.
 
 ## Token checks
 
@@ -134,34 +138,22 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - A token passes with its issuer written with or without the trailing slash.
 - `OIDC_AUDIENCE` sets the audience, default `sync-server`.
 - `OIDC_JWKS_URL` sets the key URL. The default is `{issuer}/protocol/openid-connect/certs`.
+- `OIDC_TOKEN_URL` sets where the server gets its own token for the proximity service. The default is `{issuer}/protocol/openid-connect/token`.
 - With no `OIDC_ISSUER`, the server needs `AUTH_DISABLED=true` or it exits 1.
 - `AUTH_DISABLED=true` wins over `OIDC_ISSUER`. The server then logs a warning and admits clients with no token.
 
 ## Presence
 
-Clients send cursors and voice states as Yjs awareness states on the board connection. The `beforeHandleAwareness` hook checks each inbound update before peers see it (ADR-0008).
+Clients send cursors as Yjs awareness states on the board connection. The `beforeHandleAwareness` hook checks each inbound update before peers see it (ADR-0008).
 
 - Each connection binds the first awareness client id it sends. The hook drops states for any other id.
 - A client id belongs to the first connection on the board that holds it, until that connection leaves (ADR-0031). The hook drops states and removals for an id that another connection holds, with reason `other-client`.
 - A state that isn't a plain object drops as `malformed`, and the connection stays open.
-- An agent's presence always carries `voice` null, so the relay drops every signal to or from an agent.
 - The hook replaces `user` with the connection user: `id`, `name`, and a colour from `colourForUser`.
-- It keeps only `user`, `cursor`, and `voice`. It drops any state with a malformed cursor or voice, and any state over 1024 bytes of JSON.
+- It keeps only `user` and `cursor`. It drops any state with a malformed cursor, and any state over 1024 bytes of JSON.
 - Each connection may send 30 awareness updates per second (`AWARENESS_RATE_LIMIT`). Over the cap, the hook drops the update but keeps removals, so a leaving peer still disappears.
 - With `AUTH_DISABLED=true`, the user id becomes `anonymous-{clientId}` and the name `Anonymous`.
 - Nothing stores presence. Hocuspocus removes a state when its connection closes.
-
-## Voice signals
-
-Voice peers send WebRTC signals as Hocuspocus stateless messages on the board connection. The `onStateless` hook routes each one (ADR-0009).
-
-- A client sends `{ t: "signal", to, data }`, where `to` is the target awareness client id. `board-model` `parseSignal` checks it.
-- The hook sends the target `{ t: "signal", from, data }`. `from` is the client id bound to the sender's connection.
-- Only the one other connection on the same board with client id `to` receives it.
-- The hook drops a signal above 16384 bytes, of the wrong shape, or with no target. It does not parse SDP.
-- It drops a signal unless both the sender and the target hold a non-null `voice` presence.
-- Each connection may send 60 signals per second (`SIGNAL_RATE_LIMIT`). The hook drops the rest.
-- Nothing stores signals.
 
 ## Storage
 
@@ -196,5 +188,8 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 - `agent stream open` and `agent stream closed`: `tokenId` and `documentName`.
 - `agent route failed` and `agent stream failed`: `err`. Level `error`.
 - `presence-dropped`: `documentName` and `reason` `malformed`, `other-client`, or `too-large`. Level `warn`. It logs once per connection and reason, with no names or positions.
-- `signal-dropped`: `documentName` and `reason` `malformed`, `no-target`, or `not-in-voice`. Level `warn`. It logs once per connection and reason, with no signal content.
-- `rate-limited`: `documentName` and `kind` `awareness` or `signal`. Level `warn`. It logs once per connection and kind.
+- `rate-limited`: `documentName` and `kind` `awareness`. Level `warn`. It logs once per connection.
+- `space tickets`: `spaceTickets` `on` or `off`.
+- `proximity call failed`: `step` `token`, `ticket`, or `removal`, and `reason`, a status or an error code. Level `warn`. The log never holds a token, a ticket, or the secret.
+- `space removal given up`: `space` and `userId`. Level `error`. The person may still be in voice.
+- `space ticket route failed`: `err`. Level `error`.
