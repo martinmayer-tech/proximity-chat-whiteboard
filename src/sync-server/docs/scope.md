@@ -13,9 +13,9 @@ summary: "Defines what sync-server includes, excludes, and defers."
 - A Docker image and the `sync-server` Compose service.
 - Storage of each board in PostgreSQL.
 - Access token checks on each connection.
-- Stamped cursor and voice presence on Yjs awareness.
-- Voice signal routing between voice peers on one board.
-- Rate caps on awareness updates and signals per connection.
+- Stamped cursor presence on Yjs awareness.
+- A rate cap on awareness updates per connection.
+- Tickets for the voice space of a board, and the end of voice for a removed person (0000121).
 - Agent tokens: the issue, list, and revoke routes, and agent connections within their scope (0000030).
 - The agent note routes and event stream under `/api/v1/boards/{id}` (0000031).
 - Board owners, members, and one-time invites, with a membership check on every way into a board (0000095).
@@ -24,8 +24,8 @@ summary: "Defines what sync-server includes, excludes, and defers."
 
 - Sign-in pages and a token page.
 - Presence for REST agents, and note resize and colour changes over HTTP.
-- Audio relay, STUN, and running a TURN server. sync-server only mints TURN credentials (ADR-0069).
-- Storing presence or signals.
+- Audio, voice states, and relays for voice.
+- Storing presence.
 - Note deletion.
 - Ownership transfer, a list of a person's boards, and roles other than owner and member.
 - Rendering the board.

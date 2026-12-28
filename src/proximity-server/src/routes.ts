@@ -37,7 +37,7 @@ export interface RouteOptions {
   tickets: Tickets;
   audio?: Audio;
   logger: Logger;
-  /** The most calls of one backend in a minute. Removals count apart, up to the same number. */
+  /** The most calls of one backend in a minute. Removals count apart up to this number, and tickets up to twice as many. */
   backendPerMinute?: number;
   now?: () => number;
 }
@@ -73,7 +73,9 @@ function createCallCap(limit: number, now: () => number): (app: App) => void {
 export function createRoutes(options: RouteOptions): (request: IncomingMessage, response: ServerResponse) => Promise<void> {
   const { origins, checkToken, spaces, tickets, audio, logger, backendPerMinute = 600, now = Date.now } = options;
   const countCall = createCallCap(backendPerMinute, now);
-  // Ticket traffic can use up the first budget, and a removal can't wait for the next minute.
+  // Every join takes a ticket, so a few busy people must not stop the tickets of everyone else.
+  const countTicket = createCallCap(2 * backendPerMinute, now);
+  // Other traffic can use up its budget, and a removal can't wait for the next minute.
   const countRemoval = createCallCap(backendPerMinute, now);
 
   function health(request: IncomingMessage, response: ServerResponse): void {
@@ -126,7 +128,7 @@ export function createRoutes(options: RouteOptions): (request: IncomingMessage, 
 
   async function issueTicket(request: IncomingMessage, response: ServerResponse, part: string): Promise<void> {
     allowMethods(request, response, ["POST"]);
-    const { app, space } = await backendCall(request, part);
+    const { app, space } = await backendCall(request, part, countTicket);
     const body = parsed(ticketBody, await readJson(request, MAX_BODY_BYTES));
     send(response, 201, tickets.issue(app, space, body.userId));
   }

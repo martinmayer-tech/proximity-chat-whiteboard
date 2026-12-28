@@ -5,21 +5,26 @@ WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY src/board-model/package.json src/board-model/
 COPY src/proximity-model/package.json src/proximity-model/
+COPY src/proximity-client/package.json src/proximity-client/
 COPY src/canvas-web/package.json src/canvas-web/
 RUN pnpm install --frozen-lockfile --filter canvas-web...
 COPY tsconfig.base.json ./
 COPY src/board-model src/board-model
 COPY src/proximity-model src/proximity-model
+COPY src/proximity-client src/proximity-client
 COPY src/canvas-web src/canvas-web
 # Build-time page settings (ADR-0035). The sync URL is required (ADR-0086). An empty authority means no sign-in.
 ARG VITE_SYNC_URL=""
 ARG VITE_OIDC_AUTHORITY=""
 ARG VITE_OIDC_CLIENT_ID="canvas-web"
-ARG VITE_ICE_SERVERS=""
-ARG VITE_ICE_POLICY=""
-ENV VITE_SYNC_URL=$VITE_SYNC_URL VITE_OIDC_AUTHORITY=$VITE_OIDC_AUTHORITY VITE_OIDC_CLIENT_ID=$VITE_OIDC_CLIENT_ID VITE_ICE_SERVERS=$VITE_ICE_SERVERS VITE_ICE_POLICY=$VITE_ICE_POLICY
+# Both empty means no voice (ADR-0103).
+ARG VITE_PROXIMITY_URL=""
+ARG VITE_LIVEKIT_URL=""
+ENV VITE_SYNC_URL=$VITE_SYNC_URL VITE_OIDC_AUTHORITY=$VITE_OIDC_AUTHORITY VITE_OIDC_CLIENT_ID=$VITE_OIDC_CLIENT_ID VITE_PROXIMITY_URL=$VITE_PROXIMITY_URL VITE_LIVEKIT_URL=$VITE_LIVEKIT_URL
 # A deployable page names its sync server, so its CSP never falls back to any host (ADR-0086).
 RUN test -n "$VITE_SYNC_URL" || { echo "set VITE_SYNC_URL" >&2; exit 1; }
+# With one address alone, the page's policy would block voice.
+RUN { test -n "$VITE_PROXIMITY_URL" && test -n "$VITE_LIVEKIT_URL"; } || test -z "$VITE_PROXIMITY_URL$VITE_LIVEKIT_URL" || { echo "set both VITE_PROXIMITY_URL and VITE_LIVEKIT_URL, or neither" >&2; exit 1; }
 RUN pnpm --filter canvas-web run build
 
 # The unprivileged image runs nginx as user 101 with its pid and temp files in /tmp.

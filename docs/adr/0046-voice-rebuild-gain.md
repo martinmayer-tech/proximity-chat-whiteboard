@@ -1,7 +1,7 @@
 ---
 title: "ADR 0046: Voice rebuild gain"
 summary: "A link that a signal opens gets its voice placement at once, and a closed link's queued signals drop."
-status: "accepted"
+status: "superseded"
 component: "canvas-web"
 version: "0.37.0"
 ---
@@ -10,6 +10,7 @@ version: "0.37.0"
 **Feature:** 0000064-voice-rebuild-gain
 **Decided by:** agent
 **Date:** 2026-12-13T13:04:02Z
+**Superseded by:** ADR-0103
 
 ## Context
 

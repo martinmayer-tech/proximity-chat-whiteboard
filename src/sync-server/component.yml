@@ -1,12 +1,12 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000088-multi-replica-revoke"
-version: "0.82.0"
+feature: "0000121-whiteboard-on-service"
+version: "0.85.0"
 status: "active"
 type: "microservice"
 domain: "board"
-summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket, issues scoped agent tokens, stamps presence, relays voice signals, and stores boards in PostgreSQL."
+summary: "Hosts each board's Yjs document over a Hocuspocus WebSocket, issues scoped agent tokens, stamps presence, issues voice tickets to members, and stores boards in PostgreSQL."
 systemContext: "The single server that every browser connects to. It owns each board document."
 
 responsibilities:
@@ -20,8 +20,8 @@ responsibilities:
   - "Serve the agent note routes and event stream under /api/v1/boards"
   - "Own each board's owner, members, and invites, and admit only members"
   - "Stamp each awareness state with the connection user and drop bad states"
-  - "Relay voice signals between voice peers on one board"
-  - "Cap the awareness and signal rate of each connection"
+  - "Give members a ticket for the voice space of a board, and end the voice of a removed person"
+  - "Cap the awareness rate of each connection"
   - "Close revoked and removed connections on every server of the database"
 
 exceptions:
@@ -56,10 +56,7 @@ contract:
       description: "Hocuspocus protocol for document names board:{id}"
     - name: "awareness"
       type: "websocket"
-      description: "Yjs awareness states with user, cursor, and voice, stamped and relayed to peers, at most 30 updates per second (ADR-0008)"
-    - name: "stateless signal"
-      type: "websocket"
-      description: "Voice signals routed to one voice peer and stamped with from, at most 60 per second (ADR-0009)"
+      description: "Yjs awareness states with user and cursor, stamped and relayed to peers, at most 30 updates per second (ADR-0008)"
     - name: "/api/v1/agent-tokens"
       type: "http"
       description: "Issue, list, and revoke agent tokens with a Keycloak bearer token (ADR-0022)"
@@ -75,18 +72,15 @@ contract:
     - name: "/api/v1/boards/{id}/invites"
       type: "http"
       description: "The owner creates and voids one-time invites (ADR-0093)"
-    - name: "/api/v1/turn-credentials"
+    - name: "/api/v1/boards/{id}/space-ticket"
       type: "http"
-      description: "Mint short-lived TURN credentials for a signed-in person (ADR-0069)"
-    - name: "TURN_SECRET"
+      description: "A member gets a one-time ticket for the voice space of the board (ADR-0103)"
+    - name: "PROXIMITY_URL, PROXIMITY_CLIENT_SECRET"
       type: "env"
-      description: "Signs TURN credentials, shared with coturn use-auth-secret, 32 to 512 characters. Unset turns the route off"
-    - name: "TURN_URLS"
+      description: "The proximity service and the secret of its backend client. Both or neither. Unset leaves boards without voice"
+    - name: "PROXIMITY_CLIENT_ID, OIDC_TOKEN_URL"
       type: "env"
-      description: "Comma-separated turn: or turns: URLs. Needed with TURN_SECRET"
-    - name: "TURN_TTL_SECONDS"
-      type: "env"
-      description: "Credential lifetime in seconds, 60 to 86400, default 3600"
+      description: "The backend client, whiteboard-backend by default, and the realm's token endpoint"
     - name: "AGENT_TOKEN_SECRET"
       type: "env"
       description: "Signs agent tokens, 32 to 512 characters. Unset turns agent tokens off"
@@ -94,6 +88,9 @@ contract:
       type: "env"
       description: "PostgreSQL connection string. Unset means memory mode"
   outputs:
+    - name: "tickets and removals"
+      type: "http"
+      description: "Calls to the proximity service with a service account token (ADR-0103)"
     - name: "board_documents"
       type: "database"
       description: "One stored board state per board name"
@@ -108,7 +105,7 @@ contract:
       description: "Returns ok while the server runs"
   consumedBy:
     - "canvas-web"
-  consumes: ["board-model"]
+  consumes: ["board-model", "proximity-server"]
   breakingChangePolicy: "requires-adr"
 
 data:
@@ -132,16 +129,15 @@ scope:
   - "Store each board in PostgreSQL and apply its migrations"
   - "Check the access token of each connection"
   - "Stamp each awareness state with the connection user and drop bad states"
-  - "Relay voice signals between voice peers on one board"
-  - "Cap the awareness and signal rate of each connection"
+  - "Give members a ticket for the voice space of a board, and end the voice of a removed person"
+  - "Cap the awareness rate of each connection"
   - "Issue, list, and revoke scoped agent tokens"
   - "Serve the agent note routes and event stream"
-  - "Mint short-lived TURN credentials"
   - "Admit only the owner and members of a board"
   outOfScope:
     - "Note deletion"
-    - "Audio relay, STUN, and running a TURN server"
-    - "Storing presence or signals"
+    - "Audio, voice states, and relays for voice"
+    - "Storing presence"
     - "Ownership transfer, more roles, and presence for REST agents"
     - "Backups and document history"
   deferred:
@@ -170,7 +166,7 @@ quality:
     - "Without DATABASE_URL, agent token records live in memory, so a restart voids every agent token."
     - "onUpgrade throws undefined after it takes an event stream socket. Hocuspocus then skips its own upgrade."
     - "Each connection binds the first awareness client id it sends. States for other ids get dropped."
-    - "A connection with no bound awareness client id cannot send signals."
+    - "A crash loses the open tries of a voice removal (ADR-0103)."
     - "Rate caps count fixed one-second windows, so a burst across a window edge passes up to twice the cap."
 
 pipeline:

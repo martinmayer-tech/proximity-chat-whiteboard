@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "../e2e/boards.ts";
 import { boardId, inviteFrom, signedInPage, signIn, user } from "./sign-in.ts";
+import { expect, hearing, joinVoice, people, stats, test } from "./voice.ts";
 
 /** The note texts of a page. The board draws on a canvas, so the test hook reads them. */
 function notesOn(page: Page): Promise<string[]> {
@@ -10,7 +10,7 @@ function notesOn(page: Page): Promise<string[]> {
   });
 }
 
-test("req-004-member-page AC-1 to AC-3: an invite lets one person in, and a removal puts them out", async ({ browser }) => {
+test("req-004-member-page AC-1 to AC-3: an invite lets one person in, and a removal puts them out of the board and its voice", async ({ browser }) => {
   const board = boardId("members");
   const owner = await signedInPage(await browser.newContext(), board, user(10));
   await owner.getByTestId("board-canvas").dblclick({ position: { x: 300, y: 200 } });
@@ -35,6 +35,11 @@ test("req-004-member-page AC-1 to AC-3: an invite lets one person in, and a remo
   await stranger.goto(link);
   await expect(stranger.getByTestId("refused-page")).toContainText("This invite link was used");
 
+  // Both talk, so the removal has a voice to end (0000121 REQ-001 AC-2).
+  await joinVoice(owner);
+  await joinVoice(member);
+  await expect.poll(() => hearing(owner), { timeout: 10_000 }).toHaveLength(1);
+
   await owner.getByTestId("members-toggle").click();
   const panel = owner.getByTestId("members-panel");
   await expect(panel.getByRole("listitem")).toHaveCount(2);
@@ -44,6 +49,8 @@ test("req-004-member-page AC-1 to AC-3: an invite lets one person in, and a remo
   await expect(member.getByTestId("refused-page")).toContainText("You are not a member of this board");
   await expect(member.getByTestId("board-canvas")).toHaveCount(0);
   await expect(owner.getByTestId("board-canvas")).toBeVisible();
+  await expect.poll(async () => (await stats(owner)).length, { timeout: 5000 }).toBe(0);
+  await expect.poll(() => people(owner)).toEqual(["Frances Tester"]);
 
   // The way on is a board of their own. An open member panel follows them there as its owner.
   await member.getByTestId("members-toggle").click();

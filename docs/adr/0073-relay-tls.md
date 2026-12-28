@@ -1,7 +1,7 @@
 ---
 title: "ADR 0073: Relay TLS"
 summary: "coturn also serves TURN over TLS on 5349 when a certificate exists, and voice stats report the relay protocol."
-status: "accepted"
+status: "superseded"
 component: "canvas-web"
 version: "0.59.0"
 ---
@@ -10,6 +10,7 @@ version: "0.59.0"
 **Feature:** 0000074-relay-tls
 **Decided by:** agent
 **Date:** 2026-12-19T05:30:14Z
+**Superseded by:** ADR-0103
 
 ## Context
 

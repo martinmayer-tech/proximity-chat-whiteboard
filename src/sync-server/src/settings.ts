@@ -23,31 +23,25 @@ const schema = z.object({
   OIDC_AUDIENCE: blank(z.string().min(1).default("sync-server")),
   OIDC_JWKS_URL: blank(webUrl.optional()),
   AUTH_DISABLED: blank(z.enum(["true", "false"]).default("false")),
-  // Allows TURN credentials with auth off, for the relay test suite only (ADR-0083).
-  TURN_WITHOUT_AUTH: blank(z.enum(["true", "false"]).default("false")),
   // Signs agent tokens (ADR-0022). Unset turns agent tokens off.
   AGENT_TOKEN_SECRET: blank(z.string().min(MIN_SECRET_LENGTH).max(512).optional()),
-  // Signs short-lived TURN credentials, shared with coturn `use-auth-secret` (ADR-0069). Unset turns the route off.
-  TURN_SECRET: blank(z.string().min(MIN_SECRET_LENGTH).max(512).optional()),
-  TURN_URLS: blank(
-    z
-      .string()
-      .transform((value) => value.split(",").map((url) => url.trim()).filter(Boolean))
-      .pipe(z.array(z.string().max(512).regex(/^turns?:/)).min(1))
-      .optional(),
-  ),
-  TURN_TTL_SECONDS: blank(z.coerce.number().int().min(60).max(86400).default(3600)),
+  // Where the backend account of the voice service gets its token (ADR-0103).
+  OIDC_TOKEN_URL: blank(webUrl.optional()),
+  // The voice service (ADR-0103). Both unset leave boards without voice.
+  PROXIMITY_URL: blank(webUrl.transform((value) => value.replace(/\/+$/, "")).optional()),
+  PROXIMITY_CLIENT_ID: blank(z.string().max(256).default("whiteboard-backend")),
+  PROXIMITY_CLIENT_SECRET: blank(z.string().max(512).optional()),
   // Board history reset (ADR-0078). Unset keeps the defaults in history.ts.
   HISTORY_RATIO: blank(z.coerce.number().min(1).max(1000).optional()),
   HISTORY_FORCE_RATIO: blank(z.coerce.number().min(1).max(1000).optional()),
   HISTORY_MIN_BYTES: blank(z.coerce.number().int().min(0).max(64 * 1024 * 1024).optional()),
   HISTORY_QUIET_MS: blank(z.coerce.number().int().min(0).max(600_000).optional()),
 })
-  .refine((value) => !value.TURN_SECRET || value.TURN_URLS, { message: "TURN_SECRET needs TURN_URLS", path: ["TURN_URLS"] })
-  // With auth off, anyone could take relay credentials, so the pair needs an explicit opt-in (ADR-0083).
-  .refine((value) => value.AUTH_DISABLED !== "true" || !value.TURN_SECRET || value.TURN_WITHOUT_AUTH === "true", {
-    message: "AUTH_DISABLED with TURN_SECRET needs TURN_WITHOUT_AUTH=true",
-    path: ["TURN_WITHOUT_AUTH"],
+  // Half a pair is a mistake. With auth off nobody gets a ticket, so the pair doesn't matter.
+  .superRefine((value, context) => {
+    if (value.AUTH_DISABLED === "true" || (value.PROXIMITY_URL === undefined) === (value.PROXIMITY_CLIENT_SECRET === undefined)) return;
+    const missing = value.PROXIMITY_URL === undefined ? "PROXIMITY_URL" : "PROXIMITY_CLIENT_SECRET";
+    context.addIssue({ code: "custom", message: "PROXIMITY_URL and PROXIMITY_CLIENT_SECRET go together", path: [missing] });
   });
 
 export type Settings = z.infer<typeof schema>;

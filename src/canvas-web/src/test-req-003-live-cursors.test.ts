@@ -40,4 +40,12 @@ describe("REQ-003 live cursors", () => {
     const list = remoteCursors(states, 1, { x: 50, y: 0, zoom: 2 });
     expect(list).toEqual([{ clientId: 2, name: "Ada", colour: ada.user.colour, x: 100, y: 50, screen: { x: 100, y: 100 }, voice: "off" }]);
   });
+
+  it("marks the voice of each cursor by the person's id", () => {
+    const state = (id: string) => ({ user: { id, name: id, colour: colourForUser(id) }, cursor: { x: 0, y: 0 } });
+    const states = new Map<number, unknown>([[2, state("u-a")], [3, state("u-b")], [4, state("u-c")]]);
+    const voices: Record<string, "on" | "muted"> = { "u-a": "on", "u-b": "muted" };
+    const list = remoteCursors(states, 1, { x: 0, y: 0, zoom: 1 }, (userId) => voices[userId] ?? "off");
+    expect(list.map(({ name, voice }) => [name, voice])).toEqual([["u-a", "on"], ["u-b", "muted"], ["u-c", "off"]]);
+  });
 });

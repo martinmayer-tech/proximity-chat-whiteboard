@@ -13,3 +13,8 @@ export function syncUrlFrom(value: string | undefined, hostname: string): string
 export function clientIdFrom(value: string | undefined): string {
   return setting(value) ?? "canvas-web";
 }
+
+/** `VITE_PROXIMITY_URL`, or `undefined` for a page without voice. It has no default, so no page calls an unknown host (ADR-0103). */
+export function proximityUrlFrom(value: string | undefined): string | undefined {
+  return setting(value);
+}

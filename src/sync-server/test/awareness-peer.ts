@@ -4,11 +4,11 @@ import * as Y from "yjs";
 import type { AgentHarness } from "./agent-harness.ts";
 import { waitFor } from "./agent-harness.ts";
 
-/** One client on a board with its own socket, its awareness, and the signals it got. */
+/** One client on a board with its own socket, its awareness, and the stateless messages it got. */
 export interface AwarenessPeer {
   provider: HocuspocusProvider;
   doc: Y.Doc;
-  signals: string[];
+  stateless: string[];
   closes: string[];
   /** The states this peer sees for other clients. */
   states(): Map<number, Record<string, unknown>>;
@@ -21,14 +21,14 @@ export async function joinPeer(harness: AgentHarness, token: string, clientId?: 
   const doc = new Y.Doc();
   if (clientId !== undefined) doc.clientID = clientId;
   await harness.admit(token, board);
-  const signals: string[] = [];
+  const stateless: string[] = [];
   const closes: string[] = [];
   const provider = new HocuspocusProvider({
     name: `board:${board}`,
     document: doc,
     websocketProvider: websocket,
     token,
-    onStateless: ({ payload }) => signals.push(payload),
+    onStateless: ({ payload }) => stateless.push(payload),
     onClose: ({ event }) => closes.push(`${event.code}:${event.reason}`),
   });
   provider.attach();
@@ -36,7 +36,7 @@ export async function joinPeer(harness: AgentHarness, token: string, clientId?: 
   return {
     provider,
     doc,
-    signals,
+    stateless,
     closes,
     states: () => provider.awareness?.getStates() as Map<number, Record<string, unknown>>,
     leave() {

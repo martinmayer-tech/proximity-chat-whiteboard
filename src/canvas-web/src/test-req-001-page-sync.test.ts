@@ -120,17 +120,13 @@ describe("req-001-page-tests: createSync", () => {
     expect(options.name).toBe("board:anon");
     expect(options.document).toBe(sync.doc);
     expect(options.token).toBeUndefined();
-    expect(sync.userId).toBeUndefined();
-    expect(sync.token).toBeUndefined();
     expect(sync.reapplied()).toBe(0);
   });
 
-  it("AC-2: with sign-in it passes the token and names the account", async () => {
+  it("AC-2: with sign-in it passes the token and names the account", () => {
     const token = () => Promise.resolve("t");
-    const sync = createSync("board:auth", { token, subject: "sub", onRefused: () => {} });
+    createSync("board:auth", { token, subject: "sub", onRefused: () => {} });
     expect(provider().options.token).toBe(token);
-    expect(sync.userId).toBe("sub");
-    expect(await sync.token?.()).toBe("t");
     expect(store.names.at(-1)).toContain("sub");
   });
 

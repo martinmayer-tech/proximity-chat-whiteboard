@@ -14,9 +14,8 @@ export interface BuiltPage {
   violations: string[];
 }
 
-/** Opens a board on the built page and records each policy violation it reports. */
-export async function openBuiltBoard(browser: Browser, id: string): Promise<BuiltPage> {
-  const page = await (await browser.newContext()).newPage();
+/** Records each policy violation that the page reports from now on. */
+export async function watchPolicy(page: Page): Promise<string[]> {
   const violations: string[] = [];
   page.on("console", (message) => {
     if (message.text().includes("Content Security Policy")) violations.push(message.text());
@@ -28,6 +27,13 @@ export async function openBuiltBoard(browser: Browser, id: string): Promise<Buil
       report(`${event.violatedDirective} ${event.blockedURI}`);
     });
   });
+  return violations;
+}
+
+/** Opens a board on the built page and records each policy violation it reports. */
+export async function openBuiltBoard(browser: Browser, id: string): Promise<BuiltPage> {
+  const page = await (await browser.newContext()).newPage();
+  const violations = await watchPolicy(page);
   await page.goto(`${BUILT_URL}/#${id}`);
   // A CI runner draws WebGL in software, so the first canvas can take a while.
   await expect(page.getByTestId("board-canvas")).toBeVisible({ timeout: 15_000 });

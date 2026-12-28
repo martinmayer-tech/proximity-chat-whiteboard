@@ -13,19 +13,18 @@ summary: "Runtime packages, the sync-server connection, and build and test tools
 | `yjs` | 13.6.33 | Holds the board replica document |
 | `y-indexeddb` | 9.0.12 | Keeps the offline copy of each board |
 | `react`, `react-dom` | 19.3.1 | Renders the page shell and the connection banner |
-| `board-model` | workspace | Reads and writes notes, reads presence, and reads relayed voice signals |
-| `proximity-model` | workspace | Gives the range, the volume, and the audio place of a voice (ADR-0101) |
+| `board-model` | workspace | Reads and writes notes, reads presence, and cleans names |
+| `proximity-client` | workspace | Joins the voice space of a board, and loads LiveKit on a voice join (ADR-0103) |
+| `proximity-model` | workspace | Checks the distances of the board in the tests (ADR-0101) |
 | `oidc-client-ts` | 3.5.0 | Signs people in through Keycloak |
 
 ## Services
 
 canvas-web connects to sync-server over WebSocket. The default URL is `ws://{hostname}:1234`. See `interface-contract.md` for the override.
 
-canvas-web sends voice signals to sync-server as stateless messages on the same connection. Audio flows to each voice peer over WebRTC, with no media server. `VITE_ICE_SERVERS` can add optional STUN and TURN servers. sync-server can supply short-lived TURN servers on each join (ADR-0069).
+canvas-web joins the voice space of each board at `proximity-server` over WebSocket. Audio flows through LiveKit. `sync-server` gives the page a one-time ticket for each join (ADR-0103).
 
 The token panel calls the sync-server token routes over HTTP on the same host and port (ADR-0061).
-
-Positional audio uses the browser's Web Audio API. It adds no package (ADR-0010). The hearing radius adds none either (ADR-0011).
 
 canvas-web signs people in at the Keycloak realm `whiteboard`. Compose runs Keycloak 26.4 on 127.0.0.1:8080.
 

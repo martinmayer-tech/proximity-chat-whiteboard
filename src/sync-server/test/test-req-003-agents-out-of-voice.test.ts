@@ -1,51 +1,46 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { startAgentHarness, waitFor, type AgentHarness } from "./agent-harness.ts";
-import { joinPeer, pause, type AwarenessPeer } from "./awareness-peer.ts";
+import { createProximityClient } from "../src/proximity.ts";
+import { startAgentHarness, type AgentHarness } from "./agent-harness.ts";
+import { joinPeer, pause } from "./awareness-peer.ts";
+import { startProximityStubs, type ProximityStubs } from "./proximity-stub.ts";
 
 let harness: AgentHarness | undefined;
-const peers: AwarenessPeer[] = [];
-
+let stubs: ProximityStubs | undefined;
 afterEach(async () => {
-  for (const peer of peers.splice(0)) peer.leave();
   await harness?.close();
+  await stubs?.close();
   harness = undefined;
+  stubs = undefined;
 });
 
-const voice = { muted: false };
-const offer = (to: number): string => JSON.stringify({ t: "signal", to, data: { description: { type: "offer", sdp: "x" } } });
-
-/** A person in voice on `alpha`, and a read-only agent that claims voice. */
-async function scene(): Promise<{ person: AwarenessPeer; agent: AwarenessPeer }> {
-  harness = await startAgentHarness();
-  const ada = await harness.issuer.token("user-ada");
-  const person = await joinPeer(harness, ada);
-  const agent = await joinPeer(harness, (await harness.issue(ada, "read")).token);
-  peers.push(person, agent);
-  person.provider.awareness?.setLocalState({ cursor: { x: 1, y: 1 }, voice });
-  agent.provider.awareness?.setLocalState({ cursor: { x: 2, y: 2 }, voice });
-  expect(await waitFor(() => person.states().has(agent.doc.clientID) && agent.states().has(person.doc.clientID), 2000)).toBe(true);
-  return { person, agent };
-}
-
 describe("req-003-agents-out-of-voice: agents never join voice", () => {
-  it("AC-1: the agent shows without voice", async () => {
-    const { person, agent } = await scene();
-    const seen = person.states().get(agent.doc.clientID);
-    expect((seen?.user as { id: string }).id).toMatch(/^agent:/);
-    expect(seen?.voice).toBeNull();
+  it("AC-1: an agent token gets no ticket for the space of its board", async () => {
+    stubs = await startProximityStubs();
+    harness = await startAgentHarness({ proximity: createProximityClient(stubs.settings) });
+    const ada = await harness.issuer.token("user-ada");
+    for (const access of ["read", "write"] as const) {
+      const { token } = await harness.issue(ada, access);
+      const answer = await fetch(`${harness.base}/api/v1/boards/alpha/space-ticket`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      expect(answer.status).toBe(401);
+      expect(await answer.json()).toEqual({ error: "unauthorised" });
+    }
+    expect([...stubs.keycloak.calls, ...stubs.service.calls]).toEqual([]);
   });
 
-  it("AC-2: the agent's offer stays out", async () => {
-    const { person, agent } = await scene();
-    agent.provider.sendStateless(offer(person.doc.clientID));
-    await pause(400);
-    expect(person.signals).toEqual([]);
-  });
-
-  it("AC-3: a person's offer stays out", async () => {
-    const { person, agent } = await scene();
-    person.provider.sendStateless(offer(agent.doc.clientID));
-    await pause(400);
-    expect(agent.signals).toEqual([]);
+  it("AC-2: a call offer over the board connection reaches nobody", async () => {
+    harness = await startAgentHarness();
+    const ada = await harness.issuer.token("user-ada");
+    const person = await joinPeer(harness, ada);
+    const agent = await joinPeer(harness, (await harness.issue(ada, "read")).token);
+    try {
+      const offer = (to: number) => JSON.stringify({ t: "signal", to, data: { description: { type: "offer", sdp: "x" } } });
+      agent.provider.sendStateless(offer(person.doc.clientID));
+      person.provider.sendStateless(offer(agent.doc.clientID));
+      await pause(300);
+      expect([person.stateless, agent.stateless]).toEqual([[], []]);
+    } finally {
+      agent.leave();
+      person.leave();
+    }
   });
 });

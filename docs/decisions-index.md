@@ -12,13 +12,13 @@
 | [ADR-0006](adr/0006-offline-copy-in-indexeddb.md) | IndexedDB offline copy | accepted |
 | [ADR-0007](adr/0007-oidc-sign-in-with-keycloak.md) | OIDC sign-in with Keycloak | accepted |
 | [ADR-0008](adr/0008-server-stamped-cursor-presence.md) | Cursor presence on Yjs awareness | accepted |
-| [ADR-0009](adr/0009-voice-mesh-with-stateless-signalling.md) | Voice over a WebRTC mesh | accepted |
+| [ADR-0009](adr/0009-voice-mesh-with-stateless-signalling.md) | Voice over a WebRTC mesh | superseded |
 | [ADR-0010](adr/0010-positional-audio-with-hrtf-panners.md) | Positional audio per voice | accepted |
 | [ADR-0011](adr/0011-hearing-radius-with-shared-voice-positions.md) | Hearing radius | accepted |
 | [ADR-0012](adr/0012-next-goal-feature-split.md) | Next goal feature split | accepted |
 | [ADR-0013](adr/0013-eslint-flat-config-without-type-information.md) | ESLint flat config | accepted |
 | [ADR-0014](adr/0014-pure-board-input-and-note-diff-redraw.md) | Pure input and note diff redraw | accepted |
-| [ADR-0015](adr/0015-voice-link-cap-by-mutual-nearest-peers.md) | Voice link cap by mutual nearest peers | accepted |
+| [ADR-0015](adr/0015-voice-link-cap-by-mutual-nearest-peers.md) | Voice link cap by mutual nearest peers | superseded |
 | [ADR-0016](adr/0016-board-size-cap-in-before-sync.md) | Board size cap in beforeSync | accepted |
 | [ADR-0017](adr/0017-content-security-policy-from-the-build.md) | Content-Security-Policy from the build | accepted |
 | [ADR-0018](adr/0018-test-hooks-in-dev-builds-only.md) | Test hooks in dev builds only | accepted |
@@ -49,7 +49,7 @@
 | [ADR-0043](adr/0043-note-edit-limits.md) | Note edit limits | accepted |
 | [ADR-0044](adr/0044-http-body-limits.md) | HTTP body limits | accepted |
 | [ADR-0045](adr/0045-zoomed-out-controls.md) | Zoomed-out controls | accepted |
-| [ADR-0046](adr/0046-voice-rebuild-gain.md) | Voice rebuild gain | accepted |
+| [ADR-0046](adr/0046-voice-rebuild-gain.md) | Voice rebuild gain | superseded |
 | [ADR-0047](adr/0047-backlog-clearance-rows.md) | Backlog clearance rows | accepted |
 | [ADR-0048](adr/0048-voice-test-limits.md) | Voice test limits | accepted |
 | [ADR-0049](adr/0049-offline-copy-per-account.md) | Offline copy per account | accepted |
@@ -59,7 +59,7 @@
 | [ADR-0053](adr/0053-stream-revoke-race.md) | Stream revoke race | accepted |
 | [ADR-0054](adr/0054-http-edge-answers.md) | HTTP edge answers | accepted |
 | [ADR-0055](adr/0055-editor-text-on-board-switch.md) | Editor text on board switch | accepted |
-| [ADR-0056](adr/0056-voice-same-user-tabs.md) | Voice same user tabs | accepted |
+| [ADR-0056](adr/0056-voice-same-user-tabs.md) | Voice same user tabs | superseded |
 | [ADR-0057](adr/0057-cursor-over-overlays.md) | Cursor over overlays | accepted |
 | [ADR-0058](adr/0058-page-mode-wheel-zoom.md) | Page-mode wheel zoom | accepted |
 | [ADR-0059](adr/0059-note-text-overflow.md) | Note text overflow | accepted |
@@ -68,31 +68,31 @@
 | [ADR-0062](adr/0062-keycloak-feature-tests-row.md) | Keycloak feature tests row | accepted |
 | [ADR-0063](adr/0063-keycloak-feature-tests.md) | Keycloak feature tests | accepted |
 | [ADR-0064](adr/0064-third-goal-rows.md) | Third goal rows | accepted |
-| [ADR-0065](adr/0065-turn-relay.md) | TURN relay | accepted |
+| [ADR-0065](adr/0065-turn-relay.md) | TURN relay | superseded |
 | [ADR-0066](adr/0066-cross-browser-suites.md) | Cross-browser suites | accepted |
 | [ADR-0067](adr/0067-board-load-check.md) | Board load check | accepted |
 | [ADR-0068](adr/0068-fourth-goal-rows.md) | Fourth goal rows | accepted |
-| [ADR-0069](adr/0069-short-lived-turn-credentials.md) | Short-lived TURN credentials | accepted |
+| [ADR-0069](adr/0069-short-lived-turn-credentials.md) | Short-lived TURN credentials | superseded |
 | [ADR-0070](adr/0070-board-soak-test.md) | Board soak test | accepted |
 | [ADR-0071](adr/0071-browser-voice-load.md) | Browser voice load | accepted |
 | [ADR-0072](adr/0072-fifth-goal-rows.md) | Fifth goal rows | accepted |
-| [ADR-0073](adr/0073-relay-tls.md) | Relay TLS | accepted |
-| [ADR-0074](adr/0074-credential-renewal.md) | Credential renewal | accepted |
+| [ADR-0073](adr/0073-relay-tls.md) | Relay TLS | superseded |
+| [ADR-0074](adr/0074-credential-renewal.md) | Credential renewal | superseded |
 | [ADR-0075](adr/0075-long-soak.md) | Long soak | accepted |
 | [ADR-0076](adr/0076-sixth-goal-rows.md) | Sixth goal rows | accepted |
 | [ADR-0077](adr/0077-board-history-reset.md) | Board history reset | accepted |
 | [ADR-0078](adr/0078-history-reset-mechanics.md) | History reset mechanics | accepted |
-| [ADR-0079](adr/0079-trusted-relay-certificate.md) | Trusted relay certificate | accepted |
+| [ADR-0079](adr/0079-trusted-relay-certificate.md) | Trusted relay certificate | superseded |
 | [ADR-0080](adr/0080-seventh-goal-rows.md) | Seventh goal rows | accepted |
 | [ADR-0081](adr/0081-coverage-gate.md) | Coverage gate | accepted |
 | [ADR-0082](adr/0082-mutation-testing.md) | Mutation testing | accepted |
 | [ADR-0083](adr/0083-server-hardening.md) | Server bounds | accepted |
 | [ADR-0084](adr/0084-peer-input-bounds.md) | Peer bounds | accepted |
-| [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | accepted |
+| [ADR-0085](adr/0085-voice-signalling-hardening.md) | Voice signal bounds | superseded |
 | [ADR-0086](adr/0086-web-and-container-hardening.md) | Locked images | accepted |
 | [ADR-0087](adr/0087-unit-test-gaps.md) | Unit test gaps | accepted |
 | [ADR-0088](adr/0088-eighth-goal-rows.md) | Eighth goal rows | accepted |
-| [ADR-0089](adr/0089-relay-peer-limits.md) | Relay peer limits | accepted |
+| [ADR-0089](adr/0089-relay-peer-limits.md) | Relay peer limits | superseded |
 | [ADR-0090](adr/0090-sync-request-caps.md) | Sync request caps | accepted |
 | [ADR-0091](adr/0091-voice-listener-visibility.md) | Voice listener visibility | accepted |
 | [ADR-0092](adr/0092-audit-fixes.md) | Audit fixes | accepted |
@@ -106,6 +106,7 @@
 | [ADR-0100](adr/0100-proximity-chat-service.md) | Proximity chat service | accepted |
 | [ADR-0101](adr/0101-proximity-model.md) | Proximity model | accepted |
 | [ADR-0102](adr/0102-proximity-service-build.md) | Proximity service and SDK | accepted |
+| [ADR-0103](adr/0103-whiteboard-voice-on-service.md) | Whiteboard on the service | accepted |
 
 ## Status key
 

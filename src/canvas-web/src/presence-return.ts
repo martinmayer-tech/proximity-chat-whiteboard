@@ -11,10 +11,10 @@ export function isCacheReturn(event: Event): boolean {
 
 /**
  * Gives a page an empty presence again if its `pagehide` removed it. Field writes do nothing
- * while the local state is null, so the cursor and voice need this to publish (ADR-0032).
+ * while the local state is null, so the cursor needs this to publish (ADR-0032).
  */
 export function restoreEmptyPresence(awareness: LocalPresence): void {
-  if (awareness.getLocalState() === null) awareness.setLocalState({ cursor: null, voice: null });
+  if (awareness.getLocalState() === null) awareness.setLocalState({ cursor: null });
 }
 
 /** Restores the presence on each return from the cache. Returns a function that stops listening. */

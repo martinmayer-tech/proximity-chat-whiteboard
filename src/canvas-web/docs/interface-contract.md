@@ -1,6 +1,6 @@
 ---
 title: "Interface contract - canvas-web"
-summary: "Inputs, outputs, cursors, voice, positional audio, the hearing radius, test identifiers, and the test hooks that canvas-web exposes."
+summary: "Inputs, outputs, cursors, voice, test identifiers, and the test hooks that canvas-web exposes."
 ---
 # Interface contract
 
@@ -43,10 +43,10 @@ The image serves the page from `nginx-unprivileged` as user 101. Compose runs it
 
 ## Content-Security-Policy
 
-The build writes the policy into `index.html` as a `<meta http-equiv="Content-Security-Policy">` tag (ADR-0017). `contentSecurityPolicy` in `csp.ts` builds it from `VITE_SYNC_URL` and `VITE_OIDC_AUTHORITY`.
+The build writes the policy into `index.html` as a `<meta http-equiv="Content-Security-Policy">` tag (ADR-0017). `contentSecurityPolicy` in `csp.ts` builds it from `VITE_SYNC_URL`, `VITE_OIDC_AUTHORITY`, `VITE_PROXIMITY_URL`, and `VITE_LIVEKIT_URL`.
 
 - `default-src`, `script-src`, and `style-src` allow `'self'` only. No source allows eval or inline script.
-- `connect-src` allows `'self'`, the sync URL origin, and the authority origin. With no sync URL, it allows `ws://*:1234` and `wss://*:1234`.
+- `connect-src` allows `'self'`, the sync URL origin, and the authority origin. With no sync URL, it allows `ws://*:1234` and `wss://*:1234`. It adds the WebSocket origin of the voice service, and the WebSocket and HTTP origins of the media server (ADR-0103). Without those settings, it allows no voice host.
 - `frame-src` allows `'self'` and the authority origin, so silent renewal can finish (ADR-0050). `form-action` allows the authority origin. With no authority, `frame-src` is `'none'`.
 - `img-src` and `worker-src` allow `'self'` only. PixiJS draws the board with no image or worker from another source.
 - `object-src` is `'none'`, and `base-uri` is `'self'`.
@@ -60,7 +60,8 @@ The build writes the policy into `index.html` as a `<meta http-equiv="Content-Se
 - `sync` holds `yjs`, `y-indexeddb`, `y-protocols`, `lib0`, and `@hocuspocus/*`.
 - `auth` holds `oidc-client-ts`.
 - PixiJS stays out of the groups, so its renderer chunks load on demand.
-- `bundle-report.ts` exports `CHUNK_LIMIT_BYTES` (500 000), `oversizeChunks(chunks, limit)`, and `rendererPreloads(html)`. The build tests use them.
+- LiveKit is one chunk of 613 084 bytes, which the page fetches only on a voice join. It has its own limit of 650 000 bytes (ADR-0103).
+- `bundle-report.ts` exports `CHUNK_LIMIT_BYTES` (500 000), `LIVEKIT_LIMIT_BYTES`, `oversizeChunks(chunks)`, `firstLoad(html)`, `staticImports(script)`, and `rendererPreloads(html)`. The build tests use them.
 
 ## Outputs
 
@@ -78,63 +79,65 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 
 ## Voice
 
-`VoiceMesh` in `src/voice.ts` runs voice for one board. The voice bar sits at the bottom left (ADR-0009).
+`BoardVoice` in `src/board-voice.ts` runs voice for one open board through the `proximity-client` SDK (ADR-0103). The voice bar sits at the bottom left.
 
-- **Join voice** asks for the microphone with echo cancellation and noise suppression. It then sets the awareness field `voice` to `{ muted: false }`.
-- canvas-web opens one `RTCPeerConnection` to each other peer whose presence holds a non-null `voice`, within the hearing radius.
-- The peer with the lower awareness client id sends the offer.
-- Signals go to sync-server as stateless messages `{ t: "signal", to, data }`. canvas-web reads relayed signals with `parseInboundSignal`.
-- ICE candidates that arrive before the remote description wait in a queue of at most 64. The page drops the rest (ADR-0085).
-- The page applies an answer only while its link waits in `have-local-offer`. It drops a stale or unasked answer.
-- Each remote stream plays through an `audio` element with `data-voice-peer` set to the peer's client id.
-- **Mute** turns off the local audio track and sets `voice` to `{ muted: true }`. **Unmute** reverses both.
-- **Leave voice** closes every peer connection, stops the microphone, and sets `voice` to `null`.
-- The voice bar lists each other person in voice by name, in or out of voice itself. A muted person reads `(muted)`, and a person with no cursor reads `(off board)` (ADR-0091).
-- A refused microphone shows "Microphone blocked". The page stays out of voice and keeps **Join voice**.
-- If a peer leaves voice or the board, canvas-web closes its connection to that peer.
-- A leave during the microphone wait stops the new tracks when they arrive. Voice stays off.
-- A link whose state turns `failed` closes, and the offerer builds a fresh one with a new offer (ADR-0032). A fresh offer on an answered link replaces that link. A link that a signal opens takes its position and range gain at once (ADR-0046). Each peer may cause 3 rebuilds in 60 s, through failures or fresh offers. A later rebuild waits, and one timer syncs again when the window passes (ADR-0085).
-- A failed offer step closes its link, so a later sync rebuilds it. No voice step leaves an unhandled rejection.
-- Outbound signals pass a token bucket in `src/signal-pacer.ts`. It sends up to 10 at once and refills 40 a second, so any 1000 ms window holds at most 50. A leave clears the queue, and a closed link drops its queued signals (ADR-0046).
-- On a `pageshow` with `persisted`, a null local presence becomes `{ cursor: null, voice: null }`. A page in voice then rebuilds every link and publishes its voice state.
+### Joining the space
 
-## Positional audio
+- The page joins the space `board:{id}` after the first `authenticated` event of the board connection. The first opening of a board claims it, so an earlier ticket request would find no member.
+- Each join sends the sign-in token and a one-time ticket from `POST /api/v1/boards/{id}/space-ticket`. The ticket request follows no redirect and fails after 8 seconds.
+- `BoardPage` owns the connection, so a history reset or a renewed token keeps the call. A page that closes, or a person kept off the board, leaves the space.
+- If a join fails, the page tries again after 5 seconds. Each wait doubles, up to 60 seconds, and half of it is random. **Join voice** tries at once.
+- The page stops for good when the service or `sync-server` answers `removed`, `not-a-member`, `origin-not-allowed`, `unknown-app`, or `space-tickets-off`. An address or a space name that can't work stops it too.
 
-Each remote voice plays from its peer's cursor, relative to the person's own cursor (ADR-0010). `proximity-model` holds the mapping (ADR-0101).
+### Voice controls
 
-- `audioPosition` maps world x to audio x and world y to audio z. Audio y stays 0. A cursor higher on the board sounds ahead.
-- `REF_DISTANCE` is 300 world units. `distanceGain(d)` returns `300 / max(d, 300)`. This matches the Web Audio `inverse` model with rolloff 1.
-- `listenerPosition` picks the own cursor, else the last own cursor, else the world point under the view centre. The page sets the view centre from the camera.
-- **Join voice** makes one `AudioContext` with a master gain. A channel splitter feeds one analyser per ear.
-- Each remote stream feeds a `MediaStreamAudioSourceNode` into an HRTF `PannerNode`, then the master gain. The panner uses the `inverse` model, `refDistance` 300, and rolloff 1.
-- The audio element stays attached but muted. Chromium plays a remote stream through Web Audio only while a media element holds it.
-- A browser without `AudioContext` plays each element unmuted, with no positional audio.
-- On each awareness change, the listener moves to its target and each panner to its peer's voice position. A peer with no voice position sits at the listener.
-- Each move cancels and holds the current value, then glides with `setTargetAtTime` and a 50 ms time constant. An unchanged target schedules nothing.
-- Positions stay in world units, so pan and zoom never change what a person hears.
-- **Leave voice** closes the `AudioContext`.
+- **Join voice** joins voice in the space. The SDK then loads LiveKit and asks for the microphone. The button waits until the page is in the space, or until a first try failed.
+- **Mute** and **Unmute** change whether others hear the person. **Leave voice** turns the microphone off.
+- If the connection to the service drops, the bar shows "Reconnecting voice" to everyone, and lists nobody. The SDK brings voice and the list back.
+- If the visit ends instead, voice stays off until the next click, so no microphone opens by itself. The reason stays in the bar until that click.
 
-## Hearing radius
+The bar shows fixed sentences and never a text from a server.
 
-canvas-web links and plays only voices within range (ADR-0011). `src/range.ts` holds the distances, and `proximity-model` holds the rules (ADR-0101).
+| Sentence | Cause |
+|---|---|
+| Voice needs sign-in | The build has no sign-in. No button shows |
+| This server has no voice service | No `VITE_PROXIMITY_URL`, `space-tickets-off`, or a service without audio. No button shows |
+| Microphone blocked | The person or the browser refused the microphone |
+| No free microphone | No microphone, or another program holds it |
+| The microphone went away | The microphone stopped during the call |
+| Voice is full right now | The service reached a limit of voices |
+| Voice has no audio right now | The media server did not answer |
+| The server ended your voice | The media server removed the person, or the service ended the call with no other sentence |
+| Too many people are on this board for voice | The space is full |
+| You have too many boards open for voice. Close a tab. | The person reached the limit of connections |
+| The voice service refused your sign-in | The service refused the token or the ticket twice |
+| You no longer have voice on this board | The person is no longer a member. No button shows |
+| The voice service does not know this page | The service's list lacks this origin or app. No button shows |
+| The address of the voice service is wrong | The browser can't open the address. No button shows |
+| Voice is out of reach right now | Any other failure |
 
-- A voice position is the cursor. While the cursor is `null`, it is the `position` in the voice state. `voicePosition(cursor, voice)` returns it, or `null`.
-- While its own cursor is `null`, the page publishes its listener position as `voice.position`. It removes the field when the cursor returns.
-- `distanceBetween(a, b)` returns the distance in world units, or `null` when either position is unknown.
-- `FADE_START` is 1500 and `HEARING_RADIUS` is 2000. `rangeGain(d)` returns 1 up to 1500, then falls linearly to 0 at 2000.
-- `CLOSE_RADIUS` is 2400. `keepLink(d, linked)` opens a link within 2000 and keeps an open one within 2400. An unknown distance gives no link.
-- Each end measures from its own voice position to the peer's. Both ends therefore reach the same decision.
-- `MAX_VOICE_LINKS` is 8 (ADR-0015). Clients within 2400 units pair up, nearest pair first, while both ends have fewer than 8 links (ADR-0067). Ties fall to the lower client ids.
-- `meshLinks(own, positions, linked, cap)` returns the peers to link. A peer needs `keepLink` to hold and a place in the capped pairing.
-- The offerer opens a link only when `meshLinks` includes the peer. An answerer takes an offer only when `meshLinks` includes the offerer, counted as linked.
-- Each voice runs from its source through the HRTF panner and a range `GainNode` to the master gain. The range gain glides to each new value, as the panner does.
-- A browser without `AudioContext` sets each audio element's volume to the range gain.
+### Position
 
-At build time, `VITE_ICE_SERVERS` sets the ICE servers as a JSON list of `RTCIceServer` objects. ICE servers are the STUN and TURN servers that help peers find a network path. A missing or invalid value gives no ICE servers. Voice then tries only each browser's own addresses, called host candidates.
+`VoicePosition` in `src/voice-position.ts` picks where a person speaks and listens from (ADR-0010).
 
-On each voice join, the page fetches `GET /api/v1/turn-credentials` from the sync origin with the sign-in token. Fetched servers replace `VITE_ICE_SERVERS` for that join. A refusal, a bad answer, or no answer within 5 seconds keeps `VITE_ICE_SERVERS` (ADR-0069). The page reads `expiresAt` and fetches again at 80 per cent of the remaining lifetime. It applies new servers to live links with `setConfiguration`. A failed renewal keeps the old servers and tries again after 30 seconds (ADR-0074).
+- It is the own cursor, else the last own cursor, else the world point under the centre of the view.
+- Before the first cursor, the start of the view and each camera change move the person.
+- The page sends its position right before a voice join, and then only while in voice. People out of voice share no position with the service.
 
-`VITE_ICE_POLICY=relay` limits voice to TURN relay paths. Any other value keeps all paths. Voice stats report each chosen path's type as `pathType` (ADR-0065). On a relay path, `relayProtocol` reads `udp`, `tcp`, or `tls`, and null elsewhere (ADR-0073).
+The SDK places each voice and decides who hears whom. The distances of the board are in `deploy/proximity/apps.json`: full volume to 300 units, a fade from 1500 to 2000, and a close at 2400.
+
+### Who is in voice
+
+- The bar lists each other person in voice by name, also for people out of voice (ADR-0091). A muted person reads `(muted)`, and a person with no cursor reads `(off board)`.
+- The list and the cursor labels hold one entry per user id. A person with several tabs reads as muted only if no tab in voice sends sound.
+- Names come from the service and go through `visibleName` of `board-model`.
+- A move of another person changes no view, so React renders nothing.
+
+### Build settings
+
+- `VITE_PROXIMITY_URL` sets the address of the voice service. Blank means no voice, and it has no default.
+- `VITE_LIVEKIT_URL` sets the address of the media server for the page's policy. It must equal `LIVEKIT_PUBLIC_URL` of the service.
+- The image build stops with only one of the two.
 
 ## Note editor
 
@@ -165,10 +168,12 @@ On each voice join, the page fetches `GET /api/v1/turn-credentials` from the syn
 | `refused-page` | Alert with the refusal sentence | The server refused the person, or refused their invite |
 | `new-board` | **Start a new board** button | The refused page shows |
 | `remote-cursor` | Arrow and name label of another person | A peer has a cursor on the board |
-| `voice-join` | **Join voice** button, disabled while it joins | The person is out of voice |
+| `voice-join` | **Join voice** button, disabled while it joins or the space is not ready | The person is out of voice, and the page offers voice |
 | `voice-mute` | **Mute** or **Unmute** button with `aria-pressed` | The person is in voice |
 | `voice-leave` | **Leave voice** button | The person is in voice |
-| `voice-error` | Text "Microphone blocked" | The browser refused the microphone |
+| `voice-error` | Alert with the sentence of a failure | Voice failed |
+| `voice-note` | Sentence that says why the page has no voice | The build has no sign-in, or no voice service exists |
+| `voice-status` | Text "Reconnecting voice" | The audio or the connection to the space is away for a moment |
 | `voice-roster` | List of the other people in voice, with marks | Another person is in voice |
 
 ## Test hooks
@@ -186,15 +191,16 @@ canvas-web sets `window.__board` after it creates the PixiJS view. It removes th
 
 ### `window.__voice`
 
-canvas-web sets `window.__voice` when the board mounts. It removes the hook on unmount.
+canvas-web sets `window.__voice` when a page that offers voice mounts. It removes the hook on unmount. Out of the space, the lists are empty.
 
-- `status()` returns `off`, `joining`, `on`, or `blocked`.
+- `status()` returns `off`, `joining`, `on`, or `reconnecting`.
 - `muted()` returns the mute flag.
-- `peers()` returns a promise of one entry per peer connection. Each entry holds the client id, connection state, audio bytes sent and received, and received audio energy.
-- `spatial()` returns the listener and each peer's panner target in audio units, as `{ listener: { x, y, z }, peers: [{ clientId, x, y, z, distance, gain }] }`. `distance` holds the world distance or `null`, and `gain` holds the range gain.
-- `setLinkCap(cap)` sets the link cap for this page. A test sets the same cap on every page.
-- `clientId()` returns this page's awareness client id.
-- `levels()` returns `{ left, right, total }` in dB. `left` and `right` hold each ear's output level from 2 to 8 kHz, where the head shadows sound. `total` holds both ears across all frequencies. Without an audio graph, as out of voice, each reads -150.
+- `peerId()` returns the id of this page in the space, or `undefined` out of it.
+- `people()` returns everyone in the space, this person included.
+- `hearing()` returns the peer ids whose voices play now.
+- `levels()` returns `{ left, right, total }` in dB. The ears cover 2 to 8 kHz, where the head shadows sound.
+- `targets()` returns the listener and the place and gain of each voice.
+- `stats()` returns a promise of the received bytes and audio energy per peer.
 
 ## History reset recovery
 

@@ -1,7 +1,7 @@
 ---
 title: "ADR 0065: TURN relay"
 summary: "Compose gains an optional coturn relay, `VITE_ICE_POLICY` can force relay paths, and a CI suite proves relay calls."
-status: "accepted"
+status: "superseded"
 component: "canvas-web"
 version: "0.53.0"
 ---
@@ -10,6 +10,7 @@ version: "0.53.0"
 **Feature:** 0000067-turn-relay
 **Decided by:** agent
 **Date:** 2026-12-16T21:15:53Z
+**Superseded by:** ADR-0103
 
 ## Context
 

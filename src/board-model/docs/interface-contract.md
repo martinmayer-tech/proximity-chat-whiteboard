@@ -66,34 +66,17 @@ Presence holds the short-lived state of one person on a board. It travels as Yjs
 
 - `Cursor`: `x` and `y` in world units.
 - `PresenceUser`: `id`, `name`, `colour`.
-- `Voice`: `muted`, a boolean. An optional `position` holds a `Cursor` in world units. A page publishes `position` only while its cursor is `null` (ADR-0011).
-- `Presence`: `user`, `cursor`, and `voice`. `cursor` holds a `Cursor` or `null`. `voice` holds a `Voice`, or `null` for a person out of voice.
+- `Presence`: `user` and `cursor`. `cursor` holds a `Cursor` or `null`.
 - `PRESENCE_MAX_BYTES` is 1024. sync-server drops a state whose JSON text takes more than 1024 bytes in UTF-8.
 - `POSITION_LIMIT` is 1e9, the largest absolute world coordinate of a cursor or note. `CURSOR_LIMIT` names the same value.
 - `MAX_NAME_LENGTH` is 64. `stampPresence` and `readPresence` cut a longer name, and drop a trailing surrogate half (ADR-0084). First they remove control, format, surrogate, and line and paragraph separator characters (ADR-0091).
+- `visibleName(name)` cleans and cuts a name in that way, for names that come from another service (ADR-0103).
 - `MAX_ID_LENGTH` is 128. A longer user id gives `undefined`.
 - `ID_PATTERN`, `COLOUR_PATTERN`, `MIN_SIZE`, `MAX_SIZE`, and `MAX_TEXT_LENGTH` export the note limits for other components.
 - `USER_COLOURS` holds 12 colours. White text on each has a contrast ratio of at least 4.5.
 - `parseCursor(value)` returns a `Cursor`, `null` for `null`, or `undefined` for a malformed value. It drops extra fields.
-- `parseVoice(value)` returns a `Voice`, `null` for `null` or a missing value, or `undefined` for a malformed value. It keeps a `position` that passes `parseCursor`. A malformed `position` makes the whole voice malformed, so `stampPresence` and `readPresence` drop the presence. It drops extra fields.
 - `colourForUser(id)` picks a stable colour from `USER_COLOURS` with a 32-bit FNV-1a hash.
-- `stampPresence(state, user)` returns the given user with its colour, plus the cursor and voice. A missing cursor or voice becomes `null`. It takes any value, and returns `undefined` for a value that isn't a plain object, or for a malformed cursor or voice.
-- `readPresence(state)` returns a relayed `Presence`, or `undefined` when the user, cursor, or voice fails the checks. The colour must come from `USER_COLOURS` (ADR-0051).
+- `stampPresence(state, user)` returns the given user with its colour, plus the cursor. A missing cursor becomes `null`. It takes any value, and returns `undefined` for a value that isn't a plain object, or for a malformed cursor.
+- `readPresence(state)` returns a relayed `Presence`, or `undefined` when the user or cursor fails the checks. The colour must come from `USER_COLOURS` (ADR-0051).
 
 The presence functions never throw.
-
-## Signals
-
-A signal carries one WebRTC session description or ICE candidate to one voice peer. Peers exchange signals to set up a call. A signal travels as a Hocuspocus stateless message, and nothing stores it (ADR-0009).
-
-- `SignalDescription`: `type` and `sdp`. `type` is `offer` or `answer`, and `sdp` is a string.
-- `SignalCandidate`: `candidate`, a string, plus optional `sdpMid`, `sdpMLineIndex`, and `usernameFragment`.
-- `SignalData`: `{ description }` or `{ candidate }`. A `null` candidate marks the end of candidates.
-- `OutboundSignal`: `{ t: "signal", to, data }`, sent by a client. `to` is the target awareness client id.
-- `InboundSignal`: `{ t: "signal", from, data }`, sent by sync-server. `from` is the sender's awareness client id.
-- `SIGNAL_MAX_BYTES` is 16384. It is the largest signal size in bytes of UTF-8 JSON.
-- `parseSignalData(value)` returns `SignalData`, or `undefined` for any other shape. It does not parse SDP.
-- `parseSignal(text)` reads an `OutboundSignal` from JSON text. It returns `undefined` above 16384 bytes, for a bad client id, or for any other shape.
-- `parseInboundSignal(text)` reads an `InboundSignal` in the same way.
-
-A client id is a safe integer of 0 or more. The signal functions never throw.

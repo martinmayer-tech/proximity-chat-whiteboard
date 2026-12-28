@@ -7,8 +7,8 @@
 import type { Logger } from "pino";
 import { oidcJwksUrl, type AuthSettings } from "./auth.ts";
 import type { HistorySettings } from "./history.ts";
+import type { ProximitySettings } from "./proximity.ts";
 import type { Settings } from "./settings.ts";
-import type { TurnSettings } from "./turn-credentials.ts";
 
 /**
  * Fails closed: no issuer and no explicit AUTH_DISABLED=true stops startup (ADR-0007).
@@ -45,9 +45,15 @@ export function allowedOriginsFrom(env: Settings): string[] | undefined {
   return env.ALLOWED_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean);
 }
 
-/** TURN credentials need both a secret and URLs. Either one unset turns the route off (ADR-0069). */
-export function turnSettings(env: Settings): TurnSettings | undefined {
-  return env.TURN_SECRET && env.TURN_URLS ? { secret: env.TURN_SECRET, urls: env.TURN_URLS, ttlSeconds: env.TURN_TTL_SECONDS } : undefined;
+/** The voice service needs its URL, its secret, and sign-in. Without them, the ticket route is off (ADR-0103). */
+export function proximitySettings(env: Settings): ProximitySettings | undefined {
+  if (env.AUTH_DISABLED === "true" || !env.OIDC_ISSUER || !env.PROXIMITY_URL || !env.PROXIMITY_CLIENT_SECRET) return undefined;
+  return {
+    url: env.PROXIMITY_URL,
+    tokenUrl: env.OIDC_TOKEN_URL ?? `${env.OIDC_ISSUER}/protocol/openid-connect/token`,
+    clientId: env.PROXIMITY_CLIENT_ID,
+    clientSecret: env.PROXIMITY_CLIENT_SECRET,
+  };
 }
 
 /** Wraps a stop, so a second signal waits for the first stop instead of running it again (ADR-0092). */

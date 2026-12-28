@@ -1,24 +1,25 @@
 import { listNotes, setNoteText } from "board-model";
 import type { Note } from "board-model";
+import { joinSpace, type Chat, type ChatDebug } from "proximity-client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { apiBaseFrom } from "./agent-tokens.ts";
 import { authConfig, createUserManager, displayName, useAuth, type AuthConfig } from "./auth.ts";
 import { createMemberClient } from "./board-members.ts";
 import { boardNameFromHash, inviteFromHash, newBoardHash } from "./board-name.ts";
 import { BoardView } from "./board-view.ts";
+import { BoardVoice } from "./board-voice.ts";
 import { screenToWorld, type Camera } from "./camera.ts";
 import { createCursorThrottle, CursorLayer, remoteCursors } from "./cursors.ts";
 import { JoinBoard } from "./JoinBoard.tsx";
 import { MembersPanel } from "./MembersPanel.tsx";
 import { BOARD_START_FAILED, BOARD_START_LIMIT_MS, BOARD_STOPPED, connectionNotice, resetNoticeText, startWithin } from "./notices.ts";
 import { keepsOff, RefusedPage } from "./RefusedPage.tsx";
-import { syncUrlFrom } from "./settings.ts";
+import { proximityUrlFrom, syncUrlFrom } from "./settings.ts";
+import { ticketSource } from "./space-ticket.ts";
 import { createSync, useConnectionStatus, useRefusal } from "./sync.ts";
 import type { Sync, SyncAuth } from "./sync.ts";
 import { TokenPanel } from "./TokenPanel.tsx";
-import { turnSource } from "./turn-credentials.ts";
-import { voiceRoster, VoiceMesh, type EarLevels, type PeerStats, type RosterEntry, type SpatialState, type VoiceStatus } from "./voice.ts";
-import { VoiceRoster } from "./voice-roster.tsx";
+import { VoiceBar } from "./VoiceBar.tsx";
 
 declare global {
   interface Window {
@@ -29,71 +30,21 @@ declare global {
       setNoteText: (id: string, text: string) => void;
       remoteCursors: () => Array<{ name: string; colour: string; x: number; y: number; voice: string }>;
     };
-    /** Test hook. Reads the voice mesh without audio checks by ear. */
+    /** Test hook. Reads voice without audio checks by ear. */
     __voice?: {
-      status: () => VoiceStatus;
+      status: () => string;
       muted: () => boolean;
-      peers: () => Promise<PeerStats[]>;
-      spatial: () => SpatialState;
-      levels: () => EarLevels;
-      setLinkCap: (cap: number) => void;
-      clientId: () => number | undefined;
+      peerId: () => string | undefined;
+      people: () => Chat["people"];
+      hearing: () => Chat["hearing"];
+      levels: () => ReturnType<ChatDebug["levels"]> | undefined;
+      targets: () => ReturnType<ChatDebug["targets"]> | undefined;
+      stats: () => ReturnType<ChatDebug["stats"]>;
     };
   }
 }
 
-/** Join, mute, and leave controls for the board's voice mesh (ADR-0009). */
-/** The other people in voice, from awareness. The array stays the same until an entry changes, as React needs (ADR-0091). */
-function useVoiceRoster(provider: Sync["provider"], ownUserId: string | undefined): RosterEntry[] {
-  const cache = useRef<{ key: string; entries: RosterEntry[] }>({ key: "[]", entries: [] });
-  return useSyncExternalStore(
-    (onChange) => {
-      const awareness = provider.awareness;
-      awareness?.on("change", onChange);
-      return () => awareness?.off("change", onChange);
-    },
-    () => {
-      const awareness = provider.awareness;
-      const entries = awareness ? voiceRoster(awareness.getStates(), awareness.clientID, ownUserId) : [];
-      const key = JSON.stringify(entries);
-      if (key !== cache.current.key) cache.current = { key, entries };
-      return cache.current.entries;
-    },
-  );
-}
-
-function VoiceBar({ mesh, roster }: { mesh: VoiceMesh; roster: RosterEntry[] }) {
-  const { status, muted } = useSyncExternalStore(
-    (onChange) => mesh.subscribe(onChange),
-    () => mesh.state,
-  );
-  return (
-    <div className="voice-bar">
-      {status === "on" ? (
-        <>
-          <button type="button" data-testid="voice-mute" aria-pressed={muted} onClick={() => mesh.setMuted(!muted)}>
-            {muted ? "Unmute" : "Mute"}
-          </button>
-          <button type="button" data-testid="voice-leave" onClick={() => mesh.leave()}>
-            Leave voice
-          </button>
-        </>
-      ) : (
-        <button type="button" data-testid="voice-join" disabled={status === "joining"} onClick={() => void mesh.join()}>
-          Join voice
-        </button>
-      )}
-      {status === "blocked" && (
-        <span className="voice-error" data-testid="voice-error" role="alert">
-          Microphone blocked
-        </span>
-      )}
-      <VoiceRoster entries={roster} />
-    </div>
-  );
-}
-
-function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
+function Board({ sync, voice, reset }: { sync: Sync; voice: BoardVoice; reset: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const [noteCount, setNoteCount] = useState(() => listNotes(sync.doc).length);
@@ -102,32 +53,6 @@ function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
   const notice = connectionNotice(status, refusal, location.origin);
   const reapplied = useSyncExternalStore(sync.subscribeReapplied, sync.reapplied);
   const [boardError, setBoardError] = useState<string | null>(null);
-  const roster = useVoiceRoster(sync.provider, sync.userId);
-  const mesh = useMemo(() => {
-    const created = new VoiceMesh(sync.provider);
-    created.ownUserId = sync.userId;
-    created.iceSource = turnSource(apiBaseFrom(syncUrlFrom(import.meta.env.VITE_SYNC_URL, location.hostname)), sync.token);
-    return created;
-  }, [sync]);
-
-  useEffect(() => {
-    // Test hooks exist in dev builds only, so the bundler drops them from production (ADR-0018).
-    if (import.meta.env.DEV) {
-      window.__voice = {
-        status: () => mesh.state.status,
-        muted: () => mesh.state.muted,
-        peers: () => mesh.stats(),
-        spatial: () => mesh.spatial(),
-        levels: () => mesh.levels(),
-        setLinkCap: (cap) => mesh.setLinkCap(cap),
-        clientId: () => mesh.clientId,
-      };
-    }
-    return () => {
-      mesh.destroy();
-      if (import.meta.env.DEV) delete window.__voice;
-    };
-  }, [mesh]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -150,13 +75,24 @@ function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
       created.onSurfaceLost = (lost) => setBoardError(lost ? BOARD_STOPPED : null);
       const awareness = sync.provider.awareness;
       const cursors = () =>
-        awareness ? remoteCursors(awareness.getStates(), awareness.clientID, created.currentCamera) : [];
+        awareness ? remoteCursors(awareness.getStates(), awareness.clientID, created.currentCamera, (userId) => voice.voiceOf(userId)) : [];
       const drawCursors = () => layer.render(cursors());
-      created.onPointerWorld = (world) => throttle.push(world);
-      mesh.viewCentre = () => screenToWorld(created.currentCamera, { x: host.clientWidth / 2, y: host.clientHeight / 2 });
-      created.onCameraChange = drawCursors;
+      created.onPointerWorld = (world) => {
+        throttle.push(world);
+        voice.position.pointer(world);
+      };
+      voice.position.setViewCentre(() => screenToWorld(created.currentCamera, { x: host.clientWidth / 2, y: host.clientHeight / 2 }));
+      created.onCameraChange = () => {
+        drawCursors();
+        voice.position.cameraMoved();
+      };
       awareness?.on("change", drawCursors);
-      stopCursors = () => awareness?.off("change", drawCursors);
+      const stopMarks = voice.subscribe(drawCursors);
+      stopCursors = () => {
+        awareness?.off("change", drawCursors);
+        stopMarks();
+        voice.position.setViewCentre(null);
+      };
       // A board switch destroys the document first, so the open editor commits in the sync's flush (ADR-0055).
       stopFlush = sync.beforeDestroy(() => created.flush());
       if (import.meta.env.DEV) {
@@ -185,12 +121,12 @@ function Board({ sync, reset }: { sync: Sync; reset: boolean }) {
       view?.destroy();
       if (import.meta.env.DEV) delete window.__board;
     };
-  }, [sync, mesh]);
+  }, [sync, voice]);
 
   return (
     <div className="board" ref={hostRef}>
       <div className="overlay" ref={overlayRef} />
-      <VoiceBar mesh={mesh} roster={roster} />
+      <VoiceBar voice={voice} awareness={sync.provider.awareness} />
       {boardError && (
         <div className="board-error" data-testid="board-error" role="alert">
           {boardError}
@@ -222,9 +158,48 @@ interface BoardPageProps {
   onOpened?: (boardName: string) => void;
 }
 
+/** The voice of one board. The page joins its space once sync-server lets the person in (ADR-0103). */
+function createVoice(boardName: string, auth: SyncAuth | undefined): BoardVoice {
+  const base = apiBaseFrom(syncUrlFrom(import.meta.env.VITE_SYNC_URL, location.hostname));
+  return new BoardVoice(
+    {
+      url: proximityUrlFrom(import.meta.env.VITE_PROXIMITY_URL),
+      space: boardName,
+      auth: auth && { accessToken: auth.token, ticket: ticketSource(base, boardName, auth.token), userId: auth.subject },
+      debug: import.meta.env.DEV,
+    },
+    { joinSpace, random: Math.random },
+  );
+}
+
+/** Test hooks exist in dev builds only, so the bundler drops them from production (ADR-0018). */
+function useVoiceHook(voice: BoardVoice): void {
+  useEffect(() => {
+    // A page that offers no voice has nothing to read.
+    if (!import.meta.env.DEV || !voice.view.offered) return;
+    window.__voice = {
+      status: () => voice.view.status,
+      muted: () => voice.view.muted,
+      peerId: () => voice.chat?.me.peerId,
+      people: () => voice.chat?.people ?? [],
+      hearing: () => voice.chat?.hearing ?? [],
+      levels: () => voice.chat?.debug?.levels(),
+      targets: () => voice.chat?.debug?.targets(),
+      stats: () => voice.chat?.debug?.stats() ?? Promise.resolve([]),
+    };
+    return () => {
+      delete window.__voice;
+    };
+  }, [voice]);
+}
+
 function BoardPage({ boardName, auth, onOpened }: BoardPageProps) {
   const [sync, setSync] = useState<Sync | null>(null);
   const [reset, setReset] = useState<{ generation: number; pending: Note[]; renewed: boolean } | null>(null);
+  // Voice belongs to the page, not to the sync, so a history reset keeps the call (ADR-0103).
+  const voice = useMemo(() => createVoice(boardName, auth), [boardName, auth]);
+  useEffect(() => () => voice.close(), [voice]);
+  useVoiceHook(voice);
   useEffect(() => {
     const created = createSync(boardName, auth, {
       pending: reset?.pending,
@@ -232,13 +207,23 @@ function BoardPage({ boardName, auth, onOpened }: BoardPageProps) {
       // An expired token rebuilds the provider with no banner (ADR-0083).
       onRenew: (pending) => setReset((r) => ({ generation: (r?.generation ?? 0) + 1, pending, renewed: true })),
     });
-    if (onOpened) created.provider.on("authenticated", () => onOpened(boardName));
+    // The first opening of a board claims it, so a ticket before that would find no member.
+    created.provider.on("authenticated", () => {
+      voice.connect();
+      onOpened?.(boardName);
+    });
+    const stopRefusal = created.refusal.subscribe(() => {
+      if (keepsOff(created.refusal.reason())) voice.close();
+    });
     // The effect owns the socket's lifetime, so it hands the new sync to render.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one update per board, auth or reset change
     setSync(created);
-    return () => created.destroy();
-  }, [boardName, auth, onOpened, reset?.generation, reset?.pending]);
-  return sync ? <OpenBoard sync={sync} reset={reset !== null && !reset.renewed} /> : null;
+    return () => {
+      stopRefusal();
+      created.destroy();
+    };
+  }, [boardName, auth, onOpened, voice, reset?.generation, reset?.pending]);
+  return sync ? <OpenBoard sync={sync} voice={voice} reset={reset !== null && !reset.renewed} /> : null;
 }
 
 function startNewBoard(): void {
@@ -246,10 +231,10 @@ function startNewBoard(): void {
 }
 
 /** The board, or the page for a person whom the server keeps off it (ADR-0093). */
-function OpenBoard({ sync, reset }: { sync: Sync; reset: boolean }) {
+function OpenBoard({ sync, voice, reset }: { sync: Sync; voice: BoardVoice; reset: boolean }) {
   const refusal = useRefusal(sync.refusal);
   if (keepsOff(refusal)) return <RefusedPage reason={refusal} onNewBoard={startNewBoard} />;
-  return <Board sync={sync} reset={reset} />;
+  return <Board sync={sync} voice={voice} reset={reset} />;
 }
 
 function useHash(): [string, () => void] {

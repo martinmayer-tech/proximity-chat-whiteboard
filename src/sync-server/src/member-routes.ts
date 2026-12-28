@@ -3,6 +3,7 @@ import type { Logger } from "pino";
 import { z } from "zod";
 import { isAgentToken } from "./agent-tokens.ts";
 import { AuthUnavailable, type TokenCheck } from "./auth.ts";
+import { tooManyRequests } from "./board-routes.ts";
 import { allowPage, bearer, pathOf, readJson, refuseCheck, RouteError, send, sendError, sendPreflight } from "./http.ts";
 import { hashInvite, INVITE_MS, newInviteCode, type BoardRole, type MembershipStore } from "./membership.ts";
 
@@ -16,8 +17,10 @@ export interface MemberRouteOptions {
   members: MembershipStore | undefined;
   checkPerson: TokenCheck;
   allowedOrigins: ReadonlySet<string>;
+  /** False for a person past their cap of changes. */
+  allowChange(userId: string): boolean;
   logger: Logger;
-  /** Runs after a removal, so the server can close the person's open connections to the board. */
+  /** Runs after a removal, so the server can close the person's open connections to the board. A repeated removal runs it again. */
   onRemove(documentName: string, userId: string): void;
 }
 
@@ -54,6 +57,8 @@ export async function handleMemberRoute(request: IncomingMessage, response: Serv
     // An agent token can't manage members. Only a person can.
     if (isAgentToken(token)) throw new RouteError(401, "unauthorised");
     const person = await options.checkPerson(token).catch(refuseCheck);
+    // Without a cap, one person who invites and removes in a loop could hold back the removals of others.
+    if ((request.method === "POST" || request.method === "DELETE") && !options.allowChange(person.userId)) throw tooManyRequests();
     const log = (action: string, memberId?: string) =>
       options.logger.info({ userId: person.userId, documentName, action, ...(memberId === undefined ? {} : { memberId }) }, "board members");
     const needsRole = async (): Promise<BoardRole> => {
@@ -80,7 +85,11 @@ export async function handleMemberRoute(request: IncomingMessage, response: Serv
     } else if (route.kind === "member" && request.method === "DELETE") {
       await needsOwner();
       if (route.userId === person.userId) throw new RouteError(409, "owner-stays");
-      if (!(await stored(members.remove(documentName, route.userId)))) throw new RouteError(404, "not-found");
+      if (!(await stored(members.remove(documentName, route.userId)))) {
+        // The database may have removed them earlier while its answer got lost, so their access still has to end.
+        if ((await stored(members.role(documentName, route.userId))) === null) options.onRemove(documentName, route.userId);
+        throw new RouteError(404, "not-found");
+      }
       log("remove", route.userId);
       options.onRemove(documentName, route.userId);
       send(response, 204);
