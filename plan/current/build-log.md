@@ -66,16 +66,33 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T11:39:19Z` |
-| End | `pending` |
-| Wall clock | `pending` |
-| Wall clock (s) | `pending` |
+| End | `2026-12-28T11:53:22Z` |
+| Wall clock | `14` |
+| Wall clock (s) | `843` |
 | Model tier | primary |
 | Skills loaded | ravintio-implement |
-| Agents spawned | `0` |
+| Agents spawned | `1` |
 | MCP calls | `0` |
-| Parallel task batches | `0` |
+| Parallel task batches | `1` |
 | Notes | `none` |
 - RED: U1 (2026-12-28T11:40:18Z)
 - GREEN: U1 (2026-12-28T11:40:36Z)
 - RED: U2 (2026-12-28T11:40:41Z)
 - GREEN: U2 (2026-12-28T11:41:39Z)
+- Note: the clean clone ran before P3, so the P3 time is only the time to write the evidence (2026-12-28T11:53:22Z)
+- Complete: P2 (2026-12-28T11:53:22Z)
+
+### P3: Validate and Accept
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T11:53:22Z` |
+| End | `pending` |
+| Wall clock | `pending` |
+| Wall clock (s) | `pending` |
+| Model tier | primary |
+| Skills loaded | ravintio-validate-and-accept |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
