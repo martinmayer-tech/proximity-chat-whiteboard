@@ -60,7 +60,8 @@ test.describe("req-002-board-voice: voice between browsers", () => {
   test("a blocked microphone shows a message and stays out of voice", async ({ browser, board }) => {
     const blocked = (page: Page) =>
       page.addInitScript(() => {
-        navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
+        // On the prototype, since WebKit can drop a change to `navigator.mediaDevices` itself.
+        MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
       });
     const ada = await open(browser, board, "Ada", { before: blocked });
     const bo = await open(browser, board, "Bo");

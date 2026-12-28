@@ -113,10 +113,14 @@ export async function open(browser: Browser, board: Board, name: string, { addre
   // Every page of one browser shares the fake microphone. Echo cancellation would remove each voice as an echo of the own one.
   // Gain control and noise suppression adapt to the repeating file, and drift the level between measurements.
   await page.addInitScript(() => {
-    const devices = navigator.mediaDevices;
-    const getUserMedia = devices.getUserMedia.bind(devices);
-    devices.getUserMedia = (constraints) =>
-      getUserMedia({ ...constraints, audio: { ...(typeof constraints?.audio === "object" ? constraints.audio : {}), echoCancellation: false, autoGainControl: false, noiseSuppression: false } });
+    // On the prototype, since WebKit can drop a change to `navigator.mediaDevices` itself.
+    const devices = MediaDevices.prototype;
+    const original = devices.getUserMedia;
+    const plain = { echoCancellation: false, autoGainControl: false, noiseSuppression: false };
+    devices.getUserMedia = function (constraints) {
+      const audio = typeof constraints?.audio === "object" ? constraints.audio : {};
+      return original.call(this, { ...constraints, audio: { ...audio, ...plain } });
+    };
   });
   await before?.(page);
   await page.goto(`${address}/#${board.id}`);
