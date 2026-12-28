@@ -201,7 +201,7 @@ await chat.leave();
 
 ## Delivery plan
 
-Each row ships alone, and the whiteboard keeps working throughout.
+The whiteboard keeps working throughout. Rows 84 to 89 ship together as row 84, because the human asked for speed (ADR-0102). The other rows ship alone.
 
 | Row | Feature | Done when |
 |---|---|---|
