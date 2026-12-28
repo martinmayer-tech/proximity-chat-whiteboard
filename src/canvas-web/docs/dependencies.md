@@ -14,6 +14,7 @@ summary: "Runtime packages, the sync-server connection, and build and test tools
 | `y-indexeddb` | 9.0.12 | Keeps the offline copy of each board |
 | `react`, `react-dom` | 19.3.1 | Renders the page shell and the connection banner |
 | `board-model` | workspace | Reads and writes notes, reads presence, and reads relayed voice signals |
+| `proximity-model` | workspace | Gives the range, the volume, and the audio place of a voice (ADR-0101) |
 | `oidc-client-ts` | 3.5.0 | Signs people in through Keycloak |
 
 ## Services

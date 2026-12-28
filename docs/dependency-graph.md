@@ -3,6 +3,7 @@
 ```mermaid
 flowchart TD
     W[canvas-web] --> M[board-model]
+    W --> X[proximity-model]
     S[sync-server] --> M
     W -.->|WebSocket at run time| S
     S -.->|pg at run time| P[(PostgreSQL 16)]
@@ -15,7 +16,8 @@ flowchart TD
     G -.->|HTTP under /api/v1| S
 ```
 
-- `board-model` depends on no other component.
+- `board-model` and `proximity-model` depend on no other component.
+- `canvas-web` imports `proximity-model` for the range and volume of voices (ADR-0101).
 - `sync-server` imports `board-model` presence functions to stamp each awareness state. It imports `parseSignal` to check each voice signal. It connects to PostgreSQL 16 at run time. Its soak suite forks a client process (ADR-0070).
 - `canvas-web` imports `board-model` for notes, to read presence, and to read relayed voice signals. It connects to `sync-server` at run time. It signs people in at Keycloak. It can send voice through a coturn relay (ADR-0065). Its relay check tests the relay peer limits in CI (ADR-0089).
 - `sync-server` fetches the realm keys from Keycloak at run time.

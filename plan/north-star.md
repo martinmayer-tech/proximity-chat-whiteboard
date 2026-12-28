@@ -1,6 +1,6 @@
 ---
 title: "North Star"
-status: "achieved"
+status: "active"
 speed: "standard"
 ---
 # North Star
@@ -70,6 +70,7 @@ The whole project uses TypeScript in a pnpm workspace. This file fixes the stack
 | Human sign-in | OpenID Connect through oidc-client-ts. Keycloak 26.4 runs in Docker Compose for tests. |
 | Agent access | Scoped tokens that can be revoked, a REST and WebSocket API under `/api/v1`, and an MCP server (`agent-mcp`, MCP SDK with zod) |
 | Server tokens | jose |
+| Voice media | LiveKit, self-hosted |
 | Tests | Vitest for unit and integration tests. Playwright for end-to-end, axe-core, and performance suites. |
 | Run and CI | Docker Compose locally. GitHub Actions runs CI. |
 
@@ -95,6 +96,15 @@ Scan every component again for quality, performance, and security. The human set
 
 - **Serious findings:** each one gets a fix with a test.
 - **Other findings:** each one gets a backlog entry.
+
+### Tenth goal (2026-12-28)
+
+Turn proximity chat into a service that other apps can use. The human approved this goal on 2026-12-28.
+
+- **Service:** an app adds positional voice and text with the SDK and its own positions.
+- **Sign-in:** apps share one Keycloak realm. Each app decides who enters its spaces.
+- **Hosting:** the service runs on one small server beside another app, and shares its Keycloak and voice relay. About 20 people in one place can all hear each other.
+- **First users:** the whiteboard runs on the service with no loss of voice features. The service covers what Event Storming's voice and chat do today, so that app can switch.
 
 ## Quality bar
 

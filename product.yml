@@ -1,6 +1,6 @@
 id: "proximity-chat-whiteboard"
 name: "Proximity Chat Whiteboard"
-version: "0.82.0"
+version: "0.83.0"
 feature: "0000034-note-text-integrity"
 versionPolicy: "max-component-version"
 releaseSize: "large"
@@ -8,6 +8,8 @@ baselineCommand: "pnpm install --frozen-lockfile --prefer-offline && pnpm run li
 components:
   - id: "board-model"
     path: "src/board-model/component.yml"
+  - id: "proximity-model"
+    path: "src/proximity-model/component.yml"
   - id: "sync-server"
     path: "src/sync-server/component.yml"
   - id: "canvas-web"

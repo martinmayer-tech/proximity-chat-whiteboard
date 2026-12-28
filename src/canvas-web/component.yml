@@ -2,7 +2,7 @@
 id: "canvas-web"
 name: "Canvas Web"
 feature: "0000097-repo-safeguards"
-version: "0.80.0"
+version: "0.83.0"
 status: "active"
 type: "microfrontend"
 domain: "board"
@@ -77,7 +77,7 @@ contract:
       type: "browser"
       description: "An HRTF panner and a range gain per voice (ADR-0010, ADR-0011)"
   consumedBy: []
-  consumes: ["board-model", "sync-server"]
+  consumes: ["board-model", "proximity-model", "sync-server"]
   breakingChangePolicy: "requires-adr"
 
 data:
