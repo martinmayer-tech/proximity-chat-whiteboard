@@ -42,6 +42,7 @@ Every other voice test moved to `src/canvas-web/e2e-voice` or to a unit test of 
 - A removal never gives up. The plan stopped after 10 minutes.
 - One person gets 10 tickets a minute, where the plan said 30. The service takes 1,200 ticket calls a minute per app.
 - LiveKit's code is 613,084 bytes, above the page's limit of 500,000 for one file. That file alone gets 650,000, and the page loads it only on a voice join.
+- A stream closes within 2 seconds past 2,400 units, where the old limit was 1. LiveKit ends the stream, and the voice is already silent from 2,000 units on.
 
 ## Validation results
 

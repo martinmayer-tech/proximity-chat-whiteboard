@@ -8,7 +8,7 @@ test.describe("req-001-space-tickets: a removal ends voice", () => {
     await joinVoice(bo);
     await expect.poll(() => heard(ada), { timeout: 10_000 }).toHaveLength(1);
 
-    expect((await api(board, "Ada", "DELETE", `members/${userId("Bo")}`)).status).toBe(204);
+    expect((await api(board, "Ada", "DELETE", `members/${userId(board, "Bo")}`)).status).toBe(204);
     await expect.poll(async () => (await stats(ada)).length, { timeout: 5000 }).toBe(0);
     await expect.poll(async () => (await people(ada)).map(({ name }) => name)).toEqual(["Ada Tester"]);
     await expect(bo.getByTestId("refused-page")).toBeVisible();
@@ -20,7 +20,7 @@ test.describe("req-001-space-tickets: a removal ends voice", () => {
     const answer = await api(board, "Cy", "POST", "space-ticket");
     expect(answer.status).toBe(201);
     const { ticket } = (await answer.json()) as { ticket: string };
-    const accessToken = await board.stack.token(userId("Cy"), "Cy Tester");
+    const accessToken = await board.stack.token(userId(board, "Cy"), "Cy Tester");
 
     // This client holds a socket to the service alone, so only the server side can end it.
     const socket = new WebSocket(`${board.stack.service.replace("http", "ws")}/api/v1/spaces/board:${board.id}/live`);
@@ -28,7 +28,7 @@ test.describe("req-001-space-tickets: a removal ends voice", () => {
     socket.onopen = () => socket.send(JSON.stringify({ type: "join", accessToken, ticket }));
     await expect.poll(async () => (await people(ada)).map(({ name }) => name).sort()).toEqual(["Ada Tester", "Cy Tester"]);
 
-    expect((await api(board, "Ada", "DELETE", `members/${userId("Cy")}`)).status).toBe(204);
+    expect((await api(board, "Ada", "DELETE", `members/${userId(board, "Cy")}`)).status).toBe(204);
     expect(await closed).toEqual({ code: 4403, reason: "removed" });
     await expect.poll(async () => (await people(ada)).length).toBe(1);
     expect((await api(board, "Cy", "POST", "space-ticket")).status).toBe(403);

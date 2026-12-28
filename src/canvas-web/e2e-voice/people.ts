@@ -60,12 +60,12 @@ export const test = base.extend<{ board: Board; diagnosis: void }, { stack: Stac
   ],
 });
 
-/** The id that the tests give a person. The name is what others see. */
-export const userId = (name: string): string => `user-${name.toLowerCase()}`;
+/** The id of a person on this board. Each board has its own people, since sync-server limits the tickets of each person. */
+export const userId = (board: Board, name: string): string => `user-${name.toLowerCase()}-${board.id}`;
 
 /** Calls the board API of sync-server as this person. */
 export async function api(board: Board, name: string, method: string, path: string, body?: unknown): Promise<Response> {
-  const headers: Record<string, string> = { Authorization: `Bearer ${await board.stack.token(userId(name), `${name} Tester`)}` };
+  const headers: Record<string, string> = { Authorization: `Bearer ${await board.stack.token(userId(board, name), `${name} Tester`)}` };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   return fetch(`${board.stack.sync}/api/v1/boards/${board.id}/${path}`, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 }
@@ -96,10 +96,10 @@ export async function open(browser: Browser, board: Board, name: string, { addre
   const page = await context.newPage();
   const { stack } = board;
   const session = {
-    access_token: await stack.token(userId(name), `${name} Tester`),
+    access_token: await stack.token(userId(board, name), `${name} Tester`),
     token_type: "Bearer",
     scope: "openid profile",
-    profile: { sub: userId(name), name: `${name} Tester`, iss: stack.issuer, aud: CLIENT, exp: 0, iat: 0 },
+    profile: { sub: userId(board, name), name: `${name} Tester`, iss: stack.issuer, aud: CLIENT, exp: 0, iat: 0 },
     expires_at: Math.floor(Date.now() / 1000) + 3600,
   };
   // The page reads its session from this entry of oidc-client-ts, so the tests need no sign-in form (ADR-0103).
