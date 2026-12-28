@@ -115,6 +115,8 @@ export async function open(browser: Browser, board: Board, name: string, { addre
   await page.addInitScript(() => {
     // On the prototype, since WebKit can drop a change to `navigator.mediaDevices` itself.
     const devices = MediaDevices.prototype;
+    // `call` below binds it to the real object.
+    // eslint-disable-next-line @typescript-eslint/unbound-method
     const original = devices.getUserMedia;
     const plain = { echoCancellation: false, autoGainControl: false, noiseSuppression: false };
     devices.getUserMedia = function (constraints) {
