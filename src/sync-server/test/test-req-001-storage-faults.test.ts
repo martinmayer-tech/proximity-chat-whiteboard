@@ -63,6 +63,7 @@ describe("req-001-board-access: a failed query leaves no half-made change and no
     ["a join", "INSERT INTO board_members", (store) => store.members.acceptInvite(BOARD, code, ada)],
     ["a removal", "DELETE FROM board_invites", (store) => store.members.remove(BOARD, "ada")],
     ["an invite", "INSERT INTO board_invites", (store) => store.members.createInvite(BOARD, code, new Date(Date.now() + INVITE_MS))],
+    ["an archive trim", "DELETE FROM board_history_archive", (store) => store.reset!(BOARD, new Uint8Array([1]), new Uint8Array([2]))],
     ["a history reset", "INSERT INTO board_documents", (store) => store.reset!(BOARD, new Uint8Array([1]), new Uint8Array([2]))],
   ];
   it.each(writes)("%s rolls back", async (_name, part, write) => {

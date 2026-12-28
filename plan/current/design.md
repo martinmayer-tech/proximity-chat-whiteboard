@@ -12,7 +12,7 @@
   - US-001: As an operator, I want each board to keep a bounded number of archived states. Then one busy board can't fill the disk.
   - US-002: As an operator, I want states from earlier days to survive a burst of resets. Then I can restore a board that someone damaged on purpose.
 - Acceptance criteria confirmed: 4.
-  - AC-001: a board holds at most 10 archive rows after any reset.
+  - AC-001: a board holds at most 9 archive rows after any reset.
   - AC-002: the 3 newest rows always stay.
   - AC-003: the last row of each of the 7 latest days with a reset stays, however many resets run today.
   - AC-004: a reset of one board deletes no row of another board, and a failed reset deletes nothing.
@@ -24,7 +24,7 @@
 - Days follow UTC. The rule counts days that hold a reset, so a quiet board keeps old states for good.
 - Latency, availability, and scalability targets: none.
 - Security: a member who forces resets can't push out the states of earlier days before 7 days pass.
-- Cost boundary: 40 MiB of archive per board.
+- Cost boundary: 36 MiB of archive per board. The newest row is also the last of its day, so 3 rows and 7 days make 9 rows.
 
 ## Engineering Layer
 - Stack: unchanged.

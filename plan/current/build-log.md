@@ -75,3 +75,7 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | MCP calls | `0` |
 | Parallel task batches | `0` |
 | Notes | `none` |
+- RED: U1 (2026-12-28T01:43:55Z)
+- Correction: the limit is 9 rows, since the newest row is also the last of its day (2026-12-28T01:44:19Z)
+- GREEN: U1 (2026-12-28T01:44:51Z)
+- Done: U1 (content, inline, none, 2026-12-28T01:44:51Z)

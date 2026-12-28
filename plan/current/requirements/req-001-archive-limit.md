@@ -23,7 +23,7 @@ As an operator, I want each board to keep a bounded number of archived states th
 - [ ] AC-1: Bound
   - Given a board with resets on more than 7 days
   - When a reset runs
-  - Then the board holds at most 10 archive rows
+  - Then the board holds at most 9 archive rows
 - [ ] AC-2: Earlier days
   - Given a board with one archived state on an earlier day
   - When 20 resets run today

@@ -18,7 +18,7 @@ Each history reset archives the old board state, up to 4 MiB (ADR-0077). Nothing
 ## Decision
 
 - Each reset keeps the 3 newest archive rows of its board.
-- It also keeps the last row of each of the 7 latest UTC days that hold a reset. A board holds at most 10 rows.
+- It also keeps the last row of each of the 7 latest UTC days that hold a reset. A board holds at most 9 rows.
 - The delete runs in the transaction of the reset.
 - The rule counts days with a reset, not calendar days. A quiet board keeps its old states.
 
@@ -33,7 +33,7 @@ Each history reset archives the old board state, up to 4 MiB (ADR-0077). Nothing
 
 ## Consequences
 
-**Positive:** a board holds at most 40 MiB of archive, and a burst leaves the states of earlier days.
+**Positive:** a board holds at most 36 MiB of archive, and a burst leaves the states of earlier days.
 
 **Negative:** the server now deletes archived states for good. The first reset after the upgrade trims a board that already holds more.
 
