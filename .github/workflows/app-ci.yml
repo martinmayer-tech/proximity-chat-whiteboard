@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [ agent-mcp, board-model, canvas-web, proximity-model ]
+        package: [ agent-mcp, board-model, canvas-web, proximity-client, proximity-model, proximity-server ]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -159,10 +159,13 @@ jobs:
           password="$(openssl rand -hex 24)"
           echo "::add-mask::$password"
           echo "KEYCLOAK_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          secret="$(openssl rand -hex 24)"
+          echo "::add-mask::$secret"
+          echo "WHITEBOARD_BACKEND_SECRET=$secret" >> "$GITHUB_ENV"
       - name: Start Keycloak
         run: |
           docker run --detach --name keycloak -p 127.0.0.1:8080:8080 \
-            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD -e WHITEBOARD_BACKEND_SECRET \
             --add-host host.docker.internal:host-gateway -e SMTP_HOST=host.docker.internal \
             -v "$PWD/deploy/keycloak/whiteboard-realm.json:/opt/keycloak/data/import/whiteboard-realm.json:ro" \
             quay.io/keycloak/keycloak:26.4 start-dev --import-realm --http-port 8080 --hostname http://localhost:8080
@@ -251,11 +254,14 @@ jobs:
           password="$(openssl rand -hex 24)"
           echo "::add-mask::$password"
           echo "KEYCLOAK_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          secret="$(openssl rand -hex 24)"
+          echo "::add-mask::$secret"
+          echo "WHITEBOARD_BACKEND_SECRET=$secret" >> "$GITHUB_ENV"
       - name: Start Keycloak
         if: ${{ !cancelled() }}
         run: |
           docker run --detach --name keycloak -p 127.0.0.1:8080:8080 \
-            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD -e WHITEBOARD_BACKEND_SECRET \
             -v "$PWD/deploy/keycloak/whiteboard-realm.json:/opt/keycloak/data/import/whiteboard-realm.json:ro" \
             quay.io/keycloak/keycloak:26.4 start-dev --import-realm --http-port 8080 --hostname http://localhost:8080
           for attempt in $(seq 1 60); do
@@ -284,6 +290,46 @@ jobs:
             src/canvas-web/playwright-report-auth
           retention-days: 7
 
+  # The proximity service and its SDK against a real LiveKit server, in three browsers (ADR-0102).
+  proximity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install the browsers
+        run: pnpm --filter proximity-client exec playwright install --with-deps chromium firefox webkit
+      - name: Start a null audio sink for Firefox
+        run: |
+          sudo apt-get install -y pulseaudio
+          pulseaudio -D --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=ci_null
+          pactl set-default-sink ci_null
+      - name: Fetch LiveKit
+        run: |
+          bash src/proximity-server/scripts/fetch-livekit.sh "$RUNNER_TEMP/livekit"
+          echo "LIVEKIT_BIN=$RUNNER_TEMP/livekit/livekit-server" >> "$GITHUB_ENV"
+      - name: Audio rules
+        run: pnpm --filter proximity-server run livekit-check
+      - name: Sample page tests
+        run: pnpm --filter proximity-client run e2e
+        env:
+          PW_CROSS: "1"
+      - name: Keep the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report-proximity
+          path: src/proximity-client/playwright-report
+          retention-days: 7
+
   compose:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -302,6 +348,12 @@ jobs:
           password="$(openssl rand -hex 24)"
           echo "::add-mask::$password"
           echo "KEYCLOAK_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          secret="$(openssl rand -hex 24)"
+          echo "::add-mask::$secret"
+          echo "WHITEBOARD_BACKEND_SECRET=$secret" >> "$GITHUB_ENV"
+          audio="$(openssl rand -hex 24)"
+          echo "::add-mask::$audio"
+          echo "LIVEKIT_API_SECRET=$audio" >> "$GITHUB_ENV"
       - name: Build and start the stack
         run: docker compose up --build --detach --wait
         env:
@@ -317,6 +369,8 @@ jobs:
           test "$(docker compose exec -T canvas-web id -u)" != "0"
           curl --fail --silent http://localhost:8080/realms/whiteboard/.well-known/openid-configuration \
             | grep -q '"issuer":"http://localhost:8080/realms/whiteboard"'
+      - name: A real Keycloak token opens the proximity service, and a foreign one does not
+        run: node --experimental-strip-types src/proximity-server/scripts/stack-smoke.ts
       - name: Board survives a sync-server restart
         working-directory: src/sync-server
         run: |

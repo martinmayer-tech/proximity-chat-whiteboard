@@ -1,0 +1,11 @@
+{
+  "apps": {
+    "whiteboard": {
+      "clientId": "canvas-web",
+      "backendClientId": "whiteboard-backend",
+      "origins": ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174"],
+      "entry": "ticket",
+      "distances": { "reference": 300, "fadeStart": 1500, "silence": 2000, "close": 2400 }
+    }
+  }
+}

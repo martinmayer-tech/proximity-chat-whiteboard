@@ -11,7 +11,7 @@ updates:
     schedule:
       interval: "weekly"
   - package-ecosystem: "docker"
-    directories: ["/src/canvas-web", "/src/sync-server"]
+    directories: ["/src/canvas-web", "/src/proximity-server", "/src/sync-server"]
     schedule:
       interval: "weekly"
   - package-ecosystem: "docker-compose"
