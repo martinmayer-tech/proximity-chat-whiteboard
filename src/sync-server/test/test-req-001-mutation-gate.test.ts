@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-const packages = ["agent-mcp", "board-model", "canvas-web", "sync-server"];
+const packages = ["agent-mcp", "board-model", "canvas-web", "proximity-model", "sync-server"];
 
 interface StrykerConfig {
   testRunner: string;
@@ -28,7 +28,7 @@ describe("req-001-mutation-gate: each package runs Stryker with a floor", () => 
   it("AC-1: CI runs a mutation leg per package, and sync-server runs nightly", () => {
     const ci = read("../../../.github/workflows/app-ci.yml");
     expect(ci).toMatch(/\n {2}mutation:\n/);
-    expect(ci).toMatch(/package: \[ agent-mcp, board-model, canvas-web \]/);
+    expect(ci).toMatch(/package: \[ agent-mcp, board-model, canvas-web, proximity-model \]/);
     expect(ci).toMatch(/mutation:[\s\S]*?timeout-minutes: 30/);
     expect(ci).toContain("run mutation");
     const nightly = read("../../../.github/workflows/mutation-nightly.yml");
