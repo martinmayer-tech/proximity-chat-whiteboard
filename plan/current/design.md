@@ -14,7 +14,7 @@
   - US-003: As an invited person, I want to register and land on the board that invited me. Then the mail step doesn't lose my invite.
 - Acceptance criteria confirmed: 8.
   - AC-001: a new account can't sign in before it opens the link in its mail.
-  - AC-002: registration refuses a password under 12 characters, or one that matches the username or email address.
+  - AC-002: no account opens with a password under 12 characters, or with one that matches the username or email address.
   - AC-003: after 10 failed sign-ins in a row, the account waits, and the right password fails during the wait.
   - AC-004: Compose delivers mail to a local inbox, and an operator can name another mail server.
   - AC-005: accounts survive a recreated Keycloak container.

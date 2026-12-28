@@ -17,7 +17,7 @@ As an operator, I want each account to prove its email address and hold a long p
 ## Functional Requirements
 - The realm checks the email address of each account before its first sign-in.
 - A password holds at least 12 characters and matches neither the username nor the email address.
-- After 10 failed sign-ins, an account waits 1 minute. The wait grows to 15 minutes, and no lock is permanent.
+- After 10 failed sign-ins, an account waits 1 minute. Each 10 more failures add a minute, up to 15, and no lock is permanent.
 - A mail link lasts 1 hour.
 
 ## Acceptance Criteria

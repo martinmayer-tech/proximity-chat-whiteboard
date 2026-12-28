@@ -18,8 +18,8 @@ The realm took any account, with no email check and any password. An email check
 ## Decision
 
 - **Email:** a new account opens a mail link before its first sign-in. The link lasts 1 hour.
-- **Password:** at least 12 characters, and never the username or email address. No rule asks for symbols.
-- **Waits:** 10 failures in a row start a wait of 1 minute, which grows to 15. No lock is permanent.
+- **Password:** at least 12 characters, and never the username or email address. No rule asks for symbols. The form names the length and the username. Keycloak 26.4 checks the address after the form, and then asks for another password before the account opens.
+- **Waits:** 10 failures in a row start a wait of 1 minute. Each 10 more add a minute, up to 15. Keycloak's own default also starts a 1-minute wait after 2 failures within a second. No lock is permanent.
 - **Mail:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, and `SMTP_STARTTLS` fill the realm file at import. Compose runs Mailpit as the default, on the loopback address.
 - **Accounts:** the volume `keycloakdata` holds the Keycloak data.
 - **Return:** after `authentication_expired`, the page starts sign-in again once and keeps the invite. A tab with no record of the sign-in points to the first tab.
