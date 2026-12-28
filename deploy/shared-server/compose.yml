@@ -1,0 +1,124 @@
+# The proximity service and its audio server, beside another stack on one server (ADR-0104).
+# Run it through compose.sh, which passes the settings. README.md holds the steps.
+name: proximity
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  # Carries the audio. Browsers reach the two published ports directly, with no HTTP proxy between.
+  livekit:
+    image: livekit/livekit-server:v1.14.1@sha256:d5156d09b1053fd51a11d4cb568031185813044ea6a93a19363705fa270b1b3c
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # The key name is public. The secret has no default.
+      LIVEKIT_KEYS: "proximity: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET to 32 or more characters}"
+      # LiveKit reads no variable inside a config file, so the relay secret gets here through Compose.
+      # An unknown field stops LiveKit at its start.
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          use_external_ip: false
+          # The address that browsers use.
+          node_ip: "${PUBLIC_IP:?set PUBLIC_IP to the public IPv4 address of this server}"
+          # coturn swaps its own public address for a private one, so a relayed browser needs this address too (ADR-0104).
+          advertise_internal_ip: true
+          turn_servers:
+            - host: "${TURN_HOST:?set TURN_HOST to the host name of the relay}"
+              port: 3478
+              protocol: udp
+              secret: "${TURN_SECRET:?set TURN_SECRET to the shared secret of the relay}"
+              ttl: 3600
+            - host: "${TURN_HOST:?set TURN_HOST to the host name of the relay}"
+              port: 5349
+              protocol: tls
+              secret: "${TURN_SECRET:?set TURN_SECRET to the shared secret of the relay}"
+              ttl: 3600
+        room:
+          # proximity-server creates each room before it gives a token for it.
+          auto_create: false
+        # Keeps a removed person out. Tokens that LiveKit refreshes last 10 minutes, so the ttl stays above 11m10s.
+        token_revocation:
+          enabled: true
+          ttl: 15m
+        webhook:
+          api_key: proximity
+          urls: ["http://proximity-server:1300/api/v1/livekit/webhook"]
+    networks:
+      shared:
+        # The relay of the other stack allows this one private address, so it must not change.
+        ipv4_address: ${LIVEKIT_PRIVATE_IP:-172.30.90.250}
+    # Port 7880 holds the admin API, so only the shared network reaches it.
+    ports:
+      - "7881:7881/tcp"
+      - "7882:7882/udp"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 512m
+    cpus: 1
+    logging: *logging
+    restart: unless-stopped
+
+  # Voice, positions, and text for each app in the list.
+  proximity-server:
+    build:
+      context: ../..
+      dockerfile: src/proximity-server/Dockerfile
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    environment:
+      PORT: "1300"
+      HOST: "0.0.0.0"
+      # Must equal the `iss` of the tokens, so it is the public address of the realm.
+      OIDC_ISSUER: ${OIDC_ISSUER:?set OIDC_ISSUER to the public https URL of the realm}
+      # The signing keys come from inside Docker, with no way through the public address.
+      OIDC_JWKS_URL: ${OIDC_JWKS_URL:?set OIDC_JWKS_URL to the key URL of the realm inside Docker}
+      APPS_FILE: /etc/proximity/apps.json
+      # No port is published, so clients come through Caddy, which writes the client address itself (ADR-0104).
+      TRUST_PROXY: "true"
+      LIVEKIT_API_URL: http://livekit:7880
+      # The page gets this address with its audio token.
+      LIVEKIT_PUBLIC_URL: ${LIVEKIT_PUBLIC_URL:-wss://media.${DOMAIN:?set DOMAIN to the domain of this server}}
+      LIVEKIT_API_KEY: proximity
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET to 32 or more characters}
+    volumes:
+      - type: bind
+        source: ${APPS_FILE:-./apps.json}
+        target: /etc/proximity/apps.json
+        read_only: true
+        bind:
+          # Docker would make an empty folder in place of a missing file.
+          create_host_path: false
+    networks:
+      - shared
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1300/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      livekit:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.5
+    logging: *logging
+    restart: unless-stopped
+
+networks:
+  # The network of the other stack. This project never creates or removes it.
+  shared:
+    external: true
+    name: ${SHARED_NETWORK:-event-storming-server_default}

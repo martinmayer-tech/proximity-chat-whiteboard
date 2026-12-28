@@ -1,0 +1,11 @@
+{
+  "apps": {
+    "event-storming": {
+      "clientId": "canvas-web",
+      "backendClientId": "event-storming-backend",
+      "origins": ["https://example.com"],
+      "entry": "ticket",
+      "distances": { "reference": 200, "fadeStart": 800, "silence": 1000, "close": 1200 }
+    }
+  }
+}

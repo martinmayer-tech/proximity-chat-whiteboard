@@ -1,0 +1,32 @@
+# Add these blocks to the end of the Caddyfile of the server (ADR-0104). Caddy gets a certificate for each name.
+# Also add these lines to the global options, the first block of that Caddyfile. Without them, Caddy logs the
+# audio token of each person who joins while LiveKit is down. No site block can filter that log.
+#	log {
+#		format filter {
+#			request>uri query {
+#				replace access_token REDACTED
+#			}
+#		}
+#	}
+
+# The two public hosts of the proximity service.
+chat.{$DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	# LiveKit calls the webhook inside Docker, and only Docker asks for the health.
+	@internal path /api/v1/livekit /api/v1/livekit/* /healthz
+	respond @internal 404
+	# Caddy replaces the X-Forwarded-For of a client, and the service trusts the result.
+	reverse_proxy proximity-server:1300
+}
+
+media.{$DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	# Browsers need /rtc only. Every other path, such as the admin API at /twirp, stays private.
+	@rtc path /rtc /rtc/*
+	handle @rtc {
+		reverse_proxy livekit:7880
+	}
+	handle {
+		respond 404
+	}
+}

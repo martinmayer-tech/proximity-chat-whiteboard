@@ -94,6 +94,10 @@
             "integration_id": 15368
           },
           {
+            "context": "shared-server",
+            "integration_id": 15368
+          },
+          {
             "context": "validate-branch",
             "integration_id": 15368
           },

@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": { "@playwright/test": ["../../../src/proximity-client/node_modules/@playwright/test"] },
+    "types": ["node", "vite/client"],
+    "typeRoots": ["../../../src/proximity-client/node_modules/@types", "../../../src/proximity-client/node_modules"]
+  },
+  "include": ["*.ts"]
+}

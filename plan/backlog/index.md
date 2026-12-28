@@ -1,6 +1,6 @@
 ---
 title: "Backlog index"
-summary: "15 backlog entries across 4 themes."
+summary: "16 backlog entries across 4 themes."
 ---
 # Backlog index
 
@@ -26,9 +26,9 @@ summary: "15 backlog entries across 4 themes."
 |----|-------|----------|--------|-------|
 | 0000102 | Page test gaps | medium | open | 2026-12-26 |
 | 0000112 | Mutation run time | medium | open | 2026-12-28 |
-| 0000124 | Chromium audio address | medium | open | 2026-12-28 |
 | 0000103 | Shared limit imports | low | open | 2026-12-26 |
 | 0000106 | Token table growth | low | open | 2026-12-26 |
+| 0000124 | Chromium audio address | low | open | 2026-12-28 |
 
 ## security
 
@@ -38,5 +38,6 @@ summary: "15 backlog entries across 4 themes."
 | 0000105 | Compose production profile | medium | open | 2026-12-26 |
 | 0000107 | Shared computer copy | medium | open | 2026-12-26 |
 | 0000111 | Event stream limits | medium | open | 2026-12-28 |
+| 0000125 | A relay of its own | medium | open | 2026-12-28 |
 | 0000104 | Web header hardening | low | open | 2026-12-26 |
 | 0000113 | Scan value cleanup | low | open | 2026-12-28 |

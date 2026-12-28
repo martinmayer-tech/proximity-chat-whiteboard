@@ -2,7 +2,7 @@
 title: "Backlog Entry: 0000124 - Chromium audio address"
 summary: "In one CI run, Chromium did not connect audio in 4 of 10 tests when LiveKit offered the runner's own address."
 status: "open"
-priority: "medium"
+priority: "low"
 theme: "quality"
 ---
 # Backlog Entry: 0000124 - Chromium audio address
@@ -28,8 +28,7 @@ The tests now offer Chromium the loopback alone, as before.
 ## Suggested Action
 
 - Log the ICE candidates on both sides in a failed run.
-- In row 91, check voice against LiveKit in Docker on a machine with several interfaces.
 
 ## Why Deferred
 
-The address in the tests is not one that a deployment uses. Row 91 tests the real setup.
+The address in the tests is not one that a deployment uses. The `shared-server` job of CI tests the real setup: LiveKit in Docker, on a runner with several interfaces. Chromium passed there.

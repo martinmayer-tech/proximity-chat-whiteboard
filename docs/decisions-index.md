@@ -107,6 +107,7 @@
 | [ADR-0101](adr/0101-proximity-model.md) | Proximity model | accepted |
 | [ADR-0102](adr/0102-proximity-service-build.md) | Proximity service and SDK | accepted |
 | [ADR-0103](adr/0103-whiteboard-voice-on-service.md) | Whiteboard on the service | accepted |
+| [ADR-0104](adr/0104-shared-server-deployment.md) | Shared server deployment | accepted |
 
 ## Status key
 

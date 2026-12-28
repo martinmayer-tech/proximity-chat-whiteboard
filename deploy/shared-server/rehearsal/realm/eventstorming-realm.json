@@ -1,0 +1,77 @@
+{
+  "realm": "eventstorming",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "canvas-web",
+      "name": "The page, before the setup script",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${CANVAS_ORIGIN}/*"
+      ],
+      "webOrigins": [
+        "${CANVAS_ORIGIN}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "other-page",
+      "name": "A page that gets no access to the proximity service",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${CANVAS_ORIGIN}/*"
+      ],
+      "webOrigins": [
+        "${CANVAS_ORIGIN}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "ada",
+      "enabled": true,
+      "firstName": "Ada",
+      "lastName": "Example",
+      "email": "ada@example.com",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PEOPLE_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bo",
+      "enabled": true,
+      "firstName": "Bo",
+      "lastName": "Example",
+      "email": "bo@example.com",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${PEOPLE_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

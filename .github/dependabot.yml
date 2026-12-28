@@ -14,7 +14,11 @@ updates:
     directories: ["/src/canvas-web", "/src/proximity-server", "/src/sync-server"]
     schedule:
       interval: "weekly"
+  # One pull request updates every folder, because a test compares the images of the stacks (ADR-0104).
   - package-ecosystem: "docker-compose"
-    directory: "/"
+    directories: ["/", "/deploy/shared-server", "/deploy/shared-server/rehearsal"]
     schedule:
       interval: "weekly"
+    groups:
+      compose-images:
+        patterns: ["*"]

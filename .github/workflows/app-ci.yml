@@ -404,3 +404,69 @@ jobs:
       - name: Stop the stack
         if: always()
         run: docker compose down
+
+  # The production files for a shared server, beside a stand-in for the stack that already runs there (ADR-0104).
+  shared-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REHEARSAL_DIR: ${{ github.workspace }}/../rehearsal
+      ENV_FILE: ${{ github.workspace }}/../rehearsal/own.env
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check the types of the rehearsal
+        run: pnpm --filter proximity-client exec tsc --noEmit -p ../../deploy/shared-server/rehearsal/tsconfig.json
+      - name: Install Chromium
+        run: pnpm --filter proximity-client exec playwright install --with-deps chromium
+      - name: Make the settings and the page
+        run: deploy/shared-server/rehearsal/prepare.sh "$REHEARSAL_DIR"
+      # The public registries limit downloads by address, and runners share addresses.
+      - name: Get the images, with two more tries
+        run: |
+          for pause in 60 120 0; do
+            if deploy/shared-server/rehearsal/stub.sh pull --quiet && deploy/shared-server/compose.sh pull --quiet --ignore-buildable \
+              && deploy/shared-server/compose.sh build; then exit 0; fi
+            sleep "$pause"
+          done
+          exit 1
+      - name: Start the other stack, without the relay rule
+        run: deploy/shared-server/rehearsal/start-stub.sh
+        env:
+          # The address of the relay itself, which it allows anyway.
+          LIVEKIT_PEER: "$(hostname -i)"
+      - name: Set up Keycloak twice
+        run: deploy/shared-server/rehearsal/keycloak-twice.sh
+      - name: Start the proximity service
+        run: deploy/shared-server/compose.sh up --detach --wait
+      # People reach LiveKit through its published ports only. Without these rules, the runner could use its private address.
+      - name: Hide the private address of LiveKit from the browser
+        run: |
+          sudo iptables -I OUTPUT -d 172.30.90.250 -m conntrack ! --ctstate DNAT -j REJECT
+          sudo iptables -I INPUT -s 172.30.90.250 -m conntrack ! --ctstate DNAT -j DROP
+      - name: Without the relay rule, a relayed call fails
+        run: pnpm --filter proximity-client exec playwright test -c ../../deploy/shared-server/rehearsal/playwright.config.ts no-allow-rule
+      - name: Add the relay rule
+        run: deploy/shared-server/rehearsal/stub.sh up --detach --wait
+      - name: Text, voice, sign-in, and the relay
+        run: pnpm --filter proximity-client exec playwright test -c ../../deploy/shared-server/rehearsal/playwright.config.ts relay through-caddy
+      - name: The relay served the call over TLS
+        run: deploy/shared-server/rehearsal/relay-served.sh
+      - name: The other stack survives a restart and a stop
+        run: deploy/shared-server/rehearsal/stays-up.sh
+      - name: Print the log of every container
+        if: failure()
+        run: |
+          docker ps --all
+          for name in $(docker ps --all --format '{{.Names}}'); do
+            echo "::group::$name"
+            docker logs --tail 300 "$name" 2>&1
+            echo "::endgroup::"
+          done

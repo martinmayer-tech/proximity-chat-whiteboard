@@ -1,0 +1,4 @@
+# The settings, the list of apps, and the secrets of one server. They never belong in Git.
+.env
+apps.json
+*.secret
