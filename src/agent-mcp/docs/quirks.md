@@ -14,4 +14,4 @@ A `sync-server` without a database keeps a board only while someone holds it. Th
 
 ## The rate cap counts tool calls
 
-`sync-server` allows 20 requests per second per token. Each tool call is one request, so a fast client gets `too-many-requests`.
+`sync-server` allows 20 requests per second per token, and 60 for all tokens of one person. On a large board, it allows fewer (ADR-0096). Each tool call is one request, so a fast client gets `too-many-requests`.

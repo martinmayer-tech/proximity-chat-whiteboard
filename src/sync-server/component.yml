@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "sync-server"
 name: "Sync Server"
-feature: "0000081-archive-retention"
-version: "0.78.0"
+feature: "0000089-owner-edit-rate-cap"
+version: "0.79.0"
 status: "active"
 type: "microservice"
 domain: "board"
