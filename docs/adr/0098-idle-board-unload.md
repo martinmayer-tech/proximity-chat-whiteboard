@@ -1,7 +1,7 @@
 ---
 title: "ADR 0098: Idle board unload"
 summary: "Hocuspocus already unloads idle boards. The server fixes the setting and tests each path, with no unload timer of its own."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.81.0"
 ---

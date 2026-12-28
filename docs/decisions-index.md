@@ -101,7 +101,7 @@
 | [ADR-0095](adr/0095-archive-retention.md) | Archive retention | accepted |
 | [ADR-0096](adr/0096-owner-edit-rate-cap.md) | Owner edit rate cap | accepted |
 | [ADR-0097](adr/0097-repo-safeguards.md) | Repository safeguards | accepted |
-| [ADR-0098](adr/0098-idle-board-unload.md) | Idle board unload | proposed |
+| [ADR-0098](adr/0098-idle-board-unload.md) | Idle board unload | accepted |
 
 ## Status key
 
