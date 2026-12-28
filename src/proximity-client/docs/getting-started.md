@@ -8,6 +8,7 @@ The SDK lets people in your app hear and message those nearby. Your app needs no
 
 ## Before you start
 
+- An app in another repository installs the package file first. See [Add proximity chat to your app](add-to-your-app.md).
 - The service knows your app: its Keycloak client, its web origins, and its distances. See `docs/` in `src/proximity-server/`.
 - Your Keycloak client adds the audience `proximity-chat` to its access tokens.
 - Your page runs on HTTPS or on `localhost`. Browsers give no microphone to other pages.

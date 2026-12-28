@@ -18,7 +18,7 @@ summary: "16 backlog entries across 4 themes."
 | Id | Entry | Priority | Status | Filed |
 |----|-------|----------|--------|-------|
 | 0000099 | Agent edit cost | medium | open | 2026-12-26 |
-| 0000101 | Cursor and pairing cost | medium | open | 2026-12-26 |
+| 0000101 | Cursor redraw cost | low | open | 2026-12-26 |
 
 ## quality
 

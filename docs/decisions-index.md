@@ -110,6 +110,8 @@
 | [ADR-0104](adr/0104-shared-server-deployment.md) | Shared server deployment | accepted |
 | [ADR-0105](adr/0105-service-load-check.md) | Service load check | accepted |
 | [ADR-0105](adr/0105-service-load-check.md) | Service load check | accepted |
+| [ADR-0106](adr/0106-sdk-package.md) | SDK package | accepted |
+| [ADR-0106](adr/0106-sdk-package.md) | SDK package | accepted |
 
 ## Status key
 

@@ -1,11 +1,11 @@
 ---
-title: "Backlog Entry: 0000101 - Cursor and pairing cost"
-summary: "Each cursor move from any person redraws every cursor and pairs every voice again."
+title: "Backlog Entry: 0000101 - Cursor redraw cost"
+summary: "Each cursor move from any person redraws every cursor."
 status: "open"
-priority: "medium"
+priority: "low"
 theme: "performance"
 ---
-# Backlog Entry: 0000101 - Cursor and pairing cost
+# Backlog Entry: 0000101 - Cursor redraw cost
 
 **Source feature:** 0000098-audit-fixes
 
@@ -19,11 +19,11 @@ theme: "performance"
 
 ## Problem
 
-Each cursor move from any person redraws every cursor and pairs every voice again.
+Each cursor move from any person redraws every cursor. The pairing of voices is gone since the move to the proximity service (ADR-0103).
 
 ## Suggested Action
 
-Use the change event for cursors, and pair voices at most every 100 ms.
+Redraw only the cursors that the change event names, at most once per frame.
 
 ## Why Deferred
 
