@@ -1,7 +1,7 @@
 ---
 title: "ADR 0074: Credential renewal"
 summary: "Voice renews TURN credentials at 80 per cent of their lifetime and applies them to live links with setConfiguration."
-status: "accepted"
+status: "superseded"
 component: "canvas-web"
 version: "0.60.0"
 ---
@@ -10,6 +10,7 @@ version: "0.60.0"
 **Feature:** 0000075-credential-renewal
 **Decided by:** agent
 **Date:** 2026-12-19T05:52:00Z
+**Superseded by:** ADR-0103
 
 ## Context
 

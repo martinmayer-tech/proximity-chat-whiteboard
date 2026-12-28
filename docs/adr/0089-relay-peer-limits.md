@@ -1,7 +1,7 @@
 ---
 title: "ADR 0089: Relay peer limits"
 summary: "The TURN relay loads one peer limits file that refuses special-use peers, turns off TCP relay, and sets quotas. A TURN client test checks the running relay in CI."
-status: "accepted"
+status: "superseded"
 component: "-"
 version: "0.71.0"
 ---
@@ -10,6 +10,7 @@ version: "0.71.0"
 **Feature:** 0000092-relay-peer-limits
 **Decided by:** agent
 **Date:** 2026-12-25T09:55:22Z
+**Superseded by:** ADR-0103
 
 ## Context
 

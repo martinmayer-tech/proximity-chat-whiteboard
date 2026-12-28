@@ -1,7 +1,7 @@
 ---
 title: "ADR 0069: Short-lived TURN credentials"
 summary: "sync-server mints coturn use-auth-secret credentials, and the page fetches them on voice join."
-status: "accepted"
+status: "superseded"
 component: "sync-server"
 version: "0.56.0"
 ---
@@ -10,6 +10,7 @@ version: "0.56.0"
 **Feature:** 0000070-short-lived-turn-credentials
 **Decided by:** agent
 **Date:** 2026-12-18T02:21:07Z
+**Superseded by:** ADR-0103
 
 ## Context
 

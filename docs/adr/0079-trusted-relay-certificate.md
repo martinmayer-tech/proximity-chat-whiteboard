@@ -1,7 +1,7 @@
 ---
 title: "ADR 0079: Trusted relay certificate"
 summary: "CI adds a run-time test CA to the NSS store that Chromium reads. The TLS relay run checks the certificate."
-status: "accepted"
+status: "superseded"
 component: "canvas-web"
 version: "0.63.0"
 ---
@@ -10,6 +10,7 @@ version: "0.63.0"
 **Feature:** 0000078-trusted-relay-certificate
 **Decided by:** agent
 **Date:** 2026-12-20T14:33:39Z
+**Superseded by:** ADR-0103
 
 ## Context
 
