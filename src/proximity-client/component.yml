@@ -2,29 +2,33 @@
 id: "proximity-client"
 name: "Proximity Client"
 feature: "0000115-proximity-server"
-version: "0.1.0"
+version: "0.84.0"
 status: "active"
 type: "component-pack"
 domain: "proximity"
-summary: "Under construction in row 84."
-systemContext: "A library that canvas-web imports, and that the proximity service and SDK will import, so each one agrees on who is in range."
+summary: "The browser SDK of proximity chat. A page joins a space, moves, talks, and types with a few calls."
+systemContext: "A library for the pages of any app. It speaks to proximity-server, and to LiveKit once a person joins voice."
 
 responsibilities:
-  - "Check points and distances that come from outside"
-  - "Give the volume, the range, and the audio place of a voice"
+  - "Join a space, and join again after a drop"
+  - "Send positions and messages, and report the others"
+  - "Publish the microphone, and allow only listeners in range"
+  - "Place each voice by the distances of the app"
 
 exceptions:
-    - "Hold live data"
-    - "Play or carry audio"
+    - "Sign people in"
+    - "Draw people on the page"
+    - "Decide who may enter a space"
 
 purpose:
   notResponsibleFor:
-    - "Hold live data"
-    - "Play or carry audio"
+    - "Sign people in"
+    - "Draw people on the page"
+    - "Decide who may enter a space"
 
 stack:
   language: "typescript"
-  runtime: "node"
+  runtime: "browser"
   framework: "none"
   frontend: "none"
   styling: "vanilla-css"
@@ -40,16 +44,15 @@ stack:
 contract:
   apiSpec: "none"
   inputs:
-    - name: "parsePoint, parseDistances"
+    - name: "joinSpace"
       type: "function"
-      description: "Check a value from outside. A bad value gives undefined (ADR-0101)"
+      description: "Joins a space with the page's token and ticket"
   outputs:
-    - name: "distanceBetween, inRange, rangeGain, audioPosition"
+    - name: "chat object"
       type: "function"
-      description: "The rules, for the distances that the caller passes (ADR-0101)"
-  consumedBy:
-    - "canvas-web"
-  consumes: []
+      description: "move, unmute, mute, send, on, and leave. See interface-contract.md"
+  consumedBy: []
+  consumes: ["proximity-model", "proximity-server"]
   breakingChangePolicy: "requires-adr"
 
 data:
@@ -61,17 +64,18 @@ data:
 
 scope:
   inScope:
-  - "Check points and distances that come from outside"
-  - "Give the volume, the range, and the audio place of a voice"
+  - "Join a space, and join again after a drop"
+  - "Send positions and messages, and report the others"
+  - "Publish the microphone, and allow only listeners in range"
+  - "Place each voice by the distances of the app"
   outOfScope:
-    - "The distances of an app"
-    - "Audio playback"
-    - "Sending or storing positions"
+    - "Video and screen sharing"
+    - "A public package on npm"
   deferred:
-    - "The choice of the nearest voices, which row 87 adds"
+    - "The whiteboard's use of the SDK, row 90"
 
 risk:
-  level: "low"
+  level: "medium"
   items: []
 
 quality:
@@ -81,7 +85,7 @@ quality:
     e2e: 0
   techDebt: []
   quirks:
-    - "An open voice stays past silence up to close, at volume 0"
+    - "It loads livekit-client only when a person joins voice"
 
 pipeline:
   templateVersion: "1.0.0"
