@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true, "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": ["node"] },
-  "include": ["src/**/*.ts", "test/**/*.ts", "sample/**/*.ts", "e2e/**/*.ts", "vitest.config.ts", "playwright.config.ts", "vite.config.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "sample/**/*.ts", "e2e/**/*.ts", "load/**/*.ts", "vitest.config.ts", "playwright.config.ts", "vite.config.ts"]
 }

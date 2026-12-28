@@ -20,6 +20,8 @@ const CLIENT = "sample-web";
 const BACKEND = "sample-backend";
 
 export interface Stack {
+  /** The process ids, for a check of what each server uses. */
+  pids(): { livekit: number; service: number };
   /** The sample page. */
   page: string;
   /** The service, on another origin. */
@@ -96,8 +98,8 @@ async function end(child: ChildProcess): Promise<void> {
   clearTimeout(force);
 }
 
-/** Runs the whole service on this machine: key server, LiveKit, proximity-server, and the built sample page. */
-export async function startStack(browser: string): Promise<Stack> {
+/** Runs the whole service on this machine: key server, LiveKit, proximity-server, and a built page, which is the sample unless `root` names another. */
+export async function startStack(browser: string, root = join(PACKAGE, "sample")): Promise<Stack> {
   const binary = process.env.LIVEKIT_BIN;
   if (!binary) throw new Error("set LIVEKIT_BIN to the path of livekit-server 1.14.1");
   const [mediaPort, tcpPort, udpPort, port] = await Promise.all([freeTcpPort(), freeTcpPort(), freeUdpPort(), freeTcpPort()]);
@@ -105,7 +107,7 @@ export async function startStack(browser: string): Promise<Stack> {
   const issuer = await startIssuer();
   const service = `http://127.0.0.1:${port}`;
 
-  await build({ root: join(PACKAGE, "sample"), configFile: join(PACKAGE, "vite.config.ts"), logLevel: "error", define: { "import.meta.env.VITE_DEBUG": '"1"' }, build: { outDir: join(folder, "sample") } });
+  await build({ root, configFile: join(PACKAGE, "vite.config.ts"), logLevel: "error", define: { "import.meta.env.VITE_DEBUG": '"1"' }, build: { outDir: join(folder, "sample") } });
   const web = await preview({ configFile: false, logLevel: "error", build: { outDir: join(folder, "sample") }, preview: { host: "127.0.0.1", port: 0 } });
   const page = `http://127.0.0.1:${(web.httpServer.address() as AddressInfo).port}`;
 
@@ -149,6 +151,7 @@ webhook: { api_key: ${apiKey}, urls: ["${service}/api/v1/livekit/webhook"] }
   let running = await startService();
 
   return {
+    pids: () => ({ livekit: media.child.pid ?? 0, service: running.pid ?? 0 }),
     page,
     service,
     token: (userId, name) => issuer.token(CLIENT, userId, { name }),

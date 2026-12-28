@@ -311,6 +311,17 @@ jobs:
         run: pnpm --filter proximity-client run e2e
         env:
           PW_CROSS: "1"
+      # 20 people talk and move for 60 seconds, and one leaves and one drops out. It takes about 80 seconds.
+      - name: Load check
+        run: pnpm run load-check
+      - name: Keep the numbers of the load check
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: load-check
+          path: src/proximity-client/reports/load-check.*
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Keep the Playwright report
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -347,12 +358,13 @@ jobs:
       - name: Get the images, with two more tries
         run: |
           for pause in 60 120 0; do
-            if docker compose pull --ignore-buildable && docker compose build; then exit 0; fi
+            if docker compose pull --ignore-buildable \
+              && node --experimental-strip-types src/proximity-server/scripts/build-images.ts docker compose -f docker-compose.yml; then exit 0; fi
             sleep "$pause"
           done
           exit 1
-      - name: Build and start the stack
-        run: docker compose up --build --detach --wait
+      - name: Start the stack
+        run: docker compose up --no-build --detach --wait
         env:
           # The storage smoke client has no token. The e2e job covers sign-in.
           AUTH_DISABLED: "true"
@@ -433,7 +445,7 @@ jobs:
         run: |
           for pause in 60 120 0; do
             if deploy/shared-server/rehearsal/stub.sh pull --quiet && deploy/shared-server/compose.sh pull --quiet --ignore-buildable \
-              && deploy/shared-server/compose.sh build; then exit 0; fi
+              && node --experimental-strip-types src/proximity-server/scripts/build-images.ts deploy/shared-server/compose.sh; then exit 0; fi
             sleep "$pause"
           done
           exit 1
