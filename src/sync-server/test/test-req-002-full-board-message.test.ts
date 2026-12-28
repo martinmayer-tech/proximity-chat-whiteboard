@@ -30,6 +30,7 @@ describe("req-002-full-board-message: one message may carry a board at its cap",
     const ada = await harness.issuer.token("user-ada");
     visits.push(await visitBoard(harness, "big", ada, copy.doc));
     const grace = await harness.issuer.token("user-grace");
+    await harness.admit(grace, "big");
     const reader = await visitBoard(harness, "big", grace);
     visits.push(reader);
     expect(await waitFor(() => listNotes(reader.doc).length === copy.notes, 5000)).toBe(true);
@@ -43,6 +44,7 @@ describe("req-002-full-board-message: one message may carry a board at its cap",
     visits.push(writer);
     expect(await waitFor(() => writer.closed() !== "", 3000)).toBe(true);
     const grace = await harness.issuer.token("user-grace");
+    await harness.admit(grace, "over");
     const reader = await visitBoard(harness, "over", grace);
     visits.push(reader);
     await new Promise((resolve) => setTimeout(resolve, 200));

@@ -1,6 +1,8 @@
 import pino from "pino";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { createMemoryMembership } from "../src/membership.ts";
 import { createSyncServer, type SyncServer, type SyncServerOptions } from "../src/server.ts";
+import { admit } from "./admit.ts";
 import { startPersonIssuer, testSecret, type PersonIssuer } from "./person-tokens.ts";
 
 const silent = pino({ level: "silent" });
@@ -18,7 +20,9 @@ afterEach(async () => {
 });
 
 async function start(options: Partial<SyncServerOptions> = {}): Promise<string> {
-  const server = createSyncServer({ port: 0, logger: silent, auth: issuer.settings, agentTokenSecret: testSecret(), ...options });
+  const members = createMemoryMembership();
+  await admit(members, await issuer.token("user-ada"));
+  const server = createSyncServer({ port: 0, members, logger: silent, auth: issuer.settings, agentTokenSecret: testSecret(), ...options });
   servers.push(server);
   await server.listen();
   return `http://127.0.0.1:${server.port}/api/v1/agent-tokens`;

@@ -4,7 +4,9 @@ import pino from "pino";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import * as Y from "yjs";
+import { createMemoryMembership } from "../src/membership.ts";
 import { createSyncServer, type SyncServer } from "../src/server.ts";
+import { admit } from "./admit.ts";
 import { startPersonIssuer, testSecret, type PersonIssuer } from "./person-tokens.ts";
 
 const silent = pino({ level: "silent" });
@@ -22,8 +24,11 @@ afterEach(async () => {
   while (cleanups.length) await cleanups.pop()?.();
 });
 
+let members = createMemoryMembership();
+
 async function startServer(): Promise<void> {
-  server = createSyncServer({ port: 0, logger: silent, auth: issuer.settings, agentTokenSecret: testSecret() });
+  members = createMemoryMembership();
+  server = createSyncServer({ port: 0, members, logger: silent, auth: issuer.settings, agentTokenSecret: testSecret() });
   await server.listen();
   cleanups.push(async () => {
     await server.destroy();
@@ -35,6 +40,7 @@ function routes(): string {
 }
 
 async function issue(person: string, access: "read" | "write"): Promise<{ id: string; token: string }> {
+  await admit(members, person);
   const response = await fetch(routes(), {
     method: "POST",
     headers: { Authorization: `Bearer ${person}`, "Content-Type": "application/json" },

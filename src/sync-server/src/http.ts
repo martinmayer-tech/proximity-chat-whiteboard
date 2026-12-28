@@ -1,6 +1,7 @@
 import { STATUS_CODES, type IncomingMessage, type ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
 import { AuthUnavailable } from "./auth.ts";
+import { BoardRefused } from "./membership.ts";
 
 /** An HTTP refusal with a fixed error code. Routes never send other text. */
 // Node strips types without transforms, so the class uses no constructor parameter properties.
@@ -14,8 +15,10 @@ export class RouteError extends Error {
   }
 }
 
-/** Turns a failed token check into 503 when it couldn't run, else 401 (ADR-0041). */
+/** Turns a failed check into 503 when it couldn't run, 403 for a person off the board, else 401 (ADR-0041, ADR-0093). */
 export function refuseCheck(err: unknown): never {
+  if (err instanceof RouteError) throw err;
+  if (err instanceof BoardRefused) throw new RouteError(403, err.reason);
   if (err instanceof AuthUnavailable) throw new RouteError(503, "auth-unavailable");
   throw new RouteError(401, "unauthorised");
 }
@@ -34,6 +37,26 @@ export function send(response: ServerResponse, status: number, body?: unknown): 
 
 export function sendError(response: ServerResponse, err: RouteError): void {
   send(response, err.status, { error: err.code });
+}
+
+/** Refuses a page from another origin, and lets an allowed page read the answers (ADR-0061). */
+export function allowPage(request: IncomingMessage, response: ServerResponse, allowedOrigins: ReadonlySet<string>): void {
+  const origin = request.headers.origin;
+  if (origin === undefined) return;
+  if (!allowedOrigins.has(origin)) throw new RouteError(403, "origin-not-allowed");
+  response.setHeader("Access-Control-Allow-Origin", origin);
+  response.setHeader("Vary", "Origin");
+}
+
+/** Answers a browser preflight for the routes that a signed-in page calls. */
+export function sendPreflight(response: ServerResponse): void {
+  response.writeHead(204, {
+    "Access-Control-Allow-Methods": "GET, POST, DELETE",
+    "Access-Control-Allow-Headers": "authorization, content-type",
+    "Access-Control-Max-Age": "600",
+    "Cache-Control": "no-store",
+  });
+  response.end();
 }
 
 export function bearer(request: IncomingMessage): string | undefined {

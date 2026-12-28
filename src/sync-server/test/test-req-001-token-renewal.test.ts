@@ -65,7 +65,9 @@ describe("req-001-token-renewal: a renewed token keeps its socket", () => {
     await pause(4000);
     expect(page.reasons).toEqual([]);
     expect(page.opens()).toBe(1);
-    const other = await join(h, await h.issuer.token("bob"));
+    const bob = await h.issuer.token("bob");
+    await h.admit(bob);
+    const other = await join(h, bob);
     createNote(page.doc, { x: 1, y: 2, text: "still here" });
     await vi.waitFor(() => expect(listNotes(other.doc).map((note) => note.text)).toEqual(["still here"]));
   }, 15_000);
@@ -84,7 +86,10 @@ describe("req-001-token-renewal: a wrong token closes the socket", () => {
   it("AC-2: a token of another user", async () => {
     const h = await start();
     const page = await join(h, await h.issuer.token("ada"));
-    await page.send(await h.issuer.token("mallory"));
+    // Mallory is a member too, so only the rule on switched users refuses the token.
+    const mallory = await h.issuer.token("mallory");
+    await h.admit(mallory);
+    await page.send(mallory);
     await vi.waitFor(() => expect(page.reasons).toEqual(["unauthorised"]), { timeout: 1500 });
   });
 

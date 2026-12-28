@@ -20,6 +20,7 @@ export async function joinPeer(harness: AgentHarness, token: string, clientId?: 
   const websocket = new HocuspocusProviderWebsocket({ url: `ws://127.0.0.1:${harness.server.port}`, WebSocketPolyfill: WebSocket });
   const doc = new Y.Doc();
   if (clientId !== undefined) doc.clientID = clientId;
+  await harness.admit(token, board);
   const signals: string[] = [];
   const closes: string[] = [];
   const provider = new HocuspocusProvider({

@@ -71,6 +71,7 @@ describe("req-001-board-load: 20 people on one board", () => {
     harnesses.push(harness);
     for (let i = 0; i < PEOPLE; i++) {
       const token = await harness.issuer.token(`user-load-${i}`);
+      await harness.admit(token, "busy");
       visitors.push(await visit(harness, "busy", token, `Person ${i}`));
     }
 

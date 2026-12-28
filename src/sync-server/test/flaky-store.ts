@@ -1,3 +1,4 @@
+import { createMemoryMembership, type MembershipStore } from "../src/membership.ts";
 import type { BoardStore } from "../src/storage.ts";
 import { createMemoryTokenStore, type AgentTokenStore } from "../src/token-store.ts";
 
@@ -8,14 +9,31 @@ export interface FlakyStore {
   setFailing(failing: boolean): void;
 }
 
-/** Wraps each token store call so it throws while the store fails. */
-function flakyTokens(tokens: AgentTokenStore, failing: () => boolean): AgentTokenStore {
-  const guard =
-    <A extends unknown[], R>(call: (...args: A) => Promise<R>) =>
+/** Wraps a store call so it throws while the store fails. */
+function guardWith(failing: () => boolean) {
+  return <A extends unknown[], R>(call: (...args: A) => Promise<R>) =>
     async (...args: A): Promise<R> => {
       if (failing()) throw new Error("database down");
       return call(...args);
     };
+}
+
+function flakyMembers(members: MembershipStore, failing: () => boolean): MembershipStore {
+  const guard = guardWith(failing);
+  return {
+    open: guard((...args: Parameters<MembershipStore["open"]>) => members.open(...args)),
+    role: guard((...args: Parameters<MembershipStore["role"]>) => members.role(...args)),
+    memberOf: guard((...args: Parameters<MembershipStore["memberOf"]>) => members.memberOf(...args)),
+    list: guard((...args: Parameters<MembershipStore["list"]>) => members.list(...args)),
+    remove: guard((...args: Parameters<MembershipStore["remove"]>) => members.remove(...args)),
+    createInvite: guard((...args: Parameters<MembershipStore["createInvite"]>) => members.createInvite(...args)),
+    cancelInvites: guard((...args: Parameters<MembershipStore["cancelInvites"]>) => members.cancelInvites(...args)),
+    acceptInvite: guard((...args: Parameters<MembershipStore["acceptInvite"]>) => members.acceptInvite(...args)),
+  };
+}
+
+function flakyTokens(tokens: AgentTokenStore, failing: () => boolean): AgentTokenStore {
+  const guard = guardWith(failing);
   return {
     create: guard((...args: Parameters<AgentTokenStore["create"]>) => tokens.create(...args)),
     createUnderCap: guard((...args: Parameters<AgentTokenStore["createUnderCap"]>) => tokens.createUnderCap(...args)),
@@ -43,6 +61,7 @@ export function createFlakyStore(): FlakyStore {
         return Promise.resolve();
       },
       agentTokens: flakyTokens(createMemoryTokenStore(), () => failing),
+      members: flakyMembers(createMemoryMembership(), () => failing),
       async close() {},
     },
   };

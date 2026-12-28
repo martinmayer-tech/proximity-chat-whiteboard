@@ -49,6 +49,7 @@ function countingStore(inner: BoardStore, started: () => number) {
       }
     },
     agentTokens: inner.agentTokens,
+    members: inner.members,
     close: () => inner.close(),
   };
   return { store, times, failures: () => failures };
