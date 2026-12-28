@@ -26,11 +26,35 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Field | Value |
 |-------|-------|
 | Start | `2026-12-28T11:39:09Z` |
+| End | `2026-12-28T11:39:09Z` |
+| Wall clock | `0` |
+| Wall clock (s) | `0` |
+| Model tier | primary |
+| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Agents spawned | `0` |
+| MCP calls | `0` |
+| Parallel task batches | `0` |
+| Notes | `none` |
+- Self-check: ADR-0100 and ADR-0102 checked. No conflict [source: agent] (2026-12-28T11:39:09Z)
+- Self-check: A project outside the workspace proves the package [source: agent] (2026-12-28T11:39:09Z)
+- Scope Lock (happy path): A developer adds voice to an app in another repository [source: agent] (2026-12-28T11:39:09Z)
+- Scope Lock (first-run path): The developer installs one file and follows one guide [source: agent] (2026-12-28T11:39:09Z)
+- Scope Lock (cross-session continuity): An app updates its copy to a new version [source: agent] (2026-12-28T11:39:09Z)
+- Scope Lock (error path): A wrong ticket call or a missing content policy gives a clear answer in the guide [source: agent] (2026-12-28T11:39:09Z)
+- Scope Lock complete. All four scenario paths captured. (2026-12-28T11:39:09Z)
+- Design confirmed: agent (2026-12-28T11:39:09Z)
+- Complete: P0 (2026-12-28T11:39:09Z)
+
+### P1: Plan
+
+| Field | Value |
+|-------|-------|
+| Start | `2026-12-28T11:39:09Z` |
 | End | `pending` |
 | Wall clock | `pending` |
 | Wall clock (s) | `pending` |
 | Model tier | primary |
-| Skills loaded | ravintio-north-star, ravintio-orchestrator |
+| Skills loaded | ravintio-plan |
 | Agents spawned | `0` |
 | MCP calls | `0` |
 | Parallel task batches | `0` |
