@@ -1,0 +1,34 @@
+# LiveKit carries the audio of proximity chat (ADR-0102). An unknown field in this file stops its startup.
+# This file holds no secret. LIVEKIT_KEYS="proximity: {secret}" sets the key, with 32 or more characters.
+port: 7880
+rtc:
+  # Browsers send audio to these two ports directly, with UDP first. No HTTP proxy stands in front of them.
+  tcp_port: 7881
+  udp_port: 7882
+  # NODE_IP or `--node-ip` sets the address that browsers reach this server at. It must be a public one in production.
+  # Without it, LiveKit offers the address of its own container, and no audio arrives.
+  use_external_ip: false
+  # A browser that reaches neither port needs the coturn relay. Its secret is TURN_SECRET.
+  # LiveKit reads no variable inside this file, so pass the whole file with these lines in LIVEKIT_CONFIG.
+  # turn_servers:
+  #   - host: turn.example.com
+  #     port: 3478
+  #     protocol: udp
+  #     secret: the value of TURN_SECRET
+  #     ttl: 3600
+  #   - host: turn.example.com
+  #     port: 5349
+  #     protocol: tls
+  #     secret: the value of TURN_SECRET
+  #     ttl: 3600
+room:
+  # proximity-server creates each room before it gives a token for it.
+  auto_create: false
+# Keeps a removed person out. Tokens that LiveKit refreshes last 10 minutes, so the ttl stays above 11m10s.
+token_revocation:
+  enabled: true
+  ttl: 15m
+webhook:
+  # The name of the key in LIVEKIT_KEYS, which is public. LiveKit signs each call with the secret of that key.
+  api_key: proximity
+  urls: ["http://proximity-server:1300/api/v1/livekit/webhook"]

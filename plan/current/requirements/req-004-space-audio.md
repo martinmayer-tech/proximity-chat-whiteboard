@@ -15,7 +15,7 @@ version: "0.84.0"
 As a person in a space, I want to hear the people near me.
 
 ## Functional Requirements
-- An audio token holds one room and one peer, and lasts 60 seconds.
+- An audio token holds one room and one peer, and lasts 30 seconds.
 - The service removes any participant who is not a live peer with voice on.
 
 ## Acceptance Criteria

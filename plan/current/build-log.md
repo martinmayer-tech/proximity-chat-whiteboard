@@ -76,3 +76,6 @@ summary: "Working record of the pipeline run, maintained by the orchestrator."
 | Parallel task batches | `0` |
 | Notes | `none` |
 - Note: the agent built U1 with its test in one step, so it has no RED or GREEN marker (2026-12-28T06:13:22Z)
+- RED: U4 (2026-12-28T06:15:08Z)
+- RED: U2 (2026-12-28T06:17:02Z)
+- GREEN: U4 (2026-12-28T06:18:57Z)

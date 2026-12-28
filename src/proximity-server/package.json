@@ -7,6 +7,7 @@
     "start": "node --experimental-strip-types src/main.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --coverage",
+    "livekit-check": "vitest run --config vitest.livekit.config.ts",
     "mutation": "stryker run"
   },
   "dependencies": {
