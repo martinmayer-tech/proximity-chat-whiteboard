@@ -1,7 +1,7 @@
 ---
 title: "ADR 0099: Multi-replica revoke"
 summary: "A revoke or a removal sends a PostgreSQL notice, and each server closes the connections it names. A lost listener checks everything when it returns."
-status: "proposed"
+status: "accepted"
 component: "sync-server"
 version: "0.82.0"
 ---
