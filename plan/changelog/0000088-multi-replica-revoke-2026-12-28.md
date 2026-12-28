@@ -2,7 +2,7 @@
 
 **Feature:** Multi-replica revoke
 **Version:** 0.82.0
-**PR:** pending
+**PR:** [#107](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/107)
 
 ## What changed
 
