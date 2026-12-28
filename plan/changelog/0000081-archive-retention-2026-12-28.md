@@ -2,7 +2,7 @@
 
 **Feature:** Archive retention
 **Version:** 0.78.0
-**PR:** pending
+**PR:** [#103](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/103)
 
 ## Before you upgrade
 
