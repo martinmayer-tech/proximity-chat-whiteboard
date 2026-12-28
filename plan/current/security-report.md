@@ -23,7 +23,7 @@ No credential appears in the diff. The row adds no dependency.
 ## What held
 
 - Socket sign-in, token renewal, agent routes, event streams, and token issue all check membership.
-- A removal that lands during a join, an upgrade, or a request body is caught by a second check.
+- A second check catches a removal that lands during a join, an upgrade, or a request body.
 - SQL takes parameters only. The invite table holds SHA-256 hashes of 256-bit random codes.
 - The code stays in the address fragment and out of the server log.
 
