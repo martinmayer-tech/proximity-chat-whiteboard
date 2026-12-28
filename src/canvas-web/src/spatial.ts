@@ -2,25 +2,14 @@
  * Maps board positions to the audio scene (ADR-0010). Positions stay in world units,
  * so camera zoom and pan never change what a person hears.
  */
+import type { Point } from "proximity-model";
+
+export { audioPosition, type AudioPoint } from "proximity-model";
 
 /** Below this distance in world units, a voice plays at full gain. */
 export const REF_DISTANCE = 300;
 
-export interface BoardPoint {
-  x: number;
-  y: number;
-}
-
-export interface AudioPoint {
-  x: number;
-  y: number;
-  z: number;
-}
-
-/** World x maps to audio x and world y to audio z, so a cursor higher on the board sounds ahead. */
-export function audioPosition(point: BoardPoint): AudioPoint {
-  return { x: point.x, y: 0, z: point.y };
-}
+export type BoardPoint = Point;
 
 /** The gain of the Web Audio `inverse` distance model with rolloff 1. */
 export function distanceGain(distance: number): number {

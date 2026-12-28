@@ -100,7 +100,7 @@ canvas-web opens a `HocuspocusProvider` for the board name. The provider syncs a
 
 ## Positional audio
 
-Each remote voice plays from its peer's cursor, relative to the person's own cursor (ADR-0010). `src/spatial.ts` holds the mapping.
+Each remote voice plays from its peer's cursor, relative to the person's own cursor (ADR-0010). `proximity-model` holds the mapping (ADR-0101).
 
 - `audioPosition` maps world x to audio x and world y to audio z. Audio y stays 0. A cursor higher on the board sounds ahead.
 - `REF_DISTANCE` is 300 world units. `distanceGain(d)` returns `300 / max(d, 300)`. This matches the Web Audio `inverse` model with rolloff 1.
@@ -116,7 +116,7 @@ Each remote voice plays from its peer's cursor, relative to the person's own cur
 
 ## Hearing radius
 
-canvas-web links and plays only voices within range (ADR-0011). `src/range.ts` holds the rules.
+canvas-web links and plays only voices within range (ADR-0011). `src/range.ts` holds the distances, and `proximity-model` holds the rules (ADR-0101).
 
 - A voice position is the cursor. While the cursor is `null`, it is the `position` in the voice state. `voicePosition(cursor, voice)` returns it, or `null`.
 - While its own cursor is `null`, the page publishes its listener position as `voice.position`. It removes the field when the cursor returns.

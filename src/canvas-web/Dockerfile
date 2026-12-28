@@ -4,10 +4,12 @@ RUN corepack enable
 WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY src/board-model/package.json src/board-model/
+COPY src/proximity-model/package.json src/proximity-model/
 COPY src/canvas-web/package.json src/canvas-web/
 RUN pnpm install --frozen-lockfile --filter canvas-web...
 COPY tsconfig.base.json ./
 COPY src/board-model src/board-model
+COPY src/proximity-model src/proximity-model
 COPY src/canvas-web src/canvas-web
 # Build-time page settings (ADR-0035). The sync URL is required (ADR-0086). An empty authority means no sign-in.
 ARG VITE_SYNC_URL=""
