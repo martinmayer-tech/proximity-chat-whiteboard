@@ -1,7 +1,7 @@
 ---
 title: "ADR 0103: Whiteboard on the service"
 summary: "The whiteboard joins the space of each board through the SDK, with a ticket from sync-server. The direct links and the signal relay go."
-status: "proposed"
+status: "accepted"
 component: "canvas-web"
 version: "0.85.0"
 ---
