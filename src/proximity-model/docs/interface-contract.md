@@ -24,3 +24,9 @@ The package exports these names from `src/index.ts`. No function throws.
 - `inRange(distance, open, distances)` is true up to `silence` for a new voice, and up to `close` for an open one. An unknown distance is out of range.
 - `rangeGain(distance, distances)` returns 1 up to `fadeStart`, then falls in a line to 0 at `silence`.
 - `audioPosition(point)` maps `x` to audio `x` and `y` to audio `z`.
+- `nearestInRange(self, others, open, distances, limit)` returns the ids in range, nearest first, up to `limit`. An open voice stays up to `close`.
+
+## Messages
+
+- `ClientFrame` and `ServerFrame` name every message of the live socket. `src/proximity-server/docs/live-protocol.md` holds their rules.
+- `CLOSE_CODES` holds the codes with which the service ends a socket.
