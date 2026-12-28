@@ -252,6 +252,7 @@ paths:
         "409": { $ref: "#/components/responses/Error" }
         "413": { $ref: "#/components/responses/Error" }
         "415": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/boards/{id}/members/{userId}:
     parameters:
@@ -277,6 +278,7 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/boards/{id}/space-ticket:
     parameters:
@@ -291,7 +293,7 @@ paths:
     post:
       summary: Get a one-time ticket for the voice space of the board (ADR-0103)
       description: >-
-        Only a member gets one, at most 30 times a minute. It never claims a board without a member.
+        Only a member gets one, at most 10 times a minute. It never claims a board without a member.
         The request has no body. The space has the name board:{id} in the proximity service.
       operationId: createSpaceTicket
       security: [{ personToken: [] }]
@@ -342,6 +344,7 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
     delete:
       summary: Void every open invite of the board
@@ -351,6 +354,7 @@ paths:
         "204": { description: No invite is open. }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:

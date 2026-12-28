@@ -18,7 +18,7 @@ function client(options: Partial<ProximityOptions> = {}): ProximityClient {
     ...stubs.settings,
     logger: pino({}, logs.stream),
     now: () => now,
-    removalRetry: { firstMs: 10, mostMs: 40, totalMs: 600_000 },
+    removalRetry: { firstMs: 10, mostMs: 40 },
     ...options,
   });
   clients.push(made);
@@ -192,7 +192,7 @@ describe("req-001-proximity-client: removals", () => {
       json(status)(response, call);
     };
     stubs.service.next.push(note(500), note(500), note(500), note(500), note(204));
-    client({ removalRetry: { firstMs: 40, mostMs: 80, totalMs: 60_000 } }).remove(SPACE, "ada", never);
+    client({ removalRetry: { firstMs: 40, mostMs: 80 } }).remove(SPACE, "ada", never);
     await vi.waitFor(() => expect(times).toHaveLength(5), { timeout: 2000 });
     const gaps = times.slice(1).map((time, index) => time - (times[index] ?? 0));
     for (const [index, wait] of [40, 80, 80, 80].entries()) {
@@ -210,13 +210,53 @@ describe("req-001-proximity-client: removals", () => {
     expect(removals()).toHaveLength(3);
   });
 
-  it("gives up after its time, and says so with ids only", async () => {
-    stubs.service.next.push((response, call) => {
-      now += 600_000;
+  it("never gives up, and says once after 10 minutes that a removal is still open", async () => {
+    const later = (step: number): ReturnType<typeof json> => (response, call) => {
+      now += step;
       json(500)(response, call);
-    });
+    };
+    stubs.service.next.push(later(599_999), later(1), later(600_000), later(600_000));
     client().remove(SPACE, "ada", never);
-    await vi.waitFor(() => expect(logs.lines.at(-1)).toMatchObject({ level: 50, msg: "space removal given up", space: SPACE, userId: "ada" }));
+    await vi.waitFor(() => expect(removals()).toHaveLength(5));
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    expect(removals()).toHaveLength(5);
+    const late = logs.lines.filter((line) => line.level === 50);
+    expect(late).toMatchObject([{ msg: "space removal still open", space: SPACE, userId: "ada" }]);
+    // Two tries came before it.
+    expect(logs.lines.indexOf(late[0] ?? {})).toBe(2);
+  });
+
+  it("holds a bounded list of open removals, and tries the ones past it once", async () => {
+    stubs.service.next.push(json(500), json(500), json(500));
+    const proximity = client({ maxRemovals: 2, removalRetry: { firstMs: 60_000, mostMs: 60_000 } });
+    for (const userId of ["a", "b"]) proximity.remove(SPACE, userId, never);
+    // A repeat takes no second place.
+    proximity.remove(SPACE, "b", never);
+    await vi.waitFor(() => expect(removals()).toHaveLength(3));
+    expect(logs.lines.filter((line) => line.level === 50)).toEqual([]);
+    proximity.remove(SPACE, "c", never);
+    await vi.waitFor(() => expect(removals()).toHaveLength(4));
+    expect(logs.lines.filter((line) => line.level === 50)).toMatchObject([{ msg: "too many open space removals", open: 2 }]);
+    await proximity.close();
+    expect(removals().map((call) => call.path.split("/").at(-1)).sort()).toEqual(["a", "a", "b", "b", "b", "c"]);
+  });
+
+  it("frees the place of a removal that worked", async () => {
+    const proximity = client({ maxRemovals: 1 });
+    for (const [index, userId] of ["a", "b", "c"].entries()) {
+      proximity.remove(SPACE, userId, never);
+      await vi.waitFor(() => expect(removals()).toHaveLength(index + 1));
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+    expect(logs.lines).toEqual([]);
+  });
+
+  it("makes no call for an id that the service can't hold, since it would fail for ever", async () => {
+    const proximity = client();
+    for (const userId of ["", ".", "..", "zoë", "a\nb", "a".repeat(129)]) proximity.remove(SPACE, userId, never);
+    proximity.remove(SPACE, "a".repeat(128), never);
+    await vi.waitFor(() => expect(removals()).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 50));
     expect(removals()).toHaveLength(1);
   });
 
@@ -253,7 +293,7 @@ describe("req-001-proximity-client: removals", () => {
 
   it("tries an open removal once more when the server stops", async () => {
     stubs.service.next.push(json(500));
-    const proximity = client({ removalRetry: { firstMs: 60_000, mostMs: 60_000, totalMs: 600_000 } });
+    const proximity = client({ removalRetry: { firstMs: 60_000, mostMs: 60_000 } });
     proximity.remove(SPACE, "ada", never);
     await vi.waitFor(() => expect(reasons()).toEqual([["removal", "status-500"]]));
     await proximity.close();
@@ -263,11 +303,11 @@ describe("req-001-proximity-client: removals", () => {
 
   it("ends its stop when the last try fails too", async () => {
     stubs.service.next.push(json(500), json(500));
-    const proximity = client({ removalRetry: { firstMs: 60_000, mostMs: 60_000, totalMs: 600_000 } });
+    const proximity = client({ removalRetry: { firstMs: 60_000, mostMs: 60_000 } });
     proximity.remove(SPACE, "ada", never);
     await vi.waitFor(() => expect(logs.lines).toHaveLength(1));
     await proximity.close();
     expect(removals()).toHaveLength(2);
-    expect(logs.lines.at(-1)?.msg).toBe("space removal given up");
+    expect(logs.lines.at(-1)?.msg).toBe("space removal lost at stop");
   });
 });

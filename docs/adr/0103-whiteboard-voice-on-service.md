@@ -20,7 +20,7 @@ ADR-0100 chose one voice service for every app. The whiteboard still had its own
 - The space of a board is its document name, `board:{id}`.
 - The page joins the space when the board opens, so people outside voice see who talks. It loads the audio code only on a voice join.
 - `sync-server` issues tickets to members, with its own service account. It checks membership again after the ticket arrives.
-- A removal calls the service from the member route, and tries again for 10 minutes.
+- A removal calls the service from the member route, and tries again until it works.
 - With no sign-in or no service, the page says why voice is off.
 - The TURN route, its settings, and the Compose relay go. LiveKit gets its relay in row 91.
 - This replaces ADR-0009, ADR-0015, ADR-0046, ADR-0056, ADR-0065, ADR-0069, ADR-0073, ADR-0074, ADR-0079, ADR-0085, and ADR-0089.

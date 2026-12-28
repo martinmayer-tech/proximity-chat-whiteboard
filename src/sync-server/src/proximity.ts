@@ -22,8 +22,10 @@ export interface ProximityOptions extends ProximitySettings {
   timeoutMs?: number;
   /** The rest after a failed token request, so an outage doesn't flood Keycloak. */
   tokenPauseMs?: number;
-  /** The first and the longest wait between tries of a removal, and the time after which it gives up. */
-  removalRetry?: { firstMs: number; mostMs: number; totalMs: number };
+  /** The first and the longest wait between tries of a removal. */
+  removalRetry?: { firstMs: number; mostMs: number };
+  /** The most removals that wait for another try. One past it gets a single try. */
+  maxRemovals?: number;
 }
 
 export interface SpaceTicket {
@@ -64,7 +66,12 @@ class BadStatus extends Error {
 
 /** A token is renewed this long before it expires, so it never expires on its way. */
 const RENEW_EARLY_MS = 30_000;
-const DEFAULT_RETRY = { firstMs: 1000, mostMs: 30_000, totalMs: 600_000 };
+const DEFAULT_RETRY = { firstMs: 1000, mostMs: 30_000 };
+const DEFAULT_MAX_REMOVALS = 1000;
+/** A removal that is open for this long needs an operator, so the log names it once. */
+const LATE_MS = 600_000;
+/** The ids that the service takes. A path of dots alone would name another route. */
+const PERSON_ID = /^(?!\.{1,2}$)[\x20-\x7e]{1,128}$/;
 
 const tokenAnswer = z.object({ access_token: z.string().min(1), expires_in: z.number() });
 const ticketAnswer = z.object({ ticket: z.string().min(1), expiresAt: z.string().min(1) });
@@ -91,7 +98,8 @@ function until<T>(signal: AbortSignal, work: Promise<T>): Promise<T> {
 
 export function createProximityClient(options: ProximityOptions): ProximityClient {
   const { url, tokenUrl, clientId, clientSecret, logger, now = Date.now, timeoutMs = 5000, tokenPauseMs = 2000 } = options;
-  const { firstMs, mostMs, totalMs } = options.removalRetry ?? DEFAULT_RETRY;
+  const { firstMs, mostMs } = options.removalRetry ?? DEFAULT_RETRY;
+  const maxRemovals = options.maxRemovals ?? DEFAULT_MAX_REMOVALS;
   let held: { value: string; renewAt: number } | undefined;
   let asking: Promise<string> | undefined;
   let askAgainAt = 0;
@@ -162,11 +170,17 @@ export function createProximityClient(options: ProximityOptions): ProximityClien
   }
 
   async function removeInTurn(space: string, userId: string, isMember: () => Promise<boolean>, stop: AbortSignal): Promise<void> {
-    const end = now() + totalMs;
+    const lateAt = now() + LATE_MS;
+    let late = false;
+    // It never gives up, because the person could stay in voice for as long as they are signed in.
     for (let wait = firstMs; !(await tryRemoval(space, userId)); wait = Math.min(wait * 2, mostMs)) {
-      if (closing || now() + wait > end) {
-        logger?.error({ space, userId }, "space removal given up");
+      if (closing) {
+        logger?.error({ space, userId }, "space removal lost at stop");
         return;
+      }
+      if (!late && now() >= lateAt) {
+        late = true;
+        logger?.error({ space, userId }, "space removal still open");
       }
       await delay(wait, undefined, { signal: stop, ref: false }).catch(() => undefined);
       if (closing) continue;
@@ -193,7 +207,13 @@ export function createProximityClient(options: ProximityOptions): ProximityClien
       }
     },
     remove(space, userId, isMember) {
+      if (!PERSON_ID.test(userId)) return;
       const key = JSON.stringify([space, userId]);
+      if (!removals.has(key) && removals.size >= maxRemovals) {
+        logger?.error({ open: removals.size }, "too many open space removals");
+        void tryRemoval(space, userId);
+        return;
+      }
       // A second removal starts afresh. The first one may have reached the service before the person came back.
       removals.get(key)?.stop.abort();
       const stop = new AbortController();

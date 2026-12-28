@@ -14,7 +14,7 @@ let h: AgentHarness | undefined;
 
 beforeEach(async () => {
   stubs = await startProximityStubs();
-  proximity = createProximityClient({ ...stubs.settings, removalRetry: { firstMs: 10, mostMs: 20, totalMs: 60_000 } });
+  proximity = createProximityClient({ ...stubs.settings, removalRetry: { firstMs: 10, mostMs: 20 } });
 });
 afterEach(async () => {
   await h?.close();
@@ -90,13 +90,13 @@ describe("req-001-space-tickets: the route", () => {
     expect(await asked).toMatchObject(refusal(403, "not-a-member"));
   });
 
-  it("caps each person at 30 a minute", async () => {
+  it("caps each person at 10 a minute", async () => {
     const { issuer, admit } = await start();
     const [ada, bea] = [await issuer.token("user-ada"), await issuer.token("user-bea")];
     await admit(ada);
     await admit(bea);
-    const answers = await Promise.all(Array.from({ length: 31 }, () => call(ada)));
-    expect(answers.map(({ status }) => status).sort()).toEqual([...Array<number>(30).fill(201), 429]);
+    const answers = await Promise.all(Array.from({ length: 11 }, () => call(ada)));
+    expect(answers.map(({ status }) => status).sort()).toEqual([...Array<number>(10).fill(201), 429]);
     expect(await call(ada)).toMatchObject(refusal(429, "rate-limited"));
     expect((await call(bea)).status).toBe(201);
   });
@@ -152,6 +152,40 @@ describe("req-001-space-tickets: the route", () => {
   });
 });
 
+describe("req-001-space-tickets: changes of members", () => {
+  const change = async (token: string, method: string, path: string) => {
+    const response = await fetch(`${h?.base}/api/v1/boards/alpha/${path}`, { method, headers: { Authorization: `Bearer ${token}` } });
+    return `${response.status} ${response.status === 204 ? "" : ((await response.json()) as { error?: string }).error}`;
+  };
+
+  it("caps the changes of one person at 30 a minute over every member and invite route", async () => {
+    const { issuer, admit } = await start();
+    const [ada, bea] = [await issuer.token("user-ada"), await issuer.token("user-bea")];
+    await admit(ada);
+    await admit(bea);
+    for (let round = 0; round < 10; round += 1) {
+      expect(await change(ada, "DELETE", "invites")).toBe("204 ");
+      expect(await change(ada, "POST", "members")).toBe("415 unsupported-media-type");
+      expect(await change(ada, "DELETE", "members/user-ada")).toBe("409 owner-stays");
+    }
+    for (const [method, path] of [["POST", "invites"], ["DELETE", "invites"], ["POST", "members"], ["DELETE", "members/user-bea"]] as const) {
+      expect(await change(ada, method, path)).toBe("429 too-many-requests");
+    }
+    expect(await h?.members.role("board:alpha", "user-bea")).toBe("member");
+    // Reading stays free, and another person has their own budget.
+    expect(await change(ada, "GET", "members")).toMatch(/^200/);
+    expect(await change(bea, "DELETE", "invites")).toBe("403 not-owner");
+  });
+
+  it("caps no other method, which no route takes", async () => {
+    const { issuer, admit } = await start();
+    const ada = await issuer.token("user-ada");
+    await admit(ada);
+    for (let count = 0; count < 31; count += 1) expect(await change(ada, "PUT", "members")).toBe("405 method-not-allowed");
+    expect(await change(ada, "DELETE", "invites")).toBe("204 ");
+  });
+});
+
 describe("req-001-space-tickets: a removal", () => {
   const removals = () => stubs.service.calls.filter((seen) => seen.method === "DELETE").map((seen) => seen.path);
 
@@ -167,9 +201,13 @@ describe("req-001-space-tickets: a removal", () => {
     await vi.waitFor(() => expect(removals()).toEqual(["/api/v1/spaces/board%3Aalpha/people/user-bea"]));
     late.release();
     await vi.waitFor(() => expect(removals()).toHaveLength(2));
-    // A removal that the store refuses never reaches the service.
-    expect((await remove("user-eve")).status).toBe(404);
-    expect(removals()).toHaveLength(2);
+    // The answer of an earlier removal may have got lost, so a repeated one reaches the service too.
+    expect((await remove("user-bea")).status).toBe(404);
+    await vi.waitFor(() => expect(removals()).toHaveLength(3));
+    // The owner keeps their voice.
+    expect((await remove("user-ada")).status).toBe(409);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(removals()).toHaveLength(3);
   });
 
   it("AC-2: stops trying once the person is a member again", async () => {
@@ -189,7 +227,7 @@ describe("req-001-space-tickets: a removal", () => {
   });
 
   it("AC-2: tries an open removal once more when the server stops", async () => {
-    proximity = createProximityClient({ ...stubs.settings, removalRetry: { firstMs: 60_000, mostMs: 60_000, totalMs: 600_000 } });
+    proximity = createProximityClient({ ...stubs.settings, removalRetry: { firstMs: 60_000, mostMs: 60_000 } });
     const { issuer, admit, close, base } = await start();
     const [ada, bea] = [await issuer.token("user-ada"), await issuer.token("user-bea")];
     await admit(ada);

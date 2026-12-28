@@ -93,7 +93,7 @@ All four units merge together, since removing board-model exports breaks the pag
 | 401 | `unauthorised`, also for agent tokens |
 | 403 | `origin-not-allowed`, `not-a-member` |
 | 405 | `method-not-allowed` |
-| 429 | `rate-limited`: 30 a minute per person, or passed on from the service |
+| 429 | `rate-limited`: 10 a minute per person, or passed on from the service |
 | 503 | `space-tickets-off` (no settings, or auth off), `auth-unavailable`, `space-unavailable` |
 
 - **Membership:** use `members.role()`, which never claims a board. **Check it again after the ticket arrives.** Otherwise a ticket issued right after a removal lets the person back in.
@@ -102,7 +102,7 @@ All four units merge together, since removing board-model exports breaks the pag
 - **Logs:** never a token, ticket, or secret.
 - **Settings:** `PROXIMITY_URL` and `PROXIMITY_CLIENT_SECRET` (both or neither), `PROXIMITY_CLIENT_ID` (default `whiteboard-backend`), `OIDC_TOKEN_URL` (default from the issuer. Compose needs `keycloak:8080`). `AUTH_DISABLED=true` ignores them instead of stopping, because the Compose CI job sets it.
 
-**Removal:** call `DELETE …/people/{userId}` from the member route only. `closeMember` also runs on every replica (`server.ts:697`). Answer 204 without waiting. Retry from 1 s up to 30 s for 10 minutes, and stop if the person is a member again.
+**Removal:** call `DELETE …/people/{userId}` from the member route only. `closeMember` also runs on every replica (`server.ts:697`). Answer 204 without waiting. Retry from 1 s up to 30 s until it works, and stop if the person is a member again.
 
 ## 5. CSP and build
 

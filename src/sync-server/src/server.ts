@@ -118,7 +118,9 @@ const AGENT_REQUESTS_PER_SECOND = 20;
 const OWNER_REQUESTS_PER_SECOND = 60;
 const OWNER_BYTES_PER_SECOND = 8 * 1024 * 1024;
 /** Tickets for the voice space per person in each minute (ADR-0103). */
-const SPACE_TICKETS_PER_MINUTE = 30;
+const SPACE_TICKETS_PER_MINUTE = 10;
+/** Invites, joins, and removals per person in each minute (ADR-0103). */
+const MEMBER_CHANGES_PER_MINUTE = 30;
 /** About what one note adds to a list beside its text. */
 const NOTE_WEIGHT_BYTES = 150;
 
@@ -194,6 +196,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
   const allowAgentRequest = createKeyRateCap(AGENT_REQUESTS_PER_SECOND);
   const allowOwnerRequest = createKeyRateCap(OWNER_REQUESTS_PER_SECOND);
   const allowSpaceTicket = createKeyRateCap(SPACE_TICKETS_PER_MINUTE, 60_000);
+  const allowMemberChange = createKeyRateCap(MEMBER_CHANGES_PER_MINUTE, 60_000);
   const ownerBytes = createByteBudget(OWNER_BYTES_PER_SECOND);
   // With auth off, everyone shares one id, so the owner limits stay out (ADR-0090).
   const checkBytes = ({ record }: AgentIdentity): void => {
@@ -587,7 +590,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         onRevoke: closeAgentConnections,
       });
       if (handled) return responseSent();
-      const memberRoutes = { members, checkPerson: checkToken, allowedOrigins, logger, onRemove: removeMember };
+      const memberRoutes = { members, checkPerson: checkToken, allowedOrigins, allowChange: allowMemberChange, logger, onRemove: removeMember };
       if (await handleMemberRoute(request, response, memberRoutes)) return responseSent();
       const ticketRoute = {
         proximity: options.proximity,

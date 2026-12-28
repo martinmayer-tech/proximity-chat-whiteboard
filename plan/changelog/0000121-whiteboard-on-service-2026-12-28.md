@@ -27,9 +27,21 @@ The old relay is gone. People whose network blocks UDP 7882 and TCP 7881 have no
 
 One voice system serves every app, the whiteboard included (ADR-0100, ADR-0103).
 
+## Voice tests that went
+
+- `capped-mesh`: the cap of 8 is gone. `proximity-model` tests the choice of the nearest 20.
+- The cap-of-4 case of `browser-voice-load`, for the same reason.
+- `e2e-turn` and `relay-check`: the relay they tested is gone. Row 91 tests a relay for LiveKit.
+- Unit tests of link repair, signals, relay credentials, and relay certificates: their code is gone.
+
+Every other voice test moved to `src/canvas-web/e2e-voice` or to a unit test of the new modules.
+
 ## Deviations
 
-- pending
+- Member and invite changes gained a cap of 30 a minute per person. Without it, one person could delay the removals of others.
+- A removal never gives up. The plan stopped after 10 minutes.
+- One person gets 10 tickets a minute, where the plan said 30. The service takes 1,200 ticket calls a minute per app.
+- LiveKit's code is 613,084 bytes, above the page's limit of 500,000 for one file. That file alone gets 650,000, and the page loads it only on a voice join.
 
 ## Validation results
 

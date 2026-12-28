@@ -242,7 +242,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: A token whose azp is the backendClientId of a listed app. Each backend gets 600 calls a minute, and 600 removals apart from those.
+      description: A token whose azp is the backendClientId of a listed app. Each minute, a backend gets 1,200 tickets, 600 removals, and 600 other calls.
     livekitSignature:
       type: apiKey
       in: header

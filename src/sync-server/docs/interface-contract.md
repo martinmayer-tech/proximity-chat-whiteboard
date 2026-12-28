@@ -50,6 +50,7 @@ Each board has one owner and up to 99 other members (ADR-0093). The routes take 
 - `POST /invites` gives a code once. It lasts 7 days and admits one person. A board holds at most 20 open invites, and the next gets 409 `too-many-invites`.
 - `DELETE /invites` voids every open invite of the board.
 - Only the owner removes people and handles invites. A member gets 403 `not-owner`, and anyone else 403 `not-a-member`.
+- A person may make 30 changes a minute over the `POST` and `DELETE` routes. The next one gets 429 `too-many-requests`.
 - With auth off, every route answers 503 `membership-off`, and the server checks no membership.
 - If the store can't answer, the routes give 503 `auth-unavailable`.
 
@@ -106,9 +107,11 @@ People issue agent tokens through the routes above, with their Keycloak access t
 - The answer is 201 `{ ticket, expiresAt }` with `Cache-Control: no-store`. The request has no body.
 - An agent token, a missing token, or a bad token gets 401. A person who is no member, or a disallowed `Origin`, gets 403. The route never claims a board.
 - The server checks the membership again after the ticket arrives, so a removal meanwhile gives 403 `not-a-member`.
-- A person past 30 requests a minute gets 429 `rate-limited`. So does a person past a cap of the service.
+- A person past 10 requests a minute gets 429 `rate-limited`. So does a person past a cap of the service.
 - Without the settings of the service, or with auth off, the answer is 503 `space-tickets-off`. A failed or slow service or Keycloak gives 503 `space-unavailable` within 5 seconds.
-- A removal through the member route also calls the service, which voids open tickets and ends the person's voice. The answer doesn't wait for it. A failed call repeats after 1 second, then after longer waits of up to 30 seconds, for 10 minutes. It stops when the person is a member again. A server that stops tries once more.
+- A removal through the member route also calls the service, which voids open tickets and ends the person's voice. The answer doesn't wait for it. A failed call repeats after 1 second, then after longer waits of up to 30 seconds. The tries end when one works or the person is a member again. A server that stops tries once more.
+- A second `DELETE` of a person who has no role still answers 404. It also calls the service again, in case an earlier answer got lost.
+- At most 1,000 removals wait for another try. A removal past that gets one try.
 
 ## Configuration
 
@@ -191,5 +194,7 @@ Each log line is one JSON object written by `pino` to standard output. The `msg`
 - `rate-limited`: `documentName` and `kind` `awareness`. Level `warn`. It logs once per connection.
 - `space tickets`: `spaceTickets` `on` or `off`.
 - `proximity call failed`: `step` `token`, `ticket`, or `removal`, and `reason`, a status or an error code. Level `warn`. The log never holds a token, a ticket, or the secret.
-- `space removal given up`: `space` and `userId`. Level `error`. The person may still be in voice.
+- `space removal still open`: `space` and `userId`. Level `error`, once after 10 minutes. The tries go on.
+- `space removal lost at stop`: `space` and `userId`. Level `error`. The last try at a stop failed, so the person may still be in voice.
+- `too many open space removals`: `open`. Level `error`. The removal got one try only.
 - `space ticket route failed`: `err`. Level `error`.
