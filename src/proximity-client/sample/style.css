@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+}
+#floor {
+  display: block;
+  width: 100%;
+  border: 1px solid;
+  cursor: pointer;
+}
+#floor path {
+  stroke: currentColor;
+  stroke-width: 8;
+}
+#floor circle {
+  fill: #8a8a8a;
+}
+#floor [data-voice="live"] circle {
+  fill: #1f8a4c;
+}
+#floor [data-voice="muted"] circle {
+  fill: #b26a00;
+}
+#floor [data-me] circle {
+  stroke: currentColor;
+  stroke-width: 10;
+}
+#floor text {
+  fill: currentColor;
+  font-size: 40px;
+  text-anchor: middle;
+}
+#messages {
+  max-height: 12rem;
+  overflow: auto;
+}
