@@ -4,10 +4,13 @@ import { forEachBounded } from "./limits.ts";
 import type { LiveSpaces } from "./spaces.ts";
 import type { AudioRooms, Participant } from "./types.ts";
 
+/** A person publishes one microphone. A second track covers a change of device, and more come from a changed page only. */
+const MAX_TRACKS = 2;
+
 export interface AudioSweepOptions {
   rooms: AudioRooms;
   appIds: readonly string[];
-  spaces: Pick<LiveSpaces, "dropLeftover">;
+  spaces: Pick<LiveSpaces, "dropLeftover" | "endVoice">;
   logger: Logger;
   /** The wait between the end of one sweep and the start of the next. */
   everyMs?: number;
@@ -37,7 +40,12 @@ export function createAudioSweep(options: AudioSweepOptions): AudioSweep {
     }
     let count = 0;
     await forEachBounded(listed, async (participant) => {
+      const { tracks = 0 } = participant;
       if (await spaces.dropLeftover(participant)) count += 1;
+      else if (tracks > MAX_TRACKS) {
+        logger.warn({ app: participant.appId, space: participant.space, peerId: participant.peerId, tracks }, "audio-tracks-over");
+        spaces.endVoice(participant);
+      }
     });
     if (count > 0) logger.info({ count }, "audio-leftovers-removed");
   };

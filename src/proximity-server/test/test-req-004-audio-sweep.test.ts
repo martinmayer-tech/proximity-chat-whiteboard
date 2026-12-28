@@ -29,6 +29,32 @@ describe("req-004-audio-sweep", () => {
     expect(audio.calls).toEqual([`token ${ann.me.peerId}`, `remove ${bob.me.peerId}`]);
   });
 
+  it("ends the voice of a person who publishes more than two tracks", async () => {
+    const lines: string[] = [];
+    const recording = pino({}, { write: (line: string) => void lines.push(line) });
+    const audio = fakeAudio();
+    const { enter, spaces } = await startLive({ audio });
+    const people = [await enter("one"), await enter("two"), await enter("three")];
+    for (const client of people) {
+      client.send({ type: "voice", state: "live" });
+      await client.next("audio");
+    }
+    audio.calls.length = 0;
+    const listed = people.map(({ me }, index) => ({ appId: "game", space: "hall", peerId: me.peerId, tracks: index + 1 }));
+    sweep = createAudioSweep({ rooms: { participants: () => Promise.resolve(listed) }, appIds: ["game"], spaces, logger: recording });
+    await sweep.run();
+    // A person who changes the microphone can hold two for a moment.
+    const { peerId } = people[2]!.me;
+    expect(audio.calls).toEqual([`remove ${peerId}`]);
+    expect(people.map(({ me }) => spaces.inVoice("game", "hall", me.peerId))).toEqual([true, true, false]);
+    await until(() => people[0]!.all("changed").at(-1)?.person.voice === "off");
+    expect(people[0]!.all("changed").at(-1)?.person.peerId).toBe(peerId);
+    expect(lines).toHaveLength(1);
+    const { level, time, pid, hostname, ...line } = JSON.parse(lines.join("")) as Record<string, unknown>;
+    expect([level, typeof time, typeof pid, typeof hostname]).toEqual([40, "number", "number", "string"]);
+    expect(line).toEqual({ msg: "audio-tracks-over", app: "game", space: "hall", peerId, tracks: 3 });
+  });
+
   it("removes a person once the audio server is back, after the quick tries gave up", async () => {
     let down = true;
     const present = new Set<string>();

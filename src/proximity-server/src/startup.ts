@@ -26,7 +26,7 @@ export async function buildService(
   const audio = voice && createAudio({ ...voice, logger });
   const checkToken = createTokenCheck(oidcSettings(settings), apps);
   const tickets = createTickets();
-  const spaces = createSpaces({ audio, tickets, logger });
+  const spaces = createSpaces({ audio, tickets, logger, appCount: apps.length });
   const sockets = createLive({ checkToken, spaces, logger });
   const sweep = audio && createAudioSweep({ rooms: audio, appIds: apps.map((app) => app.id), spaces, logger, everyMs: sweepMs });
   const live = {

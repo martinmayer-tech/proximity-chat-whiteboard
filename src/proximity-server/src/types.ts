@@ -75,6 +75,8 @@ export interface Participant {
   appId: string;
   space: string;
   peerId: string;
+  /** How many tracks it publishes. A webhook and a test may leave it out. */
+  tracks?: number;
 }
 
 /** What the audio server holds now, for the sweep that clears leftovers. */

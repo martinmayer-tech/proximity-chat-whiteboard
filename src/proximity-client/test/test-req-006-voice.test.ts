@@ -60,7 +60,9 @@ describe("req-006-proximity-sdk: the voice join", () => {
     expect(room.address).toEqual([grant.url, grant.token, { autoSubscribe: false }]);
     expect(room.calls).toEqual(["connect", "allow false", "publish"]);
     expect(room.allowlists).toEqual([["b"]]);
-    expect(room.published).toMatchObject({ mutedAtPublish: false, options: { source: "microphone" } });
+    expect(room.published).toMatchObject({ mutedAtPublish: false, options: { source: "microphone", audioPreset: { maxBitrate: 24_000 } } });
+    // Both stay on by default, and an explicit value here would turn one off by mistake.
+    expect(Object.keys(room.published!.options as object).sort()).toEqual(["audioPreset", "source"]);
     expect(room.published!.track.mic).toBe(page.mics[0]);
     expect(seen).toEqual([
       { status: "joining", muted: false, available: true },
@@ -319,6 +321,44 @@ describe("req-006-proximity-sdk: who hears whom", () => {
     expect(second.setSubscribed.mock.calls).toEqual([[true]]);
     expect(mic.stop).not.toHaveBeenCalled();
     expect(FakeRoom.all).toHaveLength(1);
+  });
+
+  it("takes one voice of a person, and stays with it until it goes", async () => {
+    const { page, chat } = await visit([person("b", 10), person("c", 20)]);
+    const room = await page.talk(chat);
+    const first = room.peer("b");
+    const other = room.peer("c");
+    const second = room.extra("b", "second");
+    const third = room.extra("b", "third");
+    chat.move({ x: 1, y: 0 });
+    await vi.advanceTimersByTimeAsync(200);
+    expect(first.setSubscribed.mock.calls).toEqual([[true]]);
+    expect(second.setSubscribed).not.toHaveBeenCalled();
+    expect(third.setSubscribed).not.toHaveBeenCalled();
+    room.unpublish("b", "mic");
+    // The newest one is the live one, when a reconnect left an old one behind.
+    expect(third.setSubscribed.mock.calls).toEqual([[true]]);
+    expect(second.setSubscribed).not.toHaveBeenCalled();
+    room.unpublish("b", "second");
+    expect(third.setSubscribed).toHaveBeenCalledTimes(1);
+    expect(other.setSubscribed.mock.calls).toEqual([[true]]);
+    page.socket.serve({ type: "moved", moves: [{ peerId: "b", position: { x: 5000, y: 0 } }] });
+    await vi.advanceTimersByTimeAsync(200);
+    expect(third.setSubscribed.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it("takes only sound from a microphone", async () => {
+    const { page, chat } = await visit([person("b", 10)]);
+    const room = await page.talk(chat);
+    const mic = room.peer("b");
+    room.unpublish("b", "mic");
+    const picture = room.extra("b", "picture", { kind: "video" });
+    const screen = room.extra("b", "screen", { source: "screen_share_audio" });
+    const back = room.extra("b", "mic");
+    expect(picture.setSubscribed).not.toHaveBeenCalled();
+    expect(screen.setSubscribed).not.toHaveBeenCalled();
+    expect(back.setSubscribed.mock.calls).toEqual([[true]]);
+    expect(mic.setSubscribed.mock.calls).toEqual([[true]]);
   });
 
   it("plays each track that arrives, and tells the app who plays", async () => {

@@ -2,7 +2,7 @@
 
 **Feature:** Shared server deployment
 **Version:** 0.86.0
-**PR:** pending
+**PR:** [#112](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/112)
 
 ## What changed
 

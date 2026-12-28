@@ -223,9 +223,9 @@ describe("req-004-space-audio: participants", () => {
 
   it("lists the peers of the named apps only", async () => {
     stub.replies.set("ListRooms", json({ rooms: ["whiteboard/a:1", "whiteboard/b", "foreign/a", "no-slash", "whiteboard/a/b", "whiteboard/"].map((name) => ({ name })) }));
-    stub.replies.set("ListParticipants", json({ participants: [{ identity: "peer-1" }, { identity: "peer-2" }] }));
+    stub.replies.set("ListParticipants", json({ participants: [{ identity: "peer-1", tracks: [{ sid: "a" }, { sid: "b" }, { sid: "c" }] }, { identity: "peer-2" }] }));
     expect(await audio.participants(["whiteboard", "other"])).toEqual(
-      ["a:1", "b"].flatMap((space) => ["peer-1", "peer-2"].map((peerId) => ({ appId: "whiteboard", space, peerId }))),
+      ["a:1", "b"].flatMap((space) => [["peer-1", 3] as const, ["peer-2", 0] as const].map(([peerId, tracks]) => ({ appId: "whiteboard", space, peerId, tracks }))),
     );
     const asked = stub.calls.filter(({ method }) => method === "ListParticipants").map(({ body }) => body.room);
     expect(asked).toEqual(["whiteboard/a:1", "whiteboard/b"]);

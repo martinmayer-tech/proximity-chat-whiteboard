@@ -13,6 +13,7 @@
     "e2e": "pnpm --filter canvas-web run e2e",
     "e2e:auth": "pnpm --filter canvas-web run e2e:auth",
     "e2e:voice": "pnpm --filter canvas-web run e2e:voice",
+    "load-check": "pnpm --filter proximity-client run load-check",
     "lint": "eslint . --max-warnings 0"
   },
   "devDependencies": {

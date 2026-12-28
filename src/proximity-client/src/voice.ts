@@ -5,7 +5,7 @@ import { chooseHearing } from "./hearing.ts";
 import type { SpatialGraph } from "./spatial.ts";
 import { backoff } from "./timing.ts";
 
-type LiveKit = Pick<typeof import("livekit-client"), "Room" | "LocalAudioTrack" | "RoomEvent" | "DisconnectReason" | "Track">;
+type LiveKit = Pick<typeof import("livekit-client"), "Room" | "LocalAudioTrack" | "AudioPresets" | "RoomEvent" | "DisconnectReason" | "Track">;
 
 /** The service answers a request for audio well within this. */
 const AUDIO_TIMEOUT_MS = 10_000;
@@ -25,7 +25,10 @@ export interface VoiceInfo {
 export interface VoiceStats {
   peerId: string;
   bytesReceived: number;
-  /** The energy of the received audio so far. It stays flat while the peer is silent. */
+  /**
+   * The energy that the media element has played so far, as the browser reports it.
+   * Chromium counts none here, because the element is muted and the sound goes through Web Audio. Use `bytesReceived` there.
+   */
   audioEnergy: number;
 }
 
@@ -54,6 +57,8 @@ interface Link {
   ready: boolean;
   allowed: string | null;
   heard: ReadonlySet<string>;
+  /** The one voice that the page takes from each person. A changed page could publish many. */
+  voices: Map<string, RemoteTrackPublication>;
   /** What the page last asked for each voice. A publication starts out unsubscribed. */
   asked: WeakMap<RemoteTrackPublication, boolean>;
 }
@@ -83,6 +88,13 @@ function microphoneError(cause: unknown): ChatError {
   const name = cause instanceof Error ? cause.name : "";
   // The other failures mean no microphone, or one that another program holds.
   return new ChatError(name === "NotAllowedError" || name === "SecurityError" ? "microphone-blocked" : "microphone-missing", cause);
+}
+
+/** Keeps the voice that plays while it is there. Otherwise the newest is the live one, since a reconnect can leave an old one behind. */
+function pickVoice(publications: RemoteTrackPublication[], current: RemoteTrackPublication | undefined): RemoteTrackPublication | undefined {
+  if (current && publications.includes(current)) return current;
+  // The text compares with LiveKit's enum, which loads on a voice join only.
+  return publications.filter(({ kind, source }) => String(kind) === "audio" && String(source) === "microphone").at(-1);
 }
 
 /** Runs the voice of one person: microphone, LiveKit room, who hears whom, and the audio scene (ADR-0102). */
@@ -197,7 +209,7 @@ export class VoiceSession {
     clearTimeout(stay.timer);
     stay.asked = false;
     stay.placed = true;
-    const link: Link = { room: null, track: null, ready: false, allowed: null, heard: new Set(), asked: new WeakMap() };
+    const link: Link = { room: null, track: null, ready: false, allowed: null, heard: new Set(), voices: new Map(), asked: new WeakMap() };
     stay.link = link;
     void this.connect(stay, stay.mic, link, url, token);
   }
@@ -235,9 +247,13 @@ export class VoiceSession {
       );
     }
     link.heard = new Set(heard);
+    const before = link.voices;
+    link.voices = new Map();
     for (const { identity, trackPublications } of link.room.remoteParticipants.values()) {
+      const chosen = pickVoice([...trackPublications.values()], before.get(identity));
+      if (chosen) link.voices.set(identity, chosen);
       for (const publication of trackPublications.values()) {
-        const wanted = link.heard.has(identity);
+        const wanted = publication === chosen && link.heard.has(identity);
         if ((link.asked.get(publication) ?? false) === wanted) continue;
         link.asked.set(publication, wanted);
         publication.setSubscribed(wanted);
@@ -323,7 +339,11 @@ export class VoiceSession {
       link.track = new livekit.LocalAudioTrack(mic, undefined, true);
       await this.syncTrack(link);
       if (!current()) return;
-      await room.localParticipant.publishTrack(link.track, { source: livekit.Track.Source.Microphone });
+      // The default bit rate suits music, and a listener pays it for each voice in range.
+      await room.localParticipant.publishTrack(link.track, {
+        source: livekit.Track.Source.Microphone,
+        audioPreset: livekit.AudioPresets.speech,
+      });
       if (!current()) return;
       stay.failures = 0;
       stay.wasOn = true;
@@ -340,7 +360,8 @@ export class VoiceSession {
       if (current()) this.update();
     };
     // LiveKit makes new publications after its own reconnect, and each one starts unsubscribed.
-    room.on(RoomEvent.TrackPublished, update).on(RoomEvent.ParticipantConnected, update);
+    // When the voice of a person goes, another one of the same person may take its place.
+    room.on(RoomEvent.TrackPublished, update).on(RoomEvent.TrackUnpublished, update).on(RoomEvent.ParticipantConnected, update);
     room.on(RoomEvent.Reconnecting, () => {
       if (current() && stay.wasOn) this.set({ status: "reconnecting" });
     });

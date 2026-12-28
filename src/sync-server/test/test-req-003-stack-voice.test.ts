@@ -119,7 +119,7 @@ describe("req-003-stack-voice: files and CI", () => {
 
   it("REQ-001 AC-1: the compose job gets a ticket inside the running sync-server container", () => {
     const text = job("compose");
-    expectOrder(text, ["docker compose up --build --detach --wait", "docker compose exec -T sync-server node --experimental-strip-types --input-type=module - < .github/scripts/ticket-smoke.mjs", "docker compose down"]);
+    expectOrder(text, ["docker compose up --no-build --detach --wait", "docker compose exec -T sync-server node --experimental-strip-types --input-type=module - < .github/scripts/ticket-smoke.mjs", "docker compose down"]);
     // The check goes through the code of the server, not through a copy of it.
     expect(read(".github/scripts/ticket-smoke.mjs")).toContain("./src/proximity.ts");
   });
