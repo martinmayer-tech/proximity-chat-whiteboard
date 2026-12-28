@@ -296,13 +296,18 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     if (result === "not-a-member" || result === "too-many-boards") throw new BoardRefused(result);
   }
 
+  /** The boards of the list that the person belongs to. Throws AuthUnavailable. */
+  function boardsOfPerson(from: MembershipStore, userId: string, documentNames: readonly string[]): Promise<string[]> {
+    return from.memberOf(userId, documentNames).catch(() => {
+      throw new AuthUnavailable();
+    });
+  }
+
   /** Throws BoardRefused unless the person belongs to every board. Never claims one. */
   async function checkMember(userId: string, documentNames: readonly string[]): Promise<void> {
     if (!members) return;
-    const boardsOfPerson = await members.memberOf(userId, documentNames).catch(() => {
-      throw new AuthUnavailable();
-    });
-    if (boardsOfPerson.length !== documentNames.length) throw new BoardRefused("not-a-member");
+    const found = await boardsOfPerson(members, userId, documentNames);
+    if (found.length !== documentNames.length) throw new BoardRefused("not-a-member");
   }
 
   /** Checks an agent token for one board on the Hocuspocus WebSocket. */
@@ -452,6 +457,32 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
         if ((connection.context as { user?: ConnectionUser }).user?.agentTokenId !== tokenId) continue;
         closeAgent(connection, TOKEN_REVOKED);
       }
+    }
+  }
+
+  /**
+   * Checks the token and the membership behind every open connection and stream, and closes those that lost
+   * their right (ADR-0099). A connection that joins meanwhile runs its own check. Throws AuthUnavailable.
+   */
+  async function checkAll(): Promise<void> {
+    const tokenIds = new Set<string>();
+    const boardsOf = new Map<string, Set<string>>();
+    const add = (documentName: string, userId: string, tokenId?: string): void => {
+      if (tokenId !== undefined) tokenIds.add(tokenId);
+      boardsOf.set(userId, (boardsOf.get(userId) ?? new Set()).add(documentName));
+    };
+    for (const { documentName, ownerId, tokenId } of events.open()) add(documentName, ownerId, tokenId);
+    for (const document of hocuspocus.hocuspocus.documents.values()) {
+      for (const connection of document.getConnections()) {
+        const user = (connection.context as { user?: ConnectionUser }).user;
+        if (user) add(document.name, user.ownerId ?? user.userId, user.agentTokenId);
+      }
+    }
+    for (const tokenId of tokenIds) if (!(await liveRecord(tokenId))) closeAgentConnections(tokenId);
+    if (!members) return;
+    for (const [userId, names] of boardsOf) {
+      const kept = new Set(await boardsOfPerson(members, userId, [...names]));
+      for (const name of names) if (!kept.has(name)) closeMember(name, userId);
     }
   }
   const boardRoutes: BoardRouteOptions = {
@@ -661,12 +692,15 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
 
   const retry = setInterval(() => void storeUnstored().catch(logRetryFailure), options.storeRetryMs ?? STORE_RETRY_MS);
   retry.unref();
+  let stopListening: (() => Promise<void>) | undefined;
 
   return {
     get port() {
       return hocuspocus.address.port;
     },
     async listen() {
+      // Revokes and removals of other servers on the same database (ADR-0099).
+      stopListening = await store?.listen?.({ onRevoke: closeAgentConnections, onRemove: closeMember, checkAll });
       await hocuspocus.listen();
     },
     historyResets: () => history.count(),
@@ -674,6 +708,7 @@ export function createSyncServer(options: SyncServerOptions): SyncServer {
     async destroy() {
       stopping = true;
       clearInterval(retry);
+      await stopListening?.();
       events.closeAll();
       // A running reset may fail, and its live document then still needs a store (ADR-0092).
       await history.close();
