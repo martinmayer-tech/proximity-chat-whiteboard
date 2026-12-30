@@ -1,7 +1,7 @@
 ---
 title: "ADR 0107: App-owned setup"
 summary: "The app's repository owns every change to the app's own stack, its Keycloak realm included."
-status: "proposed"
+status: "accepted"
 component: "proximity-server"
 version: "0.88.1"
 ---
