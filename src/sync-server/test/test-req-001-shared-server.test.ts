@@ -267,7 +267,7 @@ describe("req-001-shared-server: the example and the guides", () => {
     expect(commands).toHaveLength(2);
     for (const line of commands) expect(line).toMatch(/--force-recreate coturn coturn-cert-reload$/);
   });
-  const FILES = ["compose.yml", "compose.sh", ".env.example", ".gitignore", "apps.example.json", "Caddyfile.snippet", "setup-keycloak.sh", "README.md", "event-storming.md"];
+  const FILES = ["compose.yml", "compose.sh", ".env.example", ".gitignore", "apps.example.json", "Caddyfile.snippet", "setup-keycloak.sh", "README.md", "event-storming.md", "how-it-works.md"];
 
   it("AC-2: the example uses the clients of Event Storming, by ticket, and one origin", () => {
     const { apps } = JSON.parse(read("apps.example.json")) as { apps: Record<string, unknown> };
@@ -322,5 +322,37 @@ describe("req-001-shared-server: the example and the guides", () => {
     expect(statSync(`${SHARED}compose.sh`).mode & 0o111).toBe(0o111);
     expect(read("compose.yml")).not.toMatch(/\$\{\w*SECRET:-/);
     expect(read("compose.yml").match(/\$\{\w*SECRET[^}]*\}/g)?.every((use) => use.includes(":?"))).toBe(true);
+  });
+});
+
+describe("0000127 req-001 and req-002: the guides explain the service, and the app owns its setup", () => {
+  const page = () => read("how-it-works.md");
+  const source = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+  it("REQ-001 AC-1: the page names each public host and port, and the ports that stay private", () => {
+    for (const host of ["chat", "media"]) expect(page()).toContain(`\`${host}.example.com\`, port 443`);
+    const published = [...read("compose.yml").matchAll(/^ +- "?(\d+):\1(?:\/(udp|tcp))?"?$/gm)].map(([, port, kind = "tcp"]) => `${port}/${kind.toUpperCase()}`);
+    expect(published).toHaveLength(2);
+    for (const port of published) expect(page()).toContain(port);
+    expect(page()).toContain("Ports 1300 and 7880");
+  });
+
+  it("REQ-001 AC-1: the limits of the page are the limits of the code", () => {
+    expect(page()).toContain("within 60 seconds");
+    expect(source("proximity-server/src/tickets.ts")).toMatch(/60_000|60 \* 1000/);
+    expect(page()).toContain("30 seconds to use one");
+    expect(source("proximity-server/src/audio.ts")).toContain('ttl: "30s"');
+  });
+
+  it("REQ-001 AC-2: the install guide links to the page", () => {
+    expect(read("README.md")).toContain("](how-it-works.md)");
+  });
+
+  it("REQ-002 AC-1: the app's own script comes first, and setup-keycloak.sh is the other way", () => {
+    expect(read("README.md")).toMatch(/9\. Add the app to Keycloak\. If the app's repository has its own script[^\n]*Otherwise/);
+    for (const name of ["how-it-works.md", "event-storming.md"]) {
+      expect(read(name)).toContain("${PROXIMITY_CLIENT_SECRET}");
+      expect(read(name)).toContain("setup-keycloak.sh");
+    }
   });
 });

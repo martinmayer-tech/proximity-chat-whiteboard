@@ -4,7 +4,7 @@ summary: "Adds proximity chat to a server that already runs another app's Caddy,
 ---
 # Run the proximity service on a shared server
 
-These files add the proximity service and its audio server, LiveKit, to a server that already runs another app (ADR-0104). The service uses that app's Caddy, Keycloak, and coturn. [Event Storming](event-storming.md) is the worked example.
+These files add the proximity service and its audio server, LiveKit, to a server that already runs another app (ADR-0104). The service uses that app's Caddy, Keycloak, and coturn. [Event Storming](event-storming.md) is the worked example. [How it works](how-it-works.md) explains the parts, the sign-in, and which repository owns what.
 
 CI rehearses these files against a stub of the other app, not against your server. Your server can differ, so do every check below.
 
@@ -34,7 +34,11 @@ No script and no test can do these for you:
 
 Run the commands on the server, unless a step says otherwise.
 
-1. Add two DNS `A` records, `chat` and `media`, that point at the server. Add no `AAAA` record. Then check that both names print your address.
+1. Add two DNS records, `chat` and `media`, one level below the domain of the other app. Make each one a `CNAME` to that domain, so a new server address needs one change only. An `A` record with the address of the server also works.
+
+   The domain is the value of `DOMAIN` in the other app's settings. If that is `app.example.com`, the names are `chat.app.example.com` and `media.app.example.com`. The domain must have no `AAAA` record, unless the server also answers on IPv6.
+
+   Then check that both names print the address of the server.
 
    ```sh
    getent ahostsv4 chat.example.com media.example.com
@@ -78,7 +82,7 @@ Run the commands on the server, unless a step says otherwise.
    cd /srv/proximity
    ```
 
-2. Change the other app, as [the Event Storming guide](event-storming.md) shows. **This is the outage.** Then check the subnet. The command must print `172.30.90.0/24`.
+2. Change the other app, as [the Event Storming guide](event-storming.md) shows. **This is the outage.** If the app's repository already holds those edits, deploy that version instead. Then check the subnet. The command must print `172.30.90.0/24`.
 
    ```sh
    docker network inspect -f '{{(index .IPAM.Config 0).Subnet}}' event-storming-server_default
@@ -121,7 +125,7 @@ Run the commands on the server, unless a step says otherwise.
    deploy/shared-server/compose.sh config -q
    ```
 
-9. Add the app to Keycloak. The script changes the running realm, prints no secret, and is safe to repeat.
+9. Add the app to Keycloak. If the app's repository has its own script for this, run that one and go to step 10. Otherwise use the script here. It changes the running realm, prints no secret, and is safe to repeat.
 
    ```sh
    deploy/shared-server/setup-keycloak.sh --realm eventstorming --page canvas-web --backend event-storming-backend --secret-file deploy/shared-server/event-storming.secret
@@ -139,7 +143,7 @@ Run the commands on the server, unless a step says otherwise.
     deploy/shared-server/compose.sh up -d --build --wait
     ```
 
-12. Copy `.env`, `apps.json`, and `event-storming.secret` to your password manager. The app's backend needs the value in `event-storming.secret` when it starts to use the service.
+12. Copy `.env` and `apps.json` to your password manager, and `event-storming.secret` if step 9 made it. The app's backend needs that secret in its settings.
 
 ## Check the result
 
@@ -183,7 +187,7 @@ Run the commands on the server, unless a step says otherwise.
    nc -vz -w 5 203.0.113.10 1300
    ```
 
-6. On the server, get a token as the app's backend.
+6. On the server, get a token as the app's backend. If the app's own script made the secret, first save it in `deploy/shared-server/event-storming.secret` with mode 600. Delete that file after step 7.
 
    ```sh
    token=$(tr -d '\n' < deploy/shared-server/event-storming.secret | curl -sS -d grant_type=client_credentials -d client_id=event-storming-backend --data-urlencode client_secret@- https://auth.example.com/realms/eventstorming/protocol/openid-connect/token | sed -E 's/.*"access_token":"([^"]+)".*/\1/')
@@ -195,7 +199,7 @@ Run the commands on the server, unless a step says otherwise.
    printf 'Authorization: Bearer %s' "$token" | curl -sS -H @- https://chat.example.com/api/v1/me
    ```
 
-8. Check that the other app still works, voice included.
+8. Check that the other app still works.
 9. When the app's page uses the service, let two people talk, one of them on a mobile network. Only this test proves UDP and the relay on your server.
 
 ## When something is wrong
@@ -280,7 +284,7 @@ This leaves the other app running. The service keeps no data.
 All apps share one realm, because the service trusts one `OIDC_ISSUER`.
 
 1. Add a second entry to `apps.json`. No two apps may share a client id.
-2. Run `setup-keycloak.sh` with the clients of that app, and a new secret file.
+2. Add the audience and the backend's client to the realm, from that app's repository if it can (see [How it works](how-it-works.md)). Otherwise run `setup-keycloak.sh` with its clients and a new secret file.
 3. Restart `proximity-server`.
 4. Allow both public addresses in the content policy of that app's page.
 
