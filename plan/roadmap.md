@@ -105,6 +105,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 91 | 0000122-shared-server-deployment | Shared server deployment | Compose files run the service beside another app's Caddy, Keycloak, and coturn. | shipped | [#112](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/112) |
 | 92 | 0000123-service-load-check | Service load check | 20 people talk in one space, and a security review and measured limits land in the docs. | shipped | [#114](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/114) |
 | 93 | 0000126-sdk-package | SDK package | An app in another repository installs the SDK from one file and follows one guide to voice. | shipped | [#115](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/115) |
+| 94 | 0000127-app-owned-setup | App-owned setup | The deployment guides explain the sign-in, the public addresses, and which repository owns each part, so a rebuild brings every part back. | planned | - |
 
 ## Change log
 
@@ -306,3 +307,4 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-28T11:39:08Z: row 93 added. The SDK was a private workspace package, so no other repository could install it.
 - 2026-12-28T11:39:09Z: 0000126-sdk-package set to active (first planned row).
 - 2026-12-28T12:18:19Z: 0000126-sdk-package set to shipped (PR 115 squashed into main).
+- 2026-12-30T12:28:02Z: row 94 added. The human asked to document how the service joins an app, and to keep the Keycloak setup in the app's repository.
