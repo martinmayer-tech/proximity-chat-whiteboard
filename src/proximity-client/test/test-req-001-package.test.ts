@@ -57,7 +57,8 @@ describe("req-001-package: the SDK as one file", () => {
   });
 
   it("AC-1: holds the code, its map, the types, and the README, and nothing else", () => {
-    const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((name) => /\.\w+$/.test(name));
+    // Folders have no extension. The licence file has none either.
+    const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((name) => /\.\w+$/.test(name) || name === "LICENSE");
     const license = existsSync(new URL("../../../LICENSE", import.meta.url)) ? ["LICENSE"] : [];
     expect(files.filter((name) => !name.endsWith(".d.ts")).sort()).toEqual([...license, "README.md", "dist/index.js", "dist/index.js.map", "package.json"].sort());
     expect(readFileSync(join(folder, "README.md"), "utf8")).toContain("add-to-your-app.md");

@@ -38,6 +38,12 @@ export function cleanName(value: unknown): string {
   return [...value.replace(UNSAFE_IN_NAME, "").trim()].slice(0, MAX_NAME_LENGTH).join("").trim();
 }
 
+/** A name for others to see. A name with `@` may be an email address, so it gives empty text. */
+function shownName(value: unknown): string {
+  const name = cleanName(value);
+  return name.includes("@") ? "" : name;
+}
+
 const unauthorised = () => new Refusal(401, "unauthorised");
 
 /** Builds the token check. The remote key set caches keys and refetches on an unknown key id. */
@@ -73,6 +79,6 @@ export function createTokenCheck(settings: OidcSettings, apps: readonly App[]): 
     // The client id decides the role, so a page can never act as a backend (ADR-0102).
     const client = clients.get(azp);
     if (client === undefined) throw new Refusal(403, "unknown-app");
-    return { ...client, userId: sub, name: cleanName(name) || cleanName(username) || sub, expiresAt: Number(exp) * 1000 };
+    return { ...client, userId: sub, name: shownName(name) || shownName(username) || sub, expiresAt: Number(exp) * 1000 };
   };
 }

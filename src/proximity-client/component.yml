@@ -14,7 +14,7 @@ responsibilities:
   - "Send positions and messages, and report the others"
   - "Publish the microphone, and allow only listeners in range"
   - "Place each voice by the distances of the app"
-  - "Build one package file for apps in other repositories"
+  - "Build one package file for apps in other repositories, under the MIT licence"
 
 exceptions:
     - "Sign people in"
@@ -72,7 +72,7 @@ scope:
   - "Send positions and messages, and report the others"
   - "Publish the microphone, and allow only listeners in range"
   - "Place each voice by the distances of the app"
-  - "Build one package file for apps in other repositories"
+  - "Build one package file for apps in other repositories, under the MIT licence"
   outOfScope:
     - "Video and screen sharing"
     - "A public package on npm"
