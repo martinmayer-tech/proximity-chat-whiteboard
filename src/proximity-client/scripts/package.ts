@@ -65,7 +65,7 @@ export async function packageSdk(into = join(here, "dist")): Promise<string> {
       description: "Positional voice and text for a web page.",
       // An app installs the file itself. This stops a publish to a registry by mistake.
       private: true,
-      license: existsSync(license) ? "SEE LICENSE IN LICENSE" : "UNLICENSED",
+      license: "MIT",
       type: "module",
       sideEffects: false,
       exports: { ".": { types: "./dist/types/proximity-client/src/index.d.ts", default: "./dist/index.js" } },

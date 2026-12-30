@@ -4,7 +4,7 @@ summary: "How an app in another repository installs proximity-client, gets ticke
 ---
 # Add proximity chat to your app
 
-Only the owner's own apps may use this package. It has no licence for anyone else.
+The package carries the MIT licence of this repository. The file holds a copy of the `LICENSE`.
 
 This page is for the developer of such an app in another repository. Your app needs a running proximity service, Keycloak for sign-in, and a backend. The checks of this package use TypeScript 6.0, Vite 8, and React 19.
 

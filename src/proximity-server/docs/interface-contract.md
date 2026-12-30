@@ -22,6 +22,10 @@ summary: "Where the routes, the socket, and the settings of proximity-server are
 
 A bad setting stops the start. The log names the setting and never its value.
 
+## Names
+
+Others see the `name` claim of a person's token. Without one, they see `preferred_username`, and without that, the subject. The service skips a name that holds `@`, because it may be an email address.
+
 ## List of apps
 
 `deploy/proximity/apps.json` is a working example. Each key is an app id.

@@ -99,6 +99,12 @@ describe("req-001-token-check", () => {
     expect(await name({ name: 7, preferredUsername: {} })).toBe("id-1");
   });
 
+  it("never shows a name that holds an @, since it may be an email address", async () => {
+    const name = async (options: object) => (await check(await issuer.person(board, "id-1", options))).name;
+    expect(await name({ name: null, preferredUsername: "ada@example.com" })).toBe("id-1");
+    expect(await name({ name: "ada@example.com", preferredUsername: "ada" })).toBe("ada");
+  });
+
   it("cleans a name", () => {
     expect(cleanName("A\u0000d\u202ea\u2066\u200f\u061c\u007f\u0085")).toBe("Ada");
     expect(cleanName("  Ada L  ")).toBe("Ada L");
