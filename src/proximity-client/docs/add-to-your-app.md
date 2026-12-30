@@ -135,7 +135,7 @@ If it sends a `Permissions-Policy`, keep `microphone=(self)`.
 ## Event Storming
 
 - Name the file in `src/canvas-web/package.json`. Copy `vendor/` in the Dockerfiles of both `canvas-web` and `sync-server`, because they share one lockfile.
-- For step 2, run `deploy/shared-server/setup-keycloak.sh` of this repository. It adds the audience and the client `event-storming-backend`.
+- For step 2, keep the audience and the client `event-storming-backend` in its own realm file and script, so a rebuild brings them back. `deploy/shared-server/how-it-works.md` of this repository explains how.
 - The entry `event-storming` in `deploy/shared-server/apps.example.json` has its client ids and distances.
 - For step 5, set `VITE_CONNECT_ORIGINS` in `deploy/server/.env`, with `https://` and `wss://` for both hosts.
 - `deploy/shared-server/event-storming.md` lists each edit on the server.

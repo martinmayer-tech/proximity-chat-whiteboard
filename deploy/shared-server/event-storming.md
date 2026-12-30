@@ -6,7 +6,7 @@ summary: "The exact changes to the Event Storming repository and its server, eac
 
 The Event Storming server needs five file edits and one setting before the [proximity service](README.md) can run beside it. The diffs match that repository at commit `4281d4d` and later, up to a change of the same lines.
 
-These edits prepare the server. From version 0.57.0, the page of Event Storming joins the service through the SDK for voice and chat. Its ADR-0213 records the design. That version already holds the five edits. On it or later, go straight to [Put them on the server](#put-them-on-the-server).
+These edits prepare the server. From version 0.57.0, the page of Event Storming joins the service through the SDK for voice and chat. Its ADR-0213 records the design. That version already holds the five edits, and its repository owns them (ADR-0107). On it or later, go straight to [Put them on the server](#put-them-on-the-server).
 
 ## Apply the edits
 
@@ -87,7 +87,7 @@ Check the DNS records of `chat` and `media` first. Caddy asks for both certifica
    deploy/server/compose.sh config | grep -E 'allowed-peer|no-tcp-relay'
    ```
 
-10. Sign in to the app, and test voice between two people. Then go on with step 3 of the [install steps](README.md#install).
+10. Sign in to the app, and open a board. If this version still has its old voice, test that between two people. A version that uses the service has no voice until you install it. Then go on with step 3 of the [install steps](README.md#install).
 
 If step 7 fails, follow "Undo everything" at the end of this page.
 
@@ -235,7 +235,14 @@ diff --git a/src/e2e/deploy/turn-production.test.ts b/src/e2e/deploy/turn-produc
 
 **Reason:** the service accepts only tokens with the audience `proximity-chat`. Keycloak reads this file for a new realm only, so `setup-keycloak.sh` changes the running one. This edit keeps a server that starts from nothing the same.
 
-The file leaves out the backend's client, because it would need a secret. On a new server, run `setup-keycloak.sh` again.
+This diff leaves out the backend's client, so a new server lacks it. Version 0.57.0 of Event Storming lacks it too. That repository can add it in the same way as `sync-server-team`:
+
+- Put the client `event-storming-backend` in the realm file, with the same mapper. Its secret is a variable, such as `${PROXIMITY_CLIENT_SECRET}`.
+- Turn on service accounts only. Set `fullScopeAllowed` to false, and give it no extra role.
+- Let `setup.sh` make the secret, and pass it to `identity`. The backend already reads `PROXIMITY_CLIENT_SECRET`.
+- Add both parts to a running realm with a script like `team-setup.sh`.
+
+Until that repository does all four, run `setup-keycloak.sh` on each new server. It makes a new secret, so replace the old value of `PROXIMITY_CLIENT_SECRET` in the settings of Event Storming.
 
 ```diff
 diff --git a/deploy/server/realm/eventstorming-realm.json b/deploy/server/realm/eventstorming-realm.json
@@ -271,7 +278,7 @@ diff --git a/deploy/server/realm/eventstorming-realm.json b/deploy/server/realm/
 
 ## The running realm
 
-`setup-keycloak.sh` adds two things: an audience on `canvas-web`, and the client `event-storming-backend`. Don't use the existing client `sync-server-team` for the service. It may manage every account, and each call would hand its token to another program.
+The running realm needs two things: an audience on `canvas-web`, and the client `event-storming-backend`. A script of Event Storming adds them, or `setup-keycloak.sh` if it has none. Don't use the existing client `sync-server-team` for the service. It may manage every account, and each call would hand its token to another program.
 
 **Undo:** both do no harm once the service is gone. To remove them:
 
