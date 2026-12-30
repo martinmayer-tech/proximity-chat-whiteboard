@@ -6,7 +6,7 @@ summary: "The exact changes to the Event Storming repository and its server, eac
 
 The Event Storming server needs five file edits and one setting before the [proximity service](README.md) can run beside it. The diffs match that repository at commit `4281d4d` and later, up to a change of the same lines.
 
-These edits prepare the server. The page of Event Storming doesn't call the service yet. That needs a change to its own code, which this guide doesn't cover.
+These edits prepare the server. From version 0.57.0, the page of Event Storming joins the service through the SDK for voice and chat. Its ADR-0213 records the design. That version already holds the five edits. On it or later, go straight to [Put them on the server](#put-them-on-the-server).
 
 ## Apply the edits
 
