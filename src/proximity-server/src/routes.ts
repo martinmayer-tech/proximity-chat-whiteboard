@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Logger } from "pino";
-import { parsePoint } from "proximity-model";
+import { CONTRACT_VERSION, parsePoint } from "proximity-model";
 import { z } from "zod";
 import { cleanName, USER_ID } from "./auth.ts";
 import { allowMethods, bearer, decodePart, faultOf, invalidRequest, notFound, readBody, readJson, send, targetOf } from "./http.ts";
@@ -102,7 +102,7 @@ export function createRoutes(options: RouteOptions): (request: IncomingMessage, 
     allowMethods(request, response, origin === undefined ? ["GET"] : ["GET", "OPTIONS"]);
     const { app, role, userId: id, name } = await checkToken(bearer(request));
     if (origin !== undefined && !app.origins.includes(origin)) throw new Refusal(403, "origin-not-allowed");
-    send(response, 200, { userId: id, name, app: app.id, role });
+    send(response, 200, { userId: id, name, app: app.id, role, contract: CONTRACT_VERSION });
   }
 
   async function webhook(request: IncomingMessage, response: ServerResponse, voice: Audio): Promise<void> {

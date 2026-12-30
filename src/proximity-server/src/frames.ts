@@ -9,7 +9,7 @@ const coordinate = z.number().min(-POINT_LIMIT).max(POINT_LIMIT);
 const point = z.object({ x: coordinate, y: coordinate });
 
 // An unknown field is dropped, not refused, so a newer SDK can talk to an older service.
-const clientFrame = z.discriminatedUnion("type", [
+export const clientFrame = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("join"),
     accessToken: z.string().min(1),

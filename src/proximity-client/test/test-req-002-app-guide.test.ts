@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const guide = () => read("../docs/add-to-your-app.md");
-const spec = read("../../proximity-server/docs/openapi.yaml");
+const spec = read("../../../contract/openapi.yaml");
 
 /** The block below a line that starts with `head`, up to the next line of the same depth or less. */
 function block(text: string, head: string): string {

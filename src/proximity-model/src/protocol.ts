@@ -46,6 +46,8 @@ export type RefusedCode = "rate-limited" | "invalid-text" | "no-position" | "voi
 export type ServerFrame =
   | {
       type: "welcome";
+      /** The version of the contract that the service speaks. A service from before 1.0.0 sends none. */
+      contract?: string;
       peerId: string;
       userId: string;
       name: string;

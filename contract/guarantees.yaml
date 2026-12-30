@@ -1,0 +1,9 @@
+# Behaviour that no schema can show, and that an app can count on (ADR-0108).
+# Each one has a test with its name in test-req-001-contract-guarantees.test.ts of proximity-server, or test-req-004-contract.test.ts of proximity-client.
+message-ids: A message keeps its id for as long as the service holds it. The service never uses an id twice.
+message-order: The service lists messages oldest first, in the order that it took them.
+person-id: The userId of a person is the sub claim of their access token.
+person-names: The service never shows a person's name that holds an at sign. It shows their user name instead, or their userId.
+agent-names: The service shows the name of an agent as the app sends it, also with an at sign. It removes control and invisible characters, and cuts the name to 100 characters.
+removal: Before the service answers a removal, it voids the person's tickets for the space and takes every connection of theirs out of it. The audio ends in the background, and later if LiveKit fails.
+visit-end: When a visit ends for a reason, the SDK sets the status to closed and tells the status handlers. The error handlers get the reason after that.

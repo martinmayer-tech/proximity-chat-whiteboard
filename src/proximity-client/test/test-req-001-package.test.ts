@@ -6,6 +6,7 @@ import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { CONTRACT_VERSION } from "proximity-model";
 import { packageSdk } from "../scripts/package.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -51,7 +52,7 @@ describe("req-001-package: the SDK as one file", () => {
     expect(basename(file)).toBe(`proximity-client-${version}.tgz`);
     const manifest = JSON.parse(readFileSync(join(folder, "package.json"), "utf8")) as Record<string, unknown>;
     const own = JSON.parse(read("../package.json")) as { dependencies: Record<string, string> };
-    expect(manifest).toMatchObject({ name: "proximity-client", version, private: true, type: "module", dependencies: { "livekit-client": own.dependencies["livekit-client"] } });
+    expect(manifest).toMatchObject({ name: "proximity-client", version, private: true, proximityContract: CONTRACT_VERSION, type: "module", dependencies: { "livekit-client": own.dependencies["livekit-client"] } });
     expect(Object.keys(manifest["dependencies"] as object)).toEqual(["livekit-client"]);
     expect(manifest).not.toHaveProperty("scripts");
   });

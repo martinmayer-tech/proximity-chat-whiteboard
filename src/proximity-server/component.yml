@@ -43,7 +43,7 @@ stack:
   ci: "github-actions"
 
 contract:
-  apiSpec: "src/proximity-server/docs/openapi.yaml"
+  apiSpec: "contract/openapi.yaml"
   inputs:
     - name: "/api/v1/me"
       type: "http"
@@ -104,7 +104,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 313
+    unit: 391
     integration: 0
     e2e: 0
   techDebt: []

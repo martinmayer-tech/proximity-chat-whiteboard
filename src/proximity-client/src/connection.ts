@@ -1,6 +1,6 @@
 import { CLOSE_CODES, type ClientFrame, type Point, type ServerFrame } from "proximity-model";
 import { ChatError, type ChatErrorCode } from "./errors.ts";
-import { parseServerFrame } from "./frames.ts";
+import { isForeignWelcome, parseServerFrame } from "./frames.ts";
 import { backoff } from "./timing.ts";
 import { lifeLeft } from "./token.ts";
 
@@ -204,6 +204,7 @@ export class Connection {
     socket.addEventListener("message", ({ data }) => {
       if (this.socket !== socket) return;
       if (this.live) this.watch();
+      else if (isForeignWelcome(data)) return this.end(new ChatError("contract-mismatch"));
       const frame = parseServerFrame(data);
       if (frame?.type === "welcome") this.welcomed(frame, accessToken);
       else if (frame && frame.type !== "pong" && this.live) this.events.frame(frame);

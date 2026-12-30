@@ -1,0 +1,25 @@
+# The limits that an app can count on (ADR-0108). A lower limit is a breaking change.
+
+# The operator can change these for each app in apps.json, so an app reads them as defaults.
+defaults:
+  maxPeople: 100 # connections in one space
+  maxVoice: 50 # people in voice in one space
+  nearest: 20 # voices that one person hears at once
+  messagesKept: 200 # in one space. A full memory can drop old ones earlier
+  messageHours: 24
+  messageLength: 500 # Unicode code points
+  messagesPerWindow: 10 # of one person or agent, over the whole app
+  messageWindowSeconds: 10
+
+# These are the same for every app.
+fixed:
+  connectionsPerPerson: 10 # over all spaces of the app
+  spacesPerApp: 1000
+  ticketSeconds: 60
+  openTickets: 5 # of one person for one space
+  ticketCallsPerMinute: 1200
+  removalCallsPerMinute: 600
+  otherBackendCallsPerMinute: 600
+  frameBytes: 16384
+  framesPerSecond: 60
+  frameBurst: 240

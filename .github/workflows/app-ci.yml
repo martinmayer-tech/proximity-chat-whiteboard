@@ -38,6 +38,14 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # A breaking change of the contract needs a new major version (ADR-0108).
+      - name: Contract check
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin "refs/heads/$BASE_REF"
+          pnpm run contract-check --base FETCH_HEAD
+        env:
+          BASE_REF: ${{ github.base_ref }}
       - name: Lint
         run: pnpm run lint
       - name: Type checks
