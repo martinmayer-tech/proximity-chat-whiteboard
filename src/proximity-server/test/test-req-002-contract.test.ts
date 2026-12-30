@@ -38,6 +38,8 @@ function expectValid(validate: ValidateFunction, value: unknown, what: string): 
   expect(validate.errors ?? [], `${what}: ${JSON.stringify(value)}`).toEqual([]);
 }
 
+// Stryker rewrites the source, so the tests that read it skip under mutation runs (ADR-0082). A slow one skips too.
+const mutated = process.env.STRYKER_MUTATOR_WORKER !== undefined;
 const source = readdirSync(new URL("../src/", import.meta.url)).map((name) => readFileSync(new URL(`../src/${name}`, import.meta.url), "utf8")).join("\n");
 const found = (pattern: RegExp) => [...new Set([...source.matchAll(pattern)].map((match) => match[1]!))].sort();
 
@@ -113,7 +115,7 @@ describe("0000128 req-002: the routes follow the contract", () => {
     }
   });
 
-  it("names every error code of the source, and no other", () => {
+  it.skipIf(mutated)("names every error code of the source, and no other", () => {
     const codes = ((openapi.components.responses.Error!.content as Tree)["application/json"] as { schema: { properties: { error: Tree } } }).schema.properties.error["x-extensible-enum"];
     expect([...found(/new Refusal\(\d+, "([a-z-]+)"/g), "internal-error"].sort()).toEqual(codes);
   });
@@ -174,7 +176,7 @@ describe("0000128 req-002: the socket follows the contract", () => {
     expect(bo.all("welcome")[0]!.contract).toBe(CONTRACT_VERSION);
   });
 
-  it("names every close code and reason of the source, and no other", () => {
+  it.skipIf(mutated)("names every close code and reason of the source, and no other", () => {
     const listed = Object.entries(frames.closeCodes).flatMap(([code, reasons]) => reasons.map((reason) => `${code} ${reason}`));
     const codes = new Map(Object.entries(CLOSE_CODES));
     const pattern = /CLOSE_CODES\.(\w+), (?:reason: )?"([a-z-]+)"/g;
@@ -200,7 +202,8 @@ describe("0000128 req-002: the limits follow the contract", () => {
     });
   });
 
-  it("the fixed ones are those of the code", async () => {
+  // It makes thousands of calls, and a mutation run would repeat them for each mutant.
+  it.skipIf(mutated)("the fixed ones are those of the code", async () => {
     const { ticketSeconds, openTickets, ticketCallsPerMinute, removalCallsPerMinute, otherBackendCallsPerMinute, framesPerSecond, frameBurst, ...rest } = limits.fixed;
     expect(rest).toEqual({ connectionsPerPerson: MAX_CONNECTIONS, spacesPerApp: MAX_SPACES, frameBytes: MAX_FRAME_BYTES });
     const now = 1_000_000;

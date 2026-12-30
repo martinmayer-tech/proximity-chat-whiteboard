@@ -11,7 +11,8 @@ const codeOf = (promise: Promise<unknown>) => promise.then(() => "none", (error:
 /** A welcome of a later service, whose fields this SDK can't read. */
 const later = JSON.stringify({ type: "welcome", contract: "2.0.0", everything: "else is new" });
 
-describe("0000128 req-002: the recorded types of the SDK", () => {
+// Stryker rewrites the source, so the tests that read it skip under mutation runs (ADR-0082).
+describe.skipIf(process.env.STRYKER_MUTATOR_WORKER !== undefined)("0000128 req-002: the recorded types of the SDK", () => {
   it("contract/sdk.json matches the source. If not, run pnpm --filter proximity-client run sdk-surface", { timeout: 60_000 }, () => {
     expect(surfaceText()).toBe(recordedSurface());
   });
