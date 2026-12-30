@@ -1,7 +1,7 @@
 /** The live spaces in memory: who is there, where, with what voice, and the recent messages (ADR-0102). */
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
-import { CLOSE_CODES, type Author, type Person, type Point, type RefusedCode, type ServerFrame, type SpaceMessage, type VoiceState } from "proximity-model";
+import { CLOSE_CODES, CONTRACT_VERSION, type Author, type Person, type Point, type RefusedCode, type ServerFrame, type SpaceMessage, type VoiceState } from "proximity-model";
 import { MAX_MESSAGE_BYTES, createMessageBudget, messageBytes, type Holder, type MessageBudget } from "./budget.ts";
 import { MAX_CONNECTIONS, MAX_SPACES, createWindowCap } from "./limits.ts";
 import { cleanText, createMessageIds, createMessageRing, type MessageRing } from "./messages.ts";
@@ -300,6 +300,7 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
       room.peers.set(person.peerId, peer);
       const welcome: ServerFrame = {
         type: "welcome",
+        contract: CONTRACT_VERSION,
         peerId: person.peerId,
         userId,
         name,

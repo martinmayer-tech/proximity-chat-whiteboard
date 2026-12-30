@@ -112,6 +112,7 @@ async function joinPatiently(options: JoinOptions, wait = 5000): Promise<Chat> {
 | `unreachable` | The first join failed five times |
 | `aborted` | Your `signal` stopped the join |
 | `bad-frame` | The service could not read a frame. The SDK and the service may not match |
+| `contract-mismatch` | The service speaks another major version of the contract. Update the SDK, or have the person reload an old page |
 | `invalid-url`, `invalid-space` | `joinSpace` got an address or a space name that can't work |
 | `invalid-position` | `joinSpace` or `send` got a point with bad coordinates |
 | `invalid-text` | The message is empty, too long, or holds characters that the service refuses |

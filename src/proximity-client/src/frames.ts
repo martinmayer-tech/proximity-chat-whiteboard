@@ -1,4 +1,4 @@
-import { parseDistances, parsePoint, type Author, type Person, type RefusedCode, type ServerFrame, type SpaceMessage, type VoiceState } from "proximity-model";
+import { CONTRACT_VERSION, contractMajor, parseDistances, parsePoint, type Author, type Person, type RefusedCode, type ServerFrame, type SpaceMessage, type VoiceState } from "proximity-model";
 
 type Fields = Record<string, unknown>;
 
@@ -49,13 +49,13 @@ function parseList<T>(value: unknown, parse: (entry: unknown) => T | undefined):
 }
 
 function parseWelcome(frame: Fields): ServerFrame | undefined {
-  const { peerId, userId, name, app, space, nearest, maxLength, voice } = frame;
+  const { contract, peerId, userId, name, app, space, nearest, maxLength, voice } = frame;
   const distances = parseDistances(frame.distances);
   const people = parseList(frame.people, parsePerson);
   const messages = parseList(frame.messages, parseMessage);
   if (!isText(peerId) || !isText(userId) || !isText(name) || !isText(app) || !isText(space)) return undefined;
   if (!distances || !isCount(nearest) || !isCount(maxLength) || typeof voice !== "boolean" || !people || !messages) return undefined;
-  return { type: "welcome", peerId, userId, name, app, space, distances, nearest, maxLength, voice, people, messages };
+  return { type: "welcome", ...(isText(contract) ? { contract } : {}), peerId, userId, name, app, space, distances, nearest, maxLength, voice, people, messages };
 }
 
 function parseFields(frame: Fields): ServerFrame | undefined {
@@ -87,6 +87,20 @@ function parseFields(frame: Fields): ServerFrame | undefined {
       return REFUSED_CODES.includes(frame.code) ? { type, code: frame.code as RefusedCode, ...withRef } : undefined;
     default:
       return undefined;
+  }
+}
+
+/**
+ * Whether this is a welcome of another major version of the contract. It reads no other field, because that version may
+ * have changed them. A service from before 1.0.0 names no version, and works with this SDK.
+ */
+export function isForeignWelcome(data: unknown): boolean {
+  if (!isText(data)) return false;
+  try {
+    const { type, contract } = fields(JSON.parse(data));
+    return type === "welcome" && isText(contract) && contractMajor(contract) !== contractMajor(CONTRACT_VERSION);
+  } catch {
+    return false;
   }
 }
 

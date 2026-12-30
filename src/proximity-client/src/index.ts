@@ -17,5 +17,5 @@ export { ChatError, type ChatErrorCode } from "./errors.ts";
 export type { Chat, ChatDebug, ChatEvents, ChatStatus, JoinOptions } from "./chat.ts";
 export type { EarLevels, SpatialTargets } from "./spatial.ts";
 export type { VoiceInfo, VoiceStats } from "./voice.ts";
-export { distanceBetween, inRange, rangeGain } from "proximity-model";
-export type { Author, Distances, Person, Point, SpaceMessage, VoiceState } from "proximity-model";
+export { CONTRACT_VERSION, distanceBetween, inRange, rangeGain } from "proximity-model";
+export type { AudioPoint, Author, Distances, Person, Point, SpaceMessage, VoiceState } from "proximity-model";

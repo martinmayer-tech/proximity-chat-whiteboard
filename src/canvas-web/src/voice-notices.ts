@@ -23,6 +23,7 @@ const NOTICES: Record<string, VoiceNotice> = {
   "not-a-member": LOST_ACCESS,
   "origin-not-allowed": UNKNOWN_PAGE,
   "unknown-app": UNKNOWN_PAGE,
+  "contract-mismatch": failure("The voice service has changed. Reload the page."),
   "invalid-url": failure("The address of the voice service is wrong"),
   "space-tickets-off": NO_SERVICE,
   "no-voice": NO_SERVICE,
@@ -39,7 +40,7 @@ const NOTICES: Record<string, VoiceNotice> = {
 };
 
 /** No later try can pass these, so the page stops asking (ADR-0103). */
-const FINAL = new Set(["removed", "not-a-member", "origin-not-allowed", "unknown-app", "space-tickets-off", "invalid-url", "invalid-space"]);
+const FINAL = new Set(["removed", "not-a-member", "origin-not-allowed", "unknown-app", "contract-mismatch", "space-tickets-off", "invalid-url", "invalid-space"]);
 
 /** The code of a failure. A failed ticket carries the reason that sync-server gave. */
 export function failureCode(error: unknown): string {

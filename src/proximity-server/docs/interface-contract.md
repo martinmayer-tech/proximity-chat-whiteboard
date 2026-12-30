@@ -4,8 +4,9 @@ summary: "Where the routes, the socket, and the settings of proximity-server are
 ---
 # Interface contract
 
-- `openapi.yaml` holds the HTTP routes.
-- `live-protocol.md` holds the frames and close codes of the socket.
+- `contract/openapi.yaml` holds the HTTP routes.
+- `contract/live-frames.yaml` holds the frames and close codes of the socket. `live-protocol.md` explains them.
+- `contract/README.md` holds the rules for a change to either (ADR-0108).
 - `src/proximity-model/src/protocol.ts` holds the types of the frames.
 
 ## Settings

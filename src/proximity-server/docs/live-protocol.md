@@ -4,7 +4,7 @@ summary: "The socket of a space: the join, the frames in both directions, the li
 ---
 # Live protocol
 
-The types are in `src/proximity-model/src/protocol.ts`, which the service and the SDK share (ADR-0102).
+The types are in `src/proximity-model/src/protocol.ts`, which the service and the SDK share (ADR-0102). `contract/live-frames.yaml` holds the form of each frame, and a test compares the service with it (ADR-0108).
 
 ## Connect and join
 
@@ -31,7 +31,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 
 | Frame | Meaning |
 |---|---|
-| `{type: "welcome", peerId, userId, name, app, space, distances, nearest, maxLength, voice, people, messages}` | The first frame. `people` includes the person, and `messages` are oldest first |
+| `{type: "welcome", peerId, userId, name, app, space, distances, nearest, maxLength, voice, people, messages, contract?}` | The first frame. `people` includes the person, and `messages` are oldest first. `contract` is the version of the contract, and services before 0.89.0 leave it out |
 | `{type: "joined", person}` | Another person came |
 | `{type: "changed", person}` | A voice state changed. The person also gets their own change |
 | `{type: "left", peerId}` | Another person went |

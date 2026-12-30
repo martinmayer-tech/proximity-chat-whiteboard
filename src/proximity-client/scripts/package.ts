@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { CONTRACT_VERSION } from "proximity-model";
 import { build } from "vite";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
@@ -66,6 +67,8 @@ export async function packageSdk(into = join(here, "dist")): Promise<string> {
       // An app installs the file itself. This stops a publish to a registry by mistake.
       private: true,
       license: "MIT",
+      // The contract that this SDK speaks, so another repository can tell an API change from any other (ADR-0108).
+      proximityContract: CONTRACT_VERSION,
       type: "module",
       sideEffects: false,
       exports: { ".": { types: "./dist/types/proximity-client/src/index.d.ts", default: "./dist/index.js" } },

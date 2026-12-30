@@ -1,0 +1,334 @@
+{
+  "AudioPoint": {
+    "members": {
+      "x": {
+        "type": "number"
+      },
+      "y": {
+        "type": "number"
+      },
+      "z": {
+        "type": "number"
+      }
+    }
+  },
+  "Author": {
+    "members": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "\"agent\" | \"person\""
+      },
+      "name": {
+        "type": "string"
+      }
+    }
+  },
+  "CONTRACT_VERSION": {
+    "type": "string"
+  },
+  "Chat": {
+    "members": {
+      "debug": {
+        "type": "ChatDebug | undefined"
+      },
+      "distances": {
+        "type": "Distances"
+      },
+      "hearing": {
+        "type": "readonly string[]"
+      },
+      "joinVoice": {
+        "type": "(options?: { muted?: boolean; }) => Promise<void>"
+      },
+      "leave": {
+        "type": "() => Promise<void>"
+      },
+      "leaveVoice": {
+        "type": "() => void"
+      },
+      "maxLength": {
+        "type": "number"
+      },
+      "me": {
+        "type": "Person"
+      },
+      "messages": {
+        "type": "readonly SpaceMessage[]"
+      },
+      "move": {
+        "type": "(point: Point) => void"
+      },
+      "mute": {
+        "type": "() => void"
+      },
+      "on": {
+        "type": "<E extends keyof ChatEvents>(event: E, handler: (value: ChatEvents[E]) => void) => () => void"
+      },
+      "people": {
+        "type": "readonly Person[]"
+      },
+      "send": {
+        "type": "(text: string, position?: Point) => Promise<SpaceMessage>"
+      },
+      "status": {
+        "type": "ChatStatus"
+      },
+      "unmute": {
+        "type": "() => Promise<void>"
+      },
+      "voice": {
+        "type": "VoiceInfo"
+      }
+    }
+  },
+  "ChatDebug": {
+    "members": {
+      "levels": {
+        "type": "() => EarLevels"
+      },
+      "stats": {
+        "type": "() => Promise<VoiceStats[]>"
+      },
+      "targets": {
+        "type": "() => SpatialTargets"
+      }
+    }
+  },
+  "ChatError": {
+    "members": {
+      "code": {
+        "type": "ChatErrorCode"
+      }
+    }
+  },
+  "ChatErrorCode": {
+    "choices": [
+      "aborted",
+      "audio-unavailable",
+      "bad-frame",
+      "connection-lost",
+      "contract-mismatch",
+      "invalid-position",
+      "invalid-space",
+      "invalid-text",
+      "invalid-url",
+      "microphone-blocked",
+      "microphone-lost",
+      "microphone-missing",
+      "no-position",
+      "no-reply",
+      "no-voice",
+      "not-connected",
+      "origin-not-allowed",
+      "rate-limited",
+      "removed",
+      "space-full",
+      "ticket-failed",
+      "ticket-refused",
+      "token-failed",
+      "too-many-connections",
+      "unauthorised",
+      "unknown-app",
+      "unreachable",
+      "voice-cancelled",
+      "voice-full",
+      "voice-removed"
+    ]
+  },
+  "ChatEvents": {
+    "members": {
+      "error": {
+        "type": "ChatError"
+      },
+      "hearing": {
+        "type": "readonly string[]"
+      },
+      "message": {
+        "type": "SpaceMessage"
+      },
+      "people": {
+        "type": "readonly Person[]"
+      },
+      "status": {
+        "type": "ChatStatus"
+      },
+      "voice": {
+        "type": "VoiceInfo"
+      }
+    }
+  },
+  "ChatStatus": {
+    "choices": [
+      "closed",
+      "connected",
+      "reconnecting"
+    ]
+  },
+  "Distances": {
+    "members": {
+      "close": {
+        "type": "number"
+      },
+      "fadeStart": {
+        "type": "number"
+      },
+      "reference": {
+        "type": "number"
+      },
+      "silence": {
+        "type": "number"
+      }
+    }
+  },
+  "EarLevels": {
+    "members": {
+      "left": {
+        "type": "number"
+      },
+      "right": {
+        "type": "number"
+      },
+      "total": {
+        "type": "number"
+      }
+    }
+  },
+  "JoinOptions": {
+    "members": {
+      "accessToken": {
+        "type": "() => string | Promise<string>"
+      },
+      "debug": {
+        "type": "boolean",
+        "optional": true
+      },
+      "microphone": {
+        "type": "MediaTrackConstraints",
+        "optional": true
+      },
+      "position": {
+        "type": "Point",
+        "optional": true
+      },
+      "signal": {
+        "type": "AbortSignal",
+        "optional": true
+      },
+      "space": {
+        "type": "string"
+      },
+      "ticket": {
+        "type": "() => string | Promise<string>",
+        "optional": true
+      },
+      "url": {
+        "type": "string"
+      }
+    }
+  },
+  "Person": {
+    "members": {
+      "name": {
+        "type": "string"
+      },
+      "peerId": {
+        "type": "string"
+      },
+      "position": {
+        "type": "Point | null"
+      },
+      "userId": {
+        "type": "string"
+      },
+      "voice": {
+        "type": "VoiceState"
+      }
+    }
+  },
+  "Point": {
+    "members": {
+      "x": {
+        "type": "number"
+      },
+      "y": {
+        "type": "number"
+      }
+    }
+  },
+  "SpaceMessage": {
+    "members": {
+      "at": {
+        "type": "string"
+      },
+      "from": {
+        "type": "Author"
+      },
+      "id": {
+        "type": "string"
+      },
+      "position": {
+        "type": "Point"
+      },
+      "text": {
+        "type": "string"
+      }
+    }
+  },
+  "SpatialTargets": {
+    "members": {
+      "listener": {
+        "type": "AudioPoint"
+      },
+      "voices": {
+        "type": "({ peerId: string; gain: number; } & AudioPoint)[]"
+      }
+    }
+  },
+  "VoiceInfo": {
+    "members": {
+      "available": {
+        "type": "boolean"
+      },
+      "muted": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "\"joining\" | \"off\" | \"on\" | \"reconnecting\""
+      }
+    }
+  },
+  "VoiceState": {
+    "choices": [
+      "live",
+      "muted",
+      "off"
+    ]
+  },
+  "VoiceStats": {
+    "members": {
+      "audioEnergy": {
+        "type": "number"
+      },
+      "bytesReceived": {
+        "type": "number"
+      },
+      "peerId": {
+        "type": "string"
+      }
+    }
+  },
+  "distanceBetween": {
+    "type": "(a: Point | null, b: Point | null) => number | null"
+  },
+  "inRange": {
+    "type": "(distance: number | null, open: boolean, distances: Distances) => boolean"
+  },
+  "joinSpace": {
+    "type": "(options: JoinOptions) => Promise<Chat>"
+  },
+  "rangeGain": {
+    "type": "(distance: number, distances: Distances) => number"
+  }
+}

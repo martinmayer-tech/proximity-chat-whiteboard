@@ -29,5 +29,6 @@
   "timeoutMS": 10000,
   "plugins": [
     "@stryker-mutator/vitest-runner"
-  ]
+  ],
+  "inPlace": true
 }

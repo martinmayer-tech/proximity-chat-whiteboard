@@ -1,0 +1,178 @@
+# The frames of the socket at /api/v1/spaces/{space}/live, as JSON Schema (ADR-0108).
+# src/proximity-server/docs/live-protocol.md explains when each one goes out.
+# Both sides ignore a field that they don't know. A page also ignores a frame that it doesn't know.
+
+fromPage:
+  join:
+    type: object
+    required: [type, accessToken]
+    properties:
+      type: { const: join }
+      accessToken: { type: string, minLength: 1 }
+      ticket: { type: string, minLength: 1, maxLength: 256 }
+      position: { $ref: "#/schemas/Point" }
+  token:
+    type: object
+    required: [type, accessToken]
+    properties:
+      type: { const: token }
+      accessToken: { type: string, minLength: 1 }
+  move:
+    type: object
+    required: [type, position]
+    properties:
+      type: { const: move }
+      position: { $ref: "#/schemas/Point" }
+  voice:
+    type: object
+    required: [type, state]
+    properties:
+      type: { const: voice }
+      state: { $ref: "#/schemas/VoiceState" }
+  audio:
+    type: object
+    required: [type]
+    properties:
+      type: { const: audio }
+  ping:
+    type: object
+    required: [type]
+    properties:
+      type: { const: ping }
+  say:
+    type: object
+    required: [type, text, ref]
+    properties:
+      type: { const: say }
+      text: { type: string }
+      ref: { type: string, minLength: 1, maxLength: 64 }
+      position: { $ref: "#/schemas/Point" }
+
+fromService:
+  welcome:
+    type: object
+    required: [type, contract, peerId, userId, name, app, space, distances, nearest, maxLength, voice, people, messages]
+    properties:
+      type: { const: welcome }
+      contract: { type: string }
+      peerId: { type: string }
+      userId: { type: string }
+      name: { type: string }
+      app: { type: string }
+      space: { type: string }
+      distances:
+        type: object
+        required: [reference, fadeStart, silence, close]
+        properties:
+          reference: { type: number }
+          fadeStart: { type: number }
+          silence: { type: number }
+          close: { type: number }
+      nearest: { type: integer }
+      maxLength: { type: integer }
+      voice: { type: boolean }
+      people: { type: array, items: { $ref: "#/schemas/Person" } }
+      messages: { type: array, items: { $ref: "#/schemas/SpaceMessage" } }
+  joined:
+    type: object
+    required: [type, person]
+    properties:
+      type: { const: joined }
+      person: { $ref: "#/schemas/Person" }
+  changed:
+    type: object
+    required: [type, person]
+    properties:
+      type: { const: changed }
+      person: { $ref: "#/schemas/Person" }
+  left:
+    type: object
+    required: [type, peerId]
+    properties:
+      type: { const: left }
+      peerId: { type: string }
+  moved:
+    type: object
+    required: [type, moves]
+    properties:
+      type: { const: moved }
+      moves:
+        type: array
+        items:
+          type: object
+          required: [peerId, position]
+          properties:
+            peerId: { type: string }
+            position: { $ref: "#/schemas/Point" }
+  message:
+    type: object
+    required: [type, message]
+    properties:
+      type: { const: message }
+      message: { $ref: "#/schemas/SpaceMessage" }
+      ref: { type: string }
+  audio:
+    type: object
+    required: [type, url, token]
+    properties:
+      type: { const: audio }
+      url: { type: string }
+      token: { type: string }
+  refused:
+    type: object
+    required: [type, code]
+    properties:
+      type: { const: refused }
+      code:
+        type: string
+        x-extensible-enum: [audio-unavailable, invalid-text, no-position, no-voice, rate-limited, voice-full]
+      ref: { type: string }
+  pong:
+    type: object
+    required: [type]
+    properties:
+      type: { const: pong }
+
+# The reasons that the service gives with each close code.
+closeCodes:
+  1012: [restart]
+  1013: [auth, slow, spaces]
+  4400: [frame, too-many-frames]
+  4401: [expired, token]
+  4403: [app, origin, removed, ticket]
+  4408: [join]
+  4409: [full]
+  4429: [connections]
+
+schemas:
+  VoiceState: { type: string, enum: ["off", "muted", "live"] }
+  Point:
+    type: object
+    required: [x, y]
+    properties:
+      x: { type: number, minimum: -1000000000, maximum: 1000000000 }
+      y: { type: number, minimum: -1000000000, maximum: 1000000000 }
+  Person:
+    type: object
+    required: [peerId, userId, name, position, voice]
+    properties:
+      peerId: { type: string }
+      userId: { type: string }
+      name: { type: string }
+      position: { oneOf: [{ $ref: "#/schemas/Point" }, { type: "null" }] }
+      voice: { $ref: "#/schemas/VoiceState" }
+  SpaceMessage:
+    type: object
+    required: [id, at, from, text, position]
+    properties:
+      id: { type: string }
+      at: { type: string }
+      from:
+        type: object
+        required: [kind, id, name]
+        properties:
+          kind: { type: string, enum: [person, agent] }
+          id: { type: string }
+          name: { type: string }
+      text: { type: string }
+      position: { $ref: "#/schemas/Point" }

@@ -140,6 +140,7 @@ describe("req-002-board-voice: a failed connection", () => {
     [new ChatError("origin-not-allowed"), "The voice service does not know this page"],
     [ticketFailed("origin-not-allowed"), "The voice service does not know this page"],
     [new ChatError("unknown-app"), "The voice service does not know this page"],
+    [new ChatError("contract-mismatch"), "The voice service has changed. Reload the page."],
     [new ChatError("invalid-url"), "The address of the voice service is wrong"],
     [new ChatError("invalid-space"), "Voice is out of reach right now"],
   ])("stops for good after %s", async (error, text) => {

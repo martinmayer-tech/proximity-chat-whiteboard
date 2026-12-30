@@ -12,6 +12,7 @@
   "scripts": {
     "sample": "vite",
     "package": "node --experimental-strip-types scripts/package.ts",
+    "sdk-surface": "node --experimental-strip-types scripts/sdk-surface.ts",
     "package-check": "vitest run --config vitest.package.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --coverage",

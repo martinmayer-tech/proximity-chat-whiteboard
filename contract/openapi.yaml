@@ -1,13 +1,14 @@
 openapi: 3.1.0
 info:
   title: proximity-server
-  version: 0.1.0
+  # The version of the whole contract folder (ADR-0108).
+  version: 1.0.0
   description: >-
     Any app shows its people in a space, and lets them talk and write to those nearby (ADR-0102).
     The app's backend admits a person with a one-time ticket. Each app sees only its own spaces.
     A page connects to the WebSocket at /api/v1/spaces/{space}/live and sends its token in the first frame.
     The upgrade answers 404 not-found for a bad path or space name, 403 origin-not-allowed for an origin that no app lists,
-    and 429 rate-limited while 50 sockets of one client, or 1,000 in all, wait for their first frame. The contract of its frames is in live-protocol.md.
+    and 429 rate-limited while 50 sockets of one client, or 1,000 in all, wait for their first frame. The contract of its frames is in live-frames.yaml.
 servers:
   - url: http://127.0.0.1:1300
 paths:
@@ -45,12 +46,13 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [userId, name, app, role]
+                required: [userId, name, app, role, contract]
                 properties:
                   userId: { $ref: "#/components/schemas/UserId" }
                   name: { type: string, maxLength: 128 }
                   app: { type: string }
                   role: { type: string, enum: [person, backend] }
+                  contract: { type: string, description: The version of the contract that the service speaks. }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "405": { $ref: "#/components/responses/Error" }
@@ -210,6 +212,8 @@ paths:
         "500": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
   /api/v1/livekit/webhook:
+    # Only LiveKit calls this route, so the breaking-change check skips it.
+    x-internal: true
     post:
       summary: Take an event of LiveKit
       description: Removes a participant who isn't in voice in the live space. Without audio, the service answers 404.
@@ -268,7 +272,23 @@ components:
             type: object
             required: [error]
             properties:
-              error: { type: string }
+              error:
+                type: string
+                # A new code is no breaking change. An app treats a code that it doesn't know as a general failure.
+                x-extensible-enum:
+                  - audio-unavailable
+                  - auth-unavailable
+                  - backend-only
+                  - body-too-large
+                  - internal-error
+                  - invalid-request
+                  - method-not-allowed
+                  - not-found
+                  - origin-not-allowed
+                  - rate-limited
+                  - unauthorised
+                  - unknown-app
+                  - unsupported-media-type
   schemas:
     UserId: { type: string, minLength: 1, maxLength: 128, pattern: "^[ -~]+$" }
     Point:

@@ -11,6 +11,8 @@ export type ChatErrorCode =
   | "ticket-failed"
   /** The service ended the visit. */
   | "bad-frame"
+  /** The service speaks another major version of the contract. */
+  | "contract-mismatch"
   | "unauthorised"
   | "ticket-refused"
   | "origin-not-allowed"

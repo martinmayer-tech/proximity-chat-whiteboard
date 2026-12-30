@@ -1,4 +1,4 @@
-import { CLOSE_CODES } from "proximity-model";
+import { CLOSE_CODES, CONTRACT_VERSION } from "proximity-model";
 import { describe, expect, it } from "vitest";
 import { Refusal, type Caller } from "../src/types.ts";
 import { ORIGIN, gate, makeApp, startLive, tick, until } from "./live-harness.ts";
@@ -13,6 +13,7 @@ describe("req-003-join", () => {
     const welcome = bob.all("welcome")[0];
     expect(welcome).toEqual({
       type: "welcome",
+      contract: CONTRACT_VERSION,
       peerId: bob.me.peerId,
       userId: "bob",
       name: "Name of bob",
