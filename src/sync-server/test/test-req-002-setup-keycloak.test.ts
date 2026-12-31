@@ -131,7 +131,8 @@ const backend = (change: Record<string, unknown> = {}): Client => ({
 
 const NAMES = ["--realm", "demo", "--page", "canvas-web", "--backend", "es-backend"];
 
-describe("req-002-setup-keycloak", () => {
+// Each test starts several processes in turn, which takes over 5 seconds on a busy CI machine.
+describe("req-002-setup-keycloak", { timeout: 20_000 }, () => {
   let folder: string;
   let secretFile: string;
   let password: string;
