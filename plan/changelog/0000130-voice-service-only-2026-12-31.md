@@ -2,7 +2,7 @@
 
 **Feature:** Voice service only
 **Version:** 0.91.0
-**Contract:** 1.1.0, unchanged
+**Contract:** 1.1.0
 **PR:** pending
 
 ## What changed
