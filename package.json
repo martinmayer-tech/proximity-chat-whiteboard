@@ -14,7 +14,8 @@
     "e2e": "pnpm --filter proximity-client run e2e",
     "load-check": "pnpm --filter proximity-client run load-check",
     "contract-check": "node --experimental-strip-types src/proximity-server/scripts/contract-check.ts",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "set-version": "node --experimental-strip-types src/proximity-server/scripts/set-version.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -202,8 +202,8 @@ function parts(version: string): [number, number, number] {
 export function versionProblem(level: Level, before: string, after: string): string | undefined {
   const [[major, minor, patch], [newMajor, newMinor, newPatch]] = [parts(before), parts(after)];
   const lower = newMajor - major || newMinor - minor || newPatch - patch;
-  if (lower < 0) return `The contract version went back from ${before} to ${after}.`;
-  if (level === "major" && newMajor === major) return `A breaking change needs contract version ${major + 1}.0.0. It is ${after}.`;
-  if (level === "minor" && newMajor === major && newMinor === minor) return `This change needs contract version ${major}.${minor + 1}.0. It is ${after}.`;
+  if (lower < 0) return `The version went back from ${before} to ${after}.`;
+  if (level === "major" && newMajor === major) return `A breaking change needs version ${major + 1}.0.0. It is ${after}.`;
+  if (level === "minor" && newMajor === major && newMinor === minor) return `This change needs version ${major}.${minor + 1}.0. It is ${after}.`;
   return undefined;
 }

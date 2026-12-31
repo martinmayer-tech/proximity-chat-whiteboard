@@ -3,7 +3,7 @@
 **Feature:** Voice service only
 **Version:** 0.91.0
 **Contract:** 1.1.0
-**PR:** pending
+**PR:** #123
 
 ## What changed
 

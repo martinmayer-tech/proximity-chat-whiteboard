@@ -2,7 +2,7 @@
 id: "proximity-client"
 name: "Proximity Client"
 feature: "0000115-proximity-server"
-version: "0.84.0"
+version: "1.1.1"
 status: "active"
 type: "component-pack"
 domain: "proximity"

@@ -96,11 +96,11 @@ describe("0000128 req-003: the version that a change needs", () => {
     ["none", "1.0.0", "1.0.0", undefined],
     ["none", "1.0.0", "1.0.1", undefined],
     ["none", "1.2.0", "1.1.9", "went back"],
-    ["minor", "1.0.0", "1.0.0", "needs contract version 1.1.0"],
-    ["minor", "1.0.0", "1.0.1", "needs contract version 1.1.0"],
+    ["minor", "1.0.0", "1.0.0", "needs version 1.1.0"],
+    ["minor", "1.0.0", "1.0.1", "needs version 1.1.0"],
     ["minor", "1.0.0", "1.1.0", undefined],
     ["minor", "1.0.0", "2.0.0", undefined],
-    ["major", "1.4.0", "1.5.0", "needs contract version 2.0.0"],
+    ["major", "1.4.0", "1.5.0", "needs version 2.0.0"],
     ["major", "1.4.0", "2.0.0", undefined],
   ] as const)("%s from %s to %s", (level, before, after, problem) => {
     if (problem === undefined) expect(versionProblem(level, before, after)).toBeUndefined();
@@ -116,8 +116,8 @@ describe("0000128 req-003: the version that a change needs", () => {
 
   it("finds a changelog entry that doesn't name the version", () => {
     const entries = [
-      { path: "good.md", text: "# A\n\n**Contract:** 1.1.0\n" },
-      { path: "old.md", text: "**Contract:** 1.0.0" },
+      { path: "good.md", text: "# A\n\n**Version:** 1.1.0\n" },
+      { path: "old.md", text: "**Version:** 1.0.0" },
       { path: "none.md", text: "# B" },
     ];
     expect(entriesWithoutVersion(entries, "1.1.0")).toEqual(["old.md", "none.md"]);
@@ -159,7 +159,7 @@ describe("0000128 req-003: the check in a repository", () => {
     edit("contract/live-frames.yaml", "      peerId: { type: string }\n      userId: { type: string }\n      name: { type: string }\n      app: { type: string }\n", "      peerId: { type: string }\n      userId: { type: string }\n      name: { type: string }\n");
     expect(run()).toBe(1);
     expect(lines).toContain("major: fromService welcome.app: removed");
-    expect(lines.at(-1)).toContain("needs contract version 2.0.0");
+    expect(lines.at(-1)).toContain("needs version 2.0.0");
     setVersion("2.0.0");
     expect(run()).toBe(0);
   });
@@ -177,7 +177,7 @@ describe("0000128 req-003: the check in a repository", () => {
     git("add", path);
     expect(run()).toBe(1);
     expect(lines.at(-1)).toContain(path);
-    edit(path, "# X\n", "# X\n\n**Contract:** 1.0.0\n");
+    edit(path, "# X\n", "# X\n\n**Version:** 1.0.0\n");
     expect(run()).toBe(0);
   });
 
