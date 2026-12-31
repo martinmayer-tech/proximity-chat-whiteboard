@@ -57,6 +57,48 @@ describe("req-006-proximity-sdk: people", () => {
     expect(chat.me).toMatchObject({ position: { x: 5, y: 6 }, voice: "live" });
   });
 
+  it("0000129: turns this person, with each move and on its own", async () => {
+    const page = createPage();
+    const chat = await page.enter();
+    chat.face(-90);
+    // Without a place there is nothing to send, but the page knows.
+    expect(page.socket.frames("move")).toEqual([]);
+    expect(chat.me.facing).toBe(270);
+    await vi.advanceTimersByTimeAsync(50);
+    chat.move({ x: 1, y: 2 });
+    await vi.advanceTimersByTimeAsync(50);
+    expect(page.socket.frames("move").at(-1)).toEqual({ type: "move", position: { x: 1, y: 2 }, facing: 270 });
+    chat.face(NaN);
+    page.socket.serve({ type: "changed", person: person("me", 0, { userId: "user-me", facing: 10 }) });
+    expect(chat.me).toMatchObject({ position: { x: 1, y: 2 }, facing: 270 });
+    chat.face(null);
+    expect(chat.me).not.toHaveProperty("facing");
+    await vi.advanceTimersByTimeAsync(50);
+    expect(page.socket.frames("move").at(-1)).toEqual({ type: "move", position: { x: 1, y: 2 } });
+    await chat.leave();
+    chat.face(5);
+    expect(chat.me).not.toHaveProperty("facing");
+  });
+
+  it("0000129: shows where others face, and sends its own facing again after a drop", async () => {
+    const page = createPage({ position: { x: 1, y: 2 } });
+    const chat = await page.enter();
+    page.socket.serve({ type: "joined", person: person("b", 10, { facing: 45 }) });
+    const facing = () => chat.people.find(({ peerId }) => peerId === "b")!.facing;
+    expect(facing()).toBe(45);
+    page.socket.serve({ type: "moved", moves: [{ peerId: "b", position: { x: 1, y: 1 }, facing: 50 }] });
+    expect(facing()).toBe(50);
+    page.socket.serve({ type: "moved", moves: [{ peerId: "b", position: { x: 1, y: 1 } }] });
+    expect(facing()).toBeUndefined();
+    chat.face(30);
+    page.socket.drop(1006);
+    await vi.advanceTimersByTimeAsync(5000);
+    await page.reenter();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(page.socket.frames("move").at(-1)).toEqual({ type: "move", position: { x: 1, y: 2 }, facing: 30 });
+    expect(chat.me.facing).toBe(30);
+  });
+
   it("still knows itself when the welcome leaves this person out", async () => {
     const chat = await createPage().enter(welcome({ people: [] }));
     expect(chat.me).toEqual({ peerId: "me", userId: "", name: "", position: null, voice: "off" });

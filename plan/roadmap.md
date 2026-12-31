@@ -107,6 +107,7 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 93 | 0000126-sdk-package | SDK package | An app in another repository installs the SDK from one file and follows one guide to voice. | shipped | [#115](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/115) |
 | 94 | 0000127-app-owned-setup | App-owned setup | The deployment guides explain the sign-in, the public addresses, and which repository owns each part, so a rebuild brings every part back. | active | - |
 | 95 | 0000128-versioned-contract | Versioned contract | An app in another repository sees from one version whether an update breaks it, and CI refuses a breaking change without a new major version. | active | - |
+| 96 | 0000129-who-is-talking | Who is talking | A page can light up each person while they talk, out of the people it hears. People can turn, which changes what they hear and how others hear them. | active | - |
 
 ## Change log
 
@@ -312,3 +313,6 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-30T12:28:02Z: 0000127-app-owned-setup set to active (first planned row).
 - 2026-12-30T15:00:00Z: row 95 added. The human asked for a contract between this repository and the apps that use it.
 - 2026-12-30T15:00:00Z: 0000128-versioned-contract set to active (first planned row).
+- 2026-12-31T03:57:41Z: row 96 added. The human asked for a signal that shows who is talking, for person icons in Event Storming.
+- 2026-12-31T03:57:41Z: 0000129-who-is-talking set to active (first planned row).
+- 2026-12-31T04:20:46Z: row 96 grew. The human asked for turning, for the own ears and for the volume behind a speaker.

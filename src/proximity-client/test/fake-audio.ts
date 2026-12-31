@@ -31,6 +31,11 @@ export class FakeNode {
   get frequencyBinCount(): number {
     return this.bins.length;
   }
+  /** The height of a square wave that plays through the node, so its loudness is known. */
+  wave = 0;
+  getFloatTimeDomainData(into: Float32Array): void {
+    into.forEach((_, i) => (into[i] = i % 2 ? this.wave : -this.wave));
+  }
   constructor(kind: string) {
     this.kind = kind;
   }

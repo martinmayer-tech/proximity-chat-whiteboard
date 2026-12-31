@@ -40,7 +40,8 @@ export interface LiveSpaces extends Spaces {
   /** Takes the ticket, adds the peer, and sends the welcome. A refused join uses up no ticket, unless the ticket was wrong. */
   join(attempt: Attempt, caller: Caller, link: Link, entry: { ticket?: string; position?: Point }): Peer | JoinRefusal;
   leave(peer: Peer): void;
-  move(peer: Peer, position: Point): void;
+  /** Sets the whole place, so a move without `facing` ends an earlier one. */
+  move(peer: Peer, position: Point, facing?: number): void;
   setVoice(peer: Peer, state: VoiceState): RefusedCode | undefined;
   /** Sends a new audio token. */
   renewAudio(peer: Peer): RefusedCode | undefined;
@@ -75,12 +76,17 @@ export interface SpacesOptions extends Omit<VoiceOptions, "audio"> {
   appCount?: number;
 }
 
+type Place = Pick<Person, "position" | "facing">;
+
+/** A place without a facing has no such field, also in JSON. */
+const placeOf = ({ position, facing }: Place): Place => ({ position, ...(facing === undefined ? {} : { facing }) });
+
 interface LivePeer extends Peer {
   readonly link: Link;
   readonly line: VoiceLine | undefined;
   readonly room: Room;
-  /** The position that the others last got. It trails the newest one by a batch at most. */
-  shown: Point | null;
+  /** The place that the others last got. It trails the newest one by a batch at most. */
+  shown: Place;
 }
 
 interface Room extends Holder {
@@ -185,8 +191,8 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
     const movers = [...room.moved];
     room.moved.clear();
     const parts = movers.map((peer) => {
-      peer.shown = peer.person.position;
-      return JSON.stringify({ peerId: peer.person.peerId, position: peer.shown });
+      peer.shown = placeOf(peer.person);
+      return JSON.stringify({ peerId: peer.person.peerId, ...peer.shown });
     });
     const wrap = (moves: string[]) => Buffer.from(`{"type":"moved","moves":[${moves.join(",")}]}`);
     const all = wrap(parts);
@@ -200,7 +206,7 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
 
   /** Sends the whole person, so a move that still waits for a batch goes with it. */
   const sendChanged = (peer: LivePeer) => {
-    peer.shown = peer.person.position;
+    peer.shown = placeOf(peer.person);
     peer.room.moved.delete(peer);
     broadcast(peer.room, { type: "changed", person: peer.person });
   };
@@ -294,7 +300,7 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
       const room = open(app, attempt.space);
       const person: Person = { peerId: randomUUID(), userId, name, position, voice: "off" };
       const line = voice?.line(app, room.name, person.peerId);
-      const peer: LivePeer = { app, space: room.name, person, link, line, room, shown: position };
+      const peer: LivePeer = { app, space: room.name, person, link, line, room, shown: { position } };
       connections.set(key, mine + 1);
       broadcast(room, { type: "joined", person });
       room.peers.set(person.peerId, peer);
@@ -311,7 +317,11 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
         maxLength: app.messages.maxLength,
         voice: voice !== undefined,
         // A move that waits for a batch still comes, so the welcome holds what the others have now.
-        people: [...room.peers.values()].map((other) => ({ ...other.person, position: other.shown })),
+        people: [...room.peers.values()].map((other) => {
+          const person = { ...other.person };
+          delete person.facing;
+          return Object.assign(person, other.shown);
+        }),
         messages: room.messages.list(),
       };
       link.send(encode(welcome));
@@ -320,11 +330,13 @@ export function createSpaces(options: SpacesOptions): LiveSpaces {
 
     leave: (peer) => leave(peer as LivePeer),
 
-    move(given, position) {
+    move(given, position, facing) {
       const peer = given as LivePeer;
       const { room, person } = peer;
       if (!isIn(peer)) return;
       person.position = position;
+      if (facing === undefined) delete person.facing;
+      else person.facing = facing;
       room.moved.add(peer);
       if (room.batch) return;
       room.batch = setTimeout(() => sendMoves(room), Math.max(0, room.lastBatch + batchMs - performance.now()));

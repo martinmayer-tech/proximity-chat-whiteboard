@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordedSurface, sdkSurface, surfaceText } from "../scripts/sdk-surface.ts";
 import { ChatError } from "../src/errors.ts";
 import { isForeignWelcome, parseServerFrame } from "../src/frames.ts";
-import { welcome } from "./fake-socket.ts";
+import { person, welcome } from "./fake-socket.ts";
 import { createPage } from "./harness.ts";
 
 const codeOf = (promise: Promise<unknown>) => promise.then(() => "none", (error: unknown) => (error as ChatError).code);
@@ -83,5 +83,43 @@ describe("0000128 req-001: the guarantees of the SDK", () => {
     chat.on("status", (status) => heard.push(status));
     page.socket.drop(4403, "removed");
     expect(heard).toEqual(["closed", "removed while closed"]);
+  });
+
+  it("speaking: only this person and the voices that play, none after a mute, and none after a gap", async () => {
+    expect(readFileSync(new URL("../../../contract/guarantees.yaml", import.meta.url), "utf8")).toContain("\nspeaking: ");
+    const page = createPage({ position: { x: 0, y: 0 } });
+    const chat = await page.enter(welcome({ people: [person("me", 0, { userId: "user-me", voice: "off" }), person("b", 10), person("far", 5000)] }));
+    const room = await page.talk(chat);
+    room.peer("b");
+    room.deliver("b");
+    room.talk({ me: true, b: true, far: true });
+    expect(chat.speaking).toEqual(["b", "me"]);
+    for (const meter of page.contexts[0]!.of("analyser")) meter.wave = 1;
+    expect(["b", "me", "far"].map((peerId) => chat.level(peerId))).toEqual([1, 1, 0]);
+    chat.mute();
+    expect(chat.speaking).toEqual(["b"]);
+    page.socket.drop(1006);
+    expect(chat.speaking).toEqual([]);
+  });
+
+  it("facing: it changes how loud a voice is, and never who hears whom", async () => {
+    expect(readFileSync(new URL("../../../contract/guarantees.yaml", import.meta.url), "utf8")).toContain("\nfacing: ");
+    const page = createPage({ position: { x: 0, y: 0 }, debug: true });
+    const chat = await page.enter(welcome({ people: [person("me", 0, { userId: "user-me", voice: "off" }), person("b", 10, { facing: 270 })] }));
+    const room = await page.talk(chat);
+    room.peer("b");
+    room.deliver("b");
+    await vi.advanceTimersByTimeAsync(200);
+    const gain = () => chat.debug!.targets().voices[0]!.gain;
+    expect(gain()).toBeCloseTo(1);
+    const { allowlists } = room;
+    const before = allowlists.length;
+    page.socket.serve({ type: "moved", moves: [{ peerId: "b", position: { x: 10, y: 0 }, facing: 90 }] });
+    chat.face(180);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(gain()).toBeGreaterThan(0.5);
+    expect(gain()).toBeLessThan(0.8);
+    expect(chat.hearing).toEqual(["b"]);
+    expect(allowlists).toHaveLength(before);
   });
 });

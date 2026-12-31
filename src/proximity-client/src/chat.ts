@@ -1,5 +1,5 @@
 import type { Distances, Person, Point, ServerFrame, SpaceMessage } from "proximity-model";
-import { parsePoint } from "proximity-model";
+import { parseFacing, parsePoint } from "proximity-model";
 import { Connection, type ConnectionParts, type SpaceFrame } from "./connection.ts";
 import { ChatError } from "./errors.ts";
 import { SpaceState } from "./space.ts";
@@ -25,6 +25,8 @@ export interface ChatEvents {
   status: ChatStatus;
   /** The peers whose voices play now. */
   hearing: readonly string[];
+  /** The peers who talk now, out of this person and those in `hearing`. */
+  speaking: readonly string[];
   error: ChatError;
 }
 
@@ -59,12 +61,18 @@ export interface Chat {
   readonly status: ChatStatus;
   readonly voice: VoiceInfo;
   readonly hearing: readonly string[];
+  readonly speaking: readonly string[];
   readonly distances: Distances;
   /** The most characters in one message. */
   readonly maxLength: number;
   readonly debug: ChatDebug | undefined;
   /** Call it as often as you like. It ignores a point that isn't two finite numbers within a billion of zero. */
   move(point: Point): void;
+  /**
+   * Turns this person, in degrees. 0 is up the page, 90 is right, and `null` faces nowhere. It turns what this person
+   * hears, and others hear them more quietly from behind. Call it as often as you like. It ignores a value that is no number.
+   */
+  face(degrees: number | null): void;
   /** Resolves once others can hear this person. Call it inside a click. */
   joinVoice(options?: { muted?: boolean }): Promise<void>;
   /** Joins voice first if needed. */
@@ -73,6 +81,11 @@ export interface Chat {
   leaveVoice(): void;
   /** Resolves with the message once the service sent it to everyone. */
   send(text: string, position?: Point): Promise<SpaceMessage>;
+  /**
+   * How loud a person in `speaking` is now, from 0 to 1, before distance makes them quieter. It measures on each call,
+   * so call it from your drawing loop. It gives 0 for anyone who is not this person or in `hearing`.
+   */
+  level(peerId: string): number;
   /** Returns a function that stops the calls. */
   on<E extends keyof ChatEvents>(event: E, handler: (value: ChatEvents[E]) => void): () => void;
   leave(): Promise<void>;
@@ -113,7 +126,9 @@ class SpaceChat implements Chat {
   readonly joined: Promise<Chat>;
   status: ChatStatus = "reconnecting";
   hearing: readonly string[] = [];
+  speaking: readonly string[] = [];
   private position: Point | null;
+  private facing: number | undefined;
   private state: SpaceState | null = null;
   private readonly connection: Connection;
   private readonly session: VoiceSession;
@@ -121,7 +136,8 @@ class SpaceChat implements Chat {
   private readonly pending = new Map<string, PendingSend>();
   private lastRef = 0;
   private readonly moved = throttle(() => {
-    if (this.position) this.connection.send({ type: "move", position: this.position });
+    const { position, facing } = this;
+    if (position) this.connection.send({ type: "move", position, ...(facing === undefined ? {} : { facing }) });
     this.peopleChanged();
   }, MOVE_MS);
   private readonly heard = throttle(() => this.session.update(), HEARING_MS);
@@ -161,6 +177,10 @@ class SpaceChat implements Chat {
         hearing: (peerIds) => {
           this.hearing = peerIds;
           this.emit("hearing", peerIds);
+        },
+        speaking: (peerIds) => {
+          this.speaking = peerIds;
+          this.emit("speaking", peerIds);
         },
         problem: (error) => this.problem(error),
       },
@@ -209,7 +229,15 @@ class SpaceChat implements Chat {
     // A bad point is a fault of one frame of the app, and a throw here could stop its whole drawing loop.
     if (!position || this.status === "closed") return;
     this.position = position;
-    this.space.move(this.position);
+    this.space.move(this.position, this.facing);
+    this.moved();
+  }
+
+  face(degrees: number | null): void {
+    const facing = parseFacing(degrees);
+    if ((facing === undefined && degrees !== null) || this.status === "closed") return;
+    this.facing = facing;
+    this.space.move(this.position, facing);
     this.moved();
   }
 
@@ -227,6 +255,10 @@ class SpaceChat implements Chat {
 
   leaveVoice(): void {
     this.session.leave();
+  }
+
+  level(peerId: string): number {
+    return this.session.level(peerId);
   }
 
   async send(text: string, position?: Point): Promise<SpaceMessage> {

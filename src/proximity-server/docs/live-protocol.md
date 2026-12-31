@@ -21,7 +21,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 |---|---|
 | `{type: "join", accessToken, ticket?, position?}` | Enters the space. The app's entry decides whether it needs a ticket |
 | `{type: "token", accessToken}` | Renews the token, for the same person and app |
-| `{type: "move", position}` | Sets the position. Both numbers are finite and at most 1e9 from zero |
+| `{type: "move", position, facing?}` | Sets the position. Both numbers are finite and at most 1e9 from zero. `facing` is in degrees from 0 to 360, where 0 is up the page. Without it, the person faces nowhere |
 | `{type: "voice", state}` | `off`, `muted`, or `live` |
 | `{type: "audio"}` | Asks for a new audio token, while voice is not `off` |
 | `{type: "ping"}` | Asks for a `pong`. The SDK sends one when nothing arrived for 15 seconds, because a browser hides the pings of the socket itself |
@@ -35,7 +35,7 @@ The types are in `src/proximity-model/src/protocol.ts`, which the service and th
 | `{type: "joined", person}` | Another person came |
 | `{type: "changed", person}` | A voice state changed. The person also gets their own change |
 | `{type: "left", peerId}` | Another person went |
-| `{type: "moved", moves: [{peerId, position}]}` | New positions, never the reader's own |
+| `{type: "moved", moves: [{peerId, position, facing?}]}` | New positions, never the reader's own |
 | `{type: "message", message, ref?}` | `ref` goes only to the sender's own connection |
 | `{type: "audio", url, token}` | Where and how to join the audio |
 | `{type: "pong"}` | Answers a `ping`, to that page only. No answer means a dead path |

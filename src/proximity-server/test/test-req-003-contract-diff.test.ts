@@ -132,7 +132,8 @@ describe("0000128 req-003: the check in a repository", () => {
     expect(text).toContain(from);
     writeFileSync(join(root, path), text.replace(from, to));
   };
-  const setVersion = (version: string) => edit("contract/openapi.yaml", `  version: ${readContract(read).version}\n`, `  version: ${version}\n`);
+  const openapi = join(root, "contract/openapi.yaml");
+  const setVersion = (version: string) => writeFileSync(openapi, readFileSync(openapi, "utf8").replace(/^ {2}version: .*$/m, `  version: ${version}`));
   let lines: string[] = [];
   const run = (base = "HEAD") => {
     lines = [];
@@ -144,6 +145,8 @@ describe("0000128 req-003: the check in a repository", () => {
     git("commit", "--quiet", "--allow-empty", "-m", "empty");
     git("tag", "empty");
     cpSync(join(ROOT, "contract"), join(root, "contract"), { recursive: true });
+    // The tests below raise the version, so they start from a fixed one.
+    setVersion("1.0.0");
     mkdirSync(join(root, "plan/changelog"), { recursive: true });
     git("add", ".");
     git("commit", "--quiet", "-m", "contract");
@@ -174,7 +177,7 @@ describe("0000128 req-003: the check in a repository", () => {
     git("add", path);
     expect(run()).toBe(1);
     expect(lines.at(-1)).toContain(path);
-    edit(path, "# X\n", `# X\n\n**Contract:** ${readContract(read).version}\n`);
+    edit(path, "# X\n", "# X\n\n**Contract:** 1.0.0\n");
     expect(run()).toBe(0);
   });
 

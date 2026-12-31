@@ -23,13 +23,20 @@ function build(debug = false, change: (context: FakeContext) => void = () => und
   };
   const place = (own: number | null, others: Record<string, number | null>) =>
     graph.place(
-      own === null ? null : { x: own, y: 2 },
-      (peerId) => (others[peerId] == null ? null : { x: others[peerId], y: 3 }),
+      { position: own === null ? null : { x: own, y: 2 } },
+      (peerId) => (others[peerId] == null ? undefined : { position: { x: others[peerId], y: 3 } }),
+      DISTANCES,
+    );
+  /** One voice at (x, y), with the listener at the origin. */
+  const scene = (own: number | undefined, voice: { x: number; y: number; facing?: number }) =>
+    graph.place(
+      { position: { x: 0, y: 0 }, ...(own === undefined ? {} : { facing: own }) },
+      () => ({ position: { x: voice.x, y: voice.y }, ...(voice.facing === undefined ? {} : { facing: voice.facing }) }),
       DISTANCES,
     );
   /** The panner and the gain of the newest voice. */
   const newest = () => ({ panner: context.of("panner").at(-1)!, range: context.of("gain").at(-1)!, source: context.of("source").at(-1)! });
-  return { context, page, elements, graph, add, place, newest };
+  return { context, page, elements, graph, add, place, scene, newest };
 }
 
 describe("req-006-proximity-sdk: the audio scene", () => {
@@ -47,7 +54,7 @@ describe("req-006-proximity-sdk: the audio scene", () => {
     const { context, elements, add, newest } = build();
     const track = add("b");
     const { source, panner, range } = newest();
-    expect(source.outputs).toEqual([panner]);
+    expect(source.outputs).toEqual([panner, context.of("analyser")[0]]);
     expect(panner.outputs).toEqual([range]);
     expect(range.outputs).toEqual([context.of("gain")[0]]);
     expect(panner).toMatchObject({ panningModel: "HRTF", distanceModel: "inverse", refDistance: 100, rolloffFactor: 1 });
@@ -161,5 +168,49 @@ describe("req-006-proximity-sdk: the audio scene", () => {
     right.bins = [-10, -Infinity, -Infinity, -Infinity, -Infinity, -Infinity, -Infinity, -30, -Infinity];
     expect(graph.levels().right).toBeCloseTo(-30, 5);
     expect(graph.levels().total).toBeCloseTo(10 * Math.log10(0.411), 5);
+  });
+});
+
+describe("0000129 req-003: turning", () => {
+  it("turns the ears of the listener, and only on a change", () => {
+    const { context, add, scene } = build();
+    add("b");
+    const { forwardX, forwardY, forwardZ, upY } = context.listener;
+    scene(90, { x: 10, y: 0 });
+    expect(forwardX!.value).toBeCloseTo(1);
+    expect(forwardZ.value).toBeCloseTo(0);
+    const glides = forwardX!.glides.length;
+    scene(90, { x: 20, y: 0 });
+    expect(forwardX!.glides).toHaveLength(glides);
+    scene(undefined, { x: 20, y: 0 });
+    expect([forwardX!.value, forwardY.value, forwardZ.value, upY.value]).toEqual([0, 0, -1, 1]);
+  });
+
+  it("turns the ears in Firefox", () => {
+    const { context, scene } = build(false, ({ listener }) => void (listener.forwardX = undefined));
+    expect(context.listener.setOrientation.mock.calls).toEqual([[0, 0, -1, 0, 1, 0]]);
+    scene(180, { x: 0, y: 0 });
+    const [x, y, z, ...up] = context.listener.setOrientation.mock.calls.at(-1) as number[];
+    expect(x).toBeCloseTo(0);
+    expect(y).toBe(0);
+    expect(z).toBeCloseTo(1);
+    expect(up).toEqual([0, 1, 0]);
+  });
+
+  it("plays someone who faces away more quietly, on top of the range", () => {
+    const { graph, add, scene } = build();
+    add("b");
+    const gainOf = () => graph.aims().voices[0]!.gain;
+    scene(undefined, { x: 100, y: 0 });
+    expect(gainOf()).toBe(1);
+    scene(undefined, { x: 100, y: 0, facing: 270 });
+    expect(gainOf()).toBeCloseTo(1);
+    scene(undefined, { x: 100, y: 0, facing: 90 });
+    expect(gainOf()).toBeCloseTo(0.7);
+    // The way that the listener faces changes no volume.
+    scene(90, { x: 100, y: 0, facing: 90 });
+    expect(gainOf()).toBeCloseTo(0.7);
+    scene(undefined, { x: (DISTANCES.fadeStart + DISTANCES.silence) / 2, y: 0, facing: 90 });
+    expect(gainOf()).toBeCloseTo(0.35);
   });
 });

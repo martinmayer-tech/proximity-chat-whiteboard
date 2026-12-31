@@ -7,3 +7,5 @@ person-names: The service never shows a person's name that holds an at sign. It 
 agent-names: The service shows the name of an agent as the app sends it, also with an at sign. It removes control and invisible characters, and cuts the name to 100 characters.
 removal: Before the service answers a removal, it voids the person's tickets for the space and takes every connection of theirs out of it. The audio ends in the background, and later if LiveKit fails.
 visit-end: When a visit ends for a reason, the SDK sets the status to closed and tells the status handlers. The error handlers get the reason after that.
+speaking: The SDK lists as speaking only this person, and people whose voice plays on this page. A person who mutes leaves their own list at once. After a gap in the connection, the list starts empty. The level of anyone else is 0.
+facing: Where a person faces changes how loud others hear them, and never who can hear them. Directly behind them, their voice keeps at least half of its volume.

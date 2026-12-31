@@ -8,8 +8,8 @@ The package exports these names from `src/index.ts`. `getting-started.md` shows 
 
 - `joinSpace(options)` resolves to a chat object, or rejects with a `ChatError`.
 - `ChatError` has a `code`. `getting-started.md` lists the codes.
-- The chat object has `me`, `people`, `messages`, and `voice` to read.
-- Its calls are `move`, `joinVoice`, `unmute`, `mute`, `leaveVoice`, `send`, `on`, and `leave`.
+- The chat object has `me`, `people`, `messages`, `voice`, `hearing`, and `speaking` to read.
+- Its calls are `move`, `face`, `joinVoice`, `unmute`, `mute`, `leaveVoice`, `send`, `level`, `on`, and `leave`.
 - `CONTRACT_VERSION` is the version of the contract that this SDK speaks.
 - `distanceBetween`, `inRange`, and `rangeGain` come from `proximity-model`.
 

@@ -1,12 +1,12 @@
 ---
-version: "0.89.0"
-feature: "0000128-versioned-contract"
-updated: "30 DEC 2026"
+version: "0.90.0"
+feature: "0000129-who-is-talking"
+updated: "31 DEC 2026"
 ---
 # About
 
 | Field | Value |
 |-------|-------|
-| Version | `0.89.0` |
-| Last feature | `0000128-versioned-contract` |
-| Updated | `30 DEC 2026` |
+| Version | `0.90.0` |
+| Last feature | `0000129-who-is-talking` |
+| Updated | `31 DEC 2026` |

@@ -65,6 +65,81 @@ test.describe("req-006-proximity-sdk: voice in the browser", () => {
     expect(await received()).toEqual([cyId]);
   });
 
+  test("0000129: the page shows who talks, and someone who goes out of range while they talk goes dark", async ({ browser, stack, space }) => {
+    const [ada, bo] = [await visit(browser, stack, space, "Ada"), await visit(browser, stack, space, "Bo")];
+    await walk(ada, 100, 600);
+    await walk(bo, 300, 600);
+    await talk(ada);
+    await talk(bo);
+    const lit = (who: string) => ada.locator(`[data-person="${who}"][data-speaking]`);
+    await expect(lit("ada")).toHaveCount(1, { timeout: 15_000 });
+    await expect(lit("bo")).toHaveCount(1, { timeout: 15_000 });
+    // Both a voice from the network and the own microphone have a level. A few hundred ms cover the swell of the fake voice.
+    const loudest = (who: "me" | "bo") =>
+      ada.evaluate(async (name) => {
+        const { chat } = window;
+        const { peerId } = name === "me" ? chat.me : chat.people.find(({ userId }) => userId === name)!;
+        let top = 0;
+        for (let i = 0; i < 20; i++) {
+          top = Math.max(top, chat.level(peerId));
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        return top;
+      }, who);
+    expect(await loudest("me")).toBeGreaterThan(0.5);
+    expect(await loudest("bo")).toBeGreaterThan(0.5);
+
+    await bo.getByRole("button", { name: "Mute", exact: true }).click();
+    await expect(lit("bo")).toHaveCount(0);
+    await expect(lit("ada")).toHaveCount(1);
+    await expect.poll(() => loudest("bo")).toBe(0);
+    await bo.getByRole("button", { name: "Unmute" }).click();
+    await expect(lit("bo")).toHaveCount(1);
+
+    await walk(bo, 1900, 600);
+    await expect(lit("bo")).toHaveCount(0);
+    // Bo goes quiet out of range, so Ada's page gets no news of it. Back in range, Bo must stay dark.
+    await bo.getByRole("button", { name: "Mute", exact: true }).click();
+    await walk(bo, 300, 600);
+    await expect.poll(() => ada.evaluate(() => window.chat.hearing.length)).toBe(1);
+    await ada.waitForTimeout(1500);
+    await expect(lit("bo")).toHaveCount(0);
+    await bo.getByRole("button", { name: "Unmute" }).click();
+    await expect(lit("bo")).toHaveCount(1);
+  });
+
+  test("0000129: turning moves a voice to the other ear, and a person who faces away gets quieter", async ({ browser, stack, space }) => {
+    const [ada, bo] = [await visit(browser, stack, space, "Ada"), await visit(browser, stack, space, "Bo")];
+    await walk(ada, 1000, 600);
+    await walk(bo, 1200, 600);
+    await talk(ada);
+    await talk(bo);
+    await expectAudible(ada, true);
+    const face = (page: typeof ada, degrees: number) => page.evaluate((value) => window.chat.face(value), degrees);
+    const facingOfBo = () => ada.evaluate(() => window.chat.people.find(({ userId }) => userId === "bo")!.facing);
+
+    // Bo is on the right of Ada, who faces up the page. After half a turn, Bo is on the left.
+    const right = await levels(ada, 1500);
+    expect(right.right - right.left).toBeGreaterThanOrEqual(6);
+    await face(ada, 180);
+    await ada.waitForTimeout(700);
+    const left = await levels(ada, 1500);
+    expect(left.left - left.right).toBeGreaterThanOrEqual(6);
+
+    await face(bo, 270);
+    await expect.poll(facingOfBo).toBe(270);
+    await ada.waitForTimeout(700);
+    const towards = await levels(ada, 1500);
+    await face(bo, 90);
+    await expect.poll(facingOfBo).toBe(90);
+    await ada.waitForTimeout(700);
+    const away = await levels(ada, 1500);
+    // The volume behind a speaker is 0.7, which is 3 dB down.
+    expect(towards.total - away.total).toBeGreaterThanOrEqual(2);
+    expect(towards.total - away.total).toBeLessThanOrEqual(4.5);
+    await expectAudible(ada, true);
+  });
+
   test("a removal ends voice and the visit, and the others hear silence", async ({ browser, stack, space }) => {
     const ada = await visit(browser, stack, space, "Ada");
     const bo = await visit(browser, stack, space, "Bo");

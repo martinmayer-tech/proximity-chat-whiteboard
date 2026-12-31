@@ -59,6 +59,30 @@ muteButton.onclick = () => chat.mute();
 - `leaveVoice` turns the microphone off.
 - `microphone` in the join options changes the settings of the microphone. Echo cancellation, noise suppression, and gain control are on by default.
 
+## Turn a person
+
+```ts
+chat.face(90); // Faces right.
+chat.face(null); // Faces nowhere, as before the first call.
+```
+
+The number is in degrees, clockwise. 0 faces up the page. You can call it as often as you like, such as on each step of a drag. Turning does two things:
+
+- **The person's own ears turn.** Someone on their right at 0 degrees is on their left at 180.
+- **Others hear them more quietly from behind.** The volume is full in front, 85% at the side, and 70% directly behind.
+
+A person who never turns hears as if they face up the page, and sounds the same from every side. `person.facing` in `chat.people` tells where each person faces, or is absent. Turning never changes who hears whom.
+
+## What a listener needs
+
+The browser places each voice in space, with the small delay and the muffling that a head causes between two ears. The SDK turns this on, so a person sets nothing up. Direction still needs stereo sound at both ears:
+
+- **Headphones:** through speakers, both ears hear every voice.
+- **A stereo connection:** many Bluetooth headsets switch to mono while their own microphone is on. Another microphone, such as the one in the computer, avoids it.
+- **No mono setting:** some people turn on mono audio in the accessibility settings of their device.
+
+A page can't detect these. Offer a short test sound that moves from one side to the other.
+
 ## Send a message
 
 ```ts
@@ -77,9 +101,30 @@ The SDK trims the text. The promise resolves once the service has sent the messa
 | `voice` | `{ status, muted, available }`. The status is `off`, `joining`, `on`, or `reconnecting` |
 | `status` | `connected`, `reconnecting`, or `closed` |
 | `hearing` | The peer ids whose voices play now |
+| `speaking` | The peer ids of the people who talk now |
 | `error` | A `ChatError` that no call reported |
 
 `on` returns a function that stops the calls.
+
+### Show who is talking
+
+`speaking` holds this person and the people whose voices play on this page. Nobody out of range is in it. A person can have several tabs open, so match by `userId` if your page draws one icon for each person:
+
+```ts
+chat.on("speaking", (peerIds) => {
+  const talking = new Set(chat.people.filter(({ peerId }) => peerIds.includes(peerId)).map(({ userId }) => userId));
+  for (const icon of icons) icon.classList.toggle("talking", talking.has(icon.dataset.userId));
+});
+```
+
+LiveKit decides who talks, from the loudness of the sound. The news can lag by about half a second. Before the first event, and at any other time, `chat.speaking` holds the current list.
+
+To show how loud someone is, call `chat.level(peerId)` in your drawing loop. It gives a number from 0 to 1:
+
+- It measures the voice at its source, so distance doesn't change it.
+- It gives 0 for anyone whose voice doesn't play on this page, and for this person while muted.
+- It follows each syllable, so ease towards it if your drawing should stay calm.
+- In a browser that can't measure the microphone, this person's own level is 1 while they talk and 0 otherwise.
 
 ## When something fails
 

@@ -1,4 +1,4 @@
-import { CONTRACT_VERSION, contractMajor, parseDistances, parsePoint, type Author, type Person, type RefusedCode, type ServerFrame, type SpaceMessage, type VoiceState } from "proximity-model";
+import { CONTRACT_VERSION, contractMajor, parseDistances, parseFacing, parsePoint, type Author, type Move, type Person, type RefusedCode, type ServerFrame, type SpaceMessage, type VoiceState } from "proximity-model";
 
 type Fields = Record<string, unknown>;
 
@@ -16,11 +16,17 @@ const fields = (value: unknown): Fields => (value ?? {}) as Fields;
 const isText = (value: unknown): value is string => typeof value === "string";
 const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 
+/** A facing that makes no sense costs the page the facing alone, not the person. */
+function facingOf(value: unknown): { facing?: number } {
+  const facing = parseFacing(fields(value).facing);
+  return facing === undefined ? {} : { facing };
+}
+
 function parsePerson(value: unknown): Person | undefined {
   const { peerId, userId, name, position, voice } = fields(value);
   const point = position === null ? null : parsePoint(position);
   if (!isText(peerId) || !isText(userId) || !isText(name) || point === undefined || !VOICE_STATES.includes(voice)) return undefined;
-  return { peerId, userId, name, position: point, voice: voice as VoiceState };
+  return { peerId, userId, name, position: point, ...facingOf(value), voice: voice as VoiceState };
 }
 
 function parseAuthor(value: unknown): Author | undefined {
@@ -37,10 +43,10 @@ function parseMessage(value: unknown): SpaceMessage | undefined {
   return { id, at, from: author, text, position: point };
 }
 
-function parseMove(value: unknown): { peerId: string; position: NonNullable<Person["position"]> } | undefined {
+function parseMove(value: unknown): Move | undefined {
   const { peerId } = fields(value);
   const position = parsePoint(fields(value).position);
-  return isText(peerId) && position ? { peerId, position } : undefined;
+  return isText(peerId) && position ? { peerId, position, ...facingOf(value) } : undefined;
 }
 
 /** Keeps the good entries of a list. One bad entry doesn't cost the page the others. */

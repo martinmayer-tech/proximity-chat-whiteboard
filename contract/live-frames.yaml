@@ -23,6 +23,7 @@ fromPage:
     properties:
       type: { const: move }
       position: { $ref: "#/schemas/Point" }
+      facing: { $ref: "#/schemas/Facing" }
   voice:
     type: object
     required: [type, state]
@@ -104,6 +105,7 @@ fromService:
           properties:
             peerId: { type: string }
             position: { $ref: "#/schemas/Point" }
+            facing: { $ref: "#/schemas/Facing" }
   message:
     type: object
     required: [type, message]
@@ -152,6 +154,8 @@ schemas:
     properties:
       x: { type: number, minimum: -1000000000, maximum: 1000000000 }
       y: { type: number, minimum: -1000000000, maximum: 1000000000 }
+  # Degrees clockwise. 0 is up the page.
+  Facing: { type: number, minimum: 0, maximum: 360 }
   Person:
     type: object
     required: [peerId, userId, name, position, voice]
@@ -160,6 +164,7 @@ schemas:
       userId: { type: string }
       name: { type: string }
       position: { oneOf: [{ $ref: "#/schemas/Point" }, { type: "null" }] }
+      facing: { $ref: "#/schemas/Facing" }
       voice: { $ref: "#/schemas/VoiceState" }
   SpaceMessage:
     type: object
