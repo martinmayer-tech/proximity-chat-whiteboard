@@ -29,4 +29,4 @@ Three mutants survive, and none changes a result:
 | Functions | 100% | 99% |
 | Statements | 100% | 99% |
 
-The package has 9 tests. `test/test-req-003-nearest.test.ts` checks the choice of the nearest voices with 4 of them. `test/test-req-001-distance-rules.test.ts` holds the other 5. They check the two parsers, and the rules at two sets of distances. The voice tests of `canvas-web` check the rules at the whiteboard's distances.
+The package has 9 tests. `test/test-req-003-nearest.test.ts` checks the choice of the nearest voices with 4 of them. `test/test-req-001-distance-rules.test.ts` holds the other 5. They check the two parsers, and the rules at two sets of distances. `proximity-server` checks their results and speed at the distances of a real app.

@@ -29,7 +29,7 @@ Others see the `name` claim of a person's token. Without one, they see `preferre
 
 ## List of apps
 
-`deploy/proximity/apps.json` is a working example. Each key is an app id.
+`deploy/shared-server/apps.example.json` is a working example. Each key is an app id.
 
 | Field | Meaning |
 |---|---|

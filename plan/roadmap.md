@@ -105,9 +105,10 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 91 | 0000122-shared-server-deployment | Shared server deployment | Compose files run the service beside another app's Caddy, Keycloak, and coturn. | shipped | [#112](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/112) |
 | 92 | 0000123-service-load-check | Service load check | 20 people talk in one space, and a security review and measured limits land in the docs. | shipped | [#114](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/114) |
 | 93 | 0000126-sdk-package | SDK package | An app in another repository installs the SDK from one file and follows one guide to voice. | shipped | [#115](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/115) |
-| 94 | 0000127-app-owned-setup | App-owned setup | The deployment guides explain the sign-in, the public addresses, and which repository owns each part, so a rebuild brings every part back. | active | - |
-| 95 | 0000128-versioned-contract | Versioned contract | An app in another repository sees from one version whether an update breaks it, and CI refuses a breaking change without a new major version. | active | - |
-| 96 | 0000129-who-is-talking | Who is talking | A page can light up each person while they talk, out of the people it hears. People can turn, which changes what they hear and how others hear them. | active | - |
+| 94 | 0000127-app-owned-setup | App-owned setup | The deployment guides explain the sign-in, the public addresses, and which repository owns each part, so a rebuild brings every part back. | shipped | [#120](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/120) |
+| 95 | 0000128-versioned-contract | Versioned contract | An app in another repository sees from one version whether an update breaks it, and CI refuses a breaking change without a new major version. | shipped | [#121](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/121) |
+| 96 | 0000129-who-is-talking | Who is talking | A page can light up each person while they talk, out of the people it hears. People can turn, which changes what they hear and how others hear them. | shipped | [#122](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/122) |
+| 97 | 0000130-voice-service-only | Voice service only | The board has a repository of its own, so this one holds the service, its SDK, and their contract. | active | - |
 
 ## Change log
 
@@ -316,3 +317,6 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-31T03:57:41Z: row 96 added. The human asked for a signal that shows who is talking, for person icons in Event Storming.
 - 2026-12-31T03:57:41Z: 0000129-who-is-talking set to active (first planned row).
 - 2026-12-31T04:20:46Z: row 96 grew. The human asked for turning, for the own ears and for the volume behind a speaker.
+- 2026-12-31T06:12:29Z: rows 94 to 96 set to shipped.
+- 2026-12-31T06:12:29Z: row 97 added. The human asked for a repository of its own for the board.
+- 2026-12-31T06:12:29Z: 0000130-voice-service-only set to active (first planned row).

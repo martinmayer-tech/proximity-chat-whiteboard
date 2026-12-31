@@ -115,6 +115,7 @@
 | [ADR-0107](adr/0107-app-owned-setup.md) | App-owned setup | accepted |
 | [ADR-0108](adr/0108-versioned-contract.md) | Versioned contract | accepted |
 | [ADR-0109](adr/0109-facing-and-who-is-talking.md) | Facing and who is talking | accepted |
+| [ADR-0110](adr/0110-voice-service-only.md) | Voice service only | accepted |
 
 ## Status key
 

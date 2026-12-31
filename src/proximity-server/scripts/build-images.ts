@@ -1,6 +1,6 @@
 // Builds the images of a Compose project for CI. The base images come from Google's mirror first, and from Amazon's
 // registry second, because each one refuses runners that share an address with many others.
-// Give it the Compose command, such as: build-images.ts docker compose -f docker-compose.yml
+// Give it the Compose command, such as: build-images.ts deploy/shared-server/compose.sh
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { mirrorOverride, type ComposeConfig } from "./base-images.ts";
 
 const [command, ...args] = process.argv.slice(2);
-if (!command) throw new Error("give the Compose command, such as docker compose -f docker-compose.yml");
+if (!command) throw new Error("give the Compose command, such as deploy/shared-server/compose.sh");
 
 // The config holds secrets, so nothing prints it.
 const config = spawnSync(command, [...args, "config", "--format", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 16 * 1024 * 1024 });

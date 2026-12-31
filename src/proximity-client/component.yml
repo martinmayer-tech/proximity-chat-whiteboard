@@ -55,7 +55,7 @@ contract:
     - name: "proximity-client-{version}.tgz"
       type: "file"
       description: "The package file that an app in another repository installs (ADR-0106)"
-  consumedBy: ["canvas-web"]
+  consumedBy: ["Live Board and Event Storming, in repositories of their own"]
   consumes: ["proximity-model", "proximity-server"]
   breakingChangePolicy: "requires-adr"
 
