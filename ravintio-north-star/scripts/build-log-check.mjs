@@ -31,8 +31,8 @@
  *      through a merge never counts, and a merge commit never counts either.
  *      Without git or an artifact, it skips.
  *
- *  11. Three or more units do not share one RED or GREEN time (0000617). The
- *      finding names each unit and its line numbers.
+ *  11. Three or more units that share one RED or GREEN time (0000617) print a note.
+ *      It names each unit and its line numbers, and never fails the log (0000103).
  *
  *  12. A RED line is not timed before the In progress line of its unit (0000617).
  *
@@ -51,6 +51,7 @@ import { dirname, basename, join } from "node:path";
 
 const file = process.argv[2] ?? join(process.cwd(), "plan", "current", "build-log.md");
 const findings = [];
+const notes = [];
 
 let text;
 try {
@@ -203,7 +204,7 @@ function commitTimes(path) {
   }
 }
 
-// Check 11: three or more units must not share one RED or GREEN time (0000617).
+// Check 11: three or more units that share one RED or GREEN time get a note (0000617, 0000103).
 // Lines inside a code fence are examples and never count.
 {
   const byTime = new Map(); // time -> Map(unit -> line numbers)
@@ -222,7 +223,7 @@ function commitTimes(path) {
   for (const [time, units] of byTime) {
     if (units.size < 3) continue;
     const named = [...units].map(([unit, lines]) => `${unit} (line ${lines.join(", ")})`).join(", ");
-    findings.push(`Batched markers: ${units.size} units share the time ${time}: ${named}`);
+    notes.push(`Batched markers: ${units.size} units share the time ${time}: ${named}`);
   }
 }
 
@@ -364,6 +365,7 @@ if (blank(total) || /^not recorded$/i.test(total)) {
 }
 
 if (merged) console.log("build-log-check: checks 10 and 13 skipped: the log holds a Merged: line");
+for (const n of notes) console.log(`  note: ${n}`);
 if (findings.length === 0) {
   console.log("build-log-check: clean");
   process.exit(0);

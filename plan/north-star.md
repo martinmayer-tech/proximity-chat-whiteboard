@@ -55,6 +55,10 @@ Keep long sessions lean, and prove the relay certificate. The human approved thi
 - **Board history:** the server compacts or bounds board history, so heap stops growing with edits on a long session.
 - **Trusted relay certificate:** the TLS relay test trusts its certificate and checks it, with no `--ignore-certificate-errors`.
 
+## Next goals
+
+None.
+
 ## Limits
 
 The whole project uses TypeScript in a pnpm workspace. This file fixes the stack, taken from a similar infinite whiteboard.
