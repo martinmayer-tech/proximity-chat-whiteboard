@@ -15,4 +15,3 @@ summary: "What proximity-model covers and leaves out."
 
 - Audio playback.
 - Live positions.
-- The pairing of direct links, which `canvas-web` holds until row 90.

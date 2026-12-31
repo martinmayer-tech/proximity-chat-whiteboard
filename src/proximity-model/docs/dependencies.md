@@ -16,4 +16,4 @@ None.
 
 ## Consumers
 
-- `canvas-web` passes the whiteboard's distances to the rules.
+- Each app passes its own distances to the rules.

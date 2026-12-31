@@ -50,18 +50,6 @@
             "integration_id": 15368
           },
           {
-            "context": "mutation (agent-mcp)",
-            "integration_id": 15368
-          },
-          {
-            "context": "mutation (board-model)",
-            "integration_id": 15368
-          },
-          {
-            "context": "mutation (canvas-web)",
-            "integration_id": 15368
-          },
-          {
             "context": "mutation (proximity-client)",
             "integration_id": 15368
           },
@@ -74,23 +62,7 @@
             "integration_id": 15368
           },
           {
-            "context": "long-soak",
-            "integration_id": 15368
-          },
-          {
-            "context": "e2e",
-            "integration_id": 15368
-          },
-          {
-            "context": "cross-browser",
-            "integration_id": 15368
-          },
-          {
             "context": "proximity",
-            "integration_id": 15368
-          },
-          {
-            "context": "compose",
             "integration_id": 15368
           },
           {

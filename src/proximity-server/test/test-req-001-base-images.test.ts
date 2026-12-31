@@ -20,7 +20,7 @@ describe("req-001-twenty-voices: CI takes the base images from a mirror first", 
     expect(() => mirrorsOf("FROM public.ecr.aws/docker/library/node:22\n")).toThrow("has no digest");
   });
 
-  for (const name of ["canvas-web", "proximity-server", "sync-server"]) {
+  for (const name of ["proximity-server"]) {
     it(`finds a mirror for each base image of ${name}`, () => {
       const text = read(`src/${name}/Dockerfile`);
       const bases = new Set([...text.matchAll(/^FROM (public\.ecr\.aws\/\S+)/gm)].map(([, image]) => image));
@@ -35,9 +35,8 @@ describe("req-001-twenty-voices: CI takes the base images from a mirror first", 
     expect(override).toEqual({ services: { web: { build: { additional_contexts: { [`public.ecr.aws/docker/library/node:22@${DIGEST}`]: `docker-image://mirror.gcr.io/library/node@${DIGEST}` } } } } });
   });
 
-  it("builds both stacks of CI through the mirror, and no later step builds again", () => {
+  it("builds the stack of CI through the mirror, and no later step builds again", () => {
     const workflow = read(".github/workflows/app-ci.yml");
-    expect(workflow).toContain("node --experimental-strip-types src/proximity-server/scripts/build-images.ts docker compose -f docker-compose.yml");
     expect(workflow).toContain("node --experimental-strip-types src/proximity-server/scripts/build-images.ts deploy/shared-server/compose.sh");
     expect(workflow).not.toMatch(/compose(\.sh)? (up --build|build)/);
   });

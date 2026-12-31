@@ -20,6 +20,5 @@ summary: "What proximity-server covers and leaves out."
 
 ## Deferred
 
-- The whiteboard's move to the service, in row 90.
 - The setup on a shared server, in row 91.
 - The load check with 20 people, in row 92.

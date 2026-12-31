@@ -7,7 +7,7 @@ status: "active"
 type: "component-pack"
 domain: "proximity"
 summary: "Holds the distance rules and the message types of proximity chat, for the page and the service."
-systemContext: "A library that canvas-web, proximity-server, and proximity-client import, so each one agrees on who is in range."
+systemContext: "A library that proximity-server and proximity-client import, so each one agrees on who is in range."
 
 responsibilities:
   - "Check points and distances that come from outside"
@@ -54,7 +54,6 @@ contract:
       type: "function"
       description: "The rules, for the distances that the caller passes (ADR-0101)"
   consumedBy:
-    - "canvas-web"
     - "proximity-server"
     - "proximity-client"
   consumes: []

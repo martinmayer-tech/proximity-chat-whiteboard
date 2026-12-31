@@ -13,21 +13,6 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          # Trust auth on the job's private service network. No password (ADR-0005).
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
-    env:
-      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -52,9 +37,6 @@ jobs:
         run: pnpm run typecheck
       - name: Unit and integration tests
         run: pnpm run test
-      # 60 clients edit one board for 3 minutes against PostgreSQL (ADR-0070).
-      - name: Board soak
-        run: pnpm --filter sync-server run soak
 
   # Fails at a known fault rated high or critical in any library, dev tools included (ADR-0097).
   audit:
@@ -87,14 +69,13 @@ jobs:
             --config /repo/.github/gitleaks.toml --log-opts="HEAD" --redact --no-banner --verbose
 
   # Stryker mutates each package and fails below its score floor (ADR-0082).
-  # sync-server runs in mutation-nightly.yml, because its run takes about an hour.
   mutation:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        package: [ agent-mcp, board-model, canvas-web, proximity-client, proximity-model, proximity-server ]
+        package: [ proximity-client, proximity-model, proximity-server ]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -109,183 +90,6 @@ jobs:
         env:
           PACKAGE: ${{ matrix.package }}
         run: pnpm --filter "$PACKAGE" run mutation
-
-  # 100 clients edit one board for 10 minutes against PostgreSQL, beside the other jobs (ADR-0075).
-  long-soak:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          # Trust auth on the job's private service network. No password (ADR-0005).
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
-    env:
-      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Long board soak
-        run: pnpm --filter sync-server run soak
-        env:
-          SOAK_CLIENTS: "100"
-          SOAK_SECONDS: "600"
-
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Install Chromium
-        run: pnpm --filter canvas-web exec playwright install --with-deps chromium
-      - name: End-to-end tests
-        run: pnpm run e2e
-      # The voice and sign-in suites run the real service and LiveKit beside the page (ADR-0103).
-      - name: Fetch LiveKit
-        run: |
-          bash src/proximity-server/scripts/fetch-livekit.sh "$RUNNER_TEMP/livekit"
-          echo "LIVEKIT_BIN=$RUNNER_TEMP/livekit/livekit-server" >> "$GITHUB_ENV"
-      - name: Voice end-to-end tests
-        run: pnpm --filter canvas-web run e2e:voice
-      - name: Random Keycloak admin password
-        run: |
-          password="$(openssl rand -hex 24)"
-          echo "::add-mask::$password"
-          echo "KEYCLOAK_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
-          secret="$(openssl rand -hex 24)"
-          echo "::add-mask::$secret"
-          echo "WHITEBOARD_BACKEND_SECRET=$secret" >> "$GITHUB_ENV"
-      - name: Start Keycloak
-        run: |
-          docker run --detach --name keycloak -p 127.0.0.1:8080:8080 \
-            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD -e WHITEBOARD_BACKEND_SECRET \
-            --add-host host.docker.internal:host-gateway -e SMTP_HOST=host.docker.internal \
-            -v "$PWD/deploy/keycloak/whiteboard-realm.json:/opt/keycloak/data/import/whiteboard-realm.json:ro" \
-            quay.io/keycloak/keycloak:26.4 start-dev --import-realm --http-port 8080 --hostname http://localhost:8080
-          for attempt in $(seq 1 60); do
-            curl --fail --silent http://localhost:8080/realms/whiteboard/.well-known/openid-configuration > /dev/null && exit 0
-            sleep 3
-          done
-          docker logs keycloak
-          exit 1
-        env:
-          KC_BOOTSTRAP_ADMIN_PASSWORD: ${{ env.KEYCLOAK_ADMIN_PASSWORD }}
-      - name: Sign-in end-to-end tests
-        run: pnpm run e2e:auth
-        env:
-          # The registration spec catches mail from the Keycloak container (ADR-0094).
-          SMTP_BIND: "0.0.0.0"
-      - name: Keep the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: playwright-report
-          path: |
-            src/canvas-web/playwright-report
-            src/canvas-web/playwright-report-auth
-            src/canvas-web/playwright-report-voice
-          retention-days: 7
-
-  # Voice and sign-in in Firefox and WebKit (ADR-0066).
-  cross-browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Install Firefox and WebKit
-        run: pnpm --filter canvas-web exec playwright install --with-deps firefox webkit
-      - name: Start a null audio sink for Firefox
-        run: |
-          sudo apt-get install -y pulseaudio
-          pulseaudio -D --exit-idle-time=-1
-          pactl load-module module-null-sink sink_name=ci_null
-          pactl set-default-sink ci_null
-      - name: Cursor tests
-        run: pnpm --filter canvas-web exec playwright test --project=firefox --project=webkit
-        env:
-          PW_CROSS: "1"
-      - name: Fetch LiveKit
-        if: ${{ !cancelled() }}
-        run: |
-          bash src/proximity-server/scripts/fetch-livekit.sh "$RUNNER_TEMP/livekit"
-          echo "LIVEKIT_BIN=$RUNNER_TEMP/livekit/livekit-server" >> "$GITHUB_ENV"
-      - name: Voice tests
-        if: ${{ !cancelled() }}
-        run: pnpm --filter canvas-web exec playwright test -c playwright.voice.config.ts --project=firefox --project=webkit
-        env:
-          PW_CROSS: "1"
-      - name: Random Keycloak admin password
-        if: ${{ !cancelled() }}
-        run: |
-          password="$(openssl rand -hex 24)"
-          echo "::add-mask::$password"
-          echo "KEYCLOAK_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
-          secret="$(openssl rand -hex 24)"
-          echo "::add-mask::$secret"
-          echo "WHITEBOARD_BACKEND_SECRET=$secret" >> "$GITHUB_ENV"
-      - name: Start Keycloak
-        if: ${{ !cancelled() }}
-        run: |
-          docker run --detach --name keycloak -p 127.0.0.1:8080:8080 \
-            -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD -e WHITEBOARD_BACKEND_SECRET \
-            -v "$PWD/deploy/keycloak/whiteboard-realm.json:/opt/keycloak/data/import/whiteboard-realm.json:ro" \
-            quay.io/keycloak/keycloak:26.4 start-dev --import-realm --http-port 8080 --hostname http://localhost:8080
-          for attempt in $(seq 1 60); do
-            curl --fail --silent http://localhost:8080/realms/whiteboard/.well-known/openid-configuration > /dev/null && exit 0
-            sleep 3
-          done
-          docker logs keycloak
-          exit 1
-        env:
-          KC_BOOTSTRAP_ADMIN_PASSWORD: ${{ env.KEYCLOAK_ADMIN_PASSWORD }}
-      - name: Sign-in tests
-        if: ${{ !cancelled() }}
-        run: pnpm --filter canvas-web exec playwright test -c playwright.auth.config.ts --project=firefox --project=webkit
-        env:
-          PW_CROSS: "1"
-      - name: Print the failure snapshots
-        if: failure()
-        run: find src/canvas-web/test-results -name error-context.md -print -exec head -60 {} \;
-      - name: Keep the Playwright reports
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: playwright-report-cross
-          path: |
-            src/canvas-web/playwright-report
-            src/canvas-web/playwright-report-auth
-            src/canvas-web/playwright-report-voice
-          retention-days: 7
 
   # The proximity service and its SDK against a real LiveKit server, in three browsers (ADR-0102).
   proximity:
@@ -349,93 +153,6 @@ jobs:
           name: playwright-report-proximity
           path: src/proximity-client/playwright-report
           retention-days: 7
-
-  compose:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Random Keycloak admin password
-        run: |
-          password="$(openssl rand -hex 24)"
-          echo "::add-mask::$password"
-          echo "KEYCLOAK_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
-          secret="$(openssl rand -hex 24)"
-          echo "::add-mask::$secret"
-          echo "WHITEBOARD_BACKEND_SECRET=$secret" >> "$GITHUB_ENV"
-          audio="$(openssl rand -hex 24)"
-          echo "::add-mask::$audio"
-          echo "LIVEKIT_API_SECRET=$audio" >> "$GITHUB_ENV"
-      # The public registries limit downloads by address, and runners share addresses.
-      - name: Get the images, with two more tries
-        run: |
-          for pause in 60 120 0; do
-            if docker compose pull --ignore-buildable \
-              && node --experimental-strip-types src/proximity-server/scripts/build-images.ts docker compose -f docker-compose.yml; then exit 0; fi
-            sleep "$pause"
-          done
-          exit 1
-      - name: Start the stack
-        run: docker compose up --no-build --detach --wait
-        env:
-          # The storage smoke client has no token. The e2e job covers sign-in.
-          AUTH_DISABLED: "true"
-      - name: Smoke test
-        run: |
-          curl --fail --silent http://127.0.0.1:1234/healthz | grep -x ok
-          curl --fail --silent http://127.0.0.1:5173/ | grep -q '<div id="root">'
-          curl --fail --silent http://127.0.0.1:5173/ | grep -q 'http-equiv="Content-Security-Policy"'
-          curl --fail --silent --head http://127.0.0.1:5173/ | grep -qi "^content-security-policy: frame-ancestors 'none'"
-          # The web container runs unprivileged (ADR-0086).
-          test "$(docker compose exec -T canvas-web id -u)" != "0"
-          curl --fail --silent http://localhost:8080/realms/whiteboard/.well-known/openid-configuration \
-            | grep -q '"issuer":"http://localhost:8080/realms/whiteboard"'
-      - name: A real Keycloak token opens the proximity service, and a foreign one does not
-        run: node --experimental-strip-types src/proximity-server/scripts/stack-smoke.ts
-      # The image holds no scripts, so this one goes in on stdin and loads the server's own client (ADR-0103).
-      - name: sync-server gets a ticket for a board, and ends a person's voice
-        run: docker compose exec -T sync-server node --experimental-strip-types --input-type=module - < .github/scripts/ticket-smoke.mjs
-      - name: Board survives a sync-server restart
-        working-directory: src/sync-server
-        run: |
-          node --experimental-strip-types scripts/board-smoke.ts write
-          docker compose -f ../../docker-compose.yml restart sync-server
-          docker compose -f ../../docker-compose.yml up --detach --wait sync-server
-          node --experimental-strip-types scripts/board-smoke.ts read
-        env:
-          AUTH_DISABLED: "true"
-      - name: Mail arrives, and an account survives a new Keycloak container
-        working-directory: src/sync-server
-        run: |
-          node --experimental-strip-types scripts/account-smoke.ts write
-          docker compose -f ../../docker-compose.yml up --detach --wait --force-recreate --no-deps keycloak
-          node --experimental-strip-types scripts/account-smoke.ts read
-        env:
-          AUTH_DISABLED: "true"
-      - name: The upgrade steps carry accounts into a fresh volume
-        run: |
-          copy="$RUNNER_TEMP/keycloak-h2"
-          docker compose stop keycloak
-          docker compose cp -a keycloak:/opt/keycloak/data/h2 "$copy"
-          docker compose rm --force keycloak
-          docker volume rm "$(docker volume ls --quiet --filter name=keycloakdata)"
-          docker compose up --no-start --no-deps keycloak
-          docker compose cp -a "$copy" keycloak:/opt/keycloak/data/h2
-          docker compose up --detach --wait --no-deps keycloak
-          node --experimental-strip-types src/sync-server/scripts/account-smoke.ts read
-        env:
-          AUTH_DISABLED: "true"
-      - name: Stop the stack
-        if: always()
-        run: docker compose down
 
   # The production files for a shared server, beside a stand-in for the stack that already runs there (ADR-0104).
   shared-server:
