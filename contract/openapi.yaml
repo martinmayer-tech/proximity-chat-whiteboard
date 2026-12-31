@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: proximity-server
   # The version of the whole contract folder (ADR-0108).
-  version: 1.1.0
+  version: 1.1.1
   description: >-
     Any app shows its people in a space, and lets them talk and write to those nearby (ADR-0102).
     The app's backend admits a person with a one-time ticket. Each app sees only its own spaces.

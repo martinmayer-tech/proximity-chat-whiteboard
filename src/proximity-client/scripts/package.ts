@@ -11,7 +11,7 @@ const here = fileURLToPath(new URL("..", import.meta.url));
 const repository = resolve(here, "../..");
 const require = createRequire(import.meta.url);
 
-/** The package takes the version of the product, so an app can tell which service it fits. */
+/** The package takes the one version of the service, the SDK, and the contract (ADR-0111). */
 function productVersion(): string {
   const version = /^version: "(\d+\.\d+\.\d+)"$/m.exec(readFileSync(join(repository, "product.yml"), "utf8"))?.[1];
   if (!version) throw new Error("product.yml holds no version");
@@ -67,7 +67,7 @@ export async function packageSdk(into = join(here, "dist")): Promise<string> {
       // An app installs the file itself. This stops a publish to a registry by mistake.
       private: true,
       license: "MIT",
-      // The contract that this SDK speaks, so another repository can tell an API change from any other (ADR-0108).
+      // The same number as `version`. The scripts of apps read this field (ADR-0108).
       proximityContract: CONTRACT_VERSION,
       type: "module",
       sideEffects: false,

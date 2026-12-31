@@ -108,7 +108,8 @@ Status takes `planned`, `active`, `shipped`, or `dropped`. The agent picks the f
 | 94 | 0000127-app-owned-setup | App-owned setup | The deployment guides explain the sign-in, the public addresses, and which repository owns each part, so a rebuild brings every part back. | shipped | [#120](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/120) |
 | 95 | 0000128-versioned-contract | Versioned contract | An app in another repository sees from one version whether an update breaks it, and CI refuses a breaking change without a new major version. | shipped | [#121](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/121) |
 | 96 | 0000129-who-is-talking | Who is talking | A page can light up each person while they talk, out of the people it hears. People can turn, which changes what they hear and how others hear them. | shipped | [#122](https://github.com/martinmayer-tech/proximity-chat-whiteboard/pull/122) |
-| 97 | 0000130-voice-service-only | Voice service only | The board has a repository of its own, so this one holds the service, its SDK, and their contract. | active | - |
+| 97 | 0000130-voice-service-only | Voice service only | The board has a repository of its own, so this one holds the service, its SDK, and their contract. | shipped | [#123](https://github.com/martinmayer-tech/proximity-voice-service/pull/123) |
+| 98 | 0000131-one-version | One version | The service, the SDK, and the contract share one version, so one number says whether an update breaks an app. | active | - |
 
 ## Change log
 
@@ -320,3 +321,6 @@ One line per change to the table after the first commit: `{ISO-8601 time}: {chan
 - 2026-12-31T06:12:29Z: rows 94 to 96 set to shipped.
 - 2026-12-31T06:12:29Z: row 97 added. The human asked for a repository of its own for the board.
 - 2026-12-31T06:12:29Z: 0000130-voice-service-only set to active (first planned row).
+- 2026-12-31T07:10:05Z: row 97 set to shipped.
+- 2026-12-31T07:10:05Z: row 98 added. The human asked for one version.
+- 2026-12-31T07:10:05Z: 0000131-one-version set to active (first planned row).

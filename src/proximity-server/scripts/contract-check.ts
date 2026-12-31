@@ -28,7 +28,7 @@ export function readContract(read: (path: string) => string): Contract & { versi
 
 /** The new changelog entries that don't name the version. */
 export function entriesWithoutVersion(entries: readonly { path: string; text: string }[], version: string): string[] {
-  return entries.filter(({ text }) => !text.split("\n").includes(`**Contract:** ${version}`)).map(({ path }) => path);
+  return entries.filter(({ text }) => !text.split("\n").includes(`**Version:** ${version}`)).map(({ path }) => path);
 }
 
 /** Runs the whole check in the repository at `root`, and gives the exit code. */
@@ -54,7 +54,7 @@ export function check(base: string, root = ROOT, print: (line: string) => void =
 
   const added = git("diff", "--name-only", "--diff-filter=A", commit, "--", "plan/changelog").split("\n").filter(Boolean);
   const silent = entriesWithoutVersion(added.map((path) => ({ path, text: onDisk(path) })), after.version);
-  for (const path of silent) problems.push(`${path} needs the line "**Contract:** ${after.version}".`);
+  for (const path of silent) problems.push(`${path} needs the line "**Version:** ${after.version}".`);
   for (const problem of problems) print(problem);
   return problems.length > 0 ? 1 : 0;
 }

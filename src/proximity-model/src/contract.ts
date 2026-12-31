@@ -1,8 +1,8 @@
 /**
- * The version of the contract between the service, the SDK, and the apps in other repositories (ADR-0108).
- * `contract/README.md` says when it changes. It is not the version of the product.
+ * The one version of the service, the SDK, and the contract between them (ADR-0111).
+ * `contract/README.md` says when it changes, and `pnpm run set-version` writes it.
  */
-export const CONTRACT_VERSION: string = "1.1.0";
+export const CONTRACT_VERSION: string = "1.1.1";
 
 /** The major version, or `undefined` for text that is no version. */
 export function contractMajor(version: string): number | undefined {

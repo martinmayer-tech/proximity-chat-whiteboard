@@ -29,6 +29,6 @@ The package exports these names from `src/index.ts`. No function throws.
 ## Messages
 
 - `ClientFrame` and `ServerFrame` name every message of the live socket. `src/proximity-server/docs/live-protocol.md` holds their rules.
-- `CONTRACT_VERSION` is the version of the contract folder (ADR-0108).
+- `CONTRACT_VERSION` is the one version of the service, the SDK, and the contract (ADR-0111).
 - `contractMajor(version)` returns the first number of a version, or `undefined` for a text that is no version.
 - `CLOSE_CODES` holds the codes with which the service ends a socket.

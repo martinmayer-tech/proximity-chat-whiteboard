@@ -1,8 +1,8 @@
 # RAVINTIO Component Manifest
 id: "proximity-server"
 name: "Proximity Server"
-feature: "0000130-voice-service-only"
-version: "0.91.0"
+feature: "0000131-one-version"
+version: "1.1.1"
 status: "active"
 type: "microservice"
 domain: "proximity"

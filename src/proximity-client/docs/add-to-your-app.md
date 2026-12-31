@@ -128,7 +128,7 @@ If it sends a `Permissions-Policy`, keep `microphone=(self)`.
 ## 6. Update
 
 1. Read the entries in `plan/changelog/` of the proximity repository since your version. The version of the file equals the version of the service.
-   Compare the `**Contract:**` line of the newest entry with `proximityContract` in the `package.json` of your installed SDK. A new major version means that your app needs a change. `contract/README.md` explains the numbers.
+   If the first number of the version is new, your app needs a change. If only the others are, it keeps working. `contract/README.md` explains the numbers.
 2. Build the new file, copy it in, and delete the old one.
 3. Change the name in `package.json`, install, and commit the lockfile too. Never put new content under an old file name, because the lockfile holds a checksum.
 4. Update the service first, then your app.
