@@ -88,9 +88,27 @@ describe("req-001-secret-hooks: a secret never leaves this computer", () => {
     expect(remoteBranches()).toBe("");
   });
 
+  it("runs the hooks of the planning pack after the scan, and a refusal of theirs counts", () => {
+    const hooks = join(work, "ravintio-north-star/hooks");
+    mkdirSync(hooks, { recursive: true });
+    const names = ["pre-commit", "commit-msg", "pre-push"];
+    const write = (end: string) => {
+      for (const name of names) writeFileSync(join(hooks, name), `#!/usr/bin/env bash\necho "pack ${name} $#" >> "$CALLS"\n${end}\n`, { mode: 0o755 });
+    };
+    write("exit 0");
+    expect(commit("fine").status).toBe(0);
+    expect(git("push", "origin", "main").status).toBe(0);
+    const calls = readFileSync(env.CALLS!, "utf8").trim().split("\n");
+    expect(calls.filter((line) => line.startsWith("pack"))).toEqual(["pack pre-commit 0", "pack commit-msg 1", "pack pre-push 2"]);
+    expect(calls[0]).toContain("--staged");
+    write("exit 1");
+    expect(commit("more").status).toBe(1);
+    expect(commit("LEAK").stderr).toContain("Commit refused");
+  });
+
   it("turns on with pnpm install, and scans with the image of CI", () => {
     expect((JSON.parse(read("package.json")) as { scripts: Record<string, string> }).scripts.prepare).toBe("git config core.hooksPath .githooks || true");
-    for (const name of ["pre-commit", "pre-push", "secret-scan.sh"]) expect(statSync(join(ROOT, ".githooks", name)).mode & 0o111, name).toBe(0o111);
+    for (const name of ["commit-msg", "pack-hook.sh", "pre-commit", "pre-push", "secret-scan.sh"]) expect(statSync(join(ROOT, ".githooks", name)).mode & 0o111, name).toBe(0o111);
     const image = /ghcr\.io\/gitleaks\/gitleaks:v[\d.]+@sha256:[0-9a-f]{64}/;
     expect(image.exec(read(".githooks/secret-scan.sh"))?.[0]).toBe(image.exec(read(".github/workflows/app-ci.yml"))?.[0]);
   });

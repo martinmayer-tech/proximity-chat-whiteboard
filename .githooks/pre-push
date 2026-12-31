@@ -14,3 +14,5 @@ while read -r _ commit _ _; do
     exit 1
   fi
 done
+
+exec "$(dirname "$0")/pack-hook.sh" pre-push "$@" </dev/null
