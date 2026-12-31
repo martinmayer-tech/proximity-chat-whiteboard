@@ -8,3 +8,4 @@
 ravintio-north-star/hooks/pre-commit  text eol=lf
 ravintio-north-star/hooks/pre-push    text eol=lf
 ravintio-north-star/hooks/commit-msg  text eol=lf
+.githooks/*  text eol=lf
