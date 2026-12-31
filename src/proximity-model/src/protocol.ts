@@ -13,7 +13,16 @@ export interface Person {
   userId: string;
   name: string;
   position: Point | null;
+  /** Where the person faces, in degrees from 0 to 360. 0 is up the page, and 90 is right. Absent for a person who faces nowhere. */
+  facing?: number;
   voice: VoiceState;
+}
+
+/** Where one peer is now. */
+export interface Move {
+  peerId: string;
+  position: Point;
+  facing?: number;
 }
 
 export interface Author {
@@ -34,7 +43,8 @@ export interface SpaceMessage {
 export type ClientFrame =
   | { type: "join"; accessToken: string; ticket?: string; position?: Point }
   | { type: "token"; accessToken: string }
-  | { type: "move"; position: Point }
+  /** The whole place of the person, so a move without `facing` ends an earlier one. */
+  | { type: "move"; position: Point; facing?: number }
   | { type: "voice"; state: VoiceState }
   | { type: "audio" }
   | { type: "say"; text: string; ref: string; position?: Point }
@@ -66,7 +76,7 @@ export type ServerFrame =
   | { type: "joined"; person: Person }
   | { type: "changed"; person: Person }
   | { type: "left"; peerId: string }
-  | { type: "moved"; moves: { peerId: string; position: Point }[] }
+  | { type: "moved"; moves: Move[] }
   | { type: "message"; message: SpaceMessage; ref?: string }
   | { type: "audio"; url: string; token: string }
   | { type: "refused"; code: RefusedCode; ref?: string }

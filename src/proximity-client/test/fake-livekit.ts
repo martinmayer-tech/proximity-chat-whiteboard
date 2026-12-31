@@ -31,6 +31,7 @@ export class FakeRoom extends EventEmitter {
   allowlists: string[][] = [];
   published: { track: FakeLocalTrack; mutedAtPublish: boolean; options: unknown } | null = null;
   remoteParticipants = new Map<string, { identity: string; trackPublications: Map<string, FakePublication> }>();
+  activeSpeakers: { identity: string }[] = [];
   disconnect = vi.fn(() => Promise.resolve());
   localParticipant = {
     setTrackSubscriptionPermissions: (everyone: boolean, list: { participantIdentity: string; allowAll: boolean }[]) => {
@@ -76,6 +77,17 @@ export class FakeRoom extends EventEmitter {
     const publication = trackPublications.get(name);
     trackPublications.delete(name);
     this.emit(RoomEvent.TrackUnpublished, publication, { identity });
+  }
+  /** LiveKit reports who talks. As the real one does, it keeps everyone else that it knew of. */
+  talk(changes: Record<string, boolean>): void {
+    const rest = this.activeSpeakers.filter(({ identity }) => !(identity in changes));
+    const talking = Object.keys(changes).filter((identity) => changes[identity]);
+    this.activeSpeakers = [...rest, ...talking.map((identity) => ({ identity }))];
+    this.emit(RoomEvent.ActiveSpeakersChanged, this.activeSpeakers);
+  }
+  /** LiveKit stops to deliver a voice. */
+  withhold(identity: string, mediaStreamTrack: FakeTrack): void {
+    this.emit(RoomEvent.TrackUnsubscribed, { mediaStreamTrack }, undefined, { identity });
   }
   /** LiveKit starts to deliver a voice. */
   deliver(identity: string): FakeTrack {

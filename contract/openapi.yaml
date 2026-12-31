@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: proximity-server
   # The version of the whole contract folder (ADR-0108).
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Any app shows its people in a space, and lets them talk and write to those nearby (ADR-0102).
     The app's backend admits a person with a one-time ticket. Each app sees only its own spaces.
@@ -305,6 +305,7 @@ components:
         userId: { $ref: "#/components/schemas/UserId" }
         name: { type: string }
         position: { oneOf: [{ $ref: "#/components/schemas/Point" }, { type: "null" }] }
+        facing: { type: number, minimum: 0, maximum: 360, description: "Degrees clockwise, where 0 is up the page. Absent for a person who faces nowhere." }
         voice: { type: string, enum: ["off", "muted", "live"] }
     SpaceMessage:
       type: object

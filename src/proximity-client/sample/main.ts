@@ -1,5 +1,5 @@
 /** A small app on the SDK. It shows the calls that a real app makes, with no framework. */
-import { ChatError, joinSpace, type Chat, type Person } from "../src/index.ts";
+import { ChatError, joinSpace, type Chat } from "../src/index.ts";
 
 const element = <T extends Element>(id: string): T => document.getElementById(id) as unknown as T;
 const joinForm = element<HTMLFormElement>("join");
@@ -30,13 +30,13 @@ function svg(name: string, attributes: Record<string, string>): SVGElement {
   return node;
 }
 
-function drawPeople(people: readonly Person[], me: Person): void {
+function drawPeople({ people, me, speaking }: Chat): void {
   dots.replaceChildren(
     ...people.flatMap((person) => {
       if (!person.position) return [];
       const { x, y } = person.position;
       const own = person.peerId === me.peerId;
-      const dot = svg("g", { transform: `translate(${x} ${y})`, "data-person": person.userId, "data-voice": person.voice, ...(own ? { "data-me": "" } : {}) });
+      const dot = svg("g", { transform: `translate(${x} ${y})`, "data-person": person.userId, "data-voice": person.voice, ...(own ? { "data-me": "" } : {}), ...(speaking.includes(person.peerId) ? { "data-speaking": "" } : {}) });
       const label = svg("text", { y: "-45" });
       // Names come from other people, so they go in as text and never as HTML.
       label.textContent = person.name;
@@ -72,10 +72,11 @@ function show(space: Chat): void {
   joinForm.hidden = true;
   room.hidden = false;
   say("In the space");
-  drawPeople(space.people, space.me);
+  drawPeople(space);
   showMessages(space);
   showVoice(space);
-  space.on("people", (people) => drawPeople(people, space.me));
+  space.on("people", () => drawPeople(space));
+  space.on("speaking", () => drawPeople(space));
   space.on("message", () => showMessages(space));
   space.on("voice", () => showVoice(space));
   space.on("hearing", (peers) => void (hearing.textContent = peers.length ? `You hear ${peers.length}` : ""));

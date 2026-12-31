@@ -60,6 +60,29 @@ export function rangeGain(distance: number, distances: Distances): number {
   return Math.max(0, (distances.silence - distance) / (distances.silence - distances.fadeStart));
 }
 
+/** Brings an angle in degrees to at least 0 and under 360. Returns `undefined` for a value that is no finite number. */
+export function parseFacing(value: unknown): number | undefined {
+  return Number.isFinite(value) ? ((((value as number) % 360) + 360) % 360) : undefined;
+}
+
+/** The direction that a person looks in, as a unit vector on the page. */
+export function facingVector(facing: number): Point {
+  const angle = (facing * Math.PI) / 180;
+  return { x: Math.sin(angle), y: -Math.cos(angle) };
+}
+
+/** The volume directly behind a speaker, about 3 dB down. It is a hint, and never makes a person hard to hear. */
+const BEHIND_GAIN = 0.7;
+
+/** 1 in front of the speaker, falling smoothly to `BEHIND_GAIN` behind. 1 all around for a speaker who faces nowhere. */
+export function facingGain(speaker: Point, facing: number | undefined, listener: Point): number {
+  const distance = Math.hypot(listener.x - speaker.x, listener.y - speaker.y);
+  if (facing === undefined || distance === 0) return 1;
+  const ahead = facingVector(facing);
+  const cosine = (ahead.x * (listener.x - speaker.x) + ahead.y * (listener.y - speaker.y)) / distance;
+  return BEHIND_GAIN + ((1 - BEHIND_GAIN) * (1 + cosine)) / 2;
+}
+
 /** Whether a voice should play: a new one opens within silence, and an open one stays up to close. */
 export function inRange(distance: number | null, open: boolean, distances: Distances): boolean {
   return distance !== null && distance <= (open ? distances.close : distances.silence);

@@ -17,7 +17,7 @@ export const clientFrame = z.discriminatedUnion("type", [
     position: point.optional(),
   }),
   z.object({ type: z.literal("token"), accessToken: z.string().min(1) }),
-  z.object({ type: z.literal("move"), position: point }),
+  z.object({ type: z.literal("move"), position: point, facing: z.number().min(0).max(360).optional() }),
   z.object({ type: z.literal("voice"), state: z.enum(["off", "muted", "live"]) }),
   z.object({ type: z.literal("audio") }),
   z.object({ type: z.literal("ping") }),

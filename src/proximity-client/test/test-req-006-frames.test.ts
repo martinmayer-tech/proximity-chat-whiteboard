@@ -13,6 +13,8 @@ describe("req-006-proximity-sdk: frames from the service", () => {
     { type: "changed", person: person("a", null, { voice: "muted" }) },
     { type: "left", peerId: "a" },
     { type: "moved", moves: [{ peerId: "a", position: { x: 1, y: 2 } }] },
+    { type: "moved", moves: [{ peerId: "a", position: { x: 1, y: 2 }, facing: 90 }] },
+    { type: "joined", person: person("a", 1, { facing: 0 }) },
     { type: "message", message, ref: "1" },
     { type: "message", message: { ...message, from: { kind: "person", id: "p", name: "P" } } },
     { type: "audio", url: "wss://media", token: "t" },
@@ -79,6 +81,10 @@ describe("req-006-proximity-sdk: frames from the service", () => {
       type: "moved",
       moves: [{ peerId: "b", position: { x: 1, y: 1 } }],
     });
+  });
+
+  it("0000129: keeps a person whose facing makes no sense, without the facing", () => {
+    expect(parse({ type: "joined", person: { ...person("a", 1), facing: "left" } })).toEqual({ type: "joined", person: person("a", 1) });
   });
 
   it("leaves out a ref that is not text", () => {

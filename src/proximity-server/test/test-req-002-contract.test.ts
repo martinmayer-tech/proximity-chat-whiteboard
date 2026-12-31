@@ -152,7 +152,7 @@ describe("0000128 req-002: the socket follows the contract", () => {
     ada.send({ type: "say", text: "hello", ref: "1" });
     bo.send({ type: "say", text: "from nowhere", ref: "2" });
     bo.send({ type: "say", text: " ", ref: "3", position: { x: 0, y: 0 } });
-    ada.send({ type: "move", position: { x: 5, y: 5 } });
+    ada.send({ type: "move", position: { x: 5, y: 5 }, facing: 90 });
     // A voice change takes a waiting move along, so the move goes first.
     await bo.next("moved");
     ada.send({ type: "voice", state: "live" });

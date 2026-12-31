@@ -46,6 +46,7 @@ export interface VoiceHost {
   space(): { me: Person; people: readonly Person[]; distances: Distances; nearest: number };
   changed(info: VoiceInfo): void;
   hearing(peerIds: string[]): void;
+  speaking(peerIds: string[]): void;
   problem(error: ChatError): void;
 }
 
@@ -104,6 +105,8 @@ export class VoiceSession {
   private readonly microphone: MediaTrackConstraints;
   private stay: Stay | null = null;
   private available = false;
+  /** The peers that the app last heard of as talking. */
+  private talking: string[] = [];
   private info: VoiceInfo = { status: "off", muted: false, available: false };
 
   constructor(parts: VoiceParts, host: VoiceHost, microphone: MediaTrackConstraints) {
@@ -119,6 +122,15 @@ export class VoiceSession {
 
   get graph(): SpatialGraph | null {
     return this.stay?.graph ?? null;
+  }
+
+  /** How loud this person, or a voice that plays, is now. 0 for everyone else. */
+  level(peerId: string): number {
+    const { stay } = this;
+    if (!stay) return 0;
+    if (peerId !== this.host.space().me.peerId) return stay.graph.level(peerId) ?? 0;
+    if (this.info.muted) return 0;
+    return stay.graph.ownLevel() ?? (this.talking.includes(peerId) ? 1 : 0);
   }
 
   /** Resolves once others can hear this person. Call it inside a click, because browsers start audio only then. */
@@ -165,6 +177,7 @@ export class VoiceSession {
     const { stay } = this;
     if (!stay || this.info.muted === muted) return;
     this.set({ muted });
+    this.quiet(stay, this.host.space().me.peerId);
     if (!stay.mic || this.stay !== stay || this.info.muted !== muted) return;
     // The track goes quiet at once. LiveKit and the service hear about it right after.
     stay.mic.enabled = !muted;
@@ -284,10 +297,33 @@ export class VoiceSession {
     this.host.changed(next);
   }
 
+  /** Reports who talks, out of this person and the voices that play. LiveKit decides who talks, a few times a second. */
+  private speak(stay: Stay): void {
+    const own = this.host.space().me.peerId;
+    const heard = stay.graph.peers;
+    const talking = (stay.link?.room?.activeSpeakers ?? [])
+      .map(({ identity }) => identity)
+      .filter((peerId) => (peerId === own ? !this.info.muted : heard.includes(peerId)))
+      .sort();
+    if (talking.join(" ") === this.talking.join(" ")) return;
+    this.talking = talking;
+    this.host.speaking(talking);
+  }
+
+  /**
+   * Takes one peer, or everyone, off LiveKit's list of who talks. LiveKit sends news of a voice only while the page
+   * receives it, and only the changes. So someone who goes out of range while they talk would stay on the list.
+   */
+  private quiet(stay: Stay, peerId?: string): void {
+    const room = stay.link?.room;
+    if (room) room.activeSpeakers = room.activeSpeakers.filter(({ identity }) => peerId !== undefined && identity !== peerId);
+    this.speak(stay);
+  }
+
   private place({ graph }: Stay): void {
     const { me, people, distances } = this.host.space();
-    const places = new Map(people.map(({ peerId, position }) => [peerId, position]));
-    graph.place(me.position, (peerId) => places.get(peerId) ?? null, distances);
+    const places = new Map(people.map((person) => [person.peerId, person]));
+    graph.place(me, (peerId) => places.get(peerId), distances);
   }
 
   private async openMicrophone(stay: Stay): Promise<void> {
@@ -301,6 +337,7 @@ export class VoiceSession {
     if (!mic) return this.fail(stay, new ChatError("microphone-missing"));
     if (this.stay !== stay) return mic.stop();
     stay.mic = mic;
+    stay.graph.measureOwn(mic);
     mic.enabled = !this.info.muted;
     const track = mic;
     track.addEventListener("ended", () => {
@@ -362,7 +399,15 @@ export class VoiceSession {
     // LiveKit makes new publications after its own reconnect, and each one starts unsubscribed.
     // When the voice of a person goes, another one of the same person may take its place.
     room.on(RoomEvent.TrackPublished, update).on(RoomEvent.TrackUnpublished, update).on(RoomEvent.ParticipantConnected, update);
+    room.on(RoomEvent.ActiveSpeakersChanged, () => {
+      if (current()) this.speak(stay);
+    });
+    // News of who stopped can get lost while the connection is away.
+    room.on(RoomEvent.SignalReconnecting, () => {
+      if (current()) this.quiet(stay);
+    });
     room.on(RoomEvent.Reconnecting, () => {
+      if (current()) this.quiet(stay);
       if (current() && stay.wasOn) this.set({ status: "reconnecting" });
     });
     room.on(RoomEvent.Reconnected, () => {
@@ -379,6 +424,8 @@ export class VoiceSession {
       if (!current()) return;
       stay.graph.remove(identity, track.mediaStreamTrack);
       this.host.hearing(stay.graph.peers);
+      // A newer track of the same person may play on.
+      if (current() && !stay.graph.peers.includes(identity)) this.quiet(stay, identity);
     });
     room.on(RoomEvent.Disconnected, (reason) => {
       if (!current()) return;
@@ -426,6 +473,10 @@ export class VoiceSession {
     const played = stay.graph.peers.length > 0;
     stay.graph.clear();
     if (played) this.host.hearing([]);
+    // The handler above may have joined voice again. Nobody talks in that new stay yet.
+    if (this.talking.length === 0) return;
+    this.talking = [];
+    this.host.speaking([]);
   }
 
   private fail(stay: Stay, error: ChatError): void {

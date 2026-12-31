@@ -16,6 +16,42 @@ describe("req-003-presence", () => {
     expect(await ann.next("left")).toEqual({ type: "left", peerId: bob.me.peerId });
   });
 
+  it("0000129: passes on where a person faces, until a move without it", async () => {
+    const { enter, app, spaces } = await startLive();
+    const ann = await enter("ann");
+    const bob = await enter("bob");
+    bob.send({ type: "move", position: at(3), facing: 90 });
+    expect((await ann.next("moved")).moves).toEqual([{ peerId: bob.me.peerId, position: at(3), facing: 90 }]);
+    expect(spaces.people(app, "hall").find(({ userId }) => userId === "bob")).toMatchObject({ position: at(3), facing: 90 });
+    const cat = await enter("cat");
+    const listed = cat.all("welcome")[0]!.people;
+    expect(listed.find(({ userId }) => userId === "bob")).toMatchObject({ position: at(3), facing: 90 });
+    expect(listed.find(({ userId }) => userId === "ann")).not.toHaveProperty("facing");
+    bob.send({ type: "move", position: at(4) });
+    expect((await ann.next("moved")).moves).toEqual([{ peerId: bob.me.peerId, position: at(4) }]);
+    expect(spaces.people(app, "hall").find(({ userId }) => userId === "bob")).not.toHaveProperty("facing");
+  });
+
+  it("0000129: a welcome shows the facing that the others have, while a newer one waits for its batch", async () => {
+    const { enter } = await startLive({ batchMs: 200 });
+    const ann = await enter("ann");
+    const bob = await enter("bob");
+    ann.send({ type: "move", position: at(1) });
+    await bob.next("moved");
+    ann.send({ type: "move", position: at(1), facing: 45 });
+    await tick(30);
+    const cat = await enter("cat");
+    expect(cat.all("welcome")[0]!.people.find(({ userId }) => userId === "ann")).not.toHaveProperty("facing");
+    expect((await cat.next("moved")).moves).toEqual([{ peerId: ann.me.peerId, position: at(1), facing: 45 }]);
+  });
+
+  it.each([-1, 361, "90", null])("0000129: closes the socket for a facing of %j", async (facing) => {
+    const { enter } = await startLive();
+    const ann = await enter("ann");
+    ann.sendRaw(JSON.stringify({ type: "move", position: at(1), facing }));
+    expect(await ann.closed).toEqual({ code: 4400, reason: "frame" });
+  });
+
   it("sends one batch with the newest position of each peer, and never a peer's own", async () => {
     const { enter, app, spaces } = await startLive({ batchMs: 60 });
     const ann = await enter("ann");

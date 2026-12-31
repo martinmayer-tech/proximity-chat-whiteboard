@@ -36,6 +36,9 @@
       "distances": {
         "type": "Distances"
       },
+      "face": {
+        "type": "(degrees: number | null) => void"
+      },
       "hearing": {
         "type": "readonly string[]"
       },
@@ -47,6 +50,9 @@
       },
       "leaveVoice": {
         "type": "() => void"
+      },
+      "level": {
+        "type": "(peerId: string) => number"
       },
       "maxLength": {
         "type": "number"
@@ -71,6 +77,9 @@
       },
       "send": {
         "type": "(text: string, position?: Point) => Promise<SpaceMessage>"
+      },
+      "speaking": {
+        "type": "readonly string[]"
       },
       "status": {
         "type": "ChatStatus"
@@ -151,6 +160,9 @@
       "people": {
         "type": "readonly Person[]"
       },
+      "speaking": {
+        "type": "readonly string[]"
+      },
       "status": {
         "type": "ChatStatus"
       },
@@ -230,6 +242,10 @@
   },
   "Person": {
     "members": {
+      "facing": {
+        "type": "number",
+        "optional": true
+      },
       "name": {
         "type": "string"
       },

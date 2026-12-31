@@ -404,6 +404,226 @@ describe("req-006-proximity-sdk: who hears whom", () => {
   });
 });
 
+describe("0000129 req-001: who is talking", () => {
+  /** Two others talk within range, and this person has voice on. */
+  async function group() {
+    const { page, chat } = await visit([person("b", 10), person("c", 10), person("far", 5000)]);
+    const seen = collect<readonly string[]>((handler) => chat.on("speaking", handler));
+    const room = await page.talk(chat);
+    const tracks = new Map(["b", "c"].map((id) => [id, (room.peer(id), room.deliver(id))]));
+    return { page, chat, seen, room, tracks };
+  }
+
+  it("names this person and the voices that play, in a fixed order, and only on a change", async () => {
+    const { chat, seen, room } = await group();
+    expect(chat.speaking).toEqual([]);
+    room.talk({ me: true, c: true });
+    room.talk({ c: true, me: true });
+    room.talk({ b: true });
+    room.talk({ far: true });
+    room.talk({ c: false });
+    expect(seen).toEqual([["c", "me"], ["b", "c", "me"], ["b", "me"]]);
+    expect(chat.speaking).toEqual(["b", "me"]);
+  });
+
+  it("stops at once on a mute, and stays dark for late news", async () => {
+    const { chat, seen, room } = await group();
+    room.talk({ me: true, b: true });
+    chat.mute();
+    expect(seen).toEqual([["b", "me"], ["b"]]);
+    room.talk({ me: true });
+    expect(chat.speaking).toEqual(["b"]);
+    room.talk({ me: false });
+    await chat.unmute();
+    expect(chat.speaking).toEqual(["b"]);
+    room.talk({ me: true });
+    expect(chat.speaking).toEqual(["b", "me"]);
+  });
+
+  it("forgets the old state of this person on a mute, so an unmute starts dark", async () => {
+    const { chat, room } = await group();
+    room.talk({ me: true });
+    chat.mute();
+    await chat.unmute();
+    room.talk({ b: true });
+    expect(chat.speaking).toEqual(["b"]);
+  });
+
+  it("forgets someone who went out of range while they talked", async () => {
+    const { chat, seen, room, tracks } = await group();
+    room.talk({ b: true, c: true });
+    room.withhold("b", tracks.get("b")!);
+    expect(seen).toEqual([["b", "c"], ["c"]]);
+    // LiveKit sent no news of the end, since the page didn't receive the voice then.
+    room.deliver("b");
+    room.talk({ c: false });
+    expect(chat.speaking).toEqual([]);
+    room.talk({ b: true });
+    expect(chat.speaking).toEqual(["b"]);
+  });
+
+  it("keeps someone whose old track goes while a newer one plays", async () => {
+    const { chat, seen, room, tracks } = await group();
+    room.talk({ b: true });
+    room.deliver("b");
+    room.withhold("b", tracks.get("b")!);
+    expect(chat.speaking).toEqual(["b"]);
+    expect(seen).toEqual([["b"]]);
+  });
+
+  it.each([RoomEvent.SignalReconnecting, RoomEvent.Reconnecting])("goes dark on %s, and waits for fresh news", async (event) => {
+    const { chat, seen, room } = await group();
+    room.talk({ me: true, b: true });
+    room.emit(event);
+    expect(seen.at(-1)).toEqual([]);
+    room.emit(RoomEvent.Reconnected);
+    room.talk({ c: true });
+    expect(chat.speaking).toEqual(["c"]);
+  });
+
+  it("goes dark when the socket drops and when the person leaves voice, and tells the app once", async () => {
+    const { page, chat, seen, room } = await group();
+    room.talk({ b: true });
+    page.socket.drop(1006);
+    expect(seen).toEqual([["b"], []]);
+    room.talk({ c: true });
+    expect(chat.speaking).toEqual([]);
+    chat.leaveVoice();
+    expect(seen).toEqual([["b"], []]);
+  });
+
+  it("ends with an empty list on a leave", async () => {
+    const { chat, seen, room } = await group();
+    room.talk({ b: true });
+    chat.leaveVoice();
+    for (const event of [RoomEvent.ActiveSpeakersChanged, RoomEvent.SignalReconnecting, RoomEvent.Reconnecting]) room.emit(event);
+    expect(seen).toEqual([["b"], []]);
+  });
+
+  it("tells the app nothing on a leave when nobody talked, and starts afresh after it", async () => {
+    const { page, chat, seen, room } = await group();
+    chat.leaveVoice();
+    expect(seen).toEqual([]);
+    const second = await page.talk(chat);
+    expect(second).not.toBe(room);
+    second.talk({ me: true });
+    chat.leaveVoice();
+    const third = await page.talk(chat);
+    third.talk({ me: true });
+    expect(seen).toEqual([["me"], [], ["me"]]);
+  });
+
+  it("ignores late news from a connection that a newer one replaced", async () => {
+    const { page, chat, room } = await group();
+    room.emit(RoomEvent.Disconnected, DisconnectReason.SERVER_SHUTDOWN);
+    await vi.advanceTimersByTimeAsync(5000);
+    page.socket.serve(grant);
+    await settle();
+    expect(FakeRoom.last).not.toBe(room);
+    FakeRoom.last.talk({ me: true });
+    for (const event of [RoomEvent.SignalReconnecting, RoomEvent.Reconnecting]) room.emit(event);
+    expect(chat.speaking).toEqual(["me"]);
+  });
+
+  it("takes a mute while LiveKit still loads", async () => {
+    const { page, chat } = await visit();
+    page.loadLiveKit.mockReturnValue(new Promise(() => undefined));
+    void chat.joinVoice().catch(() => undefined);
+    await settle();
+    page.socket.serve(grant);
+    await settle();
+    chat.mute();
+    expect(chat.voice.muted).toBe(true);
+    expect(chat.speaking).toEqual([]);
+  });
+
+  it("lets the app leave voice from a handler", async () => {
+    const { chat, seen, room, tracks } = await group();
+    room.talk({ b: true });
+    chat.on("hearing", () => chat.leaveVoice());
+    room.withhold("b", tracks.get("b")!);
+    expect(chat.voice.status).toBe("off");
+    expect(seen).toEqual([["b"], []]);
+  });
+});
+
+describe("0000129 req-002: how loud each person is", () => {
+  /** The node that measures the microphone, or the newest voice. */
+  const meters = (page: ReturnType<typeof createPage>) => page.contexts.at(-1)!.of("analyser");
+
+  it("measures each voice that plays, and this person, and nobody else", async () => {
+    const { page, chat } = await visit([person("b", 900), person("c", 10)]);
+    expect(chat.level("me")).toBe(0);
+    const room = await page.talk(chat);
+    room.peer("b");
+    const track = room.deliver("b");
+    const [own, b] = meters(page);
+    own!.wave = 0.1;
+    b!.wave = 10 ** (-40 / 20);
+    expect(chat.level("me")).toBeCloseTo(0.75, 3);
+    // The far voice reads as loud as it is at its source.
+    expect(chat.level("b")).toBeCloseTo(0.25, 3);
+    expect(chat.level("c")).toBe(0);
+    room.withhold("b", track);
+    expect(chat.level("b")).toBe(0);
+    chat.leaveVoice();
+    expect(chat.level("me")).toBe(0);
+  });
+
+  it("stays between 0 and 1", async () => {
+    const { page, chat } = await visit();
+    await page.talk(chat);
+    const [own] = meters(page);
+    expect(own!.fftSize).toBe(4096);
+    for (const [wave, level] of [[0, 0], [0.0001, 0], [1, 1]] as const) {
+      own!.wave = wave;
+      expect(chat.level("me")).toBe(level);
+    }
+  });
+
+  it("reads 0 for this person on a mute", async () => {
+    const { page, chat } = await visit();
+    await page.talk(chat);
+    meters(page)[0]!.wave = 0.1;
+    chat.mute();
+    expect(chat.level("me")).toBe(0);
+  });
+
+  it("measures the new microphone after the old one ended, and lets go of it on a leave", async () => {
+    const { page, chat } = await visit();
+    await page.talk(chat);
+    const [first] = page.contexts[0]!.of("source");
+    page.socket.drop(1006);
+    page.mics[0]!.stop();
+    await vi.advanceTimersByTimeAsync(5000);
+    await page.reenter(welcome({ peerId: "me-2", people: [person("me-2", 0, { userId: "user-me", voice: "off" })] }));
+    expect(first!.outputs).toEqual([]);
+    const [, second] = meters(page);
+    second!.wave = 0.1;
+    expect(chat.level("me-2")).toBeCloseTo(0.75, 3);
+    const source = page.contexts[0]!.of("source")[1]!;
+    expect(source.outputs).toEqual([second]);
+    chat.leaveVoice();
+    expect(source.outputs).toEqual([]);
+  });
+
+  it("falls back to on and off when the browser can't measure the microphone", async () => {
+    const { page, chat } = await visit();
+    const { createContext } = page.parts;
+    page.parts.createContext = () =>
+      Object.assign(createContext(), {
+        createMediaStreamSource: () => {
+          throw new Error("different sample rate");
+        },
+      });
+    const room = await page.talk(chat);
+    expect(chat.voice.status).toBe("on");
+    expect(chat.level("me")).toBe(0);
+    room.talk({ me: true });
+    expect(chat.level("me")).toBe(1);
+  });
+});
+
 describe("req-006-proximity-sdk: voice after a drop", () => {
   it("comes back with the same microphone and mute, in a new room", async () => {
     const { page, chat } = await visit([person("b", 10)]);

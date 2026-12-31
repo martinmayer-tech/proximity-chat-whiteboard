@@ -1,9 +1,17 @@
-import type { Distances, Person, Point, ServerFrame, SpaceMessage } from "proximity-model";
+import type { Distances, Move, Person, Point, ServerFrame, SpaceMessage } from "proximity-model";
 
 type Welcome = Extract<ServerFrame, { type: "welcome" }>;
 
 /** The most messages that a page keeps. The service keeps fewer by default, and a page can stay open for days. */
 export const MESSAGE_LIMIT = 1000;
+
+/** A person who faces nowhere has no such field. */
+function facingTo(person: Person, facing: number | undefined): Person {
+  const copy = { ...person };
+  if (facing === undefined) delete copy.facing;
+  else copy.facing = facing;
+  return copy;
+}
 
 /** The people and messages of the space, as this page knows them. Each change makes a new array, so a view can compare. */
 export class SpaceState {
@@ -16,6 +24,7 @@ export class SpaceState {
   private peerId!: string;
   /** The page knows its own place before the service does. */
   private position: Point | null;
+  private facing: number | undefined;
 
   constructor(welcome: Welcome, position: Point | null) {
     this.position = position;
@@ -40,8 +49,9 @@ export class SpaceState {
     return found ?? { peerId: this.peerId, userId: "", name: "", position: this.position, voice: "off" };
   }
 
-  move(position: Point): void {
+  move(position: Point | null, facing: number | undefined): void {
     this.position = position;
+    this.facing = facing;
     this.people = this.people.map((person) => this.own(person));
   }
 
@@ -55,11 +65,11 @@ export class SpaceState {
     if (peerId !== this.peerId) this.people = this.people.filter((person) => person.peerId !== peerId);
   }
 
-  shift(moves: { peerId: string; position: Point }[]): void {
-    const places = new Map(moves.map(({ peerId, position }) => [peerId, position]));
+  shift(moves: Move[]): void {
+    const places = new Map(moves.map((move) => [move.peerId, move]));
     this.people = this.people.map((person) => {
-      const position = places.get(person.peerId);
-      return position ? this.own({ ...person, position }) : person;
+      const move = places.get(person.peerId);
+      return move ? this.own(facingTo({ ...person, position: move.position }, move.facing)) : person;
     });
   }
 
@@ -72,6 +82,7 @@ export class SpaceState {
 
   /** The service echoes an older place of this person, so the page's own value wins. */
   private own(person: Person): Person {
-    return person.peerId === this.peerId && this.position ? { ...person, position: this.position } : person;
+    if (person.peerId !== this.peerId) return person;
+    return facingTo(this.position ? { ...person, position: this.position } : person, this.facing);
   }
 }

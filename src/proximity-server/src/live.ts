@@ -178,7 +178,7 @@ export function createLive(options: LiveOptions): Live {
         case "token":
           return void renew(joined, frame.accessToken);
         case "move":
-          return spaces.move(joined, frame.position);
+          return spaces.move(joined, frame.position, frame.facing);
         case "voice":
           // Leaving voice always works, because a person who goes quiet must be sure of it.
           if (frame.state !== "off" && !allowAudio()) return refuse("rate-limited");

@@ -40,6 +40,10 @@ label {
   stroke: currentColor;
   stroke-width: 10;
 }
+#floor [data-speaking] circle {
+  stroke: #e0b400;
+  stroke-width: 18;
+}
 #floor text {
   fill: currentColor;
   font-size: 40px;

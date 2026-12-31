@@ -85,7 +85,7 @@ risk:
 
 quality:
   testCoverage:
-    unit: 20
+    unit: 40
     integration: 0
     e2e: 0
   techDebt: []

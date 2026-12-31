@@ -1,10 +1,17 @@
-import { audioPosition, distanceBetween, rangeGain, type AudioPoint, type Distances, type Point } from "proximity-model";
+import { audioPosition, distanceBetween, facingGain, facingVector, rangeGain, type AudioPoint, type Distances, type Person } from "proximity-model";
 
 /** The time constant, in seconds, of each glide of a place or a volume. */
 const GLIDE = 0.05;
 /** The band where the head shadows sound, so an ear's level there shows the side of a voice. */
 const SHADOW_BAND_HZ = [2000, 8000] as const;
 const SILENT_DB = -150;
+/** The samples of one level. They span about 85 ms, so the level follows syllables and not single waves. */
+const METER_SAMPLES = 4096;
+/** The loudness that reads as 0, and the one that reads as 1. Speech into a normal microphone lies between them. */
+const METER_DB = [-50, -10] as const;
+
+/** Where someone is, and where they face. */
+export type Place = Pick<Person, "position" | "facing">;
 
 export interface EarLevels {
   /** Each ear from 2 to 8 kHz, in dB. */
@@ -30,24 +37,11 @@ interface Voice {
   track: MediaStreamTrack;
   audio: HTMLAudioElement;
   source: MediaStreamAudioSourceNode;
+  meter: AnalyserNode;
   panner: PannerNode;
   range: GainNode;
   place: AudioPoint;
   gain: number;
-}
-
-/** Faces the listener down -z with +y up. Firefox lacks the orientation AudioParams, so it uses `setOrientation`. */
-function aim(listener: AudioListener): void {
-  if (!listener.forwardX) {
-    listener.setOrientation(0, 0, -1, 0, 1, 0);
-    return;
-  }
-  listener.forwardX.value = 0;
-  listener.forwardY.value = 0;
-  listener.forwardZ.value = -1;
-  listener.upX.value = 0;
-  listener.upY.value = 1;
-  listener.upZ.value = 0;
 }
 
 function toDb(power: number): number {
@@ -75,9 +69,13 @@ export class SpatialGraph {
   private readonly master: GainNode;
   private readonly ears: [AnalyserNode, AnalyserNode] | null;
   private readonly voices = new Map<string, Voice>();
+  /** Measures this person's own microphone, and plays nothing. */
+  private own: Pick<Voice, "source" | "meter"> | null = null;
+  private readonly samples = new Float32Array(METER_SAMPLES);
   /** The last target of each param, so an unchanged target schedules nothing. */
   private readonly targets = new WeakMap<AudioParam, number>();
   private listener: AudioPoint = { x: 0, y: 0, z: 0 };
+  private facing: number | null = null;
 
   /** Make it inside a click, because browsers start audio only after a gesture. */
   constructor(parts: GraphParts, debug: boolean) {
@@ -88,7 +86,7 @@ export class SpatialGraph {
     this.ears = debug ? this.addProbe() : null;
     // The first HRTF panner starts loading the browser's HRTF data, before the first voice needs it.
     this.context.createPanner().panningModel = "HRTF";
-    aim(this.context.listener);
+    this.turn(0);
     parts.page.addEventListener("pointerdown", this.wake);
     parts.page.addEventListener("keydown", this.wake);
     this.wake();
@@ -116,8 +114,30 @@ export class SpatialGraph {
     range.gain.value = 0;
     const source = this.context.createMediaStreamSource(stream);
     source.connect(panner).connect(range).connect(this.master);
-    this.voices.set(peerId, { track, audio, source, panner, range, place: { x: 0, y: 0, z: 0 }, gain: 0 });
+    const meter = this.addMeter(source);
+    this.voices.set(peerId, { track, audio, source, meter, panner, range, place: { x: 0, y: 0, z: 0 }, gain: 0 });
     void audio.play().catch(() => undefined);
+  }
+
+  /** Measures this microphone from now on, in place of an earlier one. */
+  measureOwn(track: MediaStreamTrack): void {
+    this.own?.source.disconnect();
+    this.own = null;
+    try {
+      const source = this.context.createMediaStreamSource(new MediaStream([track]));
+      this.own = { source, meter: this.addMeter(source) };
+    } catch {
+      // Firefox refuses a microphone whose sample rate differs from that of the audio output. Voice works without the meter.
+    }
+  }
+
+  /** How loud a voice is at its source, from 0 to 1, whatever the distance. `null` when nothing measures it. */
+  level(peerId: string): number | null {
+    return this.read(this.voices.get(peerId)?.meter);
+  }
+
+  ownLevel(): number | null {
+    return this.read(this.own?.meter);
   }
 
   /** With a track, it removes the voice only if it still plays that track. */
@@ -136,15 +156,16 @@ export class SpatialGraph {
   }
 
   /** Glides the listener, each voice, and each volume to where they belong now. A voice with no known place is silent. */
-  place(own: Point | null, positionOf: (peerId: string) => Point | null, distances: Distances): void {
-    if (own) {
-      this.listener = audioPosition(own);
+  place(own: Place, placeOf: (peerId: string) => Place | undefined, distances: Distances): void {
+    if (own.position) {
+      this.listener = audioPosition(own.position);
       this.placeListener(this.listener);
     }
+    this.turn(own.facing ?? 0);
     for (const [peerId, voice] of this.voices) {
-      const position = positionOf(peerId);
-      const distance = distanceBetween(own, position);
-      voice.gain = distance === null ? 0 : rangeGain(distance, distances);
+      const { position = null, facing } = placeOf(peerId) ?? {};
+      const distance = distanceBetween(own.position, position);
+      voice.gain = !own.position || !position || distance === null ? 0 : rangeGain(distance, distances) * facingGain(position, facing, own.position);
       this.glide(voice.range.gain, voice.gain);
       if (!position) continue;
       voice.place = audioPosition(position);
@@ -170,6 +191,7 @@ export class SpatialGraph {
     this.parts.page.removeEventListener("pointerdown", this.wake);
     this.parts.page.removeEventListener("keydown", this.wake);
     this.clear();
+    this.own?.source.disconnect();
     void this.context.close().catch(() => undefined);
   }
 
@@ -179,6 +201,21 @@ export class SpatialGraph {
     void this.context.resume().catch(() => undefined);
     for (const { audio } of this.voices.values()) void audio.play().catch(() => undefined);
   };
+
+  private addMeter(source: AudioNode): AnalyserNode {
+    const meter = this.context.createAnalyser();
+    meter.fftSize = METER_SAMPLES;
+    source.connect(meter);
+    return meter;
+  }
+
+  private read(meter: AnalyserNode | undefined): number | null {
+    if (!meter) return null;
+    meter.getFloatTimeDomainData(this.samples);
+    const power = this.samples.reduce((sum, sample) => sum + sample * sample, 0) / METER_SAMPLES;
+    const [quiet, loud] = METER_DB;
+    return Math.min(1, Math.max(0, (toDb(power) - quiet) / (loud - quiet)));
+  }
 
   private addProbe(): [AnalyserNode, AnalyserNode] {
     const splitter = this.context.createChannelSplitter(2);
@@ -191,6 +228,24 @@ export class SpatialGraph {
       splitter.connect(ear, channel);
     });
     return ears;
+  }
+
+  /** Turns the listener's ears, with +y up. 0 faces up the page. Firefox lacks the orientation AudioParams, so it uses `setOrientation`. */
+  private turn(facing: number): void {
+    if (facing === this.facing) return;
+    this.facing = facing;
+    const { listener } = this.context;
+    const { x, z } = audioPosition(facingVector(facing));
+    if (!listener.forwardX) {
+      listener.setOrientation(x, 0, z, 0, 1, 0);
+      return;
+    }
+    this.move(listener.forwardX, x);
+    this.move(listener.forwardY, 0);
+    this.move(listener.forwardZ, z);
+    this.move(listener.upX, 0);
+    this.move(listener.upY, 1);
+    this.move(listener.upZ, 0);
   }
 
   /** Firefox lacks the position AudioParams of the listener, so it jumps with `setPosition`. */
